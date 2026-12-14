@@ -1,0 +1,96 @@
+export type ModuleStatus = "ready" | "upcoming";
+export type Difficulty = "foundation" | "core" | "advanced";
+export type QuestionTier = "past-exam" | "textbook-exercise" | "prediction";
+export type QuestionKind = "derivation" | "all-or-nothing" | "numeric";
+export type CheatSheetPriority = "essential" | "helpful" | "derive";
+
+export interface ReadingMaterial {
+  book: string;
+  chapters: string;
+  role: "Main" | "Extra";
+}
+
+export interface RoadmapModule {
+  id: string;
+  number: string;
+  code: string;
+  title: string;
+  shortTitle: string;
+  status: ModuleStatus;
+  difficulty: Difficulty;
+  examSlot: string;
+  examFrequency: string;
+  prerequisites: string[];
+  summary: string;
+  visualLabs: string[];
+  readingMaterials: ReadingMaterial[];
+  keyPatterns: string[];
+  route?: string;
+}
+
+export interface FormulaCard {
+  id: string;
+  moduleId: string;
+  title: string;
+  latex: string;
+  intuition: string;
+  source: string;
+  cheatSheet: CheatSheetPriority;
+  watchOut?: string;
+}
+
+export interface QuestionOption {
+  text: string;
+  correct: boolean;
+  why: string;
+}
+
+export interface NumericCheck {
+  label: string;
+  expected: number;
+  tolerance?: number;
+  displayExpected: string;
+  placeholder?: string;
+}
+
+export interface SolutionStep {
+  label: string;
+  content: string;
+  points?: string;
+}
+
+export interface QuestionItem {
+  id: string;
+  moduleId: string;
+  topic: string;
+  tier: QuestionTier;
+  kind: QuestionKind;
+  difficulty: "easy" | "medium" | "hard";
+  source: string;
+  examYear?: string;
+  provenance?: string;
+  title: string;
+  prompt: string;
+  figureId?: string;
+  givens: string[];
+  formulaRefs: string[];
+  options?: QuestionOption[];
+  numericChecks?: NumericCheck[];
+  steps: SolutionStep[];
+  traps: string[];
+}
+
+export interface RenderedQuestion extends Omit<QuestionItem, "prompt" | "options" | "steps" | "givens" | "traps"> {
+  titleHtml: string;
+  promptHtml: string;
+  givensHtml: string[];
+  options?: { textHtml: string; correct: boolean; whyHtml: string }[];
+  steps: { label: string; contentHtml: string; points?: string }[];
+  trapsHtml: string[];
+}
+
+export interface RenderedFormula extends Omit<FormulaCard, "latex" | "intuition" | "watchOut"> {
+  latexHtml: string;
+  intuitionHtml: string;
+  watchOutHtml?: string;
+}

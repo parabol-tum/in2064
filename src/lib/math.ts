@@ -1,0 +1,148 @@
+import katex from "katex";
+
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+export function renderLatex(tex: string, displayMode = false): string {
+  try {
+    return katex.renderToString(tex.trim(), {
+      displayMode,
+      throwOnError: false,
+      strict: "ignore",
+      trust: false,
+    });
+  } catch {
+    return `<code>${escapeHtml(tex)}</code>`;
+  }
+}
+
+export function renderInlineMarkdown(text: string): string {
+  const mathTokens: string[] = [];
+  let s = text.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex: string) => {
+    const idx = mathTokens.length;
+    mathTokens.push(`<div class="katex-block-wrap">${renderLatex(tex, true)}</div>`);
+    return `@@MATH_${idx}@@`;
+  });
+
+  s = s.replace(/\$([^$\n]+?)\$/g, (_, tex: string) => {
+    const idx = mathTokens.length;
+    mathTokens.push(renderLatex(tex, false));
+    return `@@MATH_${idx}@@`;
+  });
+
+  s = escapeHtml(s);
+  s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+
+  s = s.replace(/@@MATH_(\d+)@@/g, (_, idx: string) => mathTokens[Number(idx)] ?? "");
+  return s;
+}
+
+export function renderRichText(md: string): string {
+  if (!md) return "";
+  const lines = md.replace(/\r\n/g, "\n").split("\n");
+  const out: string[] = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+
+    // Blank line
+    if (!line.trim()) {
+      i++;
+      continue;
+    }
+
+    // Standalone display math block $$ ... $$
+    if (line.trim().startsWith("$$")) {
+      const buf: string[] = [];
+      if (line.trim() !== "$$" && line.trim().endsWith("$$") && line.trim().length > 4) {
+        const inner = line.trim().slice(2, -2);
+        out.push(`<div class="katex-block-wrap">${renderLatex(inner, true)}</div>`);
+        i++;
+        continue;
+      }
+      i++;
+      while (i < lines.length && !lines[i].trim().endsWith("$$")) {
+        buf.push(lines[i]);
+        i++;
+      }
+      if (i < lines.length) {
+        const last = lines[i].trim();
+        if (last.length > 2) buf.push(last.slice(0, -2));
+        i++;
+      }
+      out.push(`<div class="katex-block-wrap">${renderLatex(buf.join("\n"), true)}</div>`);
+      continue;
+    }
+
+    // Markdown table
+    if (line.includes("|") && i + 1 < lines.length && /^\s*\|?[\s:-]+\|/.test(lines[i + 1])) {
+      const parseRow = (r: string) =>
+        r
+          .trim()
+          .replace(/^\|/, "")
+          .replace(/\|$/, "")
+          .split("|")
+          .map((c) => c.trim());
+      const headers = parseRow(line);
+      i += 2;
+      const rows: string[][] = [];
+      while (i < lines.length && lines[i].includes("|") && lines[i].trim()) {
+        rows.push(parseRow(lines[i]));
+        i++;
+      }
+      const thead = `<thead><tr>${headers.map((h) => `<th>${renderInlineMarkdown(h)}</th>`).join("")}</tr></thead>`;
+      const tbody = `<tbody>${rows
+        .map((row) => `<tr>${row.map((c) => `<td>${renderInlineMarkdown(c)}</td>`).join("")}</tr>`)
+        .join("")}</tbody>`;
+      out.push(`<div class="md-table-wrap"><table class="md-table">${thead}${tbody}</table></div>`);
+      continue;
+    }
+
+    // Unordered list
+    if (/^\s*[-*]\s+/.test(line)) {
+      const items: string[] = [];
+      while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+        items.push(`<li>${renderInlineMarkdown(lines[i].replace(/^\s*[-*]\s+/, ""))}</li>`);
+        i++;
+      }
+      out.push(`<ul class="md-list">${items.join("")}</ul>`);
+      continue;
+    }
+
+    // Ordered list
+    if (/^\s*\d+\.\s+/.test(line)) {
+      const items: string[] = [];
+      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+        items.push(`<li>${renderInlineMarkdown(lines[i].replace(/^\s*\d+\.\s+/, ""))}</li>`);
+        i++;
+      }
+      out.push(`<ol class="md-list">${items.join("")}</ol>`);
+      continue;
+    }
+
+    // Paragraph (join contiguous plain lines)
+    const para: string[] = [];
+    while (
+      i < lines.length &&
+      lines[i].trim() &&
+      !lines[i].trim().startsWith("$$") &&
+      !/^\s*[-*]\s+/.test(lines[i]) &&
+      !/^\s*\d+\.\s+/.test(lines[i]) &&
+      !(lines[i].includes("|") && i + 1 < lines.length && /^\s*\|?[\s:-]+\|/.test(lines[i + 1]))
+    ) {
+      para.push(lines[i]);
+      i++;
+    }
+    out.push(`<p>${renderInlineMarkdown(para.join(" "))}</p>`);
+  }
+
+  return out.join("\n");
+}

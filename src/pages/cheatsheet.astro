@@ -1,0 +1,191 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getRenderedFormulas } from "../lib/render-data";
+import { CH01_QUESTIONS } from "../data/ch01-knn-dt-questions";
+import { url } from "../lib/paths";
+
+const formulas = getRenderedFormulas();
+
+function linkedQuestions(fid: string) {
+  return CH01_QUESTIONS.filter((q) => q.formulaRefs.includes(fid));
+}
+---
+
+<BaseLayout title="Formula Cheat Sheet Hub · TUM IN2064" activeNav="cheatsheet">
+  <section class="cs-hero">
+    <div class="container">
+      <div class="cs-top-row">
+        <div>
+          <span class="pill pill-blue">Exam-Room Companion · IN2064</span>
+          <h1 class="cs-title">Numbered Formula Cheat Sheet Hub</h1>
+          <p class="cs-sub">
+            Every formula is indexed (<code>F1.1</code>–<code>F1.10</code>), mapped to its lecture
+            slide, tagged with Cheat-Sheet priority, and cross-linked to the exact past exams that
+            invoke it.
+          </p>
+        </div>
+        <button type="button" class="btn btn-primary no-print" onclick="window.print()">
+          🖨 Print Cheat Sheet
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <main class="container cs-main">
+    <h2 class="mod-heading">Module 01 · k-Nearest Neighbors &amp; Decision Trees</h2>
+    <div class="cs-grid">
+      {formulas.map((f) => {
+        const linked = linkedQuestions(f.id);
+        return (
+          <article class="cs-card surface-card" id={f.id}>
+            <div class="cs-card-head">
+              <span class="f-code">{f.id}</span>
+              <span class={`pill ${f.cheatSheet === "essential" ? "pill-rose" : "pill-blue"}`}>
+                {f.cheatSheet === "essential" ? "★ Essential for Cheat Sheet" : "Helpful Reference"}
+              </span>
+              <span class="cs-src">{f.source}</span>
+            </div>
+            <h3>{f.title}</h3>
+            <div class="cs-math" set:html={f.latexHtml} />
+            <div class="cs-int" set:html={f.intuitionHtml} />
+            {f.watchOutHtml && (
+              <div class="cs-warn">
+                <strong>⚠ Watch out:</strong> <span set:html={f.watchOutHtml} />
+              </div>
+            )}
+            {linked.length > 0 && (
+              <div class="cs-links no-print">
+                <span class="lnk-lbl">Tested in:</span>
+                {linked.map((q) => (
+                  <a href={`${url("/chapters/ch01-knn-dt")}#${q.id}`} class="q-chip">
+                    {q.source.split("·")[0].trim()}
+                  </a>
+                ))}
+              </div>
+            )}
+          </article>
+        );
+      })}
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .cs-hero {
+    padding: 2.3rem 0 1.6rem;
+    border-bottom: 1px solid var(--border-subtle);
+    background: linear-gradient(180deg, #ffffff 0%, var(--bg-page) 100%);
+  }
+  .cs-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .cs-title {
+    margin: 0.65rem 0 0.45rem;
+    font-family: var(--font-serif);
+    font-size: clamp(1.85rem, 3.6vw, 2.5rem);
+    line-height: 1.15;
+  }
+  .cs-sub {
+    margin: 0;
+    max-width: 680px;
+    color: var(--ink-secondary);
+  }
+  .cs-main {
+    padding: 2rem 1.25rem;
+  }
+  .mod-heading {
+    margin: 0 0 1.15rem;
+    font-family: var(--font-serif);
+    font-size: 1.45rem;
+  }
+  .cs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  @media (max-width: 820px) {
+    .cs-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .cs-card {
+    padding: 1.15rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    break-inside: avoid;
+  }
+  .cs-card-head {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .f-code {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: var(--tum-blue);
+    color: #ffffff;
+    padding: 0.16rem 0.52rem;
+    border-radius: 5px;
+  }
+  .cs-src {
+    margin-left: auto;
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+  }
+  .cs-card h3 {
+    margin: 0;
+    font-size: 1rem;
+  }
+  .cs-math {
+    background: var(--bg-page);
+    border: 1px solid var(--border-subtle);
+    border-radius: 9px;
+    padding: 0.6rem 0.8rem;
+    overflow-x: auto;
+  }
+  .cs-int {
+    font-size: 0.85rem;
+    color: var(--ink-secondary);
+  }
+  .cs-int :deep(p),
+  .cs-warn :deep(p) {
+    margin: 0;
+    display: inline;
+  }
+  .cs-warn {
+    font-size: 0.81rem;
+    background: var(--accent-amber-soft);
+    color: var(--accent-amber);
+    padding: 0.5rem 0.7rem;
+    border-radius: 8px;
+  }
+  .cs-links {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+    padding-top: 0.35rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+  .lnk-lbl {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+  .q-chip {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.14rem 0.48rem;
+    border-radius: 999px;
+    background: var(--tum-blue-soft);
+    color: var(--tum-blue-dark);
+  }
+</style>

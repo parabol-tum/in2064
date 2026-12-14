@@ -1,0 +1,47 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ReviewDeck from "../components/ReviewDeck.vue";
+import { getRenderedCh01Questions } from "../lib/render-data";
+import { EXAM_FIGURES } from "../data/figures";
+
+const questions = getRenderedCh01Questions();
+---
+
+<BaseLayout title="SM-2 Review & Wrong Book · TUM IN2064" activeNav="review">
+  <section class="rev-hero">
+    <div class="container">
+      <span class="pill pill-emerald">Spaced Repetition · SM-2 Algorithm</span>
+      <h1 class="rev-title">Active Recall Flashcards &amp; Wrong Book</h1>
+      <p class="rev-sub">
+        Rate each problem <em>Again / Hard / Good / Easy</em> to schedule optimal exam review
+        intervals. Everything stays private in your browser and can be exported to JSON anytime.
+      </p>
+    </div>
+  </section>
+
+  <main class="container-reading rev-main">
+    <ReviewDeck client:load questions={questions} figures={EXAM_FIGURES} />
+  </main>
+</BaseLayout>
+
+<style>
+  .rev-hero {
+    padding: 2.2rem 0 1.5rem;
+    border-bottom: 1px solid var(--border-subtle);
+    background: linear-gradient(180deg, #ffffff 0%, var(--bg-page) 100%);
+  }
+  .rev-title {
+    margin: 0.65rem 0 0.45rem;
+    font-family: var(--font-serif);
+    font-size: clamp(1.85rem, 3.6vw, 2.5rem);
+    line-height: 1.15;
+  }
+  .rev-sub {
+    margin: 0;
+    max-width: 680px;
+    color: var(--ink-secondary);
+  }
+  .rev-main {
+    padding: 2rem 1.25rem;
+  }
+</style>

@@ -1,0 +1,69 @@
+---
+import "katex/dist/katex.min.css";
+import "../styles/global.css";
+import { url } from "../lib/paths";
+
+interface Props {
+  title: string;
+  description?: string;
+  activeNav?: "roadmap" | "ch01" | "cheatsheet" | "review";
+}
+
+const {
+  title,
+  description = "Interactive visual lectures, cheat-sheet linked formulas, and grounded past-exam predictions for TUM IN2064 Machine Learning.",
+  activeNav = "roadmap",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href={url("/")}>
+          <span class="brand-badge">IN2064</span>
+          <span>ML Exam Mastery</span>
+        </a>
+        <nav class="topnav" aria-label="Primary navigation">
+          <a href={url("/")} class={activeNav === "roadmap" ? "active" : ""}>Roadmap</a>
+          <a href={url("/chapters/ch01-knn-dt")} class={activeNav === "ch01" ? "active" : ""}>
+            01 · kNN &amp; DT
+          </a>
+          <a href={url("/cheatsheet")} class={activeNav === "cheatsheet" ? "active" : ""}>
+            Cheat Sheet
+          </a>
+          <a href={url("/review")} class={activeNav === "review" ? "active" : ""}>
+            Review &amp; SRS
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <slot />
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <strong>ML Exam Mastery · TUM IN2064</strong> — Intuition-first visual lectures,
+          cheat-sheet linked formulas &amp; textbook-grounded exam predictions.
+        </div>
+        <div>
+          Built with Astro 6 + Vue 3 + KaTeX · Open-source study project
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

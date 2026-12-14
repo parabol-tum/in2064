@@ -1,0 +1,1065 @@
+<template>
+  <div class="qbank">
+    <!-- Filter & Progress Header -->
+    <div class="qbank-bar surface-card">
+      <div class="tier-tabs" role="tablist">
+        <button type="button" class="t-tab" :class="{ active: tier === 'all' }" @click="tier = 'all'">
+          All Problems <span class="cnt">{{ questions.length }}</span>
+        </button>
+        <button type="button" class="t-tab" :class="{ active: tier === 'past-exam' }" @click="tier = 'past-exam'">
+          🏛️ Past Exams <span class="cnt">{{ countTier('past-exam') }}</span>
+        </button>
+        <button type="button" class="t-tab" :class="{ active: tier === 'textbook-exercise' }" @click="tier = 'textbook-exercise'">
+          📘 Textbook &amp; Ex <span class="cnt">{{ countTier('textbook-exercise') }}</span>
+        </button>
+        <button type="button" class="t-tab" :class="{ active: tier === 'prediction' }" @click="tier = 'prediction'">
+          🎯 Predictions <span class="cnt">{{ countTier('prediction') }}</span>
+        </button>
+      </div>
+
+      <div class="sub-filters">
+        <select v-model="topicFilter" class="topic-select" aria-label="Filter by topic">
+          <option value="all">All topics</option>
+          <option v-for="t in topics" :key="t" :value="t">{{ t }}</option>
+        </select>
+        <input
+          v-model="search"
+          type="search"
+          class="search-input"
+          placeholder="Search problems, norms, Gini, pruning…"
+        />
+        <span class="prog-pill">
+          ✓ {{ reviewedCount }} / {{ questions.length }} reviewed
+        </span>
+      </div>
+    </div>
+
+    <!-- Question Cards -->
+    <div class="q-list">
+      <article
+        v-for="(q, idx) in filteredQuestions"
+        :key="q.id"
+        :id="q.id"
+        class="q-card surface-card"
+        :class="{
+          reviewed: !!store.reviewed[q.id],
+          wrong: !!store.wrongBook[q.id],
+        }"
+      >
+        <!-- Card Meta Header -->
+        <div class="q-head">
+          <div class="q-badges">
+            <span class="q-index">#{{ idx + 1 }}</span>
+            <span class="tier-badge" :class="`tier-${q.tier}`">
+              {{ tierLabel(q.tier) }}
+            </span>
+            <span class="src-tag">{{ q.source }}</span>
+            <span class="topic-tag">{{ q.topic }}</span>
+            <span class="diff-dot" :class="`d-${q.difficulty}`">{{ q.difficulty }}</span>
+          </div>
+          <div class="q-quick-actions">
+            <button
+              type="button"
+              class="icon-btn"
+              :class="{ active: !!store.reviewed[q.id] }"
+              title="Mark reviewed"
+              @click="toggleReviewed(q.id)"
+            >
+              {{ store.reviewed[q.id] ? "✓ Reviewed" : "Mark done" }}
+            </button>
+            <button
+              type="button"
+              class="icon-btn warn"
+              :class="{ active: !!store.wrongBook[q.id] }"
+              title="Add to wrong book"
+              @click="toggleWrong(q.id)"
+            >
+              {{ store.wrongBook[q.id] ? "⚑ Wrong book" : "⚑ Flag" }}
+            </button>
+          </div>
+        </div>
+
+        <h3 class="q-title" v-html="q.titleHtml"></h3>
+
+        <div v-if="q.provenance" class="provenance-bar">
+          <strong>Provenance:</strong> {{ q.provenance }}
+        </div>
+
+        <!-- Exam Figure -->
+        <div v-if="q.figureId && figures[q.figureId]" class="q-figure" v-html="figures[q.figureId]"></div>
+
+        <!-- Prompt -->
+        <div class="q-prompt" v-html="q.promptHtml"></div>
+
+        <!-- Interactive All-or-Nothing Multiple Choice -->
+        <div v-if="q.kind === 'all-or-nothing' && q.options" class="aon-box">
+          <div class="aon-head">
+            <span class="pill pill-rose">All-or-Nothing Grading</span>
+            <span class="aon-sub">Select every true statement, then click Check.</span>
+          </div>
+          <div class="aon-list">
+            <label
+              v-for="(opt, oi) in q.options"
+              :key="oi"
+              class="aon-opt"
+              :class="optionStateClass(q.id, oi, opt.correct)"
+            >
+              <input
+                type="checkbox"
+                :checked="isSelected(q.id, oi)"
+                @change="toggleOption(q.id, oi)"
+              />
+              <div class="aon-opt-body">
+                <div v-html="opt.textHtml"></div>
+                <div v-if="aonChecked[q.id]" class="aon-why" v-html="opt.whyHtml"></div>
+              </div>
+            </label>
+          </div>
+          <div class="aon-actions">
+            <button type="button" class="btn btn-primary" @click="checkAon(q)">
+              Check All-or-Nothing Answer
+            </button>
+            <button v-if="aonChecked[q.id]" type="button" class="btn btn-ghost" @click="resetAon(q.id)">
+              Reset Selection
+            </button>
+            <span v-if="aonChecked[q.id]" class="aon-verdict" :class="aonPerfect(q) ? 'ok' : 'bad'">
+              {{ aonPerfect(q) ? "✓ Exact match — Full Credit!" : "✗ Not exact — 0 pts under TUM All-or-Nothing rule (flagged to Wrong Book)" }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Interactive Numeric Self-Check -->
+        <div v-if="q.numericChecks && q.numericChecks.length" class="num-box">
+          <div class="num-head">Numeric Self-Check (accepts fractions like <code>16/75</code> or decimals)</div>
+          <div class="num-grid">
+            <div v-for="(nc, ni) in q.numericChecks" :key="ni" class="num-item">
+              <label class="num-label">{{ nc.label }}</label>
+              <div class="num-input-row">
+                <input
+                  v-model="numInputs[`${q.id}:${ni}`]"
+                  type="text"
+                  class="num-input"
+                  :placeholder="nc.placeholder ?? 'Enter value'"
+                  @keydown.enter="checkNumeric(q.id, ni, nc)"
+                />
+                <button type="button" class="btn" @click="checkNumeric(q.id, ni, nc)">Check</button>
+                <span
+                  v-if="numVerdicts[`${q.id}:${ni}`]"
+                  class="num-verdict"
+                  :class="numVerdicts[`${q.id}:${ni}`].ok ? 'ok' : 'bad'"
+                >
+                  {{ numVerdicts[`${q.id}:${ni}`].msg }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4-Stage Progressive Exam Scaffold -->
+        <div class="scaffold-bar">
+          <button
+            type="button"
+            class="scaf-btn"
+            :class="{ open: isPanelOpen(q.id, 'givens') }"
+            @click="togglePanel(q.id, 'givens')"
+          >
+            1. Givens &amp; Signals ({{ q.givensHtml.length }})
+          </button>
+          <button
+            type="button"
+            class="scaf-btn"
+            :class="{ open: isPanelOpen(q.id, 'formulas') }"
+            @click="togglePanel(q.id, 'formulas')"
+          >
+            2. Formula Hints ({{ q.formulaRefs.length }})
+          </button>
+          <button
+            type="button"
+            class="scaf-btn primary"
+            :class="{ open: revealedStepCount(q.id) > 0 }"
+            @click="revealNextStep(q)"
+          >
+            {{
+              revealedStepCount(q.id) === 0
+                ? `3. Reveal Step 1 / ${q.steps.length}`
+                : revealedStepCount(q.id) < q.steps.length
+                  ? `Reveal Next Step (${revealedStepCount(q.id)}/${q.steps.length})`
+                  : `All ${q.steps.length} Steps Shown (Hide)`
+            }}
+          </button>
+          <button
+            type="button"
+            class="scaf-btn warn"
+            :class="{ open: isPanelOpen(q.id, 'traps') }"
+            @click="togglePanel(q.id, 'traps')"
+          >
+            4. Exam Traps ({{ q.trapsHtml.length }})
+          </button>
+          <button
+            type="button"
+            class="scaf-btn"
+            :class="{ open: isPanelOpen(q.id, 'notes') }"
+            @click="togglePanel(q.id, 'notes')"
+          >
+            ✎ Note {{ store.notes[q.id] ? "•" : "" }}
+          </button>
+        </div>
+
+        <!-- Panel 1: Givens -->
+        <div v-if="isPanelOpen(q.id, 'givens')" class="scaf-panel givens-panel">
+          <div class="panel-eyebrow">Exam Perspective · Extracted Knowns</div>
+          <ol class="givens-list">
+            <li v-for="(g, gi) in q.givensHtml" :key="gi" v-html="g"></li>
+          </ol>
+        </div>
+
+        <!-- Panel 2: Linked Cheat-Sheet Formula Cards -->
+        <div v-if="isPanelOpen(q.id, 'formulas')" class="scaf-panel formulas-panel">
+          <div class="panel-eyebrow">Cheat-Sheet Linked Formulas</div>
+          <div class="f-cards">
+            <div v-for="fid in q.formulaRefs" :key="fid" class="f-mini">
+              <template v-if="formulas[fid]">
+                <div class="f-mini-top">
+                  <span class="f-id">{{ fid }}</span>
+                  <strong>{{ formulas[fid].title }}</strong>
+                  <span class="f-src">{{ formulas[fid].source }}</span>
+                </div>
+                <div class="f-math" v-html="formulas[fid].latexHtml"></div>
+                <div class="f-int" v-html="formulas[fid].intuitionHtml"></div>
+              </template>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 3: Step-by-Step Progressive Derivation -->
+        <div v-if="revealedStepCount(q.id) > 0" class="scaf-panel steps-panel">
+          <div class="steps-head-row">
+            <span class="panel-eyebrow">Step-by-Step Solution</span>
+            <button
+              v-if="revealedStepCount(q.id) < q.steps.length"
+              type="button"
+              class="mini-link-btn"
+              @click="stepCounts[q.id] = q.steps.length"
+            >
+              Show all steps
+            </button>
+          </div>
+          <div class="steps-stack">
+            <div
+              v-for="(st, si) in q.steps.slice(0, revealedStepCount(q.id))"
+              :key="si"
+              class="step-item"
+            >
+              <div class="step-header">
+                <span class="step-label">{{ st.label }}</span>
+                <span v-if="st.points" class="step-pts">{{ st.points }}</span>
+              </div>
+              <div class="step-body" v-html="st.contentHtml"></div>
+            </div>
+          </div>
+
+          <!-- Quick SM-2 Rating Footer -->
+          <div class="srs-row">
+            <span class="srs-lbl">Schedule SM-2 Review:</span>
+            <button type="button" class="srs-btn r1" @click="rateCard(q.id, 1)">Again</button>
+            <button type="button" class="srs-btn r2" @click="rateCard(q.id, 2)">Hard</button>
+            <button type="button" class="srs-btn r3" @click="rateCard(q.id, 3)">Good</button>
+            <button type="button" class="srs-btn r4" @click="rateCard(q.id, 4)">Easy</button>
+            <span v-if="store.srs[q.id]" class="srs-status">
+              Next due in {{ store.srs[q.id].interval }}d
+            </span>
+          </div>
+        </div>
+
+        <!-- Panel 4: Exam Traps -->
+        <div v-if="isPanelOpen(q.id, 'traps')" class="scaf-panel traps-panel">
+          <div class="panel-eyebrow">Common Mistakes &amp; Correction Notes</div>
+          <ul class="traps-list">
+            <li v-for="(tr, ti) in q.trapsHtml" :key="ti" v-html="tr"></li>
+          </ul>
+        </div>
+
+        <!-- Panel 5: Personal Note -->
+        <div v-if="isPanelOpen(q.id, 'notes')" class="scaf-panel notes-panel">
+          <div class="panel-eyebrow">Personal Cheat-Sheet Note (saved locally in browser)</div>
+          <textarea
+            :value="store.notes[q.id] ?? ''"
+            rows="3"
+            class="note-area"
+            placeholder="Jot your own memory hook, calculation shortcut, or what to copy to your exam cheat sheet…"
+            @input="updateNote(q.id, ($event.target as HTMLTextAreaElement).value)"
+          ></textarea>
+        </div>
+      </article>
+
+      <div v-if="filteredQuestions.length === 0" class="empty-state surface-card">
+        No problems match your current filter. Try clearing the search box or switching tiers.
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, reactive, computed, onMounted } from "vue";
+import type { RenderedQuestion, RenderedFormula, NumericCheck, QuestionTier } from "../lib/types";
+import { loadStore, saveStore, applySm2, parseNumericInput, type Rating, type StudyStoreData } from "../lib/sm2";
+
+const props = defineProps<{
+  questions: RenderedQuestion[];
+  formulas: Record<string, RenderedFormula>;
+  figures: Record<string, string>;
+}>();
+
+const tier = ref<"all" | QuestionTier>("all");
+const topicFilter = ref("all");
+const search = ref("");
+
+const store = ref<StudyStoreData>({
+  version: 1,
+  reviewed: {},
+  wrongBook: {},
+  notes: {},
+  srs: {},
+});
+
+const openPanels = reactive<Record<string, boolean>>({});
+const stepCounts = reactive<Record<string, number>>({});
+const aonSelections = reactive<Record<string, Record<number, boolean>>>({});
+const aonChecked = reactive<Record<string, boolean>>({});
+const numInputs = reactive<Record<string, string>>({});
+const numVerdicts = reactive<Record<string, { ok: boolean; msg: string }>>({});
+
+onMounted(() => {
+  store.value = loadStore();
+});
+
+const topics = computed(() => [...new Set(props.questions.map((q) => q.topic))]);
+const reviewedCount = computed(
+  () => props.questions.filter((q) => !!store.value.reviewed[q.id]).length
+);
+
+function countTier(t: QuestionTier) {
+  return props.questions.filter((q) => q.tier === t).length;
+}
+
+function tierLabel(t: QuestionTier) {
+  if (t === "past-exam") return "Past Exam";
+  if (t === "textbook-exercise") return "Textbook & Exercise";
+  return "Exam Prediction";
+}
+
+const filteredQuestions = computed(() => {
+  const qStr = search.value.trim().toLowerCase();
+  return props.questions.filter((q) => {
+    if (tier.value !== "all" && q.tier !== tier.value) return false;
+    if (topicFilter.value !== "all" && q.topic !== topicFilter.value) return false;
+    if (qStr) {
+      const hay = `${q.title} ${q.source} ${q.topic} ${q.promptHtml}`.toLowerCase();
+      if (!hay.includes(qStr)) return false;
+    }
+    return true;
+  });
+});
+
+function isPanelOpen(qid: string, panel: string) {
+  return !!openPanels[`${qid}:${panel}`];
+}
+function togglePanel(qid: string, panel: string) {
+  const key = `${qid}:${panel}`;
+  openPanels[key] = !openPanels[key];
+}
+
+function revealedStepCount(qid: string) {
+  return stepCounts[qid] ?? 0;
+}
+function revealNextStep(q: RenderedQuestion) {
+  const cur = stepCounts[q.id] ?? 0;
+  if (cur < q.steps.length) {
+    stepCounts[q.id] = cur + 1;
+  } else {
+    stepCounts[q.id] = 0;
+  }
+}
+
+function isSelected(qid: string, idx: number) {
+  return !!aonSelections[qid]?.[idx];
+}
+function toggleOption(qid: string, idx: number) {
+  if (!aonSelections[qid]) aonSelections[qid] = {};
+  aonSelections[qid][idx] = !aonSelections[qid][idx];
+}
+function aonPerfect(q: RenderedQuestion) {
+  if (!q.options) return false;
+  return q.options.every((opt, idx) => !!aonSelections[q.id]?.[idx] === opt.correct);
+}
+function checkAon(q: RenderedQuestion) {
+  aonChecked[q.id] = true;
+  if (aonPerfect(q)) {
+    store.value.reviewed[q.id] = Date.now();
+  } else {
+    store.value.wrongBook[q.id] = true;
+  }
+  saveStore(store.value);
+}
+function resetAon(qid: string) {
+  aonSelections[qid] = {};
+  aonChecked[qid] = false;
+}
+function optionStateClass(qid: string, idx: number, correct: boolean) {
+  if (!aonChecked[qid]) return isSelected(qid, idx) ? "selected" : "";
+  const sel = isSelected(qid, idx);
+  if (sel && correct) return "opt-correct";
+  if (sel && !correct) return "opt-wrong";
+  if (!sel && correct) return "opt-missed";
+  return "";
+}
+
+function checkNumeric(qid: string, ni: number, nc: NumericCheck) {
+  const key = `${qid}:${ni}`;
+  const val = parseNumericInput(numInputs[key] ?? "");
+  if (val === null) {
+    numVerdicts[key] = { ok: false, msg: "Enter a number or fraction (e.g. 16/75)" };
+    return;
+  }
+  const tol = nc.tolerance ?? 0.01;
+  if (Math.abs(val - nc.expected) <= tol) {
+    numVerdicts[key] = { ok: true, msg: `✓ Correct (${nc.displayExpected})` };
+  } else {
+    numVerdicts[key] = { ok: false, msg: `✗ Try again (hint: reveal Formula or Step 1)` };
+  }
+}
+
+function toggleReviewed(qid: string) {
+  if (store.value.reviewed[qid]) delete store.value.reviewed[qid];
+  else store.value.reviewed[qid] = Date.now();
+  saveStore(store.value);
+}
+function toggleWrong(qid: string) {
+  if (store.value.wrongBook[qid]) delete store.value.wrongBook[qid];
+  else store.value.wrongBook[qid] = true;
+  saveStore(store.value);
+}
+function updateNote(qid: string, txt: string) {
+  if (txt.trim()) store.value.notes[qid] = txt;
+  else delete store.value.notes[qid];
+  saveStore(store.value);
+}
+function rateCard(qid: string, rating: Rating) {
+  store.value.srs[qid] = applySm2(store.value.srs[qid], rating);
+  store.value.reviewed[qid] = Date.now();
+  if (rating === 1) store.value.wrongBook[qid] = true;
+  saveStore(store.value);
+}
+</script>
+
+<style scoped>
+.qbank {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.qbank-bar {
+  padding: 1rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.tier-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.t-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.82rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 120ms var(--ease-out);
+}
+.t-tab:active {
+  transform: scale(0.96);
+}
+.t-tab.active {
+  background: var(--tum-blue);
+  border-color: var(--tum-blue);
+  color: #ffffff;
+}
+.cnt {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 0.05rem 0.42rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.08);
+}
+.t-tab.active .cnt {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.sub-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+.topic-select,
+.search-input {
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-page);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  color: var(--ink-primary);
+}
+.search-input {
+  flex: 1;
+  min-width: 200px;
+}
+.prog-pill {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent-emerald);
+  background: var(--accent-emerald-soft);
+  padding: 0.34rem 0.72rem;
+  border-radius: 999px;
+}
+
+.q-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.q-card {
+  padding: 1.35rem 1.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  border-left: 4px solid var(--border-strong);
+  transition: border-color 180ms var(--ease-out);
+}
+.q-card.reviewed {
+  border-left-color: #059669;
+}
+.q-card.wrong {
+  border-left-color: #e11d48;
+}
+
+.q-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.q-badges {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.q-index {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.tier-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+}
+.tier-past-exam {
+  background: var(--tum-blue-soft);
+  color: var(--tum-blue-dark);
+}
+.tier-textbook-exercise {
+  background: var(--accent-violet-soft);
+  color: var(--accent-violet);
+}
+.tier-prediction {
+  background: var(--accent-amber-soft);
+  color: var(--accent-amber);
+}
+
+.src-tag {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  background: var(--bg-subtle);
+  padding: 0.14rem 0.5rem;
+  border-radius: 5px;
+}
+.topic-tag {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+.diff-dot {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.1rem 0.42rem;
+  border-radius: 4px;
+}
+.d-easy {
+  background: var(--accent-emerald-soft);
+  color: var(--accent-emerald);
+}
+.d-medium {
+  background: var(--accent-amber-soft);
+  color: var(--accent-amber);
+}
+.d-hard {
+  background: var(--accent-rose-soft);
+  color: var(--accent-rose);
+}
+
+.q-quick-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+.icon-btn {
+  padding: 0.28rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  transition: transform 120ms var(--ease-out), background-color 150ms var(--ease-out);
+}
+.icon-btn:active {
+  transform: scale(0.96);
+}
+.icon-btn.active {
+  background: var(--accent-emerald-soft);
+  border-color: #10b981;
+  color: var(--accent-emerald);
+}
+.icon-btn.warn.active {
+  background: var(--accent-rose-soft);
+  border-color: #fda4af;
+  color: var(--accent-rose);
+}
+
+.q-title {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.35;
+}
+
+.provenance-bar {
+  font-size: 0.8rem;
+  color: var(--accent-amber);
+  background: var(--accent-amber-soft);
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+}
+
+.q-figure {
+  display: flex;
+  justify-content: center;
+  padding: 0.6rem;
+  background: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+}
+.q-figure :deep(svg) {
+  max-width: 420px;
+  width: 100%;
+  height: auto;
+}
+
+.q-prompt {
+  font-size: 0.94rem;
+  color: var(--ink-primary);
+}
+.q-prompt :deep(p:first-child) {
+  margin-top: 0;
+}
+.q-prompt :deep(p:last-child) {
+  margin-bottom: 0;
+}
+
+/* All-or-Nothing MC */
+.aon-box {
+  background: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 0.95rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+.aon-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.aon-sub {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+.aon-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.aon-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 9px;
+  border: 1.5px solid var(--border-subtle);
+  background: #ffffff;
+  cursor: pointer;
+  font-size: 0.88rem;
+  transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out);
+}
+.aon-opt input {
+  margin-top: 0.25rem;
+  accent-color: var(--tum-blue);
+}
+.aon-opt.selected {
+  border-color: var(--tum-blue);
+  background: var(--tum-blue-soft);
+}
+.aon-opt.opt-correct {
+  border-color: #10b981;
+  background: var(--accent-emerald-soft);
+}
+.aon-opt.opt-wrong {
+  border-color: #f43f5e;
+  background: var(--accent-rose-soft);
+}
+.aon-opt.opt-missed {
+  border-color: #f59e0b;
+  background: var(--accent-amber-soft);
+}
+.aon-why {
+  margin-top: 0.35rem;
+  font-size: 0.81rem;
+  color: var(--ink-secondary);
+  border-top: 1px dashed var(--border-strong);
+  padding-top: 0.3rem;
+}
+.aon-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+.aon-verdict {
+  font-size: 0.83rem;
+  font-weight: 700;
+}
+.aon-verdict.ok {
+  color: var(--accent-emerald);
+}
+.aon-verdict.bad {
+  color: var(--accent-rose);
+}
+
+/* Numeric Self-Check */
+.num-box {
+  background: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.num-head {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+.num-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+.num-label {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  margin-bottom: 0.25rem;
+}
+.num-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.num-input {
+  width: 160px;
+  padding: 0.42rem 0.65rem;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  background: #ffffff;
+}
+.num-verdict {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.num-verdict.ok {
+  color: var(--accent-emerald);
+}
+.num-verdict.bad {
+  color: var(--accent-rose);
+}
+
+/* 4-Stage Scaffold Bar */
+.scaffold-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--border-subtle);
+}
+.scaf-btn {
+  padding: 0.42rem 0.78rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  transition: transform 130ms var(--ease-out), background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+}
+.scaf-btn:active {
+  transform: scale(0.97);
+}
+.scaf-btn.open {
+  background: var(--bg-subtle);
+  border-color: var(--ink-primary);
+  color: var(--ink-primary);
+}
+.scaf-btn.primary {
+  background: var(--tum-blue);
+  border-color: var(--tum-blue);
+  color: #ffffff;
+}
+.scaf-btn.warn.open {
+  background: var(--accent-rose-soft);
+  border-color: #fda4af;
+  color: var(--accent-rose);
+}
+
+.scaf-panel {
+  border-radius: 10px;
+  padding: 0.9rem 1.05rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+.panel-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+  margin-bottom: 0.5rem;
+}
+
+.givens-list,
+.traps-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.87rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.traps-panel {
+  background: var(--accent-rose-soft);
+  border-color: #fecdd3;
+}
+.traps-panel .panel-eyebrow {
+  color: var(--accent-rose);
+}
+
+.f-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+.f-mini {
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  padding: 0.75rem 0.9rem;
+}
+.f-mini-top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+}
+.f-id {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--tum-blue);
+  color: #ffffff;
+  padding: 0.1rem 0.45rem;
+  border-radius: 5px;
+}
+.f-src {
+  margin-left: auto;
+  font-size: 0.73rem;
+  color: var(--ink-muted);
+}
+.f-math {
+  margin: 0.45rem 0;
+  overflow-x: auto;
+}
+.f-int {
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+.steps-panel {
+  background: #ffffff;
+  border-color: var(--tum-blue-ring);
+}
+.steps-head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.mini-link-btn {
+  border: none;
+  background: none;
+  color: var(--tum-blue);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.steps-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.step-item {
+  border-left: 3px solid var(--tum-blue);
+  padding-left: 0.9rem;
+}
+.step-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+.step-label {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--tum-blue-dark);
+}
+.step-pts {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--tum-blue-soft);
+  color: var(--tum-blue-dark);
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+}
+.step-body {
+  font-size: 0.89rem;
+}
+.step-body :deep(p:first-child) {
+  margin-top: 0;
+}
+.step-body :deep(p:last-child) {
+  margin-bottom: 0;
+}
+
+.srs-row {
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--border-strong);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.srs-lbl {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.srs-btn {
+  padding: 0.26rem 0.62rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  font-size: 0.75rem;
+  font-weight: 700;
+  transition: transform 120ms var(--ease-out);
+}
+.srs-btn:active {
+  transform: scale(0.95);
+}
+.srs-btn.r1 {
+  color: var(--accent-rose);
+  border-color: #fda4af;
+}
+.srs-btn.r2 {
+  color: var(--accent-amber);
+  border-color: #fcd34d;
+}
+.srs-btn.r3 {
+  color: var(--tum-blue-dark);
+  border-color: #93c5fd;
+}
+.srs-btn.r4 {
+  color: var(--accent-emerald);
+  border-color: #6ee7b7;
+}
+.srs-status {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+.note-area {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  padding: 0.6rem 0.75rem;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  resize: vertical;
+  background: #ffffff;
+}
+
+.empty-state {
+  padding: 2rem;
+  text-align: center;
+  color: var(--ink-muted);
+}
+</style>
