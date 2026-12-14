@@ -4,16 +4,16 @@
     <div class="qbank-bar surface-card">
       <div class="tier-tabs" role="tablist">
         <button type="button" class="t-tab" :class="{ active: tier === 'all' }" @click="tier = 'all'">
-          All Problems <span class="cnt">{{ questions.length }}</span>
+          All <span class="cnt">{{ questions.length }}</span>
         </button>
         <button type="button" class="t-tab" :class="{ active: tier === 'past-exam' }" @click="tier = 'past-exam'">
-          🏛️ Past Exams <span class="cnt">{{ countTier('past-exam') }}</span>
+          Past Exams <span class="cnt">{{ countTier('past-exam') }}</span>
         </button>
         <button type="button" class="t-tab" :class="{ active: tier === 'textbook-exercise' }" @click="tier = 'textbook-exercise'">
-          📘 Textbook &amp; Ex <span class="cnt">{{ countTier('textbook-exercise') }}</span>
+          Textbook &amp; Ex <span class="cnt">{{ countTier('textbook-exercise') }}</span>
         </button>
         <button type="button" class="t-tab" :class="{ active: tier === 'prediction' }" @click="tier = 'prediction'">
-          🎯 Predictions <span class="cnt">{{ countTier('prediction') }}</span>
+          Predictions <span class="cnt">{{ countTier('prediction') }}</span>
         </button>
       </div>
 
@@ -489,8 +489,8 @@ function rateCard(qid: string, rating: Rating) {
   transform: scale(0.96);
 }
 .t-tab.active {
-  background: var(--tum-blue);
-  border-color: var(--tum-blue);
+  background: var(--ink-primary);
+  border-color: var(--ink-primary);
   color: #ffffff;
 }
 .cnt {
@@ -857,8 +857,8 @@ function rateCard(qid: string, rating: Rating) {
   color: var(--ink-primary);
 }
 .scaf-btn.primary {
-  background: var(--tum-blue);
-  border-color: var(--tum-blue);
+  background: var(--ink-primary);
+  border-color: var(--ink-primary);
   color: #ffffff;
 }
 .scaf-btn.warn.open {

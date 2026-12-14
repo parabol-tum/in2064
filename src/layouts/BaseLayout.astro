@@ -1,18 +1,25 @@
 ---
 import "katex/dist/katex.min.css";
 import "../styles/global.css";
+import AiTutor, { type TutorContext } from "../components/AiTutor.vue";
 import { url } from "../lib/paths";
 
 interface Props {
   title: string;
   description?: string;
   activeNav?: "roadmap" | "ch01" | "cheatsheet" | "review";
+  tutorContext?: TutorContext;
 }
 
 const {
   title,
-  description = "Interactive visual lectures, cheat-sheet linked formulas, and grounded past-exam predictions for TUM IN2064 Machine Learning.",
+  description = "Intuition-first visual lectures, cheat-sheet linked formulas, and grounded exam predictions for TUM IN2064 Machine Learning.",
   activeNav = "roadmap",
+  tutorContext = {
+    pageTitle: "TUM IN2064 Machine Learning — Overview & Roadmap",
+    moduleSummary:
+      "Full 10-module syllabus for TUM IN2064 Machine Learning (Prof. Günnemann): Math Refresher, kNN & Decision Trees, Probabilistic Inference, Linear Regression, Linear Classification, Convex Optimization, Deep Learning I & II, SVM & Kernels, Dimensionality Reduction & SVD, and Clustering / GMM / EM.",
+  },
 } = Astro.props;
 ---
 
@@ -26,7 +33,7 @@ const {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -34,8 +41,9 @@ const {
     <header class="topbar">
       <div class="topbar-inner">
         <a class="brand" href={url("/")}>
-          <span class="brand-badge">IN2064</span>
+          <span class="brand-dot" aria-hidden="true"></span>
           <span>ML Exam Mastery</span>
+          <span class="brand-meta">TUM IN2064</span>
         </a>
         <nav class="topnav" aria-label="Primary navigation">
           <a href={url("/")} class={activeNav === "roadmap" ? "active" : ""}>Roadmap</a>
@@ -46,7 +54,7 @@ const {
             Cheat Sheet
           </a>
           <a href={url("/review")} class={activeNav === "review" ? "active" : ""}>
-            Review &amp; SRS
+            Review
           </a>
         </nav>
       </div>
@@ -56,14 +64,11 @@ const {
 
     <footer class="site-footer">
       <div class="container footer-inner">
-        <div>
-          <strong>ML Exam Mastery · TUM IN2064</strong> — Intuition-first visual lectures,
-          cheat-sheet linked formulas &amp; textbook-grounded exam predictions.
-        </div>
-        <div>
-          Built with Astro 6 + Vue 3 + KaTeX · Open-source study project
-        </div>
+        <span>ML Exam Mastery · TUM IN2064</span>
+        <span>Astro 6 · Vue 3 · KaTeX · Open-model AI Tutor (DeepSeek / Qwen / Ollama)</span>
       </div>
     </footer>
+
+    <AiTutor client:idle context={tutorContext} />
   </body>
 </html>

@@ -11,8 +11,8 @@ export function getRenderedFormulas(): RenderedFormula[] {
     source: f.source,
     cheatSheet: f.cheatSheet,
     latexHtml: renderLatex(f.latex, true),
-    intuitionHtml: renderRichText(f.intuition),
-    watchOutHtml: f.watchOut ? renderRichText(f.watchOut) : undefined,
+    intuitionHtml: renderInlineMarkdown(f.intuition),
+    watchOutHtml: f.watchOut ? renderInlineMarkdown(f.watchOut) : undefined,
   }));
 }
 
@@ -37,17 +37,17 @@ export function getRenderedCh01Questions(): RenderedQuestion[] {
     formulaRefs: q.formulaRefs,
     numericChecks: q.numericChecks,
     promptHtml: renderRichText(q.prompt),
-    givensHtml: q.givens.map((g) => renderRichText(g)),
+    givensHtml: q.givens.map((g) => renderInlineMarkdown(g)),
     options: q.options?.map((o) => ({
-      textHtml: renderRichText(o.text),
+      textHtml: renderInlineMarkdown(o.text),
       correct: o.correct,
-      whyHtml: renderRichText(o.why),
+      whyHtml: renderInlineMarkdown(o.why),
     })),
     steps: q.steps.map((s) => ({
       label: s.label,
       points: s.points,
       contentHtml: renderRichText(s.content),
     })),
-    trapsHtml: q.traps.map((t) => renderRichText(t)),
+    trapsHtml: q.traps.map((t) => renderInlineMarkdown(t)),
   }));
 }

@@ -6,314 +6,386 @@ import DecisionTreeLab from "../../components/labs/DecisionTreeLab.vue";
 import QuestionBank from "../../components/QuestionBank.vue";
 import { getRenderedCh01Questions, getRenderedFormulaMap, getRenderedFormulas } from "../../lib/render-data";
 import { EXAM_FIGURES } from "../../data/figures";
-import { renderRichText } from "../../lib/math";
+import { renderInlineMarkdown, renderLatex } from "../../lib/math";
 import { url } from "../../lib/paths";
 
 const questions = getRenderedCh01Questions();
 const formulas = getRenderedFormulas();
 const formulaMap = getRenderedFormulaMap();
 
-const m = (tex: string) => renderRichText(tex);
+const mi = (tex: string) => renderInlineMarkdown(tex);
+const eq = (tex: string) => renderLatex(tex, true);
+
+const tutorContext = {
+  pageTitle: "Module 01: k-Nearest Neighbors & Decision Trees (TUM IN2064)",
+  moduleSummary:
+    "Covers k-NN (1-NN Voronoi, uniform & inverse-distance weighted voting, locally enlarged ties, kNN regression, L1/L2/L∞ norms with B1 ⊂ B2 ⊂ B∞, standardization = diagonal Mahalanobis, curse of dimensionality) and Decision Trees (axis-aligned splits xd <= c, scale invariance, NP-complete optimal tree, greedy top-down Δi = i(t) - pL*i(tL) - pR*i(tR), Misclassification iE vs Gini iG vs Entropy iH, Bishop Ex 14.11 concavity trap, regression trees & squared error gain, reduced error pruning T\\Tt using training counts + validation accuracy, Bishop Eq. 14.31 cost-complexity pruning, Bagging/RF vs Boosting).",
+  formulas: formulas.map((f) => ({ id: f.id, title: f.title, source: f.source })),
+  questions: questions.map((q) => ({
+    id: q.id,
+    source: q.source,
+    tier: q.tier,
+    topic: q.topic,
+    title: q.title,
+  })),
+};
 ---
 
-<BaseLayout title="Module 01 · k-NN & Decision Trees · ML Exam Mastery" activeNav="ch01">
-  <!-- Chapter Hero & Sticky Section Jump Bar -->
+<BaseLayout
+  title="01 · k-NN & Decision Trees · ML Exam Mastery"
+  activeNav="ch01"
+  tutorContext={tutorContext}
+>
+  <!-- Calm Editorial Header -->
   <section class="ch-hero">
-    <div class="container">
-      <div class="ch-meta-row">
-        <a href={url("/")} class="back-link">← Roadmap</a>
-        <span class="pill pill-blue">Module 01 · Lecture 2a &amp; 2b</span>
-        <span class="pill pill-emerald">Problem 1 on 15 / 15 Past Exams</span>
+    <div class="container-reading">
+      <div class="ch-eyebrow">
+        <a href={url("/")} class="back-link">Roadmap</a>
+        <span class="sep">/</span>
+        <span>Module 01 · Lectures 2a &amp; 2b</span>
+        <span class="sep">·</span>
+        <span>Problem 1 on 15 / 15 exams</span>
       </div>
+
       <h1 class="ch-title">k-Nearest Neighbors &amp; Decision Trees</h1>
       <p class="ch-lead">
-        Two non-parametric workhorses that sit at opposite ends of a fundamental trade-off:
-        <strong>k-NN</strong> remembers the entire dataset and decides locally by distance geometry,
-        while <strong>Decision Trees</strong> recursively carve feature space into axis-aligned boxes.
+        Two non-parametric foundations at opposite ends of geometry: <strong>k-NN</strong> predicts by
+        local distance, while <strong>Decision Trees</strong> partition space with axis-aligned cuts.
       </p>
 
-      <div class="reading-bar">
-        <span class="rb-lbl">Official Reading:</span>
-        <span><strong>Murphy MLAPP</strong> Ch. 1.4.1–1.4.3, 16.2</span>
-        <span>·</span>
-        <span><strong>Bishop PRML</strong> Ch. 2.5.2, 14.4</span>
-        <span>·</span>
-        <span><strong>Barber</strong> Ch. 14</span>
+      <div class="ch-reading">
+        <span>Reading</span>
+        <span>Murphy MLAPP 1.4, 16.2 · Bishop PRML 2.5.2, 14.4 · Barber 14</span>
       </div>
 
-      <nav class="chapter-jump" aria-label="Chapter sections">
-        <a href="#sec-knn">1. k-NN Intuition &amp; Lab</a>
-        <a href="#sec-norms">2. Norms, Scaling &amp; Curse</a>
-        <a href="#sec-dt">3. Decision Trees &amp; Impurity</a>
-        <a href="#sec-playbook">4. Pruning, Ensembles &amp; Playbook</a>
-        <a href="#sec-formulas">5. Formula Strip (F1.1–F1.10)</a>
-        <a href="#sec-practice" class="jump-accent">6. Practice Bank ({questions.length})</a>
-      </nav>
+      <!-- Apple-style Segmented View Switcher: One Focus at a Time -->
+      <div class="view-switcher-row">
+        <div class="seg-group ch-tabs" role="tablist" aria-label="Chapter mode">
+          <button type="button" class="seg-btn active" data-tab="learn" role="tab" aria-selected="true">
+            Learn &amp; Labs
+          </button>
+          <button type="button" class="seg-btn" data-tab="practice" role="tab" aria-selected="false">
+            Practice ({questions.length})
+          </button>
+          <button type="button" class="seg-btn" data-tab="formulas" role="tab" aria-selected="false">
+            Formulas ({formulas.length})
+          </button>
+        </div>
+
+        <nav class="sub-jump" id="learn-jump" aria-label="Lecture sections">
+          <a href="#sec-knn">k-NN</a>
+          <a href="#sec-norms">Norms</a>
+          <a href="#sec-dt">Decision Trees</a>
+          <a href="#sec-playbook">Playbook</a>
+        </nav>
+      </div>
     </div>
   </section>
 
-  <main class="container-reading lecture-main">
-    <!-- =================================================================== -->
-    <!-- SECTION 1: k-NN INTUITION                                           -->
-    <!-- =================================================================== -->
+  <!-- ===================================================================== -->
+  <!-- PANEL 1: LEARN & INTERACTIVE LABS                                     -->
+  <!-- ===================================================================== -->
+  <main class="container-reading tab-panel" data-panel="learn">
+    <!-- SECTION 1 -->
     <section id="sec-knn" class="lec-section">
-      <div class="sec-kicker">Part 1 · Mental Model First</div>
-      <h2>k-Nearest Neighbors: "Do as Your Neighbors Do"</h2>
+      <div class="sec-num">01 · k-Nearest Neighbors</div>
+      <h2>Deciding by Local Geometry</h2>
 
-      <p>
-        Suppose you are handed an unlabeled flower and a notebook full of previously measured flowers
-        (petal length and petal width). Without fitting a single equation or training parameter, how
-        would you classify it by hand? You plot the new flower on the scatter chart, look at the
-        closest known flowers, and take a majority vote.
-      </p>
-      <p>
-        That is the entire idea of <strong>k-Nearest Neighbors (k-NN)</strong>. It is a
-        <strong>lazy, non-parametric learner</strong>: there is <em>zero training phase</em>
-        (<span set:html={m("O(1)")} /> to store the dataset), and all the work happens at query time
-        (<span set:html={m("O(N)")} /> naive distance comparisons, or faster with a k-d tree).
-      </p>
+      <div class="key-takeaway">
+        <div class="kt-label">Key Idea</div>
+        <p class="kt-text">
+          k-NN stores the dataset with <strong>zero training</strong> (<span set:html={mi("$O(1)$")} />) and classifies each query at test time (<span set:html={mi("$O(N)$")} />) using the mode or mean of its <span set:html={mi("$k$")} /> nearest neighbors.
+        </p>
+      </div>
 
-      <div class="compare-grid">
-        <div class="compare-card surface-card">
-          <h4>When <code>k = 1</code> (Voronoi Tessellation)</h4>
+      <div class="prop-grid">
+        <div class="prop-card">
+          <div class="prop-kicker">k = 1 · Overfitting</div>
+          <h4>Voronoi Tessellation</h4>
           <p>
-            Every training point claims its own polygon of closest points. Training error is
-            <strong>always 0%</strong> (each point is its own nearest neighbor), so a single
-            mislabeled outlier creates a jagged island — classic <strong>overfitting</strong>
-            (low bias, high variance).
+            Every sample claims its own polygon. Training error is always <strong>0%</strong>, so a single noisy label creates an isolated island (high variance).
           </p>
         </div>
-        <div class="compare-card surface-card">
-          <h4>When <code>k</code> Grows Larger (up to <code>k = N</code>)</h4>
+        <div class="prop-card">
+          <div class="prop-kicker">k = N · Underfitting</div>
+          <h4>Global Constant</h4>
           <p>
-            Larger neighborhoods smooth out label noise. At the extreme <code>k = N</code> with
-            uniform weights, <em>every</em> query includes the entire dataset and predicts the
-            global majority class (classification) or global mean (regression) — classic
-            <strong>underfitting</strong> (high bias, zero variance).
+            With uniform weights, every query votes across all <span set:html={mi("$N$")} /> points and outputs the global majority class or global mean (high bias).
+          </p>
+        </div>
+        <div class="prop-card">
+          <div class="prop-kicker">Exam Variant · Retake 2026</div>
+          <h4>Weighted 1/d &amp; Ties</h4>
+          <p>
+            Closer points dominate via <span set:html={mi("$w_i = 1/d(\\mathbf{x}, \\mathbf{x}_i)$")} />. On ties at <span set:html={mi("$d_{(k)}$")} />, TUM enlarges <span set:html={mi("$N_k$")} /> to include all tied points.
           </p>
         </div>
       </div>
 
-      <p>
-        What if your <em>k</em> neighbors aren't equally close? <strong>Distance-weighted k-NN</strong> gives
-        closer neighbors a louder voice via <span set:html={m("$w_i = 1 / d(\\mathbf{x}, \\mathbf{x}_i)$")} />.
-        And what if multiple training points tie for the <em>k</em>-th closest distance? TUM exams frequently
-        define a <strong>locally enlarged neighborhood</strong> that includes <em>all</em> points tied at
-        distance <span set:html={m("$d_{(k)}$")} />.
-      </p>
+      <div class="eq-spotlight">
+        <div class="eq-spot-head">
+          <span class="eq-spot-title">Distance-Weighted k-NN Decision Rule</span>
+          <span class="pill">F1.2</span>
+        </div>
+        <div class="eq-spot-math" set:html={eq(String.raw`\hat{y}(\mathbf{x}) = \arg\max_{c \in \mathcal{C}} \frac{1}{Z} \sum_{i \in N_k(\mathbf{x})} w_i\,\mathbb{I}(y_i = c), \qquad w_i \in \left\{1,\; \frac{1}{d(\mathbf{x}, \mathbf{x}_i)}\right\}`)} />
+        <div class="eq-spot-legend">
+          <span><strong>Uniform:</strong> <span set:html={mi("$w_i = 1, Z = |N_k|$")} /></span>
+          <span><strong>Adversarial risk:</strong> <span set:html={mi("$w_i = 1/d \\to \\infty$")} /> as <span set:html={mi("$d \\to 0$")} /> lets one nearby point hijack the vote.</span>
+        </div>
+      </div>
 
-      <!-- INTERACTIVE LAB 1.1 -->
       <KnnPlayground client:load />
 
-      <div class="callout callout-emerald">
-        <div class="callout-title">Try These 3 Experiments in Lab 1.1 Right Now</div>
-        <ol class="md-list">
-          <li>Click <strong>Ex 02: L₁ vs L₂ Flip</strong> and toggle between <code>L₁</code> and <code>L₂</code> — watch query point <code>D</code> flip its nearest neighbor from Class 1 to Class 0.</li>
-          <li>Click <strong>Retake 2026: Ties &amp; 1/d</strong> — see how switching from <code>Uniform</code> to <code>Inverse (1/d)</code> rescues Class 0 despite 3 tied diagonal points.</li>
-          <li>On <strong>2D Clusters</strong>, click <strong>Standardized 1:1 → x₁ ×10 Unscaled</strong> — watch the neighborhood ball squash into a vertical slit and destroy the boundary!</li>
-        </ol>
+      <div class="callout">
+        <div class="callout-title">Guided Exploration</div>
+        Switch presets above to see three exam classics firsthand: <strong>Ex 02</strong> (point <code>D</code> flips class between <span set:html={mi("$L_1$")} /> and <span set:html={mi("$L_2$")} />), <strong>Retake 2026</strong> (distance weighting flips a tied <span set:html={mi("$L_\\infty$")} /> vote), and <strong>x₁ ×10 Unscaled</strong> (raw feature scales crush the boundary into vertical strips).
       </div>
     </section>
 
-    <!-- =================================================================== -->
-    <!-- SECTION 2: NORMS, SCALING & CURSE OF DIMENSIONALITY                 -->
-    <!-- =================================================================== -->
+    <!-- SECTION 2 -->
     <section id="sec-norms" class="lec-section">
-      <div class="sec-kicker">Part 2 · Distance Geometry &amp; Failure Modes</div>
-      <h2>Lₚ Unit Balls, Feature Scaling &amp; the Curse of Dimensionality</h2>
+      <div class="sec-num">02 · Distance Metrics &amp; Dimensionality</div>
+      <h2>Lₚ Unit Balls, Scaling &amp; the Curse of Dimensionality</h2>
 
-      <p>
-        In k-NN, your choice of <strong>distance metric</strong> defines what "close" means.
-        In TUM IN2064, three Minkowski (<span set:html={m("$L_p$")} />) distances appear on exams every year:
-      </p>
-      <div set:html={m(`- **$L_1$ (Manhattan)**: $d_1(\\mathbf{x},\\mathbf{y}) = \\sum_j |x_j - y_j|$ — grid streets, diamond unit ball.
-- **$L_2$ (Euclidean)**: $d_2(\\mathbf{x},\\mathbf{y}) = \\sqrt{\\sum_j (x_j - y_j)^2}$ — straight line, circular unit ball.
-- **$L_\\infty$ (Chebyshev / Max)**: $d_\\infty(\\mathbf{x},\\mathbf{y}) = \\max_j |x_j - y_j|$ — only the largest coordinate gap matters, square unit ball.`)} />
+      <div class="key-takeaway">
+        <div class="kt-label">Key Idea</div>
+        <p class="kt-text">
+          Distances always obey <span set:html={mi("$d_\\infty \\le d_2 \\le d_1$")} /> (nested balls <span set:html={mi("$B_1 \\subset B_2 \\subset B_\\infty$")} />), yet <strong>nearest-neighbor orderings are not preserved</strong> across norms. In 1D, all <span set:html={mi("$L_p$")} /> norms collapse to <span set:html={mi("$|x - x_i|$")} />.
+        </p>
+      </div>
 
-      <p>
-        Two exam facts must become second nature:
-        (1) <strong>Distance values always obey</strong> <span set:html={m("$d_\\infty \\le d_2 \\le d_1$")} />,
-        so unit balls strictly nest as <span set:html={m("$B_1 \\subset B_2 \\subset B_\\infty$")} />.
-        (2) <strong>Nearest-neighbor orderings are NOT preserved</strong> across norms — a diagonal point can
-        sit inside the L<sub>2</sub> circle yet outside the L<sub>1</sub> diamond!
-      </p>
+      <div class="prop-grid">
+        <div class="prop-card">
+          <div class="prop-kicker">L₁ · Manhattan</div>
+          <h4>Diamond Ball</h4>
+          <p><span set:html={mi("$d_1 = \\sum_j |x_j - y_j|$")} />. Diagonal offset <span set:html={mi("$(1,1)$")} /> costs <strong>2</strong>.</p>
+        </div>
+        <div class="prop-card">
+          <div class="prop-kicker">L₂ · Euclidean</div>
+          <h4>Circular Ball</h4>
+          <p><span set:html={mi("$d_2 = \\sqrt{\\sum_j (x_j - y_j)^2}$")} />. Rotation-invariant; <span set:html={mi("$(1,1)$")} /> costs <span set:html={mi("$\\sqrt{2}$")} />.</p>
+        </div>
+        <div class="prop-card">
+          <div class="prop-kicker">L∞ · Max Norm</div>
+          <h4>Square Ball</h4>
+          <p><span set:html={mi("$d_\\infty = \\max_j |x_j - y_j|$")} />. Diagonal <span set:html={mi("$(1,1)$")} /> ties <span set:html={mi("$(1,0)$")} /> at <strong>1</strong>.</p>
+        </div>
+      </div>
 
-      <!-- INTERACTIVE LAB 1.2 -->
       <LpNormExplorer client:visible />
 
-      <h3>Two Deadly Failure Modes of k-NN</h3>
-      <div class="compare-grid">
-        <div class="compare-card surface-card">
-          <h4>1. Feature Scale Distortion</h4>
+      <div class="two-col">
+        <div class="prop-card">
+          <div class="prop-kicker">Failure Mode 1</div>
+          <h4>Feature Scale Distortion</h4>
           <p>
-            If feature 1 is vehicle weight in kg (<code>200–2200</code>) and feature 2 is acceleration
-            in seconds (<code>3–13</code>), Euclidean distance is 99% weight.
-            <strong>Fix:</strong> z-score standardize using <em>training-only</em> mean &amp; std
-            (<span set:html={m("$x'_j = (x_j - \\mu_j)/\\sigma_j$")} />), which equals Mahalanobis distance with
-            diagonal <span set:html={m("$\\Sigma = \\operatorname{diag}(\\sigma_j^2)$")} />.
+            Large-range features dominate <span set:html={mi("$L_p$")} /> sums. Fix with <strong>training-only</strong> standardization <span set:html={mi("$x'_j = (x_j - \\mu_j)/\\sigma_j$")} />, equivalent to Mahalanobis distance with diagonal <span set:html={mi("$\\Sigma = \\operatorname{diag}(\\sigma_j^2)$")} />.
           </p>
         </div>
-        <div class="compare-card surface-card">
-          <h4>2. The Curse of Dimensionality</h4>
+        <div class="prop-card">
+          <div class="prop-kicker">Failure Mode 2</div>
+          <h4>Curse of Dimensionality</h4>
           <p>
-            Volume grows exponentially with dimension <em>D</em>. To keep neighborhoods local, sample size
-            <em>N</em> must grow exponentially in <em>D</em>. Otherwise, even your "nearest" neighbor sits far away
-            across almost every axis — switch to tab 2 in Lab 1.2 to see <em>D</em> = 10 require 79.4% of every axis!
+            In <span set:html={mi("$D = 10$")} />, covering just 10% of volume spans <strong>79.4% of every feature axis</strong> (<span set:html={mi("$0.1^{1/10}$")} />). Sample size <span set:html={mi("$N$")} /> must grow exponentially with <span set:html={mi("$D$")} /> to stay local.
           </p>
         </div>
       </div>
     </section>
 
-    <!-- =================================================================== -->
-    <!-- SECTION 3: DECISION TREES & IMPURITY GEOMETRY                       -->
-    <!-- =================================================================== -->
+    <!-- SECTION 3 -->
     <section id="sec-dt" class="lec-section">
-      <div class="sec-kicker">Part 3 · Axis-Aligned Space Partitioning</div>
-      <h2>Decision Trees: Asking One Greedy Question at a Time</h2>
+      <div class="sec-num">03 · Decision Trees</div>
+      <h2>Axis-Aligned Partitioning &amp; Impurity Geometry</h2>
 
-      <p>
-        Humans rarely compute distances in 5-dimensional space; instead, we play
-        <strong>20 Questions</strong>: <em>"Is Outlook sunny? If yes, is Humidity high?"</em>
-        A Decision Tree learns that exact sequence of single-feature tests from data. Geometrically,
-        each internal node <span set:html={m("$x_d \\le c$")} /> slices the current box with a hyperplane
-        <strong>parallel to coordinate axis <em>d</em></strong>, partitioning input space into disjoint cuboid leaves.
-      </p>
-      <p>
-        Because testing one feature at a time depends only on <em>ordering</em> (whether
-        <span set:html={m("$x_d \\le c$")} />), Decision Trees are <strong>completely invariant to monotonic
-        feature scaling</strong> — multiplying a column by 1000 changes nothing. However, axis-aligned
-        cuts struggle on diagonal boundaries (forcing deep staircases), and finding the globally optimal tree
-        is <strong>NP-complete</strong>, so we grow trees <strong>greedily top-down</strong> by maximizing
-        impurity improvement:
-      </p>
-      <div set:html={m("$$\\Delta i(s, t) = i(t) - p_L\\, i(t_L) - p_R\\, i(t_R), \\qquad p_L = \\frac{|t_L|}{|t|},\\; p_R = \\frac{|t_R|}{|t|}$$")} />
+      <div class="key-takeaway">
+        <div class="kt-label">Key Idea</div>
+        <p class="kt-text">
+          Each internal node asks one threshold test (<span set:html={mi("$x_d \\le c$")} />), slicing space into cuboids. Trees are <strong>scale-invariant</strong>, built <strong>greedily top-down</strong> (global optimality is NP-complete), and rely on <strong>strictly concave</strong> impurity functions.
+        </p>
+      </div>
+
+      <div class="prop-grid">
+        <div class="prop-card">
+          <div class="prop-kicker">Strength</div>
+          <h4>Scale-Invariant</h4>
+          <p>
+            Splits depend only on rank order along one feature <span set:html={mi("$x_d$")} />. Scaling a column by 1000 leaves splits and predictions untouched.
+          </p>
+        </div>
+        <div class="prop-card">
+          <div class="prop-kicker">Weakness</div>
+          <h4>Diagonal Staircase</h4>
+          <p>
+            Axis-parallel cuts cannot match a 45° line in one split; they require deep staircases unless oblique splits <span set:html={mi("$ax_1 + b \\le x_2$")} /> are allowed.
+          </p>
+        </div>
+        <div class="prop-card">
+          <div class="prop-kicker">Critical Distinction</div>
+          <h4>Concavity Over iE</h4>
+          <p>
+            Misclassification error <span set:html={mi("$i_E$")} /> is piecewise linear and can stall (<span set:html={mi("$\\Delta i_E = 0$")} />). Strictly concave Gini and Entropy always reward purer nodes.
+          </p>
+        </div>
+      </div>
+
+      <div class="eq-spotlight">
+        <div class="eq-spot-head">
+          <span class="eq-spot-title">Greedy Impurity Improvement &amp; Three Criteria</span>
+          <span class="pill">F1.6 · F1.7</span>
+        </div>
+        <div class="eq-spot-math" set:html={eq(String.raw`\Delta i(s, t) = i(t) - p_L\, i(t_L) - p_R\, i(t_R), \qquad p_L = \frac{|t_L|}{|t|},\;\; p_R = \frac{|t_R|}{|t|}`)} />
+        <div class="eq-spot-legend">
+          <span><strong>Misclassification:</strong> <span set:html={mi("$i_E = 1 - \\max_c \\pi_c$")} /></span>
+          <span><strong>Gini:</strong> <span set:html={mi("$i_G = 1 - \\sum_c \\pi_c^2$")} /></span>
+          <span><strong>Entropy:</strong> <span set:html={mi("$i_H = -\\sum_c \\pi_c \\log_2 \\pi_c$")} /></span>
+        </div>
+      </div>
+
+      <DecisionTreeLab client:visible />
 
       <div class="callout callout-rose">
-        <div class="callout-title">The #1 Conceptual Trap in Decision Trees (Bishop Ex 14.11 &amp; Exam 2025)</div>
-        Why do we use <strong>Gini Index</strong> or <strong>Shannon Entropy</strong> instead of
-        <strong>Misclassification Error</strong> <span set:html={m("$i_E = 1 - \\max_c \\pi_c$")} /> to grow trees?
-        Because <em>i<sub>E</sub></em> is <em>piecewise linear</em>! Whenever both children stay on the same side of 0.5,
-        <em>i<sub>E</sub></em> gives <strong>zero improvement (Δ<em>i<sub>E</sub></em> = 0)</strong> and stops early — and even when
-        Δ<em>i<sub>E</sub></em> &gt; 0, it cannot tell a split with a <em>pure leaf</em> apart from a mediocre split.
-        Test this directly in Interactive Lab 1.3 below!
+        <div class="callout-title">Why Bishop Ex. 14.11 Keeps Appearing on Exams</div>
+        On parent <span set:html={mi("$(400, 400)$")} />, Split A <span set:html={mi("$(300,100)/(100,300)$")} /> and Split B <span set:html={mi("$(200,400)/(200,0)$")} /> yield identical misclassification gain (<span set:html={mi("$\\Delta i_E = 0.25$")} />), even though Split B produces a <strong>100% pure leaf</strong>. Gini and Entropy strictly prefer Split B because strict concavity curves above every chord.
       </div>
-
-      <!-- INTERACTIVE LAB 1.3 -->
-      <DecisionTreeLab client:visible />
     </section>
 
-    <!-- =================================================================== -->
-    <!-- SECTION 4: PRUNING, REGRESSION TREES, ENSEMBLES & EXAM PLAYBOOK     -->
-    <!-- =================================================================== -->
+    <!-- SECTION 4 -->
     <section id="sec-playbook" class="lec-section">
-      <div class="sec-kicker">Part 4 · Generalization &amp; Exam Pattern Radar</div>
-      <h2>Pruning, Regression Trees, Ensembles &amp; Your Exam Playbook</h2>
+      <div class="sec-num">04 · Generalization &amp; Exam Playbook</div>
+      <h2>Pruning, Ensembles &amp; Exam Comparison Matrix</h2>
 
-      <h3>1. Battling Overfitting: Pre-Pruning vs. Reduced Error Post-Pruning</h3>
-      <p>
-        Every extra split monotonically improves <strong>training</strong> purity, eventually reaching
-        100% training accuracy with tiny overfit boxes. Pre-pruning (stopping early via max depth, min
-        leaf samples, or <span set:html={m("$\\Delta i < t_\\Delta$")} />) risks stopping before a great
-        second split unlocks (the XOR / horizon effect). Instead, standard CART grows a large tree and
-        <strong>post-prunes</strong>:
-      </p>
-      <div set:html={m(`- **Reduced Error Pruning (Lecture 2b Slide 37, Retake 2023)**: Evaluate every candidate subtree collapse $T \\setminus T_t$ on a held-out **validation set $D_V$**. Collapse the internal node $t$ that maximizes validation accuracy, repeating until no prune improves $D_V$. *(Crucial: leaf majority class after collapsing $T_t$ is ALWAYS computed from **training** counts!)*
-- **Cost-Complexity Pruning (Bishop Eq. 14.31)**: Minimize $C(T) = \\sum_\\tau Q_\\tau(T) + \\lambda |T|$, trading residual error against number of leaves $|T|$ with $\\lambda$ chosen by cross-validation.`)} />
+      <div class="prop-grid">
+        <div class="prop-card">
+          <div class="prop-kicker">Post-Pruning · Retake 2023</div>
+          <h4>Reduced Error Pruning</h4>
+          <p>
+            Collapse inner node <span set:html={mi("$t$")} /> (<span set:html={mi("$T \\setminus T_t$")} />) to maximize validation accuracy. Always compute the collapsed leaf's class from <strong>training counts</strong>.
+          </p>
+        </div>
+        <div class="prop-card">
+          <div class="prop-kicker">Regression · Exam 2023</div>
+          <h4>Mean Leaf &amp; Squared Gain</h4>
+          <p>
+            Optimal leaf constant under squared error is the sample mean <span set:html={mi("$\\bar{y}_R$")} /> (Bishop Ex 14.10). Always <strong>sort samples by <span set:html={mi("$x$")} /></strong> before listing candidate splits.
+          </p>
+        </div>
+        <div class="prop-card">
+          <div class="prop-kicker">Ensembles · Lecture 2b</div>
+          <h4>Bagging vs. Boosting</h4>
+          <p>
+            <strong>Random Forests</strong> average decorrelated deep trees (<span set:html={mi("$\\sqrt{d}$")} /> features) to reduce <em>variance</em>. <strong>Boosting</strong> chains shallow stumps sequentially to reduce <em>bias</em>.
+          </p>
+        </div>
+      </div>
 
-      <h3>2. Regression Trees &amp; Ensembles</h3>
-      <div set:html={m(`- **Regression Trees**: Leaf prediction = sample **mean** $\\bar{y}_R$ (minimizes squared error, Bishop Ex 14.10). Split criterion = maximize squared-error reduction $g(Y, Y_L, Y_R) = e(Y) - e(Y_L) - e(Y_R)$.
-- **Bagging & Random Forests**: Train many deep trees on bootstrap samples (+ random feature subsets of size $\\sqrt{d}$ for classification or $\\log_2 d$ for regression) and average → **reduces variance** (stabilizes high-variance trees).
-- **Boosting (AdaBoost / XGBoost)**: Train shallow weak learners (e.g., decision stumps) **sequentially**, up-weighting misclassified samples (AdaBoost) or fitting negative gradients/residuals (XGBoost) → primarily **reduces bias**.`)} />
-
-      <h3>3. Exam Pattern Playbook (Signal → Action → Trap)</h3>
+      <h3>k-NN vs. Decision Trees at a Glance</h3>
       <div class="md-table-wrap">
         <table class="md-table">
           <thead>
             <tr>
-              <th>Exam Prompt Signal</th>
-              <th>Immediate Action / Formula</th>
-              <th>Classic Trap to Avoid</th>
+              <th>Dimension</th>
+              <th>k-Nearest Neighbors</th>
+              <th>Decision Trees</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>"Locally enlarged N<sub>k</sub>" + L<sub>1</sub> vs L<sub>∞</sub></td>
-              <td>Compute offsets (Δx<sub>1</sub>, Δx<sub>2</sub>); check ties at d<sub>(k)</sub> (<code>F1.1</code>, <code>F1.2</code>)</td>
-              <td>Diagonal (1, 1) has d<sub>∞</sub> = 1 (tied!) but d<sub>1</sub> = 2.</td>
+              <td><strong>Training / Inference</strong></td>
+              <td><span set:html={mi("$O(1)$")} /> lazy store · <span set:html={mi("$O(N)$")} /> naive query</td>
+              <td>Greedy top-down build · <span set:html={mi("$O(\\text{depth})$")} /> fast query</td>
             </tr>
             <tr>
-              <td>"Adversary inserts 1 point in weighted kNN"</td>
-              <td>Place x̂ arbitrarily close to query so w = 1/d → ∞ (<code>F1.2</code>)</td>
-              <td>Only works for unbounded inverse-distance weights, not unweighted k ≥ 3.</td>
+              <td><strong>Feature Scaling</strong></td>
+              <td>Sensitive — must standardize or use Mahalanobis</td>
+              <td>Completely invariant (single-feature rank tests)</td>
             </tr>
             <tr>
-              <td>"1D k-NN (L<sub>1</sub> vs L<sub>∞</sub>) &amp; DT regression plots"</td>
-              <td>In 1D all L<sub>p</sub> collapse to |x − x<sub>i</sub>|; k = N is flat global mean (<code>F1.3</code>)</td>
-              <td>Don't get tricked by "L<sub>∞</sub>" in 1D — it equals |x − x<sub>i</sub>|.</td>
+              <td><strong>Online Edits</strong></td>
+              <td>Ideal — update stored points, zero retraining</td>
+              <td>Fragile — small edits alter splits, rebuild tree</td>
             </tr>
             <tr>
-              <td>"Compute Δi<sub>G</sub> / Δi<sub>H</sub> / Δi<sub>E</sub>"</td>
-              <td>Use i<sub>G</sub> = 1 − Σπ<sub>c</sub><sup>2</sup>, log<sub>2</sub> for i<sub>H</sub>, weight by p<sub>L</sub>, p<sub>R</sub> (<code>F1.6</code>, <code>F1.7</code>)</td>
-              <td>Forgetting p<sub>L</sub>, p<sub>R</sub> weights or using ln instead of log<sub>2</sub>.</td>
+              <td><strong>Boundary Shape</strong></td>
+              <td>Local Voronoi / distance-ball regions</td>
+              <td>Axis-aligned cuboids (staircase on diagonals)</td>
             </tr>
             <tr>
-              <td>"Regression tree table with feature x and target y"</td>
-              <td><strong>SORT rows by x first!</strong> Then evaluate all N − 1 cuts (<code>F1.8</code>)</td>
-              <td>Exam 2023 intentionally gave unsorted x = (0.1, 0, 1.3, 0.4).</td>
-            </tr>
-            <tr>
-              <td>"Reduced Error Pruning with leaf counts + D<sub>V</sub>"</td>
-              <td>Sum <strong>training</strong> counts under t to get new ŷ<sub>t</sub>, then score on D<sub>V</sub> (<code>F1.9</code>)</td>
-              <td>NEVER use validation labels to choose the collapsed leaf's class!</td>
-            </tr>
-            <tr>
-              <td>"Compare k-NN vs DT (scale / online updates / speed)"</td>
-              <td>DT: scale-invariant, fast O(depth) test, bad at online edits. kNN: scale-sensitive, O(N) test, instant online edits.</td>
-              <td>Always justify <em>why</em> (single-feature rank test vs cross-feature sum).</td>
+              <td><strong>Overfitting Lever</strong></td>
+              <td>Increase <span set:html={mi("$k$")} /> (small <span set:html={mi("$k$")} /> overfits)</td>
+              <td>Prune / cap max depth (deep tree overfits)</td>
             </tr>
           </tbody>
         </table>
       </div>
-    </section>
 
-    <!-- =================================================================== -->
-    <!-- SECTION 5: CHEAT-SHEET FORMULA STRIP                                -->
-    <!-- =================================================================== -->
-    <section id="sec-formulas" class="lec-section">
-      <div class="sec-kicker">Part 5 · Cheat-Sheet Reference</div>
-      <div class="formula-head-row">
-        <h2>Module 01 Numbered Formula Strip</h2>
-        <a href={url("/cheatsheet")} class="btn">Open Full Printable Cheat Sheet →</a>
+      <h3>Exam Signal → Action Playbook</h3>
+      <div class="md-table-wrap">
+        <table class="md-table">
+          <thead>
+            <tr>
+              <th>When the exam mentions…</th>
+              <th>Immediate move</th>
+              <th>Watch out for</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Locally enlarged <span set:html={mi("$N_k$")} /> + <span set:html={mi("$L_1 / L_\\infty$")} /></td>
+              <td>List coordinate offsets; check ties at <span set:html={mi("$d_{(k)}$")} /> (<code>F1.1</code>, <code>F1.2</code>)</td>
+              <td>Diagonal <span set:html={mi("$(1,1)$")} /> has <span set:html={mi("$d_\\infty = 1$")} /> but <span set:html={mi("$d_1 = 2$")} />.</td>
+            </tr>
+            <tr>
+              <td>Adversary adds 1 point in weighted k-NN</td>
+              <td>Place <span set:html={mi("$\\hat{\\mathbf{x}}$")} /> arbitrarily close so <span set:html={mi("$1/d \\to \\infty$")} /> (<code>F1.2</code>)</td>
+              <td>Applies to unbounded <span set:html={mi("$1/d$")} /> weights, not unweighted <span set:html={mi("$k\\ge 3$")} />.</td>
+            </tr>
+            <tr>
+              <td>1D k-NN &amp; DT regression plots</td>
+              <td>In 1D all <span set:html={mi("$L_p$")} /> equal <span set:html={mi("$|x-x_i|$")} />; <span set:html={mi("$k=N$")} /> is flat global mean</td>
+              <td>Don't get distracted by "<span set:html={mi("$L_\\infty$")} />" in 1D.</td>
+            </tr>
+            <tr>
+              <td>Impurity gain <span set:html={mi("$\\Delta i_G, \\Delta i_H, \\Delta i_E$")} /></td>
+              <td>Use <span set:html={mi("$1-\\sum\\pi_c^2$")} />, <span set:html={mi("$\\log_2$")} />, and branch weights <span set:html={mi("$p_L, p_R$")} /></td>
+              <td>Omitting <span set:html={mi("$p_L, p_R$")} /> weights or using <span set:html={mi("$\\ln$")} /> instead of <span set:html={mi("$\\log_2$")} />.</td>
+            </tr>
+            <tr>
+              <td>Regression tree table</td>
+              <td><strong>Sort by <span set:html={mi("$x$")} /> first</strong>, then test all <span set:html={mi("$N-1$")} /> cuts (<code>F1.8</code>)</td>
+              <td>Exam 2023 gave intentionally unsorted <span set:html={mi("$x$")} />.</td>
+            </tr>
+            <tr>
+              <td>Reduced Error Pruning + validation set</td>
+              <td>Sum <strong>training</strong> counts under <span set:html={mi("$t$")} /> → score on <span set:html={mi("$D_V$")} /> (<code>F1.9</code>)</td>
+              <td>Never pick leaf class from validation labels.</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
-      <div class="formula-grid">
-        {formulas.map((f) => (
-          <div class="f-card surface-card" id={f.id}>
-            <div class="f-card-top">
-              <span class="f-badge">{f.id}</span>
-              <span class={`pill ${f.cheatSheet === "essential" ? "pill-rose" : "pill-blue"}`}>
-                {f.cheatSheet === "essential" ? "Copy to Cheat Sheet" : "Good to Know"}
-              </span>
-              <span class="f-src">{f.source}</span>
-            </div>
-            <h4>{f.title}</h4>
-            <div class="f-eq" set:html={f.latexHtml} />
-            <div class="f-int" set:html={f.intuitionHtml} />
-          </div>
-        ))}
+      <div class="next-cta">
+        <div>
+          <div class="sec-num">Ready to test yourself?</div>
+          <p class="next-cta-text">
+            Move to the dedicated Practice workspace with {questions.length} past-exam, textbook, and prediction problems.
+          </p>
+        </div>
+        <button type="button" class="btn btn-primary" data-jump-tab="practice">
+          Open Practice Bank →
+        </button>
       </div>
     </section>
+  </main>
 
-    <!-- =================================================================== -->
-    <!-- SECTION 6: TIERED EXAM & PREDICTION PRACTICE BANK                   -->
-    <!-- =================================================================== -->
-    <section id="sec-practice" class="lec-section practice-section">
-      <div class="sec-kicker">Part 6 · Active Recall &amp; Exam Mastery</div>
-      <h2>Tiered Exam, Textbook &amp; Prediction Bank ({questions.length} Problems)</h2>
-      <p class="practice-intro">
-        Every problem is scaffolded for real exam training: try it yourself first, check numeric
-        answers or All-or-Nothing selections, then progressively open
-        <strong>Givens → Formula Hints → Step-by-Step Solution → Exam Traps</strong>.
+  <!-- ===================================================================== -->
+  <!-- PANEL 2: PRACTICE WORKSPACE (DEDICATED, ZERO CLUTTER)                 -->
+  <!-- ===================================================================== -->
+  <main class="container-reading tab-panel" data-panel="practice" hidden>
+    <section id="sec-practice" class="lec-section" style="border-bottom: none; padding-top: 2rem;">
+      <div class="sec-num">Practice Workspace · {questions.length} Problems</div>
+      <h2>Past Exams, Textbook Sources &amp; Predictions</h2>
+      <p class="lead-p">
+        Solve before revealing. Unlock <strong>Givens → Formula Hints → Step-by-Step Solution → Exam Traps</strong> incrementally, or highlight any line and click <strong>Ask AI</strong>.
       </p>
 
       <QuestionBank
@@ -324,82 +396,166 @@ const m = (tex: string) => renderRichText(tex);
       />
     </section>
   </main>
+
+  <!-- ===================================================================== -->
+  <!-- PANEL 3: NUMBERED FORMULA REFERENCE                                   -->
+  <!-- ===================================================================== -->
+  <main class="container-reading tab-panel" data-panel="formulas" hidden>
+    <section id="sec-formulas" class="lec-section" style="border-bottom: none; padding-top: 2rem;">
+      <div class="formula-head-row">
+        <div>
+          <div class="sec-num">Cheat Sheet · Module 01</div>
+          <h2>Numbered Formula Reference (F1.1–F1.10)</h2>
+        </div>
+        <a href={url("/cheatsheet")} class="btn">Printable Cheat Sheet →</a>
+      </div>
+
+      <div class="formula-grid">
+        {formulas.map((f) => (
+          <div class="f-card surface-card" id={f.id}>
+            <div class="f-card-top">
+              <span class="f-badge">{f.id}</span>
+              <span class="pill">
+                {f.cheatSheet === "essential" ? "Essential" : "Reference"}
+              </span>
+              <span class="f-src">{f.source}</span>
+            </div>
+            <h4>{f.title}</h4>
+            <div class="f-eq" set:html={f.latexHtml} />
+            <div class="f-int" set:html={f.intuitionHtml} />
+          </div>
+        ))}
+      </div>
+    </section>
+  </main>
 </BaseLayout>
+
+<script>
+  const tabs = document.querySelectorAll<HTMLButtonElement>("[data-tab]");
+  const panels = document.querySelectorAll<HTMLElement>("[data-panel]");
+  const learnJump = document.getElementById("learn-jump");
+
+  function activateTab(name: string, scrollTop = false) {
+    tabs.forEach((btn) => {
+      const isAct = btn.dataset.tab === name;
+      btn.classList.toggle("active", isAct);
+      btn.setAttribute("aria-selected", String(isAct));
+    });
+    panels.forEach((p) => {
+      p.hidden = p.dataset.panel !== name;
+    });
+    if (learnJump) {
+      learnJump.style.display = name === "learn" ? "flex" : "none";
+    }
+    if (scrollTop) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  tabs.forEach((btn) => {
+    btn.addEventListener("click", () => activateTab(btn.dataset.tab || "learn"));
+  });
+
+  document.querySelectorAll<HTMLElement>("[data-jump-tab]").forEach((el) => {
+    el.addEventListener("click", () => activateTab(el.dataset.jumpTab || "practice", true));
+  });
+
+  // Deep-link support (e.g. #r26-p1-weighted-knn or #F1.6 or #sec-practice)
+  function syncFromHash() {
+    const hash = window.location.hash.slice(1);
+    if (!hash) return;
+    const target = document.getElementById(hash);
+    if (!target) return;
+    const ownerPanel = target.closest<HTMLElement>("[data-panel]");
+    if (ownerPanel?.dataset.panel) {
+      activateTab(ownerPanel.dataset.panel);
+      requestAnimationFrame(() => target.scrollIntoView({ behavior: "smooth" }));
+    }
+  }
+  syncFromHash();
+  window.addEventListener("hashchange", syncFromHash);
+</script>
 
 <style>
   .ch-hero {
-    padding: 2.3rem 0 1.6rem;
-    background: linear-gradient(180deg, #ffffff 0%, var(--bg-page) 100%);
+    padding: 3rem 0 2rem;
     border-bottom: 1px solid var(--border-subtle);
   }
-  .ch-meta-row {
+  .ch-eyebrow {
     display: flex;
     align-items: center;
-    gap: 0.55rem;
+    gap: 0.45rem;
     flex-wrap: wrap;
-    margin-bottom: 0.85rem;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    margin-bottom: 1rem;
   }
   .back-link {
-    font-size: 0.84rem;
-    font-weight: 600;
-    color: var(--ink-muted);
-    margin-right: 0.35rem;
+    color: var(--ink-secondary);
+    font-weight: 500;
   }
+  .sep {
+    opacity: 0.5;
+  }
+
   .ch-title {
     margin: 0;
     font-family: var(--font-serif);
-    font-size: clamp(1.9rem, 3.8vw, 2.75rem);
-    line-height: 1.14;
+    font-size: clamp(2rem, 4vw, 2.85rem);
+    font-weight: 500;
+    line-height: 1.12;
     letter-spacing: -0.02em;
   }
   .ch-lead {
-    margin: 0.75rem 0 0;
-    max-width: 740px;
-    font-size: 1rem;
+    margin: 0.9rem 0 0;
+    font-size: 1.05rem;
     color: var(--ink-secondary);
+    line-height: 1.6;
+    max-width: 680px;
   }
-  .reading-bar {
-    margin-top: 1rem;
+  .ch-reading {
+    margin-top: 1.1rem;
     display: flex;
+    gap: 0.7rem;
     flex-wrap: wrap;
-    gap: 0.45rem;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     color: var(--ink-muted);
   }
-  .rb-lbl {
+  .ch-reading span:first-child {
     font-family: var(--font-mono);
-    font-weight: 700;
-    color: var(--tum-blue-dark);
-  }
-
-  .chapter-jump {
-    margin-top: 1.35rem;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-  }
-  .chapter-jump a {
-    padding: 0.38rem 0.78rem;
-    border-radius: 999px;
-    border: 1px solid var(--border-strong);
-    background: var(--bg-surface);
-    font-size: 0.8rem;
-    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.72rem;
     color: var(--ink-secondary);
-    transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
-  }
-  .chapter-jump a.jump-accent {
-    background: var(--tum-blue);
-    border-color: var(--tum-blue);
-    color: #ffffff;
   }
 
-  .lecture-main {
-    padding-top: 2.2rem;
+  .view-switcher-row {
+    margin-top: 1.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .ch-tabs .seg-btn {
+    padding: 0.46rem 1rem;
+    font-size: 0.85rem;
+  }
+
+  .sub-jump {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    font-size: 0.82rem;
+  }
+  .sub-jump a {
+    color: var(--ink-muted);
+    font-weight: 500;
   }
 
   .lec-section {
-    padding: 1.8rem 0;
+    padding: 3.25rem 0;
     border-bottom: 1px solid var(--border-subtle);
     scroll-margin-top: 72px;
   }
@@ -407,59 +563,72 @@ const m = (tex: string) => renderRichText(tex);
     border-bottom: none;
   }
 
-  .sec-kicker {
+  .sec-num {
     font-family: var(--font-mono);
-    font-size: 0.74rem;
-    font-weight: 700;
+    font-size: 0.72rem;
+    font-weight: 500;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--tum-blue);
-    margin-bottom: 0.35rem;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    margin-bottom: 0.4rem;
   }
   .lec-section h2 {
     margin: 0 0 0.85rem;
     font-family: var(--font-serif);
-    font-size: 1.75rem;
-    line-height: 1.2;
+    font-size: 1.85rem;
+    font-weight: 500;
+    line-height: 1.18;
+    letter-spacing: -0.015em;
   }
   .lec-section h3 {
-    margin: 1.5rem 0 0.55rem;
-    font-size: 1.12rem;
+    margin: 2.25rem 0 0.75rem;
+    font-size: 1.05rem;
+    font-weight: 600;
     color: var(--ink-primary);
   }
+  .lead-p {
+    margin: 0 0 1.4rem;
+    font-size: 0.96rem;
+    color: var(--ink-secondary);
+  }
 
-  .compare-grid {
+  .two-col {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.9rem;
-    margin: 1rem 0;
+    gap: 1rem;
+    margin: 1.5rem 0;
   }
   @media (max-width: 720px) {
-    .compare-grid {
+    .two-col {
       grid-template-columns: 1fr;
     }
   }
-  .compare-card {
-    padding: 1rem 1.15rem;
+
+  .next-cta {
+    margin-top: 2.5rem;
+    padding: 1.5rem 1.75rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.25rem;
+    flex-wrap: wrap;
   }
-  .compare-card h4 {
-    margin: 0 0 0.4rem;
-    font-size: 0.95rem;
-  }
-  .compare-card p {
-    margin: 0;
-    font-size: 0.87rem;
+  .next-cta-text {
+    margin: 0.25rem 0 0;
+    font-size: 0.92rem;
     color: var(--ink-secondary);
-    line-height: 1.55;
   }
 
   .formula-head-row {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-end;
     gap: 1rem;
     flex-wrap: wrap;
-    margin-bottom: 1rem;
+    margin-bottom: 1.5rem;
   }
   .formula-head-row h2 {
     margin: 0;
@@ -467,61 +636,44 @@ const m = (tex: string) => renderRichText(tex);
 
   .formula-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.9rem;
-  }
-  @media (max-width: 780px) {
-    .formula-grid {
-      grid-template-columns: 1fr;
-    }
+    grid-template-columns: 1fr;
+    gap: 1rem;
   }
   .f-card {
-    padding: 1rem 1.1rem;
+    padding: 1.25rem 1.4rem;
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
+    gap: 0.55rem;
   }
   .f-card-top {
     display: flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.55rem;
     flex-wrap: wrap;
   }
   .f-badge {
     font-family: var(--font-mono);
     font-size: 0.74rem;
-    font-weight: 700;
-    background: var(--tum-blue);
-    color: #ffffff;
-    padding: 0.14rem 0.48rem;
-    border-radius: 5px;
+    font-weight: 600;
+    color: var(--tum-blue);
   }
   .f-src {
     margin-left: auto;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--ink-muted);
   }
   .f-card h4 {
     margin: 0;
-    font-size: 0.95rem;
+    font-size: 1rem;
+    font-weight: 600;
   }
   .f-eq {
     overflow-x: auto;
-    background: var(--bg-page);
-    border: 1px solid var(--border-subtle);
-    border-radius: 8px;
-    padding: 0.5rem 0.75rem;
+    padding: 0.5rem 0;
   }
   .f-int {
-    font-size: 0.83rem;
+    font-size: 0.87rem;
     color: var(--ink-secondary);
-  }
-  .f-int :deep(p) {
-    margin: 0;
-  }
-
-  .practice-intro {
-    color: var(--ink-secondary);
-    margin-bottom: 1.25rem;
+    line-height: 1.6;
   }
 </style>

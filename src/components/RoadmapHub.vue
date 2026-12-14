@@ -94,7 +94,7 @@
           <div class="insp-lbl">Interactive Visual Labs</div>
           <div class="lab-tags">
             <span v-for="(lab, idx) in selected.visualLabs" :key="idx" class="lab-tag">
-              🧪 {{ lab }}
+              {{ lab }}
             </span>
           </div>
         </div>
@@ -179,8 +179,8 @@ function moduleNameById(id: string) {
   transform: scale(0.96);
 }
 .rm-pill.active {
-  background: var(--tum-blue);
-  border-color: var(--tum-blue);
+  background: var(--ink-primary);
+  border-color: var(--ink-primary);
   color: #ffffff;
 }
 
@@ -243,34 +243,34 @@ function moduleNameById(id: string) {
   transform: scale(0.99);
 }
 .rm-node.ready {
-  border-color: rgba(48, 112, 179, 0.38);
+  border-color: var(--border-strong);
 }
 .rm-node.selected {
-  border-color: var(--tum-blue);
-  background: var(--tum-blue-soft);
+  border-color: var(--ink-primary);
+  background: var(--bg-surface);
   box-shadow: var(--shadow-sm);
 }
 @media (hover: hover) and (pointer: fine) {
   .rm-node:hover {
-    border-color: var(--tum-blue);
+    border-color: var(--ink-primary);
   }
 }
 
 .rm-node-num {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 0.88rem;
+  font-weight: 600;
+  font-size: 0.82rem;
   background: var(--bg-subtle);
-  color: var(--ink-secondary);
+  color: var(--ink-muted);
 }
 .rm-node.ready .rm-node-num {
-  background: var(--tum-blue);
+  background: var(--ink-primary);
   color: #ffffff;
 }
 
