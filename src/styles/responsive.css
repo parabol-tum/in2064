@@ -22,6 +22,111 @@
   background: var(--border-strong);
 }
 
+.brand-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.course-switcher {
+  position: relative;
+}
+.cs-trigger {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.58rem;
+  border-radius: 999px;
+  border: 1px solid rgba(48, 112, 179, 0.28);
+  background: var(--tum-blue-soft);
+  color: var(--tum-blue-dark);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+}
+.cs-trigger::-webkit-details-marker {
+  display: none;
+}
+.cs-caret {
+  font-size: 0.68rem;
+  opacity: 0.8;
+}
+.cs-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 60;
+  width: 280px;
+  padding: 0.45rem;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+.cs-menu-lbl {
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  padding: 0.35rem 0.55rem 0.2rem;
+}
+.cs-menu-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 10px;
+  color: var(--ink-primary);
+  text-decoration: none;
+  transition: background-color 140ms var(--ease-out);
+}
+.cs-menu-item div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.cs-menu-item strong {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.cs-menu-item span {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+.cs-menu-item.current {
+  background: var(--tum-blue-soft);
+}
+.cs-cur-dot {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--tum-blue-dark) !important;
+}
+.cs-ext {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+.cs-hub-link {
+  border-top: 1px solid var(--border-subtle);
+  margin-top: 0.2rem;
+  padding-top: 0.55rem;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cs-menu-item:hover:not(.current) {
+    background: var(--bg-subtle);
+  }
+}
+
 .topbar-right {
   display: flex;
   align-items: center;

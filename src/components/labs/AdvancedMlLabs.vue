@@ -282,9 +282,10 @@ function gDensity(x: number, mu: number, s: number) {
   return Math.exp(-0.5 * ((x - mu) / s) ** 2);
 }
 function gamma2At(x: number, s: number) {
-  const d1 = gDensity(x, -1.5, s);
-  const d2 = gDensity(x, 1.5, s);
-  return d2 / (d1 + d2 + 1e-12);
+  // Exact log-odds for equal-weight Gaussians at mu1 = -1.5, mu2 = +1.5:
+  // log(N(x; 1.5, s^2) / N(x; -1.5, s^2)) = 3*x / s^2 (avoids float underflow when s -> 0)
+  const logit = Math.max(-40, Math.min(40, (3 * x) / (s * s)));
+  return 1 / (1 + Math.exp(-logit));
 }
 const gmmGamma2 = computed(() => gamma2At(gmmX.value, gmmSigma.value));
 const gmmCurve1 = computed(() =>

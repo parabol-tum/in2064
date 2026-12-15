@@ -192,7 +192,7 @@
           <input v-model.number="sigma1" type="range" min="0.5" max="2.4" step="0.1" class="slider" :disabled="clfMode === 'lda'" />
         </div>
         <div class="metrics-strip">
-          <div class="m-chip"><span>Boundary Type</span><strong>{{ clfMode === 'lda' ? 'Linear (1 root)' : 'Quadratic (2 roots)' }}</strong></div>
+          <div class="m-chip"><span>Boundary Type</span><strong>{{ clfCrossings.length <= 1 ? 'Linear (1 root)' : `Quadratic (${clfCrossings.length} roots)` }}</strong></div>
           <div class="m-chip"><span>Crossings x*</span><strong>{{ clfCrossings.map(v => v.toFixed(2)).join(', ') || 'none' }}</strong></div>
         </div>
         <p class="lab-note">
@@ -210,6 +210,11 @@
       <div class="lab-title-group">
         <span class="lab-eyebrow">Interactive Lab 5.1</span>
         <h3 class="lab-title">Gradient Descent Convergence: Step Size η &amp; Condition Number κ</h3>
+      </div>
+      <div class="seg-group">
+        <button type="button" class="seg-btn" @click="setGdPreset(6, 2 / 7)">Optimal η = 2/(L+μ)</button>
+        <button type="button" class="seg-btn" @click="setGdPreset(12, 0.14)">Narrow Valley Zig-Zag</button>
+        <button type="button" class="seg-btn" @click="setGdPreset(6, 0.38)">Diverge (η &gt; 2/L)</button>
       </div>
     </div>
 
@@ -243,7 +248,7 @@
         <div class="metrics-strip">
           <div class="m-chip"><span>Strong Convexity μ</span><strong>1.0</strong></div>
           <div class="m-chip"><span>Smoothness L</span><strong>{{ kappa.toFixed(1) }}</strong></div>
-          <div class="m-chip"><span>Final f(x₁₅)</span><strong>{{ gdFinalLoss > 999 ? '∞' : gdFinalLoss.toFixed(3) }}</strong></div>
+          <div class="m-chip"><span>Final f(x₁₅)</span><strong>{{ gdDiverges ? '∞ (diverged)' : gdFinalLoss.toFixed(3) }}</strong></div>
         </div>
         <p class="lab-note">
           For quadratic <code>f(x) = ½(x₁² + κx₂²)</code>, Hessian eigenvalues are <code>μ = 1</code> and <code>L = κ</code>. High condition number <code>κ</code> stretches contours into a narrow valley causing zig-zagging; exceeding <code>η &gt; 2/L</code> triggers divergence!
@@ -399,7 +404,7 @@ function cx(x: number) {
   return 32 + ((x + 4) / 10) * 328;
 }
 function cy(v: number) {
-  return 196 - v * 360;
+  return Math.max(14, 196 - v * 340);
 }
 const clfS1 = computed(() => (clfMode.value === "lda" ? 1.0 : sigma1.value));
 
@@ -439,6 +444,11 @@ const clfCrossings = computed(() => {
 // ---- Lab 5.1: Convex GD ----
 const kappa = ref(6);
 const eta = ref(0.24);
+
+function setGdPreset(k: number, step: number) {
+  kappa.value = k;
+  eta.value = Number(step.toFixed(3));
+}
 
 const gdTrace = computed(() => {
   let x = 2.4;

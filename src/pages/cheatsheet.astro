@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import CheatSheetControls from "../components/CheatSheetControls.vue";
 import { ROADMAP_MODULES, getAllChapters, renderFormulas } from "../lib/content";
 import { url } from "../lib/paths";
 
@@ -13,6 +14,12 @@ function linkedQuestions(fid: string) {
   return allQuestions.filter((q) => q.formulaRefs.includes(fid));
 }
 
+const formulaMetas = formulas.map((f) => ({
+  id: f.id,
+  essential: f.cheatSheet === "essential",
+  linkedQuestionIds: linkedQuestions(f.id).map((q) => q.id),
+}));
+
 const grouped = ROADMAP_MODULES.map((m) => ({
   module: m,
   formulas: formulas.filter((f) => f.moduleId === m.id),
@@ -24,18 +31,17 @@ const grouped = ROADMAP_MODULES.map((m) => ({
     <div class="container">
       <div class="cs-top-row">
         <div>
-          <span class="pill pill-blue">Exam-Room Companion · TUM IN2064</span>
+          <span class="pill pill-blue">A4 Crib Sheet Builder · TUM IN2064</span>
           <h1 class="cs-title">Numbered Formula Cheat Sheet Hub</h1>
           <p class="cs-sub">
             All <strong>{formulas.length} exam formulas</strong> across {grouped.length} modules —
-            indexed (<code>F1.1</code>–<code>F9.5</code>), tagged with Cheat-Sheet priority, and
-            cross-linked to every past exam problem that invokes them.
+            indexed (<code>F1.1</code>–<code>F9.5</code>), auto-filterable by your Wrong Book, and
+            formatted for compact A4 exam printing.
           </p>
         </div>
-        <button type="button" class="btn btn-primary no-print" onclick="window.print()">
-          Print Cheat Sheet
-        </button>
       </div>
+
+      <CheatSheetControls client:load formulas={formulaMetas} />
 
       <nav class="cs-jump no-print" aria-label="Jump to module formulas">
         {grouped.map((g) => (
@@ -65,13 +71,20 @@ const grouped = ROADMAP_MODULES.map((m) => ({
           {g.formulas.map((f) => {
             const linked = linkedQuestions(f.id);
             return (
-              <article class="cs-card surface-card" id={f.id}>
+              <article class="cs-card surface-card" id={f.id} data-fid={f.id}>
                 <div class="cs-card-head">
                   <span class="f-code">{f.id}</span>
                   <span class={`pill ${f.cheatSheet === "essential" ? "pill-blue" : ""}`}>
                     {f.cheatSheet === "essential" ? "Essential" : "Reference"}
                   </span>
                   <span class="cs-src">{f.source}</span>
+                  <button
+                    type="button"
+                    class="pin-btn no-print"
+                    data-pin-btn={f.id}
+                  >
+                    + Pin to A4
+                  </button>
                 </div>
                 <h3>{f.title}</h3>
                 <div class="cs-math" set:html={f.latexHtml} />
@@ -246,5 +259,55 @@ const grouped = ROADMAP_MODULES.map((m) => ({
     border-radius: 999px;
     background: var(--tum-blue-soft);
     color: var(--tum-blue-dark);
+  }
+  .pin-btn {
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-page);
+    color: var(--ink-secondary);
+    font-size: 0.71rem;
+    font-weight: 600;
+    transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out);
+  }
+  .pin-btn.active {
+    background: var(--tum-blue);
+    border-color: var(--tum-blue);
+    color: #ffffff;
+  }
+  .cs-card.pinned {
+    border-color: rgba(48, 112, 179, 0.45);
+  }
+  .cs-main.compact-a4 .cs-grid {
+    gap: 0.65rem;
+  }
+  .cs-main.compact-a4 .cs-card {
+    padding: 0.75rem 0.85rem;
+    gap: 0.32rem;
+  }
+  .cs-main.compact-a4 .cs-card h3 {
+    font-size: 0.88rem;
+  }
+  .cs-main.compact-a4 .cs-int,
+  .cs-main.compact-a4 .cs-warn {
+    font-size: 0.76rem;
+    line-height: 1.42;
+  }
+  @media print {
+    .cs-hero {
+      padding: 0.4rem 0;
+      border-bottom: none;
+    }
+    .cs-main {
+      padding: 0.3rem 0 !important;
+    }
+    .cs-grid {
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 0.55rem !important;
+    }
+    .cs-card {
+      padding: 0.65rem 0.75rem !important;
+      box-shadow: none !important;
+    }
   }
 </style>

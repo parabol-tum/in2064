@@ -11,7 +11,7 @@ import { url } from "../lib/paths";
 interface Props {
   title: string;
   description?: string;
-  activeNav?: "roadmap" | "chapter" | "exams" | "cheatsheet" | "review";
+  activeNav?: "roadmap" | "chapter" | "exams" | "simulator" | "cheatsheet" | "review";
   tutorContext?: TutorContext;
 }
 
@@ -49,12 +49,42 @@ const {
 
     <header class="topbar">
       <div class="topbar-inner">
-        <a class="brand" href={url("/")}>
-          <ParabolLogo size={24} />
-          <span class="brand-title">Parabol</span>
-          <span class="brand-sep" aria-hidden="true"></span>
-          <span class="brand-meta">IN2064</span>
-        </a>
+        <div class="brand-cluster">
+          <a class="brand" href={url("/")}>
+            <ParabolLogo size={24} />
+            <span class="brand-title">Parabol</span>
+          </a>
+          <details class="course-switcher no-print">
+            <summary class="cs-trigger" aria-label="Switch Parabol course">
+              <span>IN2064</span>
+              <span class="cs-caret" aria-hidden="true">▾</span>
+            </summary>
+            <div class="cs-menu">
+              <div class="cs-menu-lbl">Parabol · TUM Garching</div>
+              <a href={url("/")} class="cs-menu-item current">
+                <div>
+                  <strong>IN2064 · Machine Learning</strong>
+                  <span>9 modules · 11 visual labs · Mock Exam</span>
+                </div>
+                <span class="cs-cur-dot">Active</span>
+              </a>
+              <a href="https://parabol-tum.github.io/i2dl/" class="cs-menu-item" target="_blank" rel="noopener">
+                <div>
+                  <strong>IN2346 · Intro to Deep Learning</strong>
+                  <span>I2DL past exams &amp; concept Q&amp;A</span>
+                </div>
+                <span class="cs-ext">↗</span>
+              </a>
+              <a href="https://parabol-tum.github.io/" class="cs-menu-item cs-hub-link" target="_blank" rel="noopener">
+                <div>
+                  <strong>Parabol Hub · All Courses</strong>
+                  <span>Open TUM Garching course directory</span>
+                </div>
+                <span class="cs-ext">↗</span>
+              </a>
+            </div>
+          </details>
+        </div>
 
         <div class="topbar-right">
           <nav class="topnav" aria-label="Primary navigation">
@@ -64,6 +94,9 @@ const {
             </a>
             <a href={url("/exams")} class={activeNav === "exams" ? "active" : ""}>
               Past Exams
+            </a>
+            <a href={url("/simulator")} class={activeNav === "simulator" ? "active" : ""}>
+              Mock Exam
             </a>
             <a href={url("/cheatsheet")} class={activeNav === "cheatsheet" ? "active" : ""}>
               Cheat Sheet
@@ -110,6 +143,14 @@ const {
         topBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
         toggleTop();
       }
+
+      // Close course switcher when clicking outside
+      document.addEventListener("click", (ev) => {
+        const sw = document.querySelector<HTMLDetailsElement>(".course-switcher[open]");
+        if (sw && !sw.contains(ev.target as Node)) {
+          sw.open = false;
+        }
+      });
     </script>
   </body>
 </html>
