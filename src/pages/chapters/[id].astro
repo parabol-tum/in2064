@@ -41,7 +41,15 @@ const eq = (tex: string) => renderLatex(tex, true);
 const tutorContext = {
   pageTitle: `Module ${data.number}: ${data.title} (TUM IN2064)`,
   moduleSummary: data.tutorSummary,
-  formulas: formulas.map((f) => ({ id: f.id, title: f.title, source: f.source })),
+  reading: data.reading,
+  formulas: formulas.map((f) => ({
+    id: f.id,
+    title: f.title,
+    latex: f.latex,
+    intuition: f.intuition,
+    watchOut: f.watchOut,
+    source: f.source,
+  })),
   questions: questions.map((q) => ({
     id: q.id,
     source: q.source,
@@ -53,7 +61,7 @@ const tutorContext = {
 ---
 
 <BaseLayout
-  title={`${data.number} · ${data.title} · ML Exam Mastery`}
+  title={`${data.number} · ${data.title} · Parabol IN2064`}
   activeNav="chapter"
   tutorContext={tutorContext}
 >

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import ParabolLogo from "../components/ParabolLogo.astro";
 import TumLogo from "../components/TumLogo.astro";
 import GlobalSearch, { type SearchEntry } from "../components/GlobalSearch.vue";
 import RoadmapHub, { type ModuleStat } from "../components/RoadmapHub.vue";
@@ -68,12 +69,14 @@ const recentUpdates = UPDATES.slice(0, 5);
 const allQIdsJson = JSON.stringify(chapters.flatMap((c) => c.data.questions.map((q) => q.id)));
 ---
 
-<BaseLayout title="ML Exam Mastery · TUM IN2064" activeNav="roadmap">
+<BaseLayout title="Parabol · TUM IN2064 Machine Learning" activeNav="roadmap">
   <section class="hero">
     <div class="container">
       <div class="hero-tum-row">
-        <TumLogo height={22} />
-        <span class="hero-eyebrow">Technische Universität München · IN2064 Machine Learning</span>
+        <ParabolLogo size={26} />
+        <span class="brand-sep" aria-hidden="true"></span>
+        <TumLogo height={20} />
+        <span class="hero-eyebrow">Parabol · TUM Garching · IN2064 Machine Learning</span>
       </div>
 
       <h1 class="hero-title">
@@ -188,7 +191,7 @@ const allQIdsJson = JSON.stringify(chapters.flatMap((c) => c.data.questions.map(
   const shareBtn = document.getElementById("shareBtn");
   if (shareBtn) {
     shareBtn.addEventListener("click", async () => {
-      const text = `Check out ML Exam Mastery for TUM IN2064 (interactive visual labs, 2018–2026 past exams & Cheat Sheet): ${window.location.origin}${window.location.pathname}`;
+      const text = `Check out Parabol for TUM IN2064 Machine Learning (interactive visual labs, 2018–2026 past exams & Exam-Grounded AI Tutor): ${window.location.origin}${window.location.pathname}`;
       try {
         await navigator.clipboard.writeText(text);
         shareBtn.textContent = "Copied link!";

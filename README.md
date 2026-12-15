@@ -1,10 +1,14 @@
-# ML Exam Mastery — TUM IN2064
+<p align="left">
+  <img src="public/assets/parabol-logo.svg" width="56" height="56" alt="Parabol logo" />
+</p>
 
-An **intuition-first, interactive visual study & exam-mastery platform** for **Machine Learning (IN2064, Prof. Dr. Stephan Günnemann)** at Technical University of Munich (TUM).
+# Parabol · TUM IN2064 Machine Learning
 
-Built with **Astro 6 + Vue 3 Islands + Build-time KaTeX**, featuring **100% decoupled Zod-validated JSON content**, **all 9 TUM IN2064 exam modules**, **11 interactive visual labs**, **Firebase live online presence & Google cloud sync**, **official TUM branding**, **mobile-first study ergonomics**, and a **bring-your-own DeepSeek / Qwen / Ollama AI Tutor**.
+An **intuition-first, interactive visual study & exam-mastery studio** for **Machine Learning (IN2064, Prof. Dr. Stephan Günnemann)** at Technical University of Munich (TUM Garching) — named after the iconic twin *Parabolrutsche* slides of the TUM MI Building and the convex quadratic parabola at the heart of optimization.
 
-🔗 **Live (after GitHub Pages deploy):** https://c0nsTantin77.github.io/ml-exam-qa/
+Built with **Astro 6 + Vue 3 Islands + Build-time KaTeX**, featuring **100% decoupled Zod-validated JSON content**, **all 9 TUM IN2064 exam modules**, **11 interactive visual labs**, **Firebase live online presence & Google cloud sync**, **official TUM branding**, **mobile-first study ergonomics**, and an **Exam-Grounded AI Tutor** (DeepSeek / Qwen / Gemini / OpenRouter / local Ollama).
+
+🔗 **Live (GitHub Organization Pages):** https://parabol-tum.github.io/in2064/
 
 ---
 
@@ -34,14 +38,16 @@ Built with **Astro 6 + Vue 3 Islands + Build-time KaTeX**, featuring **100% deco
   - Live `"students studying right now"` strip powered by Firebase Realtime Database (`/presence`).
   - Optional **Google Sign-In** syncs reviewed problems, Wrong Book, flashcard review schedules, and personal notes across phone & desktop under an isolated `users/{uid}.mlProgress` field (safe to coexist with `i2dl-exam-qa` on the same Firebase project).
   - Portable JSON export/import backup + guarded Reset Progress on the Review page.
-- **Open-Model AI Tutor Agent (DeepSeek / Qwen / OpenRouter / Ollama)**:
-  - Highlight any sentence or formula to float a context-aware **Ask AI** pill.
-  - Auto-injects the active chapter's summary, formulas, questions, and your local browser study progress/Wrong Book, streaming live KaTeX math responses.
+- **Exam-Grounded AI Tutor (DeepSeek / Qwen / Gemini / OpenRouter / Ollama)**:
+  - Click **`✦ Ask AI`** on any question or flashcard to inject its **complete prompt, exact Prof. Günnemann formulas (`F1.1–F9.5`), TUM grading steps & points, exam traps, and your live wrong attempt** — zero copy-pasting or screenshots.
+  - Toggle **Hint Mode** (Socratic, no spoilers — guides you step by step) vs **Full Solution** mode, plus highlight-to-ask selection pills and live KaTeX streaming.
+  - Strict IN2064 syllabus & notation guardrail keeps the AI locked to Prof. Günnemann's conventions and prevents out-of-syllabus hallucinations.
 - **TUM Identity & Mobile-First Ergonomics**: Inline official TUM Blue (`#3070b3`) logo mark, calm editorial layout, sticky mobile bottom dock (`Learn` / `Practice` / `Formulas`), Back-to-Top button, `16px` inputs (no iOS zoom), and `44px+` quiz tap targets.
 
 ---
 
 ## Recent updates
+- **2026-12-15** — 📐 **Rebranded to Parabol (`parabol-tum.github.io/in2064`) & Exam-Grounded AI Tutor**: designed the custom geometric Parabol SVG logo & favicon (twin TUM MI Building parabola curves + $\arg\min$ global minimum dot); added 1-click **`✦ Ask AI`** on every problem & flashcard injecting full prompts, exact `F1.1–F9.5` LaTeX formulas, TUM grading rubrics, traps & live student attempts; added **Hint Mode (Socratic)** vs **Full Solution** toggle and a built-in **Gemini** preset alongside DeepSeek, Qwen, OpenRouter & Ollama.
 - **2026-12-15** — 🔍 **Astro 6.3 full-site audit & UX polish**: disabled Astro dev toolbar, removed redundant LIVE badges, renamed SM-2 jargon to *Flashcards & Review*, fixed a flashcard deck index-skip bug when rating Due/Wrong cards, made AI Tutor skills dynamic across Modules 01–09, fixed search highlight entity escaping, added 1-tap `Open →` Roadmap links, and added `scroll-margin-top` for deep-linked questions & formulas.
 - **2026-12-15** — 🎓 **Full TUM IN2064 syllabus complete (Modules 01–09)**: authored Modules 02–09 from 2022–2026 real TUM past exams & official textbooks (71 problems total, 50 numbered formulas `F1.1–F9.5`, 11 interactive visual labs); added site-wide instant search (`/` or `Ctrl+K`), Past Exams browser (`/exams`), Review/Test toggle, homepage progress tracker, and fixed inline TUM SVG logo + external `chapter.css`.
 - **2026-12-15** — 🧱 **Content decoupling, Firebase live presence & TUM mobile UX**: moved all chapter lectures, formulas, roadmap modules, and exam questions into Zod-validated JSON under `data/` (`src/pages/chapters/[id].astro` renders dynamically); wired Firebase RTDB live presence and Google cloud sync (`users/{uid}.mlProgress`); added official TUM branding and a thumb-friendly mobile bottom dock.

@@ -68,6 +68,14 @@
           <div class="q-quick-actions">
             <button
               type="button"
+              class="icon-btn ai-q-btn"
+              title="Ask Parabol AI Tutor with this problem's full TUM rubric & your current attempt"
+              @click="askAiAbout(q)"
+            >
+              ✦ Ask AI
+            </button>
+            <button
+              type="button"
               class="icon-btn"
               :class="{ active: !!store.reviewed[q.id] }"
               title="Mark reviewed"
@@ -475,6 +483,67 @@ function rateCard(qid: string, rating: Rating) {
   if (rating === 1) store.value.wrongBook[qid] = true;
   saveStore(store.value);
 }
+
+function askAiAbout(q: RenderedQuestion) {
+  const attemptParts: string[] = [];
+
+  if (q.kind === "all-or-nothing" && q.raw.options) {
+    const picked = q.raw.options
+      .map((opt, idx) => (isSelected(q.id, idx) ? `Option ${idx + 1}: "${opt.text}" (${opt.correct ? "TRUE" : "FALSE"})` : null))
+      .filter(Boolean);
+    if (picked.length > 0 || aonChecked[q.id]) {
+      attemptParts.push(
+        `All-or-Nothing selection${aonChecked[q.id] ? " (checked)" : " (in progress)"}: ${picked.length ? picked.join("; ") : "none selected"}`
+      );
+    }
+  }
+
+  if (q.numericChecks && q.numericChecks.length > 0) {
+    const entered = q.numericChecks
+      .map((nc, ni) => {
+        const rawVal = (numInputs[`${q.id}:${ni}`] ?? "").trim();
+        if (!rawVal) return null;
+        const verdict = numVerdicts[`${q.id}:${ni}`];
+        return `${nc.label} = "${rawVal}"${verdict ? ` [${verdict.ok ? "correct" : "wrong"}]` : ""}`;
+      })
+      .filter(Boolean);
+    if (entered.length > 0) {
+      attemptParts.push(`Numeric self-check inputs: ${entered.join("; ")}`);
+    }
+  }
+
+  const seenSteps = revealedStepCount(q.id);
+  if (seenSteps > 0) {
+    attemptParts.push(`Student has already revealed ${seenSteps} of ${q.steps.length} solution steps.`);
+  }
+  if (store.value.notes[q.id]) {
+    attemptParts.push(`Student personal note on this problem: "${store.value.notes[q.id]}"`);
+  }
+
+  const linkedFormulas = q.formulaRefs
+    .map((fid) => props.formulas[fid])
+    .filter(Boolean)
+    .map((f) => ({
+      id: f.id,
+      title: f.title,
+      latex: f.latex,
+      intuition: f.intuition,
+      watchOut: f.watchOut,
+      source: f.source,
+    }));
+
+  window.dispatchEvent(
+    new CustomEvent("parabol-ask-question", {
+      detail: {
+        question: {
+          ...q.raw,
+          studentAttempt: attemptParts.length ? attemptParts.join("\n") : undefined,
+        },
+        linkedFormulas,
+      },
+    })
+  );
+}
 </script>
 
 <style scoped>
@@ -680,6 +749,18 @@ function rateCard(qid: string, rating: Rating) {
   background: var(--accent-rose-soft);
   border-color: #fda4af;
   color: var(--accent-rose);
+}
+.icon-btn.ai-q-btn {
+  border-color: rgba(48, 112, 179, 0.35);
+  background: var(--tum-blue-soft);
+  color: var(--tum-blue-dark);
+}
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn.ai-q-btn:hover {
+    background: var(--tum-blue);
+    border-color: var(--tum-blue);
+    color: #ffffff;
+  }
 }
 
 .q-title {

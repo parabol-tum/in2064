@@ -4,8 +4,8 @@ import vue from "@astrojs/vue";
 const isGhPages = process.env.GITHUB_PAGES === "true";
 
 export default defineConfig({
-  site: "https://c0nsTantin77.github.io",
-  base: isGhPages ? "/ml-exam-qa" : "/",
+  site: "https://parabol-tum.github.io",
+  base: isGhPages ? "/in2064" : "/",
   devToolbar: {
     enabled: false,
   },

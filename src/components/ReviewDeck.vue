@@ -51,6 +51,13 @@
       <div class="fc-meta">
         <span class="pill pill-blue">{{ currentCard.source }}</span>
         <span class="pill pill-neutral">{{ currentCard.topic }}</span>
+        <button
+          type="button"
+          class="fc-ai-btn"
+          @click="askAiAboutCard(currentCard)"
+        >
+          ✦ Ask AI
+        </button>
         <span class="fc-counter">Card {{ idx + 1 }} / {{ activeDeck.length }}</span>
       </div>
 
@@ -100,7 +107,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from "vue";
-import type { RenderedQuestion } from "../lib/types";
+import type { RenderedFormula, RenderedQuestion } from "../lib/types";
 import {
   loadStore,
   saveStore,
@@ -114,6 +121,7 @@ import {
 
 const props = defineProps<{
   questions: RenderedQuestion[];
+  formulas?: Record<string, RenderedFormula>;
   figures: Record<string, string>;
 }>();
 
@@ -200,9 +208,37 @@ function downloadBackup() {
   const blob = new Blob([exportBackupJson()], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `ml-in2064-progress-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `parabol-in2064-progress-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(a.href);
+}
+
+function askAiAboutCard(card: RenderedQuestion) {
+  const linkedFormulas = card.formulaRefs
+    .map((fid) => props.formulas?.[fid])
+    .filter((f): f is RenderedFormula => !!f)
+    .map((f) => ({
+      id: f.id,
+      title: f.title,
+      latex: f.latex,
+      intuition: f.intuition,
+      watchOut: f.watchOut,
+      source: f.source,
+    }));
+
+  window.dispatchEvent(
+    new CustomEvent("parabol-ask-question", {
+      detail: {
+        question: {
+          ...card.raw,
+          studentAttempt: flipped.value
+            ? "Student is reviewing this flashcard with solution flipped open."
+            : "Student is attempting active recall on this flashcard (solution not yet revealed).",
+        },
+        linkedFormulas,
+      },
+    })
+  );
 }
 
 function resetProgress() {
@@ -299,6 +335,22 @@ async function onImportFile(e: Event) {
   font-family: var(--font-mono);
   font-size: 0.78rem;
   color: var(--ink-muted);
+}
+.fc-ai-btn {
+  padding: 0.22rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid rgba(48, 112, 179, 0.35);
+  background: var(--tum-blue-soft);
+  color: var(--tum-blue-dark);
+  font-size: 0.74rem;
+  font-weight: 600;
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .fc-ai-btn:hover {
+    background: var(--tum-blue);
+    color: #ffffff;
+  }
 }
 .fc-title {
   margin: 0;

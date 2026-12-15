@@ -1,13 +1,14 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ReviewDeck from "../components/ReviewDeck.vue";
-import { getAllRenderedQuestions } from "../lib/content";
+import { FORMULAS, getAllRenderedQuestions, renderFormulaMap } from "../lib/content";
 import { EXAM_FIGURES } from "../data/figures";
 
 const questions = await getAllRenderedQuestions();
+const formulaMap = renderFormulaMap(FORMULAS);
 ---
 
-<BaseLayout title="Flashcards & Review · TUM IN2064" activeNav="review">
+<BaseLayout title="Flashcards & Review · Parabol IN2064" activeNav="review">
   <section class="rev-hero">
     <div class="container">
       <span class="pill pill-blue">Anki-Style Spaced Repetition</span>
@@ -21,7 +22,7 @@ const questions = await getAllRenderedQuestions();
   </section>
 
   <main class="container-reading rev-main">
-    <ReviewDeck client:load questions={questions} figures={EXAM_FIGURES} />
+    <ReviewDeck client:load questions={questions} formulas={formulaMap} figures={EXAM_FIGURES} />
   </main>
 </BaseLayout>
 

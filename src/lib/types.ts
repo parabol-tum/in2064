@@ -80,6 +80,23 @@ export interface QuestionItem {
   traps: string[];
 }
 
+export interface QuestionAiContext {
+  id: string;
+  source: string;
+  tier: QuestionTier;
+  topic: string;
+  difficulty: "easy" | "medium" | "hard";
+  title: string;
+  provenance?: string;
+  prompt: string;
+  givens: string[];
+  formulaRefs: string[];
+  options?: QuestionOption[];
+  steps: SolutionStep[];
+  traps: string[];
+  studentAttempt?: string;
+}
+
 export interface RenderedQuestion extends Omit<QuestionItem, "prompt" | "options" | "steps" | "givens" | "traps"> {
   titleHtml: string;
   promptHtml: string;
@@ -87,9 +104,10 @@ export interface RenderedQuestion extends Omit<QuestionItem, "prompt" | "options
   options?: { textHtml: string; correct: boolean; whyHtml: string }[];
   steps: { label: string; contentHtml: string; points?: string }[];
   trapsHtml: string[];
+  raw: QuestionAiContext;
 }
 
-export interface RenderedFormula extends Omit<FormulaCard, "latex" | "intuition" | "watchOut"> {
+export interface RenderedFormula extends FormulaCard {
   latexHtml: string;
   intuitionHtml: string;
   watchOutHtml?: string;

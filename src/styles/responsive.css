@@ -9,7 +9,8 @@
   --tum-blue-ring: rgba(48, 112, 179, 0.25);
 }
 
-.tum-logo {
+.tum-logo,
+.parabol-logo {
   display: inline-block;
   flex-shrink: 0;
   vertical-align: middle;

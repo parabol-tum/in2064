@@ -110,10 +110,58 @@
         </div>
       </div>
 
-      <!-- Context Banner -->
+      <!-- Context & Mode Banner -->
       <div class="ai-ctx">
-        <span class="ctx-dot"></span>
-        <span class="ctx-text">Grounded in: <strong>{{ context.pageTitle }}</strong></span>
+        <div class="ai-ctx-left">
+          <span class="ctx-dot"></span>
+          <span class="ctx-text">IN2064 Grounded · <strong>{{ context.pageTitle }}</strong></span>
+        </div>
+        <div class="mode-pills" role="group" aria-label="Tutor pedagogy mode">
+          <button
+            type="button"
+            class="m-pill"
+            :class="{ active: tutorMode === 'hint' }"
+            title="Socratic mode: guides you step by step without spoiling the final answer"
+            @click="tutorMode = 'hint'"
+          >
+            Hint Mode
+          </button>
+          <button
+            type="button"
+            class="m-pill"
+            :class="{ active: tutorMode === 'full' }"
+            title="Show full TUM step-by-step derivation and point breakdown"
+            @click="tutorMode = 'full'"
+          >
+            Full Solution
+          </button>
+        </div>
+      </div>
+
+      <!-- Focused Problem Context Card (loaded when clicking Ask AI on a question) -->
+      <div v-if="focusedProblem" class="focus-box">
+        <div class="focus-top">
+          <span class="focus-tag">Focused Problem · {{ focusedProblem.source }}</span>
+          <button type="button" class="quote-clear" @click="clearFocusedProblem">Clear</button>
+        </div>
+        <div class="focus-title">{{ focusedProblem.title }}</div>
+        <div class="focus-meta">
+          Injected: full prompt · {{ focusedFormulas.length }} exact formula{{ focusedFormulas.length === 1 ? "" : "s" }} · TUM grading rubric · {{ focusedProblem.traps.length }} traps{{ focusedProblem.studentAttempt ? " · your attempt" : "" }}
+        </div>
+        <div class="focus-chips">
+          <button type="button" class="f-chip" @click="askFocused('hint')">
+            Step-1 Hint (no spoiler)
+          </button>
+          <button type="button" class="f-chip" @click="askFocused('traps')">
+            Check my traps
+          </button>
+          <button type="button" class="f-chip" @click="askFocused('full')">
+            Full TUM grading steps
+          </button>
+          <button type="button" class="f-chip" @click="askFocused('twist')">
+            Isomorphic exam twist
+          </button>
+        </div>
       </div>
 
       <!-- Quoted Selection Chip -->
@@ -128,10 +176,11 @@
       <!-- Messages Stream -->
       <div ref="scrollRef" class="ai-messages">
         <div v-if="messages.length === 0" class="ai-welcome">
-          <p class="w-title">How can I help with this chapter?</p>
+          <p class="w-title">Parabol Exam-Grounded Tutor</p>
           <p class="w-sub">
-            Select any text or formula on the page to ask about it directly, or pick an exam-tutor skill below.
-            Supports <strong>DeepSeek</strong>, <strong>Qwen</strong>, <strong>OpenRouter</strong>, and free local <strong>Ollama</strong>.
+            Grounded in <strong>Prof. Günnemann's IN2064 notation, formulas (F1.1–F9.5), grading rubrics &amp; traps</strong>.
+            Click <strong>✦ Ask AI</strong> on any problem, highlight any formula, or pick a skill below.
+            Supports <strong>DeepSeek</strong>, <strong>Qwen</strong>, <strong>Gemini</strong>, <strong>OpenRouter</strong> &amp; local <strong>Ollama</strong>.
           </p>
 
           <div class="skills-grid">
@@ -185,11 +234,22 @@
 import { ref, reactive, computed, onMounted, onUnmounted, nextTick } from "vue";
 import katex from "katex";
 import { loadStore } from "../lib/sm2";
+import type { QuestionAiContext } from "../lib/types";
+
+export interface TutorFormulaContext {
+  id: string;
+  title: string;
+  latex?: string;
+  intuition?: string;
+  watchOut?: string;
+  source: string;
+}
 
 export interface TutorContext {
   pageTitle: string;
   moduleSummary: string;
-  formulas?: { id: string; title: string; source: string }[];
+  reading?: string;
+  formulas?: TutorFormulaContext[];
   questions?: { id: string; source: string; tier: string; topic: string; title: string }[];
 }
 
@@ -216,6 +276,12 @@ const PROVIDER_PRESETS = [
     model: "qwen-plus",
   },
   {
+    id: "gemini",
+    name: "Gemini",
+    endpoint: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    model: "gemini-2.5-flash",
+  },
+  {
     id: "openrouter",
     name: "OpenRouter",
     endpoint: "https://openrouter.ai/api/v1/chat/completions",
@@ -239,6 +305,9 @@ const CFG_KEY = "tum-in2064-ai-tutor-cfg-v1";
 
 const open = ref(false);
 const showSettings = ref(false);
+const tutorMode = ref<"hint" | "full">("hint");
+const focusedProblem = ref<QuestionAiContext | null>(null);
+const focusedFormulas = ref<TutorFormulaContext[]>([]);
 const draft = ref("");
 const quotedText = ref("");
 const selectionText = ref("");
@@ -346,6 +415,54 @@ function askAboutSelection() {
   }
 }
 
+function clearFocusedProblem() {
+  focusedProblem.value = null;
+  focusedFormulas.value = [];
+}
+
+function askFocused(kind: "hint" | "traps" | "full" | "twist") {
+  if (!focusedProblem.value) return;
+  if (kind === "full") {
+    tutorMode.value = "full";
+    sendMessage(
+      `Walk me through the complete TUM IN2064 grading derivation for "${focusedProblem.value.title}" (${focusedProblem.value.source}), citing exact formula IDs and showing where every point is awarded.`
+    );
+    return;
+  }
+  if (kind === "hint") {
+    tutorMode.value = "hint";
+    sendMessage(
+      `Give me ONLY a crisp Step-1 Socratic hint for "${focusedProblem.value.title}" without spoiling the final answer. Tell me which formula ID to start from and what single first transformation to compute.`
+    );
+    return;
+  }
+  if (kind === "traps") {
+    sendMessage(
+      `Check my current attempt (if any) on "${focusedProblem.value.title}" and list the exact TUM exam traps and notation pitfalls that cost students points on this problem.`
+    );
+    return;
+  }
+  sendMessage(
+    `Create one brand-new isomorphic TUM IN2064 exam twist of "${focusedProblem.value.title}" with changed numbers or boundary condition so I can verify I truly mastered the pattern (keep the solution hidden until I reply).`
+  );
+}
+
+function onAskQuestionEvent(e: Event) {
+  const detail = (e as CustomEvent<{
+    question: QuestionAiContext;
+    linkedFormulas?: TutorFormulaContext[];
+  }>).detail;
+  if (!detail?.question) return;
+  focusedProblem.value = detail.question;
+  focusedFormulas.value = detail.linkedFormulas ?? [];
+  open.value = true;
+  if (!draft.value.trim()) {
+    draft.value = detail.question.studentAttempt
+      ? "Review my attempt above without spoiling the full solution — where did I slip, and what's my next step?"
+      : "Guide me into Step 1 of this problem without giving away the final answer.";
+  }
+}
+
 function onKeyDown(e: KeyboardEvent) {
   if (e.key === "Escape" && open.value) {
     open.value = false;
@@ -361,11 +478,13 @@ onMounted(() => {
   }
   document.addEventListener("mouseup", onSelectionChange);
   window.addEventListener("keydown", onKeyDown);
+  window.addEventListener("parabol-ask-question", onAskQuestionEvent);
 });
 
 onUnmounted(() => {
   document.removeEventListener("mouseup", onSelectionChange);
   window.removeEventListener("keydown", onKeyDown);
+  window.removeEventListener("parabol-ask-question", onAskQuestionEvent);
   stopStream();
 });
 
@@ -376,22 +495,71 @@ function buildSystemPrompt(): string {
   const noteEntries = Object.entries(store.notes).slice(0, 6);
 
   const formulaList = (props.context.formulas ?? [])
-    .map((f) => `- ${f.id}: ${f.title} (${f.source})`)
+    .map((f) => {
+      const eq = f.latex ? ` | LaTeX: $${f.latex}$` : "";
+      const warn = f.watchOut ? ` | Watch out: ${f.watchOut}` : "";
+      return `- ${f.id} (${f.title}, ${f.source})${eq}${warn}`;
+    })
     .join("\n");
   const qList = (props.context.questions ?? [])
     .map((q) => `- [${q.id}] (${q.tier}) ${q.source}: ${q.title}`)
     .join("\n");
 
+  const fp = focusedProblem.value;
+  let focusedBlock = "";
+  if (fp) {
+    const linkedF = focusedFormulas.value
+      .map(
+        (f) =>
+          `  * ${f.id} — ${f.title}: $${f.latex ?? ""}$${f.watchOut ? ` [Trap: ${f.watchOut}]` : ""}`
+      )
+      .join("\n");
+    const rubricSteps = fp.steps
+      .map((s, i) => `  ${i + 1}. ${s.label}${s.points ? ` (${s.points})` : ""}: ${s.content}`)
+      .join("\n");
+    const opts = fp.options
+      ? fp.options
+          .map(
+            (o, i) =>
+              `  - Option ${i + 1} [${o.correct ? "TRUE" : "FALSE"}]: ${o.text} (Why: ${o.why})`
+          )
+          .join("\n")
+      : "";
+    focusedBlock = [
+      `\n=== ACTIVE FOCUSED PROBLEM (GROUND TRUTH) ===`,
+      `ID: ${fp.id} | Source: ${fp.source} | Topic: ${fp.topic} | Tier: ${fp.tier}`,
+      `Title: ${fp.title}`,
+      fp.provenance ? `Provenance: ${fp.provenance}` : "",
+      `Prompt:\n${fp.prompt}`,
+      fp.givens.length ? `Extracted Givens:\n${fp.givens.map((g) => `  - ${g}`).join("\n")}` : "",
+      linkedF ? `Linked Official Formulas:\n${linkedF}` : "",
+      opts ? `All-or-Nothing Options (Private Teacher Key):\n${opts}` : "",
+      `Official TUM Grading Steps (Private Teacher Rubric — ${tutorMode.value === "hint" ? "DO NOT DUMP VERBATIM IN HINT MODE; guide step by step!" : "You may explain completely with point breakdown"}):\n${rubricSteps}`,
+      fp.traps.length ? `Known TUM Exam Traps:\n${fp.traps.map((t) => `  - ${t}`).join("\n")}` : "",
+      fp.studentAttempt ? `Student's Live Attempt State:\n${fp.studentAttempt}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
+
   return [
-    `You are an expert Machine Learning Tutor for TUM IN2064 (Prof. Dr. Stephan Günnemann).`,
-    `Style rules: Be crisp, intuition-first, and structured. Use short paragraphs, bullet points, and LaTeX math ($...$ inline, $$...$$ display). Cite the page's numbered formula IDs (e.g. F1.1–F9.5) and exact exam sources whenever relevant.`,
+    `You are Parabol's Exam-Grounded Machine Learning Tutor specifically engineered for TUM IN2064 (Prof. Dr. Stephan Günnemann).`,
+    `STRICT SYLLABUS & NOTATION GUARDRAIL:`,
+    `- Always follow Prof. Günnemann's exact IN2064 notation and the numbered formulas provided below (F1.1–F9.5). Never silently switch conventions (e.g. keep exact regularization factors, log bases, class label conventions, and TUM All-or-Nothing grading rules).`,
+    `- Stay strictly inside the TUM IN2064 syllabus (Murphy MLAPP / Bishop PRML / Boyd Convex Optimization / Goodfellow DL). If a student asks about out-of-syllabus algorithms (e.g. XGBoost, LightGBM, Transformers), politely state it is NOT tested in IN2064 and redirect to the relevant exam concept.`,
+    tutorMode.value === "hint"
+      ? `- ACTIVE PEDAGOGY = HINT MODE (Socratic, NO SPOILERS): Do NOT reveal the final numeric answer or full derivation upfront. Diagnose where the student is, cite the exact formula ID (e.g. F1.6), highlight the relevant exam trap, and give ONLY the next small step or guiding question — unless the student explicitly demands the full answer.`
+      : `- ACTIVE PEDAGOGY = FULL SOLUTION MODE: Present a crisp, exam-ready TUM derivation step by step, citing formula IDs and noting where exam points are awarded and where students lose marks.`,
+    `Style rules: Be crisp, intuition-first, and scannable. Use short paragraphs, bullet points, and LaTeX math ($...$ inline, $$...$$ display).`,
     cfg.bilingual
       ? `Language: Respond primarily in clear academic English, adding brief Chinese intuition cues (中文点拨) for tricky concepts.`
-      : `Language: Respond in clear, idiomatic academic English to build the student's English ML fluency.`,
+      : `Language: Respond in clear, idiomatic academic English to build the student's English ML exam fluency.`,
     `\nCurrent Page: ${props.context.pageTitle}`,
     `Module Context: ${props.context.moduleSummary}`,
-    formulaList ? `\nAvailable Formulas:\n${formulaList}` : "",
-    qList ? `\nAvailable Problems:\n${qList}` : "",
+    props.context.reading ? `Official Reading: ${props.context.reading}` : "",
+    formulaList ? `\nModule Exact Formulas (Prof. Günnemann Conventions):\n${formulaList}` : "",
+    qList ? `\nModule Problems Index:\n${qList}` : "",
+    focusedBlock,
     `\nStudent Local Progress (live from browser):`,
     `- Reviewed problem IDs (${reviewedIds.length}): ${reviewedIds.join(", ") || "none yet"}`,
     `- Wrong Book IDs (${wrongIds.length}): ${wrongIds.join(", ") || "none yet"}`,
@@ -760,13 +928,27 @@ async function sendMessage(userText: string) {
 }
 
 .ai-ctx {
-  padding: 0.5rem 1.15rem;
-  font-size: 0.75rem;
+  padding: 0.52rem 1.15rem;
+  font-size: 0.74rem;
   color: var(--ink-muted);
   border-bottom: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.ai-ctx-left {
+  display: flex;
+  align-items: center;
   gap: 0.45rem;
+  min-width: 0;
+  flex: 1;
+}
+.ctx-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .ctx-dot {
   width: 6px;
@@ -774,6 +956,87 @@ async function sendMessage(userText: string) {
   border-radius: 50%;
   background: var(--accent-emerald);
   flex-shrink: 0;
+}
+.mode-pills {
+  display: inline-flex;
+  background: var(--bg-subtle);
+  padding: 2px;
+  border-radius: 999px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.m-pill {
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+.m-pill.active {
+  background: var(--tum-blue);
+  color: #ffffff;
+}
+
+.focus-box {
+  margin: 0.75rem 1.15rem 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  border: 1px solid rgba(48, 112, 179, 0.26);
+  border-left: 3px solid var(--tum-blue);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.focus-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.focus-tag {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  font-weight: 700;
+  color: var(--tum-blue-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.focus-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.35;
+}
+.focus-meta {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+.focus-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.2rem;
+}
+.f-chip {
+  padding: 0.24rem 0.58rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-page);
+  color: var(--ink-secondary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  transition: border-color 140ms var(--ease-out), color 140ms var(--ease-out), background-color 140ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .f-chip:hover {
+    border-color: var(--tum-blue);
+    color: var(--tum-blue-dark);
+    background: var(--tum-blue-soft);
+  }
 }
 
 .quote-box {

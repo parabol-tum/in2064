@@ -4,6 +4,7 @@ import "../styles/global.css";
 import "../styles/chapter.css";
 import "../styles/responsive.css";
 import TumLogo from "../components/TumLogo.astro";
+import ParabolLogo from "../components/ParabolLogo.astro";
 import AiTutor, { type TutorContext } from "../components/AiTutor.vue";
 import { url } from "../lib/paths";
 
@@ -19,7 +20,7 @@ const {
   description = "Intuition-first visual lectures, cheat-sheet linked formulas, and grounded exam predictions for TUM IN2064 Machine Learning.",
   activeNav = "roadmap",
   tutorContext = {
-    pageTitle: "TUM IN2064 Machine Learning — Overview & Roadmap",
+    pageTitle: "Parabol · TUM IN2064 Machine Learning — Overview & Roadmap",
     moduleSummary:
       "Full 10-module syllabus for TUM IN2064 Machine Learning (Prof. Günnemann): Math Refresher, kNN & Decision Trees, Probabilistic Inference, Linear Regression, Linear Classification, Convex Optimization, Deep Learning I & II, SVM & Kernels, Dimensionality Reduction & SVD, and Clustering / GMM / EM.",
   },
@@ -33,6 +34,7 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#3070b3" />
     <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={url("/favicon.svg")} />
     <title>{title}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -48,9 +50,9 @@ const {
     <header class="topbar">
       <div class="topbar-inner">
         <a class="brand" href={url("/")}>
-          <TumLogo height={18} />
+          <ParabolLogo size={24} />
+          <span class="brand-title">Parabol</span>
           <span class="brand-sep" aria-hidden="true"></span>
-          <span class="brand-title">ML Exam Mastery</span>
           <span class="brand-meta">IN2064</span>
         </a>
 
@@ -80,10 +82,12 @@ const {
     <footer class="site-footer">
       <div class="container footer-inner">
         <div class="footer-brand">
-          <TumLogo height={15} />
-          <span>ML Exam Mastery · TUM IN2064</span>
+          <ParabolLogo size={18} />
+          <span>Parabol · IN2064 Machine Learning</span>
+          <span class="brand-sep" aria-hidden="true"></span>
+          <TumLogo height={13} />
         </div>
-        <span>Built with Astro 6 · Vue 3 · KaTeX · Cloud Sync &amp; Open-Model AI Tutor</span>
+        <span>Built for TUM Garching · Astro 6 · Vue 3 · KaTeX · Exam-Grounded AI Tutor</span>
       </div>
     </footer>
 

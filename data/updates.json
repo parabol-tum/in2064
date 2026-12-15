@@ -1,6 +1,10 @@
 [
   {
     "date": "2026-12-15",
+    "text": "Welcome to Parabol (IN2064): launched the custom geometric Parabol logo (TUM MI Building twin parabolas + argmin vertex), reconfigured for the parabol-tum GitHub Organization (/in2064), and upgraded the AI Tutor with 1-click per-problem Ask AI (injecting exact Prof. Günnemann formulas, grading rubrics, traps & your live attempt), Socratic Hint Mode vs Full Solution, and a Gemini preset."
+  },
+  {
+    "date": "2026-12-15",
     "text": "Astro 6.3 full-site audit & UX polish: disabled the Astro dev toolbar, removed redundant LIVE badges, renamed SM-2 jargon to Flashcards & Review, fixed Flashcards deck index skipping when rating Due/Wrong cards, made AI Tutor skills dynamic across all 9 modules, fixed HTML-entity corruption in site search highlighting, added 1-tap Open links on Roadmap cards, and added sticky-header scroll offsets for deep-linked questions & formulas."
   },
   {

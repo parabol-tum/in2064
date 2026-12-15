@@ -26,6 +26,9 @@ export function renderFormulas(list: FormulaCard[] = FORMULAS): RenderedFormula[
     id: f.id,
     moduleId: f.moduleId,
     title: f.title,
+    latex: f.latex,
+    intuition: f.intuition,
+    watchOut: f.watchOut,
     source: f.source,
     cheatSheet: f.cheatSheet,
     latexHtml: renderLatex(f.latex, true),
@@ -67,6 +70,21 @@ export function renderQuestions(list: QuestionItem[]): RenderedQuestion[] {
       contentHtml: renderRichText(s.content),
     })),
     trapsHtml: q.traps.map((t) => renderInlineMarkdown(t)),
+    raw: {
+      id: q.id,
+      source: q.source,
+      tier: q.tier,
+      topic: q.topic,
+      difficulty: q.difficulty,
+      title: q.title,
+      provenance: q.provenance,
+      prompt: q.prompt,
+      givens: q.givens,
+      formulaRefs: q.formulaRefs,
+      options: q.options,
+      steps: q.steps,
+      traps: q.traps,
+    },
   }));
 }
 
