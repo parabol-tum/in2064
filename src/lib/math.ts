@@ -9,8 +9,13 @@ function escapeHtml(str: string): string {
 }
 
 export function renderLatex(tex: string, displayMode = false): string {
+  let clean = tex.trim();
+  // Auto-wrap bare multi-line alignment blocks (`&=` / `&\\le` / `&\\iff` outside aligned/align)
+  if (displayMode && /&(?:\s*=|\s*\\(?:le|ge|iff|approx|propto|in|to))/.test(clean) && !/\\begin\{align/.test(clean)) {
+    clean = `\\begin{aligned}\n${clean}\n\\end{aligned}`;
+  }
   try {
-    return katex.renderToString(tex.trim(), {
+    return katex.renderToString(clean, {
       displayMode,
       throwOnError: false,
       strict: "ignore",
@@ -59,15 +64,18 @@ export function renderRichText(md: string): string {
       continue;
     }
 
-    // Standalone display math block $$ ... $$
+    // Standalone display math block $$ ... $$ (handles both bare `$$` and `$$\begin{aligned}`)
     if (line.trim().startsWith("$$")) {
+      const trimmed = line.trim();
       const buf: string[] = [];
-      if (line.trim() !== "$$" && line.trim().endsWith("$$") && line.trim().length > 4) {
-        const inner = line.trim().slice(2, -2);
+      if (trimmed !== "$$" && trimmed.endsWith("$$") && trimmed.length > 4) {
+        const inner = trimmed.slice(2, -2);
         out.push(`<div class="katex-block-wrap">${renderLatex(inner, true)}</div>`);
         i++;
         continue;
       }
+      const afterOpen = trimmed.slice(2).trim();
+      if (afterOpen) buf.push(afterOpen);
       i++;
       while (i < lines.length && !lines[i].trim().endsWith("$$")) {
         buf.push(lines[i]);

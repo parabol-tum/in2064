@@ -108,7 +108,7 @@ const tutorContext = {
     {data.sections.map((sec, idx) => (
       <section id={sec.id} class="lec-section">
         <div class="sec-num">{sec.eyebrow}</div>
-        <h2>{sec.title}</h2>
+        <h2 set:html={mi(sec.title)} />
 
         {sec.keyIdea && (
           <div class="key-takeaway">
@@ -122,7 +122,7 @@ const tutorContext = {
             {sec.cards.map((card) => (
               <div class="prop-card">
                 <div class="prop-kicker">{card.kicker}</div>
-                <h4>{card.title}</h4>
+                <h4 set:html={mi(card.title)} />
                 <p set:html={mi(card.body)} />
               </div>
             ))}
@@ -153,7 +153,7 @@ const tutorContext = {
             {sec.secondaryCards.map((card) => (
               <div class="prop-card">
                 <div class="prop-kicker">{card.kicker}</div>
-                <h4>{card.title}</h4>
+                <h4 set:html={mi(card.title)} />
                 <p set:html={mi(card.body)} />
               </div>
             ))}
