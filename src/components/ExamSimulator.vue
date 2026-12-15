@@ -907,6 +907,7 @@ function downloadReadinessCard(mockGrade: string | null) {
 .cs-left {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 0.65rem;
 }
 .cs-left h3 {

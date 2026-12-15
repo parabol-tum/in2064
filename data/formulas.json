@@ -14,7 +14,7 @@
     "moduleId": "ch01-knn-dt",
     "title": "Unweighted & Distance-Weighted kNN Classification",
     "latex": "\\hat{y}(\\mathbf{x}) = \\arg\\max_{c \\in \\mathcal{C}} \\frac{1}{Z} \\sum_{i \\in N_k(\\mathbf{x})} w_i\\,\\mathbb{I}(y_i = c), \\quad Z = \\sum_{i \\in N_k(\\mathbf{x})} w_i",
-    "intuition": "Unweighted kNN sets $w_i = 1$ ($Z = k$), taking a simple majority vote (mode). Inverse-distance weighted kNN sets $w_i = 1 / d(mathbf{x}, mathbf{x}_i)$, letting closer neighbors dominate the vote.",
+    "intuition": "Unweighted kNN sets $w_i = 1$ ($Z = k$), taking a simple majority vote (mode). Inverse-distance weighted kNN sets $w_i = 1 / d(\\mathbf{x}, \\mathbf{x}_i)$, letting closer neighbors dominate the vote.",
     "source": "Lecture 2a (kNN) · Slides 6 & 8 · Retake 2026 P1",
     "cheatSheet": "essential",
     "watchOut": "If $d(\\mathbf{x}, \\mathbf{x}_i) \\to 0$, $w_i = 1/d \\to \\infty$, so a single adversary placed arbitrarily close to the query point overrides all other $k-1$ neighbors! Also check whether the prompt defines **locally enlarged neighborhoods** for ties."

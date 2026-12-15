@@ -27,7 +27,7 @@
         <div class="ex-head">
           <div>
             <h3>{{ ex.label }}</h3>
-            <span class="ex-sub">{{ ex.items.length }} problems indexed across modules</span>
+            <span class="ex-sub">{{ ex.items.length }} problem{{ ex.items.length === 1 ? "" : "s" }} indexed across modules</span>
           </div>
           <div class="ex-ring">
             <span>{{ ex.done }} / {{ ex.items.length }} reviewed</span>
@@ -105,7 +105,22 @@ const YEAR_LABELS: Record<string, string> = {
   "2018": "Exam 2018",
 };
 
-const ORDER = Object.keys(YEAR_LABELS);
+const ORDER = [
+  "2026R",
+  "2025R",
+  "2025",
+  "2024",
+  "2023R",
+  "2023",
+  "2022R",
+  "2022",
+  "2021",
+  "2020",
+  "2019R",
+  "2019",
+  "2018R",
+  "2018",
+];
 
 const totalExamQs = computed(() => props.items.length);
 
