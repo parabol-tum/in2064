@@ -1,0 +1,546 @@
+{
+  "id": "ch06-dl",
+  "number": "06",
+  "code": "Lectures 7 & 8",
+  "title": "Deep Learning & Backpropagation",
+  "lead": "Differentiable computation graphs scaled to deep hierarchies: **reverse-mode backpropagation** routes exact gradients in one pass, while **activations, normalization, convolutions, and regularization** keep training stable and generalizable.",
+  "examStat": "Problem 6 on every recent exam (4–6 pts)",
+  "reading": "Goodfellow, Bengio & Courville · Deep Learning Ch. 6–9 & 11",
+  "tutorSummary": "Covers computational graphs, reverse-mode backpropagation, multi-path residual chain rule, minimal forward activation caching (Retake 2026 P6), vectorized forward/backward module design (Exam 2023 P7), activation derivatives & sigmoid saturation / vanishing gradients (Retake 2023 P6), ReLU vs LeakyReLU piecewise-linear 2^K gradient regions (Exam 2025 P6), LayerNorm vs BatchNorm forward & coupled backward pass (Retake 2022 P6), 2D CNN output size & parameter sharing (Goodfellow Ch. 9), L2 weight decay, Dropout train/test scaling, and Xavier/He initialization.",
+  "sections": [
+    {
+      "id": "sec-backprop",
+      "navLabel": "Backprop & Graphs",
+      "eyebrow": "01 · Computational Graphs & Backpropagation",
+      "title": "Reverse-Mode Differentiation, Branch Sums & Minimal Caching",
+      "keyIdea": "Backpropagation is simply the **multivariate chain rule** evaluated in reverse topological order: multiply each upstream gradient by the node's local derivative, **sum** gradients wherever a variable feeds multiple branches, and cache **only** the forward tensors that explicitly appear in local Jacobians.",
+      "cards": [
+        {
+          "kicker": "Branching Rule · Retake 2026",
+          "title": "Fan-Out Means Add Gradients",
+          "body": "In a residual block $\\mathbf{y} = W\\mathbf{x} + \\mathbf{x}$, $\\mathbf{x}$ reaches $\\mathcal{L}$ via two paths. Its total gradient sums both routes—giving an unimpeded identity highway $+1$ that fights vanishing gradients."
+        },
+        {
+          "kicker": "Memory Efficiency",
+          "title": "What Must Be Cached?",
+          "body": "Linear adds ($\\partial y/\\partial x = 1$) and sums ($\\partial L/\\partial s_i = 1$) have constant local derivatives and need **no cache**. Nonlinearities like $s = y^2$ ($\\partial s/\\partial y = 2y$) require caching their input $y$."
+        },
+        {
+          "kicker": "Vectorization · Exam 2023",
+          "title": "Elementwise Ops Over Loops",
+          "body": "Replace Python `for` loops with NumPy/tensor broadcasting (`d_x = -d_out * y`). To recover a forward pass from a backward pass, integrate each local partial derivative with respect to its input."
+        }
+      ],
+      "equation": {
+        "title": "Multivariate Chain Rule Across All Paths",
+        "formulaBadge": "F6.1",
+        "latex": "\\frac{\\partial \\mathcal{L}}{\\partial \\mathbf{x}} = \\sum_{p \\in \\text{paths}(\\mathbf{x} \\to \\mathcal{L})} \\prod_{(u \\to v) \\in p} \\frac{\\partial v}{\\partial u}, \\qquad \\frac{\\partial \\mathcal{L}}{\\partial W} = \\boldsymbol{\\delta}\\,\\mathbf{a}_{\\text{in}}^\\top",
+        "legend": [
+          "**Upstream gradient:** $\\boldsymbol{\\delta} = \\partial \\mathcal{L} / \\partial \\mathbf{z}$ arriving from deeper layers",
+          "**Local Jacobian:** $\\partial v / \\partial u$ evaluated at the cached forward activations"
+        ]
+      },
+      "labId": "backprop-graph-lab",
+      "callout": {
+        "tone": "neutral",
+        "title": "Guided Exploration",
+        "body": "Step through the forward and backward passes in the interactive graph above. Watch how **skip connections** add an identity gradient branch so $\\partial \\mathcal{L}/\\partial \\mathbf{x}$ stays alive even when $W$ shrinks, and inspect which intermediate nodes are actually highlighted as **required cache**."
+      }
+    },
+    {
+      "id": "sec-activations",
+      "navLabel": "Activations & Norm",
+      "eyebrow": "02 · Nonlinearities, Saturation & Normalization",
+      "title": "Vanishing Gradients, Piecewise-Linear Regions & LayerNorm",
+      "keyIdea": "Without nonlinear activations, stacking linear layers collapses into a single matrix product $W_L\\cdots W_1 \\mathbf{x}$. Yet smooth saturating activations like sigmoid cap slopes at $\\sigma'(z) \\le 1/4$, whereas piecewise-linear ReLU/LeakyReLU preserve gradient magnitude and partition input space into linear regions.",
+      "cards": [
+        {
+          "kicker": "Saturation · Retake 2023",
+          "title": "Sigmoid Vanishing Gradients",
+          "body": "Whenever pre-activation $|z| \\gg 0$, $\\sigma(z) \\to 0$ or $1$, forcing $\\sigma'(z) = \\sigma(z)(1-\\sigma(z)) \\to 0$. Weight updates stall across deep layers."
+        },
+        {
+          "kicker": "Piecewise Linearity · Exam 2025",
+          "title": "ReLU & LeakyReLU Regions",
+          "body": "With $K$ hidden units, each unit's derivative takes **2 values**: $\\{0, 1\\}$ for ReLU or $\\{\\alpha, 1\\}$ for LeakyReLU. Both produce at most **$2^K$** distinct input gradient vectors $\\nabla_{\\mathbf{x}} f(\\mathbf{x})$."
+        },
+        {
+          "kicker": "Normalization · Retake 2022",
+          "title": "LayerNorm vs. BatchNorm",
+          "body": "**BatchNorm** normalizes per feature across the mini-batch (needs running stats at test time). **LayerNorm** normalizes across all $m$ features of one sample—coupling all $m$ entries in backprop via $\\mu$ and $\\sigma^2$."
+        }
+      ],
+      "equation": {
+        "title": "Activation Slopes & LayerNorm Coupled Backward Pass",
+        "formulaBadge": "F6.2 · F6.3",
+        "latex": "\\sigma'(z) = \\sigma(z)(1-\\sigma(z)), \\quad \\operatorname{ReLU}'(z) = \\mathbb{I}[z>0]; \\qquad \\frac{d\\mathcal{L}}{dx_i} = \\sum_{j=1}^m \\frac{d\\mathcal{L}}{dy_j}\\gamma\\!\\left(\\frac{\\partial \\hat{x}_j}{\\partial x_i} + \\frac{\\partial \\hat{x}_j}{\\partial \\mu}\\frac{\\partial \\mu}{\\partial x_i} + \\frac{\\partial \\hat{x}_j}{\\partial \\sigma^2}\\frac{\\partial \\sigma^2}{\\partial x_i}\\right)",
+        "legend": [
+          "**Sigmoid bound:** $\\max_z \\sigma'(z) = \\sigma'(0) = 0.25$",
+          "**LayerNorm identity:** $\\frac{\\partial \\sigma^2}{\\partial \\mu} = -\\frac{2}{m}\\sum_{k=1}^m (x_k - \\mu) = 0$ always simplifies the chain!"
+        ]
+      },
+      "callout": {
+        "tone": "rose",
+        "title": "High-Frequency Exam Trap: LayerNorm Backprop Coupling",
+        "body": "Students routinely differentiate $\\hat{x}_i = (x_i - \\mu)/\\sqrt{\\sigma^2 + \\epsilon}$ treating $\\mu$ and $\\sigma^2$ as constants. Because $\\mu$ and $\\sigma^2$ are functions of **every** $x_i$, changing $x_i$ perturbs **every** output $y_j$ ($j = 1\\dots m$)—you must sum over $j$ and include both the $\\mu$ and $\\sigma^2$ paths."
+      }
+    },
+    {
+      "id": "sec-cnn-reg",
+      "navLabel": "CNNs & Regularization",
+      "eyebrow": "03 · Convolutional Architectures & Generalization",
+      "title": "Parameter Sharing, Receptive Fields, Weight Decay & Dropout",
+      "keyIdea": "Convolutional layers replace dense $O(H^2 W^2)$ matrices with small shared kernels that exploit spatial locality and translation equivariance, while **weight decay, dropout, and Xavier/He initialization** control capacity and gradient scale.",
+      "cards": [
+        {
+          "kicker": "CNN Arithmetic · Goodfellow Ch. 9",
+          "title": "Spatial Size vs. Parameters",
+          "body": "Output width $O = \\lfloor(W_{\\text{in}} - K + 2P)/S\\rfloor + 1$ shrinks with stride $S$ and kernel $K$. Parameter count $C_{\\text{out}}(C_{\\text{in}} K_h K_w + 1)$ depends **only** on channels and kernel size—never on image resolution!"
+        },
+        {
+          "kicker": "Regularization · Goodfellow Ch. 7",
+          "title": "Dropout & Weight Decay",
+          "body": "$L_2$ weight decay adds $\\frac{\\lambda}{2}\\|W\\|_F^2$ (shrinking weights each step). **Inverted Dropout** drops activations with prob $p$ and scales survivors by $\\frac{1}{1-p}$ during training so test-time forward passes need zero changes."
+        },
+        {
+          "kicker": "Initialization · Goodfellow Ch. 8",
+          "title": "Breaking Symmetry & Variance",
+          "body": "Initializing all weights to $0$ makes every hidden neuron identical forever. **He init** ($\\operatorname{Var} = 2/n_{\\text{in}}$) compensates for ReLU zeroing half the pre-activations; **Xavier** ($2/(n_{\\text{in}}+n_{\\text{out}})$) suits symmetric tanh/linear layers."
+        }
+      ],
+      "equation": {
+        "title": "2D Convolution Shape & Parameter Formula",
+        "formulaBadge": "F6.4 · F6.5",
+        "latex": "O = \\left\\lfloor \\frac{W_{\\text{in}} - K + 2P}{S} \\right\\rfloor + 1, \\qquad \\#\\text{params} = C_{\\text{out}}\\,\\bigl(C_{\\text{in}} \\cdot K_h \\cdot K_w + 1\\bigr)",
+        "legend": [
+          "**Same padding** ($S=1$, odd $K$): choose $P = (K - 1)/2$ so $O = W_{\\text{in}}$",
+          "**Pooling layers:** apply the same $O$ formula with **0 learnable parameters**"
+        ]
+      }
+    },
+    {
+      "id": "sec-playbook",
+      "navLabel": "Playbook",
+      "eyebrow": "04 · Exam Synthesis & Playbook",
+      "title": "Normalization & Regularization Matrix + Exam Signal Playbook",
+      "tables": [
+        {
+          "heading": "Key Deep Learning Components at a Glance",
+          "headers": [
+            "Mechanism",
+            "Training Behavior",
+            "Test / Inference Behavior",
+            "Primary Role"
+          ],
+          "rows": [
+            [
+              "**BatchNorm**",
+              "Normalizes over mini-batch $(N, H, W)$; updates running $\\mu, \\sigma^2$",
+              "Uses frozen running $\\mu_{\\text{pop}}, \\sigma_{\\text{pop}}^2$",
+              "Stabilizes CNNs; batch-size dependent"
+            ],
+            [
+              "**LayerNorm**",
+              "Normalizes over features $m$ of each single sample",
+              "Identical per-sample normalization (no running stats)",
+              "Ideal for RNNs, Transformers, batch size 1"
+            ],
+            [
+              "**Inverted Dropout**",
+              "Zeroes units w.p. $p$, multiplies kept units by $\\frac{1}{1-p}$",
+              "Disabled (identity map); expected value matches training",
+              "Implicit ensemble regularization"
+            ],
+            [
+              "**Residual Skip** ($\\mathbf{y} = F(\\mathbf{x}) + \\mathbf{x}$)",
+              "Adds $+I$ term to $\\partial \\mathbf{y}/\\partial \\mathbf{x}$",
+              "Same forward addition",
+              "Prevents vanishing gradients in very deep nets"
+            ]
+          ]
+        },
+        {
+          "heading": "Exam Signal → Action Playbook",
+          "headers": [
+            "When the exam mentions…",
+            "Immediate move",
+            "Watch out for"
+          ],
+          "rows": [
+            [
+              "Computational graph + \"which values to cache?\"",
+              "Write every local derivative; cache **only** non-constant inputs (`F6.1`)",
+              "Inputs $W, \\mathbf{x}$ are already available; linear adds/sums need zero cache."
+            ],
+            [
+              "1-layer ReLU/LeakyReLU + \"how many distinct gradients?\"",
+              "Write $\\nabla_{\\mathbf{x}} f$ with indicator $\\mathbb{I}[W_k^\\top \\mathbf{x}+b_k>0]$; count binary states $\\le 2^K$ (`F6.2`)",
+              "LeakyReLU still has 2 slope states $\\{1, \\alpha\\}$, so the bound stays $2^K$!"
+            ],
+            [
+              "Gaussian inputs/weights into sigmoid $\\sigma(\\mathbf{w}^\\top \\mathbf{x})$",
+              "Use linearity + independence $\\mathbb{E}[w_i x_i] = \\mathbb{E}[w_i]\\mathbb{E}[x_i]$, then $\\sigma'(z) = \\sigma(1-\\sigma)$ (`F6.2`)",
+              "Never drop the chain-rule factor $x_i$ when differentiating $\\sigma(\\mathbf{w}^\\top\\mathbf{x})$ w.r.t. $w_i$."
+            ],
+            [
+              "LayerNorm / BatchNorm backward pass",
+              "Sum over ALL outputs $j=1\\dots m$ and expand paths via $x_i, \\mu, \\sigma^2$ (`F6.3`)",
+              "Treating $\\mu$ and $\\sigma^2$ as constants loses most of the credit."
+            ],
+            [
+              "Backward code snippet → recover `forward`",
+              "Read local partials $\\partial f_i/\\partial x_i, \\partial f_i/\\partial y_i$ and integrate both (`F6.1`)",
+              "Remember an arbitrary additive constant $+c$ is valid since $\\nabla c = 0$."
+            ],
+            [
+              "CNN architecture shape & parameter count",
+              "Apply $O = \\lfloor(W_{\\text{in}}-K+2P)/S\\rfloor + 1$ layer by layer; bias adds $+1$ per filter (`F6.4`)",
+              "MaxPool has **0** parameters; Conv parameters do NOT scale with image area."
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "r26-p6-residual-backprop",
+      "moduleId": "ch06-dl",
+      "topic": "Computational Graphs & Backpropagation",
+      "tier": "past-exam",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Retake 2026 · P6 (6 pts)",
+      "examYear": "2026R",
+      "title": "Residual Computational Graph, Multi-Path Chain Rule & Minimal Forward Caching",
+      "prompt": "You are implementing a deep learning module trained with backpropagation:\n$$\\mathbf{z} = W\\mathbf{x}, \\qquad \\mathbf{y} = \\mathbf{z} + \\mathbf{x}, \\qquad \\mathbf{s} = \\mathbf{y} \\odot \\mathbf{y}, \\qquad L = \\sum_{i=1}^N s_i$$\nwhere $\\mathbf{x} \\in \\mathbb{R}^N$, $W \\in \\mathbb{R}^{N\\times N}$, $\\mathbf{z}, \\mathbf{y}, \\mathbf{s} \\in \\mathbb{R}^N$, $L \\in \\mathbb{R}$, and $\\odot$ denotes elementwise multiplication. You have access to four primitive operations: `matmul(W, x)`, `add(u, v)`, `square(y)`, and `sum(s)`.\n\n**(a)** Specify the computational graph (nodes and directed edges) of the forward pass computing $L$ from $W$ and $\\mathbf{x}$ using only the four primitives.\n**(b)** Write the chain-rule expressions for $\\frac{\\partial L}{\\partial W}$ and $\\frac{\\partial L}{\\partial \\mathbf{x}}$ based on your computational graph using all intermediate variables.\n**(c)** Assuming $W$ and $\\mathbf{x}$ remain available in memory, which **intermediate values** must be cached during the forward pass to compute both $\\frac{\\partial L}{\\partial W}$ and $\\frac{\\partial L}{\\partial \\mathbf{x}}$ without recomputation? Justify each node.",
+      "givens": [
+        "Inputs $W \\in \\mathbb{R}^{N\\times N}$ and $\\mathbf{x} \\in \\mathbb{R}^N$ are already available and do not count as cached intermediates.",
+        "Forward primitives: $\\mathbf{z} = \\text{matmul}(W,\\mathbf{x})$, $\\mathbf{y} = \\text{add}(\\mathbf{z}, \\mathbf{x})$, $\\mathbf{s} = \\text{square}(\\mathbf{y})$, $L = \\text{sum}(\\mathbf{s})$.",
+        "Notice $\\mathbf{x}$ enters **two** nodes: `matmul` (to form $\\mathbf{z}$) and `add` (skip connection directly to $\\mathbf{y}$)."
+      ],
+      "formulaRefs": [
+        "F6.1"
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Part (a): Computational Graph Nodes & Edges",
+          "points": "2 pts",
+          "content": "- **Input nodes**: $W$, $\\mathbf{x}$\n- **Intermediate operation nodes**: $\\mathbf{z} = \\operatorname{matmul}(W, \\mathbf{x})$, $\\mathbf{y} = \\operatorname{add}(\\mathbf{z}, \\mathbf{x})$, $\\mathbf{s} = \\operatorname{square}(\\mathbf{y})$\n- **Output node**: $L = \\operatorname{sum}(\\mathbf{s})$\n- **Directed edges**:\n  - Main trunk: $W \\to \\mathbf{z}$, $\\mathbf{x} \\to \\mathbf{z}$, $\\mathbf{z} \\to \\mathbf{y}$, $\\mathbf{y} \\to \\mathbf{s}$, $\\mathbf{s} \\to L$\n  - Skip connection edge: **$\\mathbf{x} \\to \\mathbf{y}$**."
+        },
+        {
+          "label": "Step 2 — Part (b): Chain Rule Expressions for ∂L/∂W and ∂L/∂x",
+          "points": "2 pts",
+          "content": "$W$ influences $L$ along a single path ($W \\to \\mathbf{z} \\to \\mathbf{y} \\to \\mathbf{s} \\to L$):\n$$\\frac{\\partial L}{\\partial W} = \\frac{\\partial L}{\\partial \\mathbf{s}} \\cdot \\frac{\\partial \\mathbf{s}}{\\partial \\mathbf{y}} \\cdot \\frac{\\partial \\mathbf{y}}{\\partial \\mathbf{z}} \\cdot \\frac{\\partial \\mathbf{z}}{\\partial W}$$\nMeanwhile $\\mathbf{x}$ fans out along **two** paths ($\\mathbf{x} \\to \\mathbf{z} \\to \\mathbf{y} \\to \\mathbf{s} \\to L$ and the skip path $\\mathbf{x} \\to \\mathbf{y} \\to \\mathbf{s} \\to L$), so by the multivariate chain rule we **sum** both contributions:\n$$\\frac{\\partial L}{\\partial \\mathbf{x}} = \\frac{\\partial L}{\\partial \\mathbf{s}} \\cdot \\frac{\\partial \\mathbf{s}}{\\partial \\mathbf{y}} \\cdot \\frac{\\partial \\mathbf{y}}{\\partial \\mathbf{z}} \\cdot \\frac{\\partial \\mathbf{z}}{\\partial \\mathbf{x}} + \\frac{\\partial L}{\\partial \\mathbf{s}} \\cdot \\frac{\\partial \\mathbf{s}}{\\partial \\mathbf{y}} \\cdot \\frac{\\partial \\mathbf{y}}{\\partial \\mathbf{x}}$$"
+        },
+        {
+          "label": "Step 3 — Part (c): Minimal Cached Intermediates",
+          "points": "2 pts",
+          "content": "Inspect the local derivative of every operation in reverse order:\n1. `sum`: $\\frac{\\partial L}{\\partial s_i} = 1$ (constant) $\\implies$ **no cache needed** (do not need $\\mathbf{s}$).\n2. `square`: $\\frac{\\partial s_i}{\\partial y_i} = 2 y_i$ (depends explicitly on $\\mathbf{y}$) $\\implies$ **must cache $\\mathbf{y}$**.\n3. `add`: $\\frac{\\partial \\mathbf{y}}{\\partial \\mathbf{z}} = I$ and $\\frac{\\partial \\mathbf{y}}{\\partial \\mathbf{x}} = I$ (constants) $\\implies$ **no cache needed** (do not need $\\mathbf{z}$).\n4. `matmul`: $\\frac{\\partial \\mathbf{z}}{\\partial W}$ depends only on $\\mathbf{x}$, and $\\frac{\\partial \\mathbf{z}}{\\partial \\mathbf{x}} = W$ depends only on $W$ — both are already available inputs.\n\n**Conclusion**: The **only** intermediate value that must be cached is **$\\mathbf{y}$**."
+        }
+      ],
+      "traps": [
+        "Forgetting the second (skip-connection) term in $\\frac{\\partial L}{\\partial \\mathbf{x}}$ when $\\mathbf{x}$ feeds both `matmul` and `add`.",
+        "Claiming $\\mathbf{z}$ or $\\mathbf{s}$ must be cached: $\\mathbf{z}$ is never needed for $\\partial \\mathbf{y}/\\partial \\mathbf{z} = I$ or $\\partial \\mathbf{z}/\\partial W$, and $\\mathbf{s}$ is never needed for $\\partial L/\\partial \\mathbf{s} = \\mathbf{1}$!"
+      ]
+    },
+    {
+      "id": "e25-p6-relu-regions",
+      "moduleId": "ch06-dl",
+      "topic": "Activations & Piecewise Linearity",
+      "tier": "past-exam",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exam 2025 · P6 (6 pts)",
+      "examYear": "2025",
+      "title": "Input Gradient of a 1-Hidden-Layer ReLU vs. LeakyReLU Network & Maximum Gradient Count",
+      "prompt": "Consider a fully connected neural network with one hidden layer of $K$ neurons:\n$$f(\\mathbf{x}) = \\sum_{k=1}^K v_k \\operatorname{ReLU}\\!\\left(\\mathbf{w}_k^\\top \\mathbf{x} + b_k\\right)$$\nwhere $\\mathbf{x} \\in \\mathbb{R}^D$, $v_k, b_k \\in \\mathbb{R}$, and $\\mathbf{w}_k^\\top \\in \\mathbb{R}^{1\\times D}$ is the $k$-th row of the hidden weight matrix $W \\in \\mathbb{R}^{K\\times D}$. Define $\\operatorname{ReLU}(t) = \\max(0, t)$ with convention $\\operatorname{ReLU}'(0) = 0$.\n\n**(a)** Derive the partial derivative $\\frac{\\partial f(\\mathbf{x})}{\\partial x_d}$ for any $d \\in \\{1, \\dots, D\\}$.\n**(b)** How many distinct values can the input gradient $\\nabla_{\\mathbf{x}} f(\\mathbf{x}) \\in \\mathbb{R}^D$ take as $\\mathbf{x}$ varies over $\\mathbb{R}^D$? Justify your answer.\n**(c)** How many distinct values can $\\nabla_{\\mathbf{x}} f(\\mathbf{x})$ take if we replace $\\operatorname{ReLU}(t)$ with $\\operatorname{LeakyReLU}(t) = \\max(\\alpha t, t)$ for $\\alpha > 0$ (with $\\operatorname{LeakyReLU}'(0) = \\alpha$)?",
+      "givens": [
+        "Hidden layer width $K$, input dimension $D$.",
+        "$\\mathbf{w}_k^\\top \\mathbf{x} + b_k = \\sum_{j=1}^D W_{k,j} x_j + b_k$.",
+        "Derivative conventions: $\\operatorname{ReLU}'(t) = \\mathbb{I}[t > 0]$ and $\\operatorname{LeakyReLU}'(t) = 1$ for $t>0$, $\\alpha$ for $t \\le 0$."
+      ],
+      "formulaRefs": [
+        "F6.1",
+        "F6.2"
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Part (a): Partial Derivative ∂f/∂x_d",
+          "points": "2 pts",
+          "content": "Apply linearity of differentiation and the chain rule to each hidden neuron $k = 1, \\dots, K$:\n$$\\frac{\\partial f(\\mathbf{x})}{\\partial x_d} = \\sum_{k=1}^K v_k \\operatorname{ReLU}'\\!\\left(\\mathbf{w}_k^\\top \\mathbf{x} + b_k\\right) \\frac{\\partial}{\\partial x_d}\\!\\left(\\mathbf{w}_k^\\top \\mathbf{x} + b_k\\right)$$\nUsing $\\frac{\\partial}{\\partial x_d}(\\mathbf{w}_k^\\top \\mathbf{x} + b_k) = W_{k,d}$ and $\\operatorname{ReLU}'(t) = \\mathbb{I}[t > 0]$:\n$$\\frac{\\partial f(\\mathbf{x})}{\\partial x_d} = \\sum_{k=1}^K v_k\\,\\mathbb{I}\\!\\left[\\mathbf{w}_k^\\top \\mathbf{x} + b_k > 0\\right] W_{k,d}$$"
+        },
+        {
+          "label": "Step 2 — Part (b): Maximum Distinct Gradient Vectors Under ReLU",
+          "points": "2 pts",
+          "content": "Stacking all $d = 1, \\dots, D$ gives $\\nabla_{\\mathbf{x}} f(\\mathbf{x}) = \\sum_{k=1}^K a_k(\\mathbf{x})\\, v_k \\mathbf{w}_k$, where each activation indicator is binary:\n$$a_k(\\mathbf{x}) = \\mathbb{I}\\!\\left[\\mathbf{w}_k^\\top \\mathbf{x} + b_k > 0\\right] \\in \\{0, 1\\}$$\nEvery binary activation pattern $(a_1(\\mathbf{x}), \\dots, a_K(\\mathbf{x})) \\in \\{0, 1\\}^K$ determines a single constant gradient vector. Because there are $2^K$ possible binary tuples, $\\nabla_{\\mathbf{x}} f(\\mathbf{x})$ can take **at most $2^K$** distinct values."
+        },
+        {
+          "label": "Step 3 — Part (c): Maximum Distinct Gradient Vectors Under LeakyReLU",
+          "points": "2 pts",
+          "content": "With $\\operatorname{LeakyReLU}(t) = \\max(\\alpha t, t)$ ($\\alpha > 0$, $\\alpha \\ne 1$), each unit's derivative is:\n$$\\operatorname{LeakyReLU}'(t) = \\begin{cases} 1, & t > 0 \\\\ \\alpha, & t \\le 0 \\end{cases}$$\nEach unit still takes only **2** distinct slope values $\\{1, \\alpha\\}$, so every pattern in $\\{1, \\alpha\\}^K$ yields one gradient vector. Therefore, $\\nabla_{\\mathbf{x}} f(\\mathbf{x})$ can still take **at most $2^K$** distinct values. *(Special edge case: if $\\alpha = 1$, $\\operatorname{LeakyReLU}(t) = t$ is purely linear, giving only $1$ gradient value.)*"
+        }
+      ],
+      "traps": [
+        "Answering 'infinitely many' for LeakyReLU because inactive units are non-zero—LeakyReLU is STILL piecewise linear with exactly 2 constant slopes $\\{1, \\alpha\\}$!",
+        "Confusing the upper bound $2^K$ with $2^D$: the number of hyperplane switches depends on the number of hidden neurons $K$, not the input dimension $D$ (though geometrically when $K > D$, hyperplane arrangements achieve fewer than $2^K$ non-empty regions, so 'at most $2^K$' is exact)."
+      ]
+    },
+    {
+      "id": "r23-p6-sigmoid-saturation",
+      "moduleId": "ch06-dl",
+      "topic": "Activations & Vanishing Gradients",
+      "tier": "past-exam",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "source": "Retake 2023 · P6 (5 pts)",
+      "examYear": "2023R",
+      "title": "Sigmoid Saturation Under Random Weights & Vanishing Gradient Proof",
+      "prompt": "Consider a single logistic neuron $y = \\sigma(\\mathbf{w}^\\top \\mathbf{x})$ with $\\mathbf{x}, \\mathbf{w} \\in \\mathbb{R}^2$ and $\\sigma(z) = \\frac{1}{1 + e^{-z}}$. Assume the entries are independent Gaussians:\n$$x_i \\sim \\mathcal{N}(2, 1), \\qquad w_i \\sim \\mathcal{N}(\\mu, 1), \\qquad i \\in \\{1, 2\\}$$\n\n**(a)** Assume $\\sigma(z) \\approx 1$ whenever $z > 4$. Derive the threshold $\\mu^*$ such that for $\\mu > \\mu^*$, the neuron saturates at the expected pre-activation: $\\sigma\\!\\left(\\mathbb{E}\\!\\left[\\sum_{i=1}^2 w_i x_i\\right]\\right) \\approx 1$.\n**(b)** Given $\\sigma'(z) = \\sigma(z)(1 - \\sigma(z))$, compute the maximum possible slope $\\max_{z \\in \\mathbb{R}} \\sigma'(z)$, prove that $\\frac{\\partial y}{\\partial w_i} \\to 0$ when $y \\to 1$, and explain the consequence for gradient-based learning.",
+      "givens": [
+        "$x_1, x_2 \\sim \\mathcal{N}(2, 1)$ and $w_1, w_2 \\sim \\mathcal{N}(\\mu, 1)$, mutually independent.",
+        "Independence identity: $\\mathbb{E}[XY] = \\mathbb{E}[X]\\mathbb{E}[Y]$.",
+        "Saturation rule: $\\sigma(z) \\approx 1$ for $z > 4$."
+      ],
+      "formulaRefs": [
+        "F6.2"
+      ],
+      "numericChecks": [
+        {
+          "label": "Critical weight mean threshold μ* (saturation for μ > μ*)",
+          "expected": 1,
+          "tolerance": 0.01,
+          "displayExpected": "1",
+          "placeholder": "e.g. 1"
+        },
+        {
+          "label": "Maximum possible sigmoid derivative max_z σ'(z)",
+          "expected": 0.25,
+          "tolerance": 0.005,
+          "displayExpected": "0.25 (= 1/4)",
+          "placeholder": "e.g. 0.25"
+        }
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Part (a): Expected Pre-Activation & Threshold μ*",
+          "points": "3 pts",
+          "content": "Apply linearity of expectation and independence between $w_i$ and $x_i$:\n$$\\mathbb{E}\\!\\left[\\sum_{i=1}^2 w_i x_i\\right] = \\sum_{i=1}^2 \\mathbb{E}[w_i x_i] = \\sum_{i=1}^2 \\mathbb{E}[w_i]\\,\\mathbb{E}[x_i] = \\sum_{i=1}^2 \\mu \\cdot 2 = 4\\mu$$\nSetting the expected pre-activation above the saturation threshold $z > 4$:\n$$4\\mu > 4 \\iff \\mu > \\mathbf{1}$$\nThus for $\\mu > \\mu^* = 1$, $\\sigma(\\mathbb{E}[\\mathbf{w}^\\top \\mathbf{x}]) \\approx 1$."
+        },
+        {
+          "label": "Step 2 — Part (b): Sigmoid Slope Bound, Vanishing Gradient Proof & Learning Impact",
+          "points": "2 pts",
+          "content": "Since $\\sigma'(z) = \\sigma(z)(1-\\sigma(z))$ is a concave parabola in $p = \\sigma(z) \\in (0,1)$, its peak occurs at $p = 1/2$ ($z = 0$), giving $\\max_z \\sigma'(z) = \\frac{1}{2}\\cdot\\frac{1}{2} = \\mathbf{0.25}$.\n\nBy the chain rule, letting $z = \\sum_{k=1}^2 w_k x_k$:\n$$\\frac{\\partial y}{\\partial w_i} = \\frac{\\partial \\sigma(z)}{\\partial z} \\cdot \\frac{\\partial z}{\\partial w_i} = \\sigma(z)\\bigl(1 - \\sigma(z)\\bigr)\\, x_i = y(1 - y)\\, x_i$$\nAs $y \\to 1$, we have $(1 - y) \\to 0$, so for any finite input $x_i$:\n$$\\frac{\\partial y}{\\partial w_i} \\to 1 \\cdot 0 \\cdot x_i = \\mathbf{0}$$\n**Learning consequence**: Because weight updates $\\Delta w_i = -\\eta \\frac{\\partial \\mathcal{L}}{\\partial y}\\frac{\\partial y}{\\partial w_i} \\approx 0$, gradient descent makes negligible progress (extremely slow or stalled learning—the **vanishing gradient problem**)."
+        }
+      ],
+      "traps": [
+        "Omitting the inner derivative $x_i = \\partial(\\mathbf{w}^\\top \\mathbf{x})/\\partial w_i$ in part (b) costs 0.5 credits on the official TUM rubric!",
+        "Stating only 'saturated gradients' without connecting it to **slow learning / negligible weight updates** only earns half credit for the explanation."
+      ]
+    },
+    {
+      "id": "r22-p6-layernorm-backprop",
+      "moduleId": "ch06-dl",
+      "topic": "Normalization & Backpropagation",
+      "tier": "past-exam",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Retake 2022 · P6 (4 pts)",
+      "examYear": "2022R",
+      "title": "Deriving the Full Backward Pass Through Layer Normalization",
+      "prompt": "Layer Normalization transforms an input vector $\\mathbf{x} \\in \\mathbb{R}^m$ as follows:\n$$\\mu = \\frac{1}{m}\\sum_{i=1}^m x_i, \\qquad \\sigma^2 = \\frac{1}{m}\\sum_{i=1}^m (x_i - \\mu)^2, \\qquad \\hat{x}_i = \\frac{x_i - \\mu}{\\sqrt{\\sigma^2 + \\epsilon}}, \\qquad y_i = \\gamma \\hat{x}_i + \\beta$$\nGiven the upstream output gradients $\\frac{d\\mathcal{L}}{dy_j}$ for $j = 1, \\dots, m$, derive $\\frac{d\\mathcal{L}}{dx_i}$:\n\n**(a)** Factorize $\\frac{d\\mathcal{L}}{dx_i}$ via the multivariate chain rule showing all direct and indirect dependencies through $\\hat{x}_j$, $\\mu$, and $\\sigma^2$.\n**(b)** Compute every individual partial derivative factor explicitly, and show why the indirect term $\\frac{\\partial \\sigma^2}{\\partial \\mu}$ vanishes identically.",
+      "givens": [
+        "Input vector $\\mathbf{x} \\in \\mathbb{R}^m$; scalar parameters $\\gamma, \\beta$ and stability constant $\\epsilon > 0$.",
+        "Every normalized entry $\\hat{x}_j$ depends on $x_i$ directly (if $j=i$) AND indirectly via $\\mu(\\mathbf{x})$ and $\\sigma^2(\\mathbf{x}, \\mu(\\mathbf{x}))$."
+      ],
+      "formulaRefs": [
+        "F6.1",
+        "F6.3"
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Part (a): Complete Multivariate Chain-Rule Factorization",
+          "points": "2 pts",
+          "content": "Since $x_i$ influences every output $y_j$ ($j = 1, \\dots, m$) through $\\hat{x}_j$, we sum over all $j$:\n$$\\frac{d\\mathcal{L}}{dx_i} = \\sum_{j=1}^m \\frac{d\\mathcal{L}}{dy_j}\\,\\frac{\\partial y_j}{\\partial \\hat{x}_j}\\,\\frac{d\\hat{x}_j}{dx_i}$$\nExpanding the total derivative $\\frac{d\\hat{x}_j}{dx_i}$ across its three paths ($x_i$ direct, via $\\mu$, and via $\\sigma^2$):\n$$\\frac{d\\hat{x}_j}{dx_i} = \\frac{\\partial \\hat{x}_j}{\\partial x_i} + \\frac{\\partial \\hat{x}_j}{\\partial \\mu}\\frac{\\partial \\mu}{\\partial x_i} + \\frac{\\partial \\hat{x}_j}{\\partial \\sigma^2}\\frac{d\\sigma^2}{dx_i}, \\qquad \\frac{d\\sigma^2}{dx_i} = \\frac{\\partial \\sigma^2}{\\partial x_i} + \\frac{\\partial \\sigma^2}{\\partial \\mu}\\frac{\\partial \\mu}{\\partial x_i}$$"
+        },
+        {
+          "label": "Step 2 — Part (b): Individual Partial Derivatives",
+          "points": "2 pts",
+          "content": "Evaluate each partial derivative factor:\n1. $\\frac{\\partial y_j}{\\partial \\hat{x}_j} = \\gamma$ (and $0$ for $k \\ne j$)\n2. $\\frac{\\partial \\hat{x}_j}{\\partial x_i} = \\frac{\\delta_{ij}}{\\sqrt{\\sigma^2 + \\epsilon}}$ (equals $\\frac{1}{\\sqrt{\\sigma^2+\\epsilon}}$ if $i=j$, else $0$)\n3. $\\frac{\\partial \\hat{x}_j}{\\partial \\mu} = -\\frac{1}{\\sqrt{\\sigma^2 + \\epsilon}}$ and $\\frac{\\partial \\mu}{\\partial x_i} = \\frac{1}{m}$\n4. $\\frac{\\partial \\hat{x}_j}{\\partial \\sigma^2} = -\\frac{1}{2}(x_j - \\mu)(\\sigma^2 + \\epsilon)^{-3/2}$\n5. $\\frac{\\partial \\sigma^2}{\\partial x_i} = \\frac{2}{m}(x_i - \\mu)$\n6. $\\frac{\\partial \\sigma^2}{\\partial \\mu} = -\\frac{2}{m}\\sum_{k=1}^m (x_k - \\mu) = -\\frac{2}{m}\\!\\left(\\sum_{k=1}^m x_k - m\\mu\\right) = \\mathbf{0}$\n\nBecause $\\frac{\\partial \\sigma^2}{\\partial \\mu} = 0$, we have $\\frac{d\\sigma^2}{dx_i} = \\frac{2}{m}(x_i - \\mu)$ cleanly!"
+        }
+      ],
+      "traps": [
+        "Forgetting the outer sum $\\sum_{j=1}^m$ and only differentiating $y_i$ w.r.t. $x_i$ — every $x_i$ shifts $\\mu$ and $\\sigma^2$, which shifts ALL $m$ outputs $y_j$!",
+        "Writing the wrong exponent in $\\frac{\\partial \\hat{x}_j}{\\partial \\sigma^2}$: differentiating $(\\sigma^2 + \\epsilon)^{-1/2}$ gives $-\\frac{1}{2}(\\sigma^2+\\epsilon)^{-3/2}$, NOT $-1/2(\\sigma^2+\\epsilon)^{-1/2}$."
+      ]
+    },
+    {
+      "id": "tb-goodfellow-cnn-dims",
+      "moduleId": "ch06-dl",
+      "topic": "Convolutional Neural Networks",
+      "tier": "textbook-exercise",
+      "kind": "numeric",
+      "difficulty": "easy",
+      "source": "Goodfellow DL · Ch. 9.1–9.3 & Lecture 8",
+      "provenance": "Core CNN tensor-shape & parameter-budget calculation tested across Goodfellow Ch. 9 and TUM Lecture 8 exercises.",
+      "title": "2D CNN Feature-Map Dimensions & Learnable Parameter Count",
+      "prompt": "An RGB image tensor of shape $32 \\times 32 \\times 3$ ($H \\times W \\times C_{\\text{in}}$) passes sequentially through three layers:\n1. **Conv1**: $16$ filters of size $5 \\times 5$, stride $S = 1$, zero-padding $P = 2$, with one scalar bias per filter.\n2. **MaxPool1**: $2 \\times 2$ pooling window, stride $S = 2$, padding $P = 0$.\n3. **Conv2**: $32$ filters of size $3 \\times 3$, stride $S = 2$, padding $P = 0$, with one scalar bias per filter.\n\n**(a)** Compute the output spatial width/height $O$ after each of the three layers.\n**(b)** Compute the **total** number of learnable parameters across all three layers, and explain why Conv1 has far fewer parameters than a dense layer mapping $32\\times 32\\times 3$ to $32\\times 32\\times 16$.",
+      "givens": [
+        "Input shape: $32 \\times 32 \\times 3$.",
+        "Conv/Pool spatial size formula: $O = \\lfloor (W_{\\text{in}} - K + 2P)/S \\rfloor + 1$.",
+        "Each Conv filter spans ALL input channels $C_{\\text{in}}$ and has $+1$ bias."
+      ],
+      "formulaRefs": [
+        "F6.4"
+      ],
+      "numericChecks": [
+        {
+          "label": "Final spatial width O₃ after Conv2",
+          "expected": 7,
+          "tolerance": 0.01,
+          "displayExpected": "7 (output shape 7 × 7 × 32)",
+          "placeholder": "e.g. 7"
+        },
+        {
+          "label": "Total learnable parameters across Conv1 + MaxPool1 + Conv2",
+          "expected": 5856,
+          "tolerance": 0.5,
+          "displayExpected": "5856 (= 1216 + 0 + 4640)",
+          "placeholder": "e.g. 5856"
+        }
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Part (a): Layer-by-Layer Output Shapes",
+          "points": "2 pts",
+          "content": "- **Conv1** ($W_{\\text{in}}=32, K=5, P=2, S=1$): $O_1 = \\lfloor(32 - 5 + 4)/1\\rfloor + 1 = 32 \\implies \\mathbf{32 \\times 32 \\times 16}$ (\"same\" padding!).\n- **MaxPool1** ($W_{\\text{in}}=32, K=2, P=0, S=2$): $O_2 = \\lfloor(32 - 2)/2\\rfloor + 1 = 16 \\implies \\mathbf{16 \\times 16 \\times 16}$.\n- **Conv2** ($W_{\\text{in}}=16, K=3, P=0, S=2$): $O_3 = \\lfloor(16 - 3 + 0)/2\\rfloor + 1 = \\lfloor 6.5\\rfloor + 1 = \\mathbf{7} \\implies \\mathbf{7 \\times 7 \\times 32}$."
+        },
+        {
+          "label": "Step 2 — Part (b): Total Learnable Parameters & Parameter Sharing",
+          "points": "2 pts",
+          "content": "- **Conv1**: $16 \\times (3 \\times 5 \\times 5 + 1) = 16 \\times 76 = \\mathbf{1216}$.\n- **MaxPool1**: $\\mathbf{0}$ (pooling takes the fixed maximum; no learnable weights or biases).\n- **Conv2**: $32 \\times (16 \\times 3 \\times 3 + 1) = 32 \\times 145 = \\mathbf{4640}$.\n- **Total**: $1216 + 0 + 4640 = \\mathbf{5856}$.\n\nBy contrast, an equivalent fully connected layer from $3072$ inputs to $16384$ outputs would require $3072 \\times 16384 + 16384 > 50\\text{ million}$ parameters! Local receptive fields ($5\\times 5$) and spatial weight sharing reduce parameters by $>40,000\\times$."
+        }
+      ],
+      "traps": [
+        "Forgetting to multiply each filter by $C_{\\text{in}}$ (every filter in Conv2 is $16 \\times 3 \\times 3$, NOT $3 \\times 3$) or forgetting the $+1$ bias per output filter.",
+        "Rounding $\\lfloor 6.5 \\rfloor$ UP to $7$ instead of flooring to $6$ (which would give $O_3 = 8$ instead of $7$)."
+      ]
+    },
+    {
+      "id": "pred-dl-aon",
+      "moduleId": "ch06-dl",
+      "topic": "All-or-Nothing Concept Traps",
+      "tier": "prediction",
+      "kind": "all-or-nothing",
+      "difficulty": "hard",
+      "source": "Exam Prediction · All-or-Nothing MC",
+      "provenance": "Synthesizes Retake 2026's strict all-or-nothing MC format with high-yield traps from Goodfellow Ch. 6–9 and TUM Lectures 7–8.",
+      "title": "Strict All-or-Nothing Challenge: Backprop, Activations, Normalization & Regularization",
+      "prompt": "**TUM All-or-Nothing Scoring Rule:** Full credit is awarded **if and only if** you select the exact set of true statements.\n\nSelect **all true statements** about deep neural networks:",
+      "givens": [
+        "Check every architectural detail: train vs. test behavior, parameter counts, and initialization symmetry."
+      ],
+      "formulaRefs": [
+        "F6.1",
+        "F6.2",
+        "F6.3",
+        "F6.4",
+        "F6.5"
+      ],
+      "options": [
+        {
+          "text": "Initializing all weights $W$ and biases $\\mathbf{b}$ of a multi-layer perceptron to $0$ causes every hidden unit in a given layer to compute the same activation and receive the same gradient, breaking training capacity.",
+          "correct": true,
+          "why": "**True** (Goodfellow Ch. 8.4): Zero initialization fails to break symmetry across hidden neurons within a layer."
+        },
+        {
+          "text": "Doubling the input image height and width ($H \\to 2H, W \\to 2W$) quadruples the number of learnable parameters in a standard 2D convolutional layer.",
+          "correct": false,
+          "why": "**False** (F6.4): Because kernels are shared spatially, Conv parameter count $C_{\\text{out}}(C_{\\text{in}} K_h K_w + 1)$ is completely independent of $H$ and $W$ (only the activation/feature-map memory quadruples!)."
+        },
+        {
+          "text": "Under inverted dropout with drop probability $p$, activations are randomly zeroed and surviving units are scaled by $\\frac{1}{1-p}$ during training, while at test time all units remain active with no rescaling.",
+          "correct": true,
+          "why": "**True** (Goodfellow Ch. 7.12): Scaling by $\\frac{1}{1-p}$ during training preserves the expected activation magnitude so inference uses the unmodified network."
+        },
+        {
+          "text": "Unlike BatchNorm, LayerNorm computes its mean and variance independently for each sample across its feature dimension, so its behavior is identical at training and test time and does not depend on batch size.",
+          "correct": true,
+          "why": "**True** (Lecture 8 & F6.3): LayerNorm needs no running batch statistics, making it effective even at batch size $1$."
+        },
+        {
+          "text": "Replacing ReLU with LeakyReLU ($\\alpha = 0.01$) in a 1-hidden-layer network with $K$ neurons allows $\\nabla_{\\mathbf{x}} f(\\mathbf{x})$ to take infinitely many distinct values over $\\mathbb{R}^D$.",
+          "correct": false,
+          "why": "**False** (Exam 2025 P6c): Each LeakyReLU derivative still takes only 2 values $\\{1, \\alpha\\}$, so $\\nabla_{\\mathbf{x}} f(\\mathbf{x})$ still takes at most $2^K$ distinct values."
+        },
+        {
+          "text": "In a residual block $\\mathbf{y} = F(\\mathbf{x}) + \\mathbf{x}$, the backward pass satisfies $\\frac{\\partial \\mathcal{L}}{\\partial \\mathbf{x}} = \\frac{\\partial \\mathcal{L}}{\\partial \\mathbf{y}}\\left(\\frac{\\partial F(\\mathbf{x})}{\\partial \\mathbf{x}} + I\\right)$, creating an additive identity path that mitigates vanishing gradients.",
+          "correct": true,
+          "why": "**True** (Retake 2026 P6 & Lecture 8): Even if $\\partial F/\\partial \\mathbf{x}$ is small, the $+I$ skip term lets upstream gradients propagate directly."
+        }
+      ],
+      "steps": [
+        {
+          "label": "Complete Breakdown of All 6 Statements",
+          "points": "All-or-Nothing",
+          "content": "The exact true set is **Statements 1, 3, 4, and 6**.\n- Statement 2 confuses **activation tensor size** (which quadruples) with **learnable kernel parameters** (which stay constant).\n- Statement 5 repeats Exam 2025 P6(c)'s trap: LeakyReLU is still piecewise linear with at most $2^K$ gradient values."
+        }
+      ],
+      "traps": [
+        "Distinguish carefully between parameter count (weight memory) and feature-map size (activation memory) in CNNs!"
+      ]
+    },
+    {
+      "id": "pred-vectorized-backprop-numeric",
+      "moduleId": "ch06-dl",
+      "topic": "Computational Graphs & Backpropagation",
+      "tier": "prediction",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "source": "Exam Prediction · Exam 2023 P7 × Goodfellow Ch. 6.5",
+      "provenance": "Combines Exam 2023 P7's reverse-engineered forward/backward NumPy module with concrete numeric gradient verification.",
+      "title": "Vectorized Backward Pass, Forward Recovery & Numeric VJP Evaluation",
+      "prompt": "A custom autograd layer $f: \\mathbb{R}^n \\times \\mathbb{R}_{>0}^n \\to \\mathbb{R}^n$ caches $(\\mathbf{x}, \\mathbf{y})$ in `forward(x, y)` and executes the following elementwise loop in `backward(d_out)`:\n```python\nfor i in range(len(x)):\n    d_x[i] = d_out[i] * (-y[i])\n    d_y[i] = d_out[i] * (1 / y[i] - x[i])\n```\n\n**(a)** Rewrite `backward(d_out)` as two fully vectorized NumPy expressions, and derive one valid vectorized implementation of `forward(x, y)`.\n**(b)** Evaluate the exact backward outputs `d_x[1]` and `d_y[1]` (0-indexed second entry) when $\\mathbf{x} = (2, -1)^\\top$, $\\mathbf{y} = (0.5, 2)^\\top$, and upstream gradient $\\texttt{d\\_out} = (1, 3)^\\top$.",
+      "givens": [
+        "Elementwise function $f_i(x_i, y_i)$ with $y_i > 0$.",
+        "Local partial derivatives: $\\frac{\\partial f_i}{\\partial x_i} = -y_i$ and $\\frac{\\partial f_i}{\\partial y_i} = \\frac{1}{y_i} - x_i$.",
+        "Test inputs: $\\mathbf{x} = (2, -1)$, $\\mathbf{y} = (0.5, 2)$, `d_out` $= (1, 3)$."
+      ],
+      "formulaRefs": [
+        "F6.1"
+      ],
+      "numericChecks": [
+        {
+          "label": "d_x[1] (second entry of d_x)",
+          "expected": -6,
+          "tolerance": 0.01,
+          "displayExpected": "-6",
+          "placeholder": "e.g. -6"
+        },
+        {
+          "label": "d_y[1] (second entry of d_y)",
+          "expected": 4.5,
+          "tolerance": 0.01,
+          "displayExpected": "4.5 (= 9/2)",
+          "placeholder": "e.g. 4.5"
+        }
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Part (a): Vectorized Backward & Integrated Forward Pass",
+          "points": "2 pts",
+          "content": "**Vectorized backward**:\n```python\nd_x = d_out * (-y)\nd_y = d_out * (1 / y - x)\n```\n**Recovering `forward`**: Since $f$ acts elementwise, integrate $\\frac{\\partial f_i}{\\partial x_i} = -y_i$ w.r.t. $x_i$:\n$$f_i(x_i, y_i) = -x_i y_i + g(y_i)$$\nDifferentiate w.r.t. $y_i$ and match $\\frac{\\partial f_i}{\\partial y_i} = \\frac{1}{y_i} - x_i$:\n$$-x_i + g'(y_i) = \\frac{1}{y_i} - x_i \\implies g'(y_i) = \\frac{1}{y_i} \\implies g(y_i) = \\ln(y_i) + c$$\nHence `out = np.log(y) - x * y + c` (for any constant $c \\in \\mathbb{R}$, e.g. $c=0$)."
+        },
+        {
+          "label": "Step 2 — Part (b): Numeric Evaluation of the Vector-Jacobian Product",
+          "points": "1 pt",
+          "content": "- Entry $i = 0$ ($x_0 = 2, y_0 = 0.5, d_{\\text{out},0} = 1$):\n  - $d_{x,0} = 1 \\cdot (-0.5) = -0.5$\n  - $d_{y,0} = 1 \\cdot (\\frac{1}{0.5} - 2) = 1 \\cdot (2 - 2) = 0$\n- Entry $i = 1$ ($x_1 = -1, y_1 = 2, d_{\\text{out},1} = 3$):\n  - $d_{x,1} = 3 \\cdot (-2) = \\mathbf{-6}$\n  - $d_{y,1} = 3 \\cdot \\!\\left(\\frac{1}{2} - (-1)\\right) = 3 \\cdot 1.5 = \\mathbf{4.5}$."
+        }
+      ],
+      "traps": [
+        "Watch the double negative in $1/y_1 - x_1 = 0.5 - (-1) = 1.5$, NOT $-0.5$!",
+        "When integrating $\\frac{\\partial f}{\\partial y} = 1/y$, recall $\\int \\frac{1}{y} dy = \\ln(y)$ (natural log `np.log`, NOT base-10 or base-2!)."
+      ]
+    }
+  ]
+}

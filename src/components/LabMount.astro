@@ -2,9 +2,22 @@
 import KnnPlayground from "./labs/KnnPlayground.vue";
 import LpNormExplorer from "./labs/LpNormExplorer.vue";
 import DecisionTreeLab from "./labs/DecisionTreeLab.vue";
+import CoreMlLabs from "./labs/CoreMlLabs.vue";
+import AdvancedMlLabs from "./labs/AdvancedMlLabs.vue";
 
 interface Props {
-  labId: "knn-playground" | "lp-norm-explorer" | "decision-tree-lab";
+  labId:
+    | "knn-playground"
+    | "lp-norm-explorer"
+    | "decision-tree-lab"
+    | "prob-bayes-lab"
+    | "ridge-bias-lab"
+    | "linclf-boundary-lab"
+    | "convex-gd-lab"
+    | "backprop-graph-lab"
+    | "svm-margin-lab"
+    | "pca-svd-lab"
+    | "gmm-em-lab";
 }
 
 const { labId } = Astro.props;
@@ -13,3 +26,13 @@ const { labId } = Astro.props;
 {labId === "knn-playground" && <KnnPlayground client:load />}
 {labId === "lp-norm-explorer" && <LpNormExplorer client:visible />}
 {labId === "decision-tree-lab" && <DecisionTreeLab client:visible />}
+
+{(labId === "prob-bayes-lab" ||
+  labId === "ridge-bias-lab" ||
+  labId === "linclf-boundary-lab" ||
+  labId === "convex-gd-lab") && <CoreMlLabs client:visible labId={labId} />}
+
+{(labId === "backprop-graph-lab" ||
+  labId === "svm-margin-lab" ||
+  labId === "pca-svd-lab" ||
+  labId === "gmm-em-lab") && <AdvancedMlLabs client:visible labId={labId} />}

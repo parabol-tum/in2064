@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { getAllChapters, renderFormulas } from "../lib/content";
+import { ROADMAP_MODULES, getAllChapters, renderFormulas } from "../lib/content";
 import { url } from "../lib/paths";
 
 const formulas = renderFormulas();
@@ -12,6 +12,11 @@ const allQuestions = chapters.flatMap((ch) =>
 function linkedQuestions(fid: string) {
   return allQuestions.filter((q) => q.formulaRefs.includes(fid));
 }
+
+const grouped = ROADMAP_MODULES.map((m) => ({
+  module: m,
+  formulas: formulas.filter((f) => f.moduleId === m.id),
+})).filter((g) => g.formulas.length > 0);
 ---
 
 <BaseLayout title="Formula Cheat Sheet Hub · TUM IN2064" activeNav="cheatsheet">
@@ -22,54 +27,76 @@ function linkedQuestions(fid: string) {
           <span class="pill pill-blue">Exam-Room Companion · TUM IN2064</span>
           <h1 class="cs-title">Numbered Formula Cheat Sheet Hub</h1>
           <p class="cs-sub">
-            Every formula is indexed (<code>F1.1</code>–<code>F1.10</code>), mapped to its lecture
-            slide, tagged with Cheat-Sheet priority, and cross-linked to the exact past exams that
-            invoke it.
+            All <strong>{formulas.length} exam formulas</strong> across {grouped.length} modules —
+            indexed (<code>F1.1</code>–<code>F9.5</code>), tagged with Cheat-Sheet priority, and
+            cross-linked to every past exam problem that invokes them.
           </p>
         </div>
         <button type="button" class="btn btn-primary no-print" onclick="window.print()">
           Print Cheat Sheet
         </button>
       </div>
+
+      <nav class="cs-jump no-print" aria-label="Jump to module formulas">
+        {grouped.map((g) => (
+          <a href={`#mod-${g.module.id}`} class="cs-jump-pill">
+            {g.module.number} · {g.module.shortTitle} ({g.formulas.length})
+          </a>
+        ))}
+      </nav>
     </div>
   </section>
 
   <main class="container cs-main">
-    <h2 class="mod-heading">Module 01 · k-Nearest Neighbors &amp; Decision Trees</h2>
-    <div class="cs-grid">
-      {formulas.map((f) => {
-        const linked = linkedQuestions(f.id);
-        return (
-          <article class="cs-card surface-card" id={f.id}>
-            <div class="cs-card-head">
-              <span class="f-code">{f.id}</span>
-              <span class={`pill ${f.cheatSheet === "essential" ? "pill-blue" : ""}`}>
-                {f.cheatSheet === "essential" ? "Essential" : "Reference"}
-              </span>
-              <span class="cs-src">{f.source}</span>
-            </div>
-            <h3>{f.title}</h3>
-            <div class="cs-math" set:html={f.latexHtml} />
-            <div class="cs-int" set:html={f.intuitionHtml} />
-            {f.watchOutHtml && (
-              <div class="cs-warn">
-                <strong>Watch out:</strong> <span set:html={f.watchOutHtml} />
-              </div>
-            )}
-            {linked.length > 0 && (
-              <div class="cs-links no-print">
-                <span class="lnk-lbl">Tested in:</span>
-                {linked.map((q) => (
-                  <a href={`${url(`/chapters/${q.chapterId}`)}#${q.id}`} class="q-chip">
-                    {q.source.split("·")[0].trim()}
-                  </a>
-                ))}
-              </div>
-            )}
-          </article>
-        );
-      })}
-    </div>
+    {grouped.map((g) => (
+      <section class="cs-mod-sec" id={`mod-${g.module.id}`}>
+        <div class="mod-head-row">
+          <h2 class="mod-heading">
+            Module {g.module.number} · {g.module.title}
+          </h2>
+          {g.module.status === "ready" && (
+            <a href={url(`/chapters/${g.module.id}`)} class="mod-link no-print">
+              Open Module {g.module.number} →
+            </a>
+          )}
+        </div>
+
+        <div class="cs-grid">
+          {g.formulas.map((f) => {
+            const linked = linkedQuestions(f.id);
+            return (
+              <article class="cs-card surface-card" id={f.id}>
+                <div class="cs-card-head">
+                  <span class="f-code">{f.id}</span>
+                  <span class={`pill ${f.cheatSheet === "essential" ? "pill-blue" : ""}`}>
+                    {f.cheatSheet === "essential" ? "Essential" : "Reference"}
+                  </span>
+                  <span class="cs-src">{f.source}</span>
+                </div>
+                <h3>{f.title}</h3>
+                <div class="cs-math" set:html={f.latexHtml} />
+                <div class="cs-int" set:html={f.intuitionHtml} />
+                {f.watchOutHtml && (
+                  <div class="cs-warn">
+                    <strong>Watch out:</strong> <span set:html={f.watchOutHtml} />
+                  </div>
+                )}
+                {linked.length > 0 && (
+                  <div class="cs-links no-print">
+                    <span class="lnk-lbl">Tested in:</span>
+                    {linked.map((q) => (
+                      <a href={`${url(`/chapters/${q.chapterId}`)}#${q.id}`} class="q-chip">
+                        {q.source.split("·")[0].trim()}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    ))}
   </main>
 </BaseLayout>
 
@@ -94,17 +121,52 @@ function linkedQuestions(fid: string) {
   }
   .cs-sub {
     margin: 0;
-    max-width: 660px;
+    max-width: 680px;
+    color: var(--ink-secondary);
+  }
+  .cs-jump {
+    margin-top: 1.3rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .cs-jump-pill {
+    padding: 0.3rem 0.72rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    font-size: 0.78rem;
+    font-weight: 500;
     color: var(--ink-secondary);
   }
   .cs-main {
-    padding: 2.4rem 1.5rem;
+    padding: 2rem 1.5rem;
+  }
+  .cs-mod-sec {
+    padding: 1.6rem 0;
+    border-bottom: 1px solid var(--border-subtle);
+    scroll-margin-top: 72px;
+  }
+  .cs-mod-sec:last-child {
+    border-bottom: none;
+  }
+  .mod-head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.15rem;
   }
   .mod-heading {
-    margin: 0 0 1.25rem;
+    margin: 0;
     font-family: var(--font-serif);
     font-size: 1.45rem;
     font-weight: 500;
+  }
+  .mod-link {
+    font-size: 0.84rem;
+    font-weight: 600;
   }
   .cs-grid {
     display: grid;

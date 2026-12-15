@@ -1,7 +1,8 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import TumLogo from "../components/TumLogo.astro";
-import RoadmapHub from "../components/RoadmapHub.vue";
+import GlobalSearch, { type SearchEntry } from "../components/GlobalSearch.vue";
+import RoadmapHub, { type ModuleStat } from "../components/RoadmapHub.vue";
 import {
   FORMULAS,
   ROADMAP_MODULES,
@@ -11,9 +12,60 @@ import {
 import { url } from "../lib/paths";
 
 const chapters = await getAllChapters();
-const ch01 = chapters.find((c) => c.data.id === "ch01-knn-dt");
-const ch01QuestionsCount = ch01?.data.questions.length ?? 0;
-const recentUpdates = UPDATES.slice(0, 4);
+const statsByModule: Record<string, ModuleStat> = {};
+const searchItems: SearchEntry[] = [];
+let totalQuestions = 0;
+
+for (const ch of chapters) {
+  const d = ch.data;
+  const qIds = d.questions.map((q) => q.id);
+  const labCount = d.sections.filter((s) => !!s.labId).length;
+  totalQuestions += d.questions.length;
+
+  statsByModule[d.id] = {
+    questions: d.questions.length,
+    labs: labCount,
+    questionIds: qIds,
+    href: url(`/chapters/${d.id}`),
+  };
+
+  searchItems.push({
+    id: d.id,
+    kind: "module",
+    badge: `Module ${d.number}`,
+    title: d.title,
+    meta: `${d.code} · ${d.questions.length} problems · ${labCount} interactive lab${labCount === 1 ? "" : "s"}`,
+    searchText: `${d.reading} ${d.tutorSummary}`,
+    href: url(`/chapters/${d.id}`),
+  });
+
+  for (const q of d.questions) {
+    searchItems.push({
+      id: q.id,
+      kind: "question",
+      badge: q.examYear ?? q.tier,
+      title: q.title.replace(/\$/g, ""),
+      meta: `${q.source} · ${q.topic}`,
+      searchText: `${q.prompt} ${q.formulaRefs.join(" ")}`,
+      href: `${url(`/chapters/${d.id}`)}#${q.id}`,
+    });
+  }
+}
+
+for (const f of FORMULAS) {
+  searchItems.push({
+    id: f.id,
+    kind: "formula",
+    badge: f.id,
+    title: f.title,
+    meta: f.source,
+    searchText: f.intuition,
+    href: `${url("/cheatsheet")}#${f.id}`,
+  });
+}
+
+const recentUpdates = UPDATES.slice(0, 5);
+const allQIdsJson = JSON.stringify(chapters.flatMap((c) => c.data.questions.map((q) => q.id)));
 ---
 
 <BaseLayout title="ML Exam Mastery · TUM IN2064" activeNav="roadmap">
@@ -29,27 +81,44 @@ const recentUpdates = UPDATES.slice(0, 4);
         Master the exam.
       </h1>
       <p class="hero-sub">
-        Intuition-first visual labs, numbered cheat-sheet formulas, and grounded predictions from
-        2018–2026 TUM exams &amp; official textbooks — with optional Google cloud sync and a
-        bring-your-own DeepSeek / Qwen AI Tutor.
+        All <strong>{chapters.length} exam modules</strong>, <strong>{totalQuestions} past-exam &amp; textbook problems</strong>,
+        <strong>{FORMULAS.length} numbered formulas</strong>, and interactive visual labs — paired
+        with live presence, Google cloud sync, and a bring-your-own DeepSeek / Qwen AI Tutor.
       </p>
 
       <div class="hero-actions">
         <a href={url("/chapters/ch01-knn-dt")} class="btn btn-primary hero-cta-btn">
           Start Module 01: k-NN &amp; Decision Trees →
         </a>
+        <a href={url("/exams")} class="btn">
+          Past Exams (2018–2026)
+        </a>
         <a href={url("/cheatsheet")} class="btn">
           Formula Cheat Sheet
         </a>
-        <a href={url("/review")} class="btn btn-ghost">
-          SM-2 Review
-        </a>
+        <button type="button" class="btn btn-ghost" id="shareBtn">
+          Share with a friend
+        </button>
+      </div>
+
+      <GlobalSearch client:load items={searchItems} />
+
+      <!-- Live Progress Strip (hydrated from localStorage / Cloud Sync) -->
+      <div class="progress-strip" id="homeProgress" data-qids={allQIdsJson}>
+        <div class="ps-text">
+          <span id="psSummary">0 / {totalQuestions} problems reviewed</span>
+          <span class="ps-sep">·</span>
+          <a href={url("/review")} id="psWrong">0 in Wrong Book</a>
+        </div>
+        <div class="ps-bar">
+          <div class="ps-fill" id="psFill" style="width: 0%"></div>
+        </div>
       </div>
 
       <p class="hero-sync-note">
-        Free for every TUM student. Your progress stays local by default, exports to JSON anytime,
-        or syncs across phone &amp; desktop via Google sign-in (cloud progress retained for 180 days
-        after your last sync).
+        Free for every TUM student. Progress stays local by default, exports to JSON anytime,
+        or syncs across phone &amp; desktop via Google sign-in (cloud progress retained 180 days
+        after last sync).
       </p>
     </div>
   </section>
@@ -58,19 +127,18 @@ const recentUpdates = UPDATES.slice(0, 4);
     <div class="container">
       <div class="sec-head">
         <div>
-          <div class="sec-eyebrow">Curriculum</div>
+          <div class="sec-eyebrow">Complete Syllabus</div>
           <h2 class="sec-title">Learning &amp; Exam Roadmap</h2>
         </div>
         <p class="sec-desc">
-          Select any module to inspect prerequisites, official textbook chapters, and high-yield exam patterns.
+          Select any module to inspect prerequisites, official textbook chapters, interactive labs, and high-yield exam patterns.
         </p>
       </div>
 
       <RoadmapHub
         client:load
         modules={ROADMAP_MODULES}
-        ch01Href={url("/chapters/ch01-knn-dt")}
-        ch01Stats={{ questions: ch01QuestionsCount, labs: 3, formulas: FORMULAS.length }}
+        statsByModule={statsByModule}
       />
 
       {recentUpdates.length > 0 && (
@@ -93,9 +161,50 @@ const recentUpdates = UPDATES.slice(0, 4);
   </section>
 </BaseLayout>
 
+<script>
+  import { loadStore } from "../lib/sm2";
+
+  function updateHomeProgress() {
+    const strip = document.getElementById("homeProgress");
+    const summary = document.getElementById("psSummary");
+    const wrongEl = document.getElementById("psWrong");
+    const fill = document.getElementById("psFill");
+    if (!strip || !summary || !wrongEl || !fill) return;
+
+    const allIds: string[] = JSON.parse(strip.dataset.qids || "[]");
+    const store = loadStore();
+    const done = allIds.filter((id) => !!store.reviewed[id]).length;
+    const wrong = allIds.filter((id) => !!store.wrongBook[id]).length;
+    const pct = allIds.length ? Math.round((done / allIds.length) * 100) : 0;
+
+    summary.textContent = `${done} / ${allIds.length} problems reviewed (${pct}%)`;
+    wrongEl.textContent = `${wrong} in Wrong Book`;
+    fill.style.width = `${pct}%`;
+  }
+
+  updateHomeProgress();
+  window.addEventListener("ml-study-updated", updateHomeProgress);
+
+  const shareBtn = document.getElementById("shareBtn");
+  if (shareBtn) {
+    shareBtn.addEventListener("click", async () => {
+      const text = `Check out ML Exam Mastery for TUM IN2064 (interactive visual labs, 2018–2026 past exams & Cheat Sheet): ${window.location.origin}${window.location.pathname}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        shareBtn.textContent = "Copied link!";
+        window.setTimeout(() => {
+          shareBtn.textContent = "Share with a friend";
+        }, 2000);
+      } catch {
+        window.prompt("Copy link to share:", text);
+      }
+    });
+  }
+</script>
+
 <style>
   .hero {
-    padding: 4rem 0 3.25rem;
+    padding: 3.75rem 0 3rem;
     border-bottom: 1px solid var(--border-subtle);
   }
 
@@ -104,7 +213,7 @@ const recentUpdates = UPDATES.slice(0, 4);
     align-items: center;
     gap: 0.75rem;
     flex-wrap: wrap;
-    margin-bottom: 1.2rem;
+    margin-bottom: 1.15rem;
   }
 
   .hero-eyebrow {
@@ -119,7 +228,7 @@ const recentUpdates = UPDATES.slice(0, 4);
   .hero-title {
     margin: 0;
     font-family: var(--font-serif);
-    font-size: clamp(2.35rem, 5vw, 3.75rem);
+    font-size: clamp(2.35rem, 5vw, 3.7rem);
     font-weight: 500;
     line-height: 1.08;
     letter-spacing: -0.025em;
@@ -128,17 +237,17 @@ const recentUpdates = UPDATES.slice(0, 4);
   }
 
   .hero-sub {
-    margin: 1.25rem 0 0;
-    max-width: 620px;
-    font-size: 1.03rem;
+    margin: 1.2rem 0 0;
+    max-width: 640px;
+    font-size: 1.02rem;
     color: var(--ink-secondary);
     line-height: 1.65;
   }
 
   .hero-actions {
-    margin-top: 1.85rem;
+    margin-top: 1.75rem;
     display: flex;
-    gap: 0.65rem;
+    gap: 0.6rem;
     flex-wrap: wrap;
     align-items: center;
   }
@@ -157,16 +266,46 @@ const recentUpdates = UPDATES.slice(0, 4);
     }
   }
 
+  .progress-strip {
+    margin-top: 1.35rem;
+    max-width: 680px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .ps-text {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--ink-secondary);
+  }
+  .ps-sep {
+    opacity: 0.45;
+  }
+  .ps-bar {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    overflow: hidden;
+  }
+  .ps-fill {
+    height: 100%;
+    background: var(--tum-blue);
+    transition: width 220ms var(--ease-out);
+  }
+
   .hero-sync-note {
-    margin: 1.25rem 0 0;
-    max-width: 620px;
-    font-size: 0.8rem;
+    margin: 1rem 0 0;
+    max-width: 640px;
+    font-size: 0.79rem;
     color: var(--ink-muted);
     line-height: 1.55;
   }
 
   .roadmap-section {
-    padding: 3.4rem 0 1.5rem;
+    padding: 3.25rem 0 1.5rem;
   }
 
   .sec-head {

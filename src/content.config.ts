@@ -35,7 +35,21 @@ const lectureSection = z.object({
   keyIdea: z.string().optional(),
   cards: z.array(propCard).optional(),
   equation: equationSpotlight.optional(),
-  labId: z.enum(["knn-playground", "lp-norm-explorer", "decision-tree-lab"]).optional(),
+  labId: z
+    .enum([
+      "knn-playground",
+      "lp-norm-explorer",
+      "decision-tree-lab",
+      "prob-bayes-lab",
+      "ridge-bias-lab",
+      "linclf-boundary-lab",
+      "convex-gd-lab",
+      "backprop-graph-lab",
+      "svm-margin-lab",
+      "pca-svd-lab",
+      "gmm-em-lab",
+    ])
+    .optional(),
   secondaryCards: z.array(propCard).optional(),
   callout: calloutBlock.optional(),
   tables: z.array(tableBlock).optional(),

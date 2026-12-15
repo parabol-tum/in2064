@@ -1,0 +1,64 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ExamBrowser, { type ExamQuestionRow } from "../components/ExamBrowser.vue";
+import { getAllChapters } from "../lib/content";
+import { renderInlineMarkdown } from "../lib/math";
+import { url } from "../lib/paths";
+
+const chapters = await getAllChapters();
+const rows: ExamQuestionRow[] = [];
+
+for (const ch of chapters) {
+  for (const q of ch.data.questions) {
+    if (q.examYear) {
+      rows.push({
+        id: q.id,
+        examYear: q.examYear,
+        source: q.source,
+        titleHtml: renderInlineMarkdown(q.title),
+        moduleLabel: `${ch.data.number} · ${ch.data.title.split("&")[0].trim()}`,
+        href: `${url(`/chapters/${ch.data.id}`)}#${q.id}`,
+      });
+    }
+  }
+}
+---
+
+<BaseLayout title="Past Exams (2018–2026) · TUM IN2064" activeNav="exams">
+  <section class="ex-hero">
+    <div class="container">
+      <span class="pill pill-blue">Altklausuren · TUM IN2064</span>
+      <h1 class="ex-page-title">Browse by Past Exam Paper</h1>
+      <p class="ex-page-sub">
+        Practice full TUM Machine Learning exams year by year (2018–2026 Exams &amp; Retakes),
+        tracking your completion progress per paper.
+      </p>
+    </div>
+  </section>
+
+  <main class="container ex-main">
+    <ExamBrowser client:load items={rows} />
+  </main>
+</BaseLayout>
+
+<style>
+  .ex-hero {
+    padding: 2.5rem 0 1.75rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .ex-page-title {
+    margin: 0.65rem 0 0.45rem;
+    font-family: var(--font-serif);
+    font-size: clamp(1.85rem, 3.6vw, 2.55rem);
+    font-weight: 500;
+    line-height: 1.15;
+  }
+  .ex-page-sub {
+    margin: 0;
+    max-width: 640px;
+    color: var(--ink-secondary);
+  }
+  .ex-main {
+    padding: 2.2rem 1.5rem;
+  }
+</style>

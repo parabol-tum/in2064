@@ -35,11 +35,14 @@
       </div>
 
       <div class="io-actions">
-        <button type="button" class="btn" @click="downloadBackup">⬇ Export JSON Backup</button>
+        <button type="button" class="btn" @click="downloadBackup">Export JSON</button>
         <label class="btn">
-          ⬆ Import Backup
+          Import JSON
           <input type="file" accept="application/json" hidden @change="onImportFile" />
         </label>
+        <button type="button" class="btn btn-ghost reset-danger" @click="resetProgress">
+          Reset progress
+        </button>
       </div>
     </div>
 
@@ -101,6 +104,7 @@ import type { RenderedQuestion } from "../lib/types";
 import {
   loadStore,
   saveStore,
+  emptyStore,
   applySm2,
   exportBackupJson,
   importBackupJson,
@@ -189,6 +193,16 @@ function downloadBackup() {
   a.download = `ml-in2064-progress-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(a.href);
+}
+
+function resetProgress() {
+  if (!window.confirm("Reset all local reviewed progress, Wrong Book, SM-2 schedules, and personal notes? Export a JSON backup first if you want to keep a copy.")) {
+    return;
+  }
+  store.value = emptyStore();
+  saveStore(store.value, true);
+  idx.value = 0;
+  flipped.value = false;
 }
 
 async function onImportFile(e: Event) {

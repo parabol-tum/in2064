@@ -1,0 +1,545 @@
+{
+  "id": "ch07-svm",
+  "number": "07",
+  "code": "Lecture 9",
+  "title": "Support Vector Machines & Kernels",
+  "lead": "Geometry meets convex duality: **Support Vector Machines** maximize the margin around a sparse set of boundary points, while the **kernel trick** lifts linear classifiers into implicit high- or infinite-dimensional feature spaces.",
+  "examStat": "Problem 6 or 7 on every recent exam (3–7 pts)",
+  "reading": "Bishop PRML 7.1 (Maximum Margin Classifiers) · Lecture 9",
+  "tutorSummary": "Covers hard-margin SVM primal & geometric margin 2/||w||, non-equivalence of augmented implicit-bias SVM (Retake 2023 P7 & Exam 2022 P7), soft-margin SVM with slack variables ξ_i and hinge loss equivalence, C hyperparameter monotonicity (wider margin and larger total slack for smaller C), Lagrangian dual & kernelized decision rule, KKT taxonomy (α=0 non-SV, 0<α<C free SV on margin for recovering b*, α=C bounded SV with ξ>=0), infeasibility / unbounded dual on non-separable XOR data (Exam 2024 P6), Mercer's theorem & five kernel-preserving operations, explicit polynomial feature maps (Retake 2022 P7 & Exam 2025 P7), and infinite-dimensional geometric-series kernels (Exam 2023 P6).",
+  "sections": [
+    {
+      "id": "sec-margin",
+      "navLabel": "Primal & Soft Margin",
+      "eyebrow": "01 · Maximum-Margin Geometry",
+      "title": "Hard-Margin vs. Soft-Margin Primal & the Implicit-Bias Trap",
+      "keyIdea": "An SVM separates classes with the widest possible street of width $2/\\|\\mathbf{w}\\|_2$ by minimizing $\\frac{1}{2}\\|\\mathbf{w}\\|_2^2$ subject to canonical margin constraints $y_i(\\mathbf{w}^\\top \\mathbf{x}_i + b) \\ge 1 - \\xi_i$. Only points on or inside the margin ever matter.",
+      "cards": [
+        {
+          "kicker": "Hard Margin · Feasibility",
+          "title": "Separable Data Only",
+          "body": "Requires $y_i(\\mathbf{w}^\\top \\mathbf{x}_i + b) \\ge 1$ for every point. If data is **not linearly separable** (e.g., XOR), the primal has no feasible point and the dual shoots to $+\\infty$."
+        },
+        {
+          "kicker": "Soft Margin · Regularizer C",
+          "title": "Margin vs. Total Slack",
+          "body": "Penalizing $C\\sum_i \\xi_i$ guarantees feasibility. **Smaller $C$** allows more slack ($\\sum \\xi_i^*$) to gain a **wider margin** ($2/\\|\\mathbf{w}^*\\|$); **larger $C$** tightens the margin to fight violations."
+        },
+        {
+          "kicker": "Classic Trap · Retake 2023",
+          "title": "Never Penalize the Bias b",
+          "body": "Augmenting $\\tilde{\\mathbf{w}} = (\\mathbf{w}, b)$ and minimizing $\\frac{1}{2}\\|\\tilde{\\mathbf{w}}\\|_2^2$ is **not equivalent** to standard SVM: it shrinks $b^2$ in the objective and drops $\\sum \\alpha_i y_i = 0$ in the dual."
+        }
+      ],
+      "equation": {
+        "title": "Soft-Margin SVM Primal & Geometric Margin",
+        "formulaBadge": "F7.1 · F7.2",
+        "latex": "\\min_{\\mathbf{w},\\, b,\\, \\boldsymbol{\\xi}}\\; \\frac{1}{2}\\|\\mathbf{w}\\|_2^2 + C\\sum_{i=1}^N \\xi_i \\quad \\text{s.t.} \\quad y_i(\\mathbf{w}^\\top\\mathbf{x}_i + b) \\ge 1 - \\xi_i,\\;\\; \\xi_i \\ge 0, \\qquad \\text{margin} = \\frac{2}{\\|\\mathbf{w}\\|_2}",
+        "legend": [
+          "**Slack regimes:** $\\xi_i = 0$ (safe/on margin), $0 < \\xi_i < 1$ (correct, inside margin), $\\xi_i = 1$ (on boundary), $\\xi_i > 1$ (misclassified)",
+          "**Hinge loss view:** $\\xi_i^* = \\max\\bigl(0,\\; 1 - y_i(\\mathbf{w}^\\top\\mathbf{x}_i + b)\\bigr)$"
+        ]
+      },
+      "labId": "svm-margin-lab",
+      "callout": {
+        "tone": "neutral",
+        "title": "Guided Exploration",
+        "body": "Drag the penalty slider **$C$** in the interactive SVM lab above. Watch the margin band $2/\\|\\mathbf{w}\\|$ contract as $C$ increases, verify that moving non-support vectors ($\\alpha_i^* = 0$) leaves the boundary completely frozen, and inspect which points have $0 < \\alpha_i^* < C$ versus $\\alpha_i^* = C$."
+      }
+    },
+    {
+      "id": "sec-dual-kkt",
+      "navLabel": "Dual & KKT",
+      "eyebrow": "02 · Lagrangian Duality & KKT Conditions",
+      "title": "Dual Formulation, Support Vector Taxonomy & Bias Recovery",
+      "keyIdea": "Passing to the Wolfe dual replaces $\\mathbf{w} \\in \\mathbb{R}^D$ with multipliers $\\alpha_i \\in [0, C]$ obeying $\\sum_i \\alpha_i y_i = 0$. The primal weight vector is a sparse linear combination $\\mathbf{w}^* = \\sum_i \\alpha_i^* y_i \\mathbf{x}_i$, and **$b^*$ can ONLY be recovered from free support vectors ($0 < \\alpha_j^* < C$)**.",
+      "cards": [
+        {
+          "kicker": "αᵢ* = 0 · Non-SV",
+          "title": "Invisible to the Solution",
+          "body": "Point lies outside (or on) the margin with $\\xi_i^* = 0$. Deleting it or adding a new point strictly outside the margin leaves $(\\mathbf{w}^*, b^*)$ unchanged."
+        },
+        {
+          "kicker": "0 < αᵢ* < C · Free SV",
+          "title": "Exactly on the Margin",
+          "body": "Complementary slackness forces $\\xi_i^* = 0$ AND $y_i(\\mathbf{w}^{*\\top}\\mathbf{x}_i + b^*) = 1$. These are the **only** points guaranteed to yield $b^* = y_i - \\mathbf{w}^{*\\top}\\mathbf{x}_i$."
+        },
+        {
+          "kicker": "αᵢ* = C · Bounded SV",
+          "title": "May Violate the Margin",
+          "body": "Complementary slackness permits $\\xi_i^* \\ge 0$ (inside margin or misclassified). Because $y_i f(\\mathbf{x}_i) = 1 - \\xi_i^*$, you **cannot** plug $\\alpha_i^* = C$ into $b^* = y_i - \\mathbf{w}^{*\\top}\\mathbf{x}_i$."
+        }
+      ],
+      "equation": {
+        "title": "Soft-Margin Dual Problem & Primal Recovery",
+        "formulaBadge": "F7.3 · F7.4",
+        "latex": "\\max_{\\boldsymbol{\\alpha}}\\; \\sum_{i=1}^N \\alpha_i - \\frac{1}{2}\\sum_{i=1}^N\\sum_{j=1}^N \\alpha_i\\alpha_j y_i y_j k(\\mathbf{x}_i, \\mathbf{x}_j) \\quad \\text{s.t.} \\quad \\sum_{i=1}^N \\alpha_i y_i = 0,\\;\\; 0 \\le \\alpha_i \\le C",
+        "legend": [
+          "**Weight recovery:** $\\mathbf{w}^* = \\sum_{i=1}^N \\alpha_i^* y_i \\phi(\\mathbf{x}_i)$",
+          "**Bias recovery:** $b^* = y_j - \\sum_{i=1}^N \\alpha_i^* y_i k(\\mathbf{x}_i, \\mathbf{x}_j)$ for any $j$ with **$0 < \\alpha_j^* < C$**"
+        ]
+      },
+      "callout": {
+        "tone": "rose",
+        "title": "Why Exam 2025 P7b & Retake 2026 P7 Test 0 < α* < C vs α* = C",
+        "body": "If a soft-margin point has $\\alpha_j^* = C$ and $\\xi_j^* = 0.4$, it is **still correctly classified** ($y_j f(\\mathbf{x}_j) = 1 - 0.4 = +0.6 > 0$) yet sits strictly **inside** the margin. Misclassification only occurs when $\\xi_j^* > 1$!"
+      }
+    },
+    {
+      "id": "sec-kernels",
+      "navLabel": "Kernel Trick",
+      "eyebrow": "03 · Mercer Kernels & Feature Maps",
+      "title": "Proving Kernel Validity & Building Explicit Feature Maps",
+      "keyIdea": "A symmetric function $k(\\mathbf{x}, \\mathbf{z})$ is a valid kernel iff it equals an inner product $\\phi(\\mathbf{x})^\\top \\phi(\\mathbf{z})$ in some (possibly infinite-dimensional) Hilbert space, equivalently iff every Gram matrix $K_{ij} = k(\\mathbf{x}_i, \\mathbf{x}_j)$ is positive semidefinite.",
+      "cards": [
+        {
+          "kicker": "Strategy 1 · Closure Rules",
+          "title": "Five Preserving Operations",
+          "body": "Valid kernels are closed under **sum** ($k_1 + k_2$), **positive scaling** ($c k_1, c > 0$), **product** ($k_1 \\cdot k_2$), **feature pre-composition** $k_3(\\phi(\\mathbf{x}), \\phi(\\mathbf{z}))$, and **PSD quadratic forms** $\\mathbf{x}^\\top A \\mathbf{z}$ ($A \\succeq 0$)."
+        },
+        {
+          "kicker": "Strategy 2 · Explicit φ(x)",
+          "title": "Expand & Factor Square Roots",
+          "body": "For polynomial kernels like $(\\mathbf{x}_1^\\top \\mathbf{x}_2 + 1)^2$, expand every cross-term and split binomial factors like $2 x_1 x_2$ symmetrically into $\\sqrt{2} x_1 \\cdot \\sqrt{2} x_2$."
+        },
+        {
+          "kicker": "Strategy 3 · Power Series",
+          "title": "Infinite-Dimensional Kernels",
+          "body": "RBF $e^{-\\gamma\\|\\mathbf{x}-\\mathbf{z}\\|^2}$ and rational kernels $\\frac{a}{1 - f(\\mathbf{x})f(\\mathbf{z})}$ expand via Taylor or geometric series $\\sum_{m=0}^\\infty a\\,f(\\mathbf{x})^m f(\\mathbf{z})^m$ into valid inner products."
+        }
+      ],
+      "equation": {
+        "title": "Mercer Condition & Kernel Closure Algebra",
+        "formulaBadge": "F7.5",
+        "latex": "k(\\mathbf{x}, \\mathbf{z}) = \\phi(\\mathbf{x})^\\top \\phi(\\mathbf{z}) \\iff \\forall \\mathbf{c} \\in \\mathbb{R}^N:\\; \\mathbf{c}^\\top K \\mathbf{c} \\ge 0",
+        "legend": [
+          "**Constant kernel:** $k(\\mathbf{x}, \\mathbf{z}) = c \\ge 0$ is valid via $\\phi(\\mathbf{x}) = \\sqrt{c}$",
+          "**Forbidden moves:** $k_1 - k_2$ or $c k_1$ with $c < 0$ can produce negative eigenvalues!"
+        ]
+      }
+    },
+    {
+      "id": "sec-playbook",
+      "navLabel": "Playbook",
+      "eyebrow": "04 · KKT Reference & Exam Playbook",
+      "title": "Support Vector Regime Table & Exam Signal Playbook",
+      "tables": [
+        {
+          "heading": "Soft-Margin SVM Point Taxonomy (KKT Conditions)",
+          "headers": [
+            "Dual Multiplier αᵢ*",
+            "Slack ξᵢ*",
+            "Margin Value yᵢ(w*ᵀxᵢ + b*)",
+            "Geometric Role & Use for b*"
+          ],
+          "rows": [
+            [
+              "$\\alpha_i^* = 0$",
+              "$\\xi_i^* = 0$",
+              "$\\ge 1$",
+              "Non-SV (outside/on margin); removing leaves hyperplane unchanged"
+            ],
+            [
+              "$0 < \\alpha_i^* < C$",
+              "$\\xi_i^* = 0$",
+              "$= 1$ (exact)",
+              "**Free SV** on margin; **USE** to compute $b^* = y_i - \\mathbf{w}^{*\\top}\\mathbf{x}_i$"
+            ],
+            [
+              "$\\alpha_i^* = C$",
+              "$0 < \\xi_i^* < 1$",
+              "$\\in (0, 1)$",
+              "Bounded SV: **correctly classified**, strictly inside margin; do NOT use for $b^*$"
+            ],
+            [
+              "$\\alpha_i^* = C$",
+              "$\\xi_i^* = 1$",
+              "$= 0$",
+              "Bounded SV lying **exactly on the decision boundary**"
+            ],
+            [
+              "$\\alpha_i^* = C$",
+              "$\\xi_i^* > 1$",
+              "$< 0$",
+              "Bounded SV: **misclassified** (wrong side of decision boundary)"
+            ]
+          ]
+        },
+        {
+          "heading": "Exam Signal → Action Playbook",
+          "headers": [
+            "When the exam mentions…",
+            "Immediate move",
+            "Watch out for"
+          ],
+          "rows": [
+            [
+              "Non-separable data (XOR) + hard-margin dual",
+              "State primal is **infeasible** $\\implies$ dual is **unbounded above** ($\\alpha_i \\to \\infty$) (`F7.1`, `F7.3`)",
+              "Don't claim $\\alpha_i = 0$ — infeasibility blows up the dual!"
+            ],
+            [
+              "Recover $b^*$ from optimal $\\boldsymbol{\\alpha}^*$",
+              "Restrict strictly to $0 < \\alpha_j^* < C$ so $\\xi_j^* = 0$ and $y_j f(\\mathbf{x}_j)=1$ (`F7.4`)",
+              "Points with $\\alpha_j^* = C$ may have $\\xi_j^* > 0$ and give wrong $b^*$."
+            ],
+            [
+              "Augmented $\\tilde{\\mathbf{w}} = (\\mathbf{w}, b)$ with $\\frac{1}{2}\\|\\tilde{\\mathbf{w}}\\|^2$",
+              "Explain **non-equivalence** ($b^2$ penalized) and drop $\\sum \\alpha_i y_i = 0$ in dual (`F7.1`)",
+              "Setting $\\nabla_{\\tilde{\\mathbf{w}}} L = 0$ gives $\\tilde{\\mathbf{w}}^* = \\sum \\alpha_i y_i \\tilde{\\mathbf{x}}_i$ with no equality constraint!"
+            ],
+            [
+              "Prove $k(\\mathbf{x}, \\mathbf{y})$ is a valid kernel",
+              "Try 5 closure rules first; for $1/(1-r)$ use geometric series $\\sum_{m=0}^\\infty r^m$ (`F7.5`)",
+              "Verify $|r| < 1$ on the given domain (e.g. $x_i, y_j \\in (0,1)$) before expanding!"
+            ],
+            [
+              "Explicit $\\phi(\\mathbf{x})$ for $(\\mathbf{x}_1^\\top \\mathbf{x}_2 + 1)^2$",
+              "Expand all squares and cross-terms; attach $\\sqrt{2}$ to every factor-$2$ cross-term (`F7.5`)",
+              "For $\\mathbf{x} \\in \\mathbb{R}^2$, $(\\mathbf{x}_1^\\top\\mathbf{x}_2+1)^2$ has **6** terms (not 3!)."
+            ],
+            [
+              "Comparing $C_1 < C_2$ on non-separable data",
+              "Prove $C_1$ gives **wider margin** ($2/\\|\\mathbf{w}_1\\| \\ge 2/\\|\\mathbf{w}_2\\|$) and **more slack** (`F7.2`)",
+              "Number of SVs is NOT guaranteed monotonic in $C$, and large $C$ cannot separate non-separable data."
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "r26-p7-svm-aon",
+      "moduleId": "ch07-svm",
+      "topic": "Soft-Margin KKT & Hyperparameter C",
+      "tier": "past-exam",
+      "kind": "all-or-nothing",
+      "difficulty": "hard",
+      "source": "Retake 2026 · P7 (3 pts)",
+      "examYear": "2026R",
+      "title": "All-or-Nothing SVM Diagnostics: Hard-Margin Edits, Slack Geometry & C Monotonicity",
+      "prompt": "**TUM All-or-Nothing Scoring Rule:** Full points are awarded **if and only if** the exact set of true statements is selected.\n\nConsider hard-margin and soft-margin SVMs (with primal objective $\\frac{1}{2}\\|\\mathbf{w}\\|_2^2 + C\\sum_i \\xi_i$ and dual multipliers $0 \\le \\alpha_i^* \\le C$). Select **all necessarily true statements** across the three Retake 2026 scenarios below:",
+      "givens": [
+        "Scenario A (Hard-margin on linearly separable data): optimal multipliers $\\alpha_1^*, \\dots, \\alpha_N^*$.",
+        "Scenario B (Soft-margin with $C = 10$): point $\\mathbf{x}_j$ ($y_j = +1$) has $\\alpha_j^* = 10$ and $\\xi_j^* = 0.4$.",
+        "Scenario C (Soft-margin on the same non-separable dataset): Model 1 uses $C = 0.1$, Model 2 uses $C = 1000$."
+      ],
+      "formulaRefs": [
+        "F7.1",
+        "F7.2",
+        "F7.4"
+      ],
+      "options": [
+        {
+          "text": "[Scenario A] Removing a training point with $\\alpha_i^* = 0$ will NOT change the optimal hard-margin decision boundary.",
+          "correct": true,
+          "why": "**True** (Retake 2026 P7a): Points with $\\alpha_i^* = 0$ are non-support vectors; they do not enter $\\mathbf{w}^* = \\sum \\alpha_i^* y_i \\mathbf{x}_i$ and all remaining KKT conditions stay satisfied."
+        },
+        {
+          "text": "[Scenario A] Adding a new positive-class point that is correctly classified and lies strictly outside the margin will NOT change the optimal hard-margin decision boundary.",
+          "correct": true,
+          "why": "**True** (Retake 2026 P7a): The new point satisfies $y(\\mathbf{w}^{*\\top}\\mathbf{x}+b^*) > 1$ automatically with dual multiplier $\\alpha_{\\text{new}}^* = 0$, so $(\\mathbf{w}^*, b^*)$ remains optimal."
+        },
+        {
+          "text": "[Scenario A] Adding a new positive-class point that lies on the decision boundary ($\\mathbf{w}^{*\\top}\\mathbf{x} + b^* = 0$) leaves the hard-margin decision boundary unchanged because its label matches the boundary side.",
+          "correct": false,
+          "why": "**False** (Retake 2026 P7a): A point at $\\mathbf{w}^{*\\top}\\mathbf{x} + b^* = 0$ violates the hard-margin constraint $y(\\mathbf{w}^{*\\top}\\mathbf{x} + b^*) \\ge 1$, forcing the hyperplane to shift (or shrink the margin)."
+        },
+        {
+          "text": "[Scenario B] The point $\\mathbf{x}_j$ (with $C = 10, \\alpha_j^* = 10, \\xi_j^* = 0.4$) is correctly classified and lies strictly inside the margin.",
+          "correct": true,
+          "why": "**True** (Retake 2026 P7b): Because $\\alpha_j^* = C > 0$, complementary slackness gives $y_j(\\mathbf{w}^{*\\top}\\mathbf{x}_j + b^*) = 1 - \\xi_j^* = 0.6 \\in (0, 1)$, so it is on the correct side ($>0$) yet strictly inside the margin ($<1$)."
+        },
+        {
+          "text": "[Scenario C] The $C = 0.1$ model has a wider (or equal) geometric margin $\\frac{2}{\\|\\mathbf{w}^*\\|_2}$ than the $C = 1000$ model.",
+          "correct": true,
+          "why": "**True** (Retake 2026 P7c): By primal optimality of $C_1 < C_2$, adding $\\frac{1}{2}\\|\\mathbf{w}_1\\|^2 + C_1 S_1 \\le \\frac{1}{2}\\|\\mathbf{w}_2\\|^2 + C_1 S_2$ and $\\frac{1}{2}\\|\\mathbf{w}_2\\|^2 + C_2 S_2 \\le \\frac{1}{2}\\|\\mathbf{w}_1\\|^2 + C_2 S_1$ proves $S_2 \\le S_1$, which forces $\\|\\mathbf{w}_1\\| \\le \\|\\mathbf{w}_2\\| \\implies \\frac{2}{\\|\\mathbf{w}_1\\|} \\ge \\frac{2}{\\|\\mathbf{w}_2\\|}$."
+        },
+        {
+          "text": "[Scenario C] The $C = 0.1$ model necessarily has smaller total slack $\\sum_i \\xi_i^*$ than the $C = 1000$ model, and increasing $C$ further will eventually achieve zero training error.",
+          "correct": false,
+          "why": "**False** (Retake 2026 P7c): Both halves are false! $C = 0.1$ penalizes slack less, so it has **larger** (or equal) total slack $S(0.1) \\ge S(1000)$. Moreover, no finite or infinite $C$ can linearly separate a **non-separable** dataset."
+        }
+      ],
+      "steps": [
+        {
+          "label": "Complete Proof of All 6 Statements",
+          "points": "3 pts (All-or-Nothing)",
+          "content": "The exact true set is **Statements 1, 2, 4, and 5**.\n- **Scenario A**: Only non-binding points (removing $\\alpha_i^* = 0$ or adding strictly outside the margin) preserve KKT optimality; adding a point inside the margin ($\\mathbf{w}^{*\\top}\\mathbf{x}+b^*=0$) breaks feasibility.\n- **Scenario B**: $0 < \\xi_j^* < 1 \\iff$ correctly classified inside the margin; misclassification requires $\\xi_j^* > 1$.\n- **Scenario C**: Let $S(C) = \\sum_i \\xi_i^*(C)$. Optimality at $C_1 < C_2$ guarantees $S(C_1) \\ge S(C_2)$ and $\\|\\mathbf{w}^*(C_1)\\|_2 \\le \\|\\mathbf{w}^*(C_2)\\|_2$, so smaller $C$ yields a wider margin."
+        }
+      ],
+      "traps": [
+        "Confusing $0 < \\xi_j^* < 1$ with misclassification! A point is only misclassified when $\\xi_j^* > 1$ (since $y_j f(\\mathbf{x}_j) = 1 - \\xi_j^* < 0$).",
+        "Assuming larger $C$ always reduces the number of support vectors—while it reduces total slack and shrinks margin width, the discrete count of support vectors is NOT guaranteed monotonic."
+      ]
+    },
+    {
+      "id": "e25-p7-soft-dual-poly",
+      "moduleId": "ch07-svm",
+      "topic": "Dual Formulation & Feature Maps",
+      "tier": "past-exam",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exam 2025 · P7 (7 pts)",
+      "examYear": "2025",
+      "title": "Soft-Margin SVM Dual, Bias Recovery from Free SVs & Explicit 6D Quadratic Feature Map",
+      "prompt": "Consider the soft-margin SVM primal problem:\n$$\\min_{\\mathbf{w}, b, \\boldsymbol{\\xi}}\\; \\frac{1}{2}\\|\\mathbf{w}\\|_2^2 + C\\sum_{i=1}^N \\xi_i \\qquad \\text{s.t.} \\qquad y_i(\\mathbf{w}^\\top \\mathbf{x}_i + b) \\ge 1 - \\xi_i, \\quad \\xi_i \\ge 0 \\quad \\forall i$$\n\n**(a)** Write down the dual optimization problem and all constraints on the Lagrange multipliers $\\alpha_i$.\n**(b)** Given an optimal dual solution $\\boldsymbol{\\alpha}^*$, show how to recover $\\mathbf{w}^*$. State **which** support vectors can be used to compute $b^*$, and explain via KKT conditions why the remaining support vectors cannot be used.\n**(c)** Consider the inhomogeneous quadratic kernel $k(\\mathbf{x}_1, \\mathbf{x}_2) = (\\mathbf{x}_1^\\top \\mathbf{x}_2 + 1)^2$ for $\\mathbf{x}_1, \\mathbf{x}_2 \\in \\mathbb{R}^2$. Derive an explicit feature mapping $\\phi: \\mathbb{R}^2 \\to \\mathbb{R}^M$ such that $k(\\mathbf{x}_1, \\mathbf{x}_2) = \\phi(\\mathbf{x}_1)^\\top \\phi(\\mathbf{x}_2)$.",
+      "givens": [
+        "Soft-margin penalty $C > 0$, labels $y_i \\in \\{-1, +1\\}$.",
+        "In part (c), denote $\\mathbf{x}_1 = (x_{11}, x_{12})^\\top$ and $\\mathbf{x}_2 = (x_{21}, x_{22})^\\top$."
+      ],
+      "formulaRefs": [
+        "F7.2",
+        "F7.3",
+        "F7.4",
+        "F7.5"
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Part (a): Soft-Margin Dual Optimization Problem",
+          "points": "2 pts",
+          "content": "$$\\max_{\\boldsymbol{\\alpha}}\\; \\sum_{i=1}^N \\alpha_i - \\frac{1}{2}\\sum_{i=1}^N\\sum_{j=1}^N \\alpha_i \\alpha_j y_i y_j \\mathbf{x}_i^\\top \\mathbf{x}_j$$\n**Subject to**:\n$$\\sum_{i=1}^N \\alpha_i y_i = 0 \\qquad \\text{and} \\qquad 0 \\le \\alpha_i \\le C \\quad \\forall i \\in \\{1, \\dots, N\\}$$\n*(The box upper bound $\\alpha_i \\le C$ comes from stationarity w.r.t. $\\xi_i$: $C - \\alpha_i - \\mu_i = 0$ with $\\mu_i \\ge 0$.)*"
+        },
+        {
+          "label": "Step 2 — Part (b): Recovering w* and b* via KKT Conditions",
+          "points": "2.5 pts",
+          "content": "- **Weight vector**: From $\\nabla_{\\mathbf{w}} \\mathcal{L} = 0$,\n$$\\mathbf{w}^* = \\sum_{i=1}^N \\alpha_i^* y_i \\mathbf{x}_i$$\n- **Bias term**: Use **any free support vector $j$ satisfying $0 < \\alpha_j^* < C$**.\n  - Because $\\alpha_j^* < C$, the slack multiplier $\\mu_j^* = C - \\alpha_j^* > 0$, so complementary slackness $\\mu_j^* \\xi_j^* = 0$ forces **$\\xi_j^* = 0$**.\n  - Because $\\alpha_j^* > 0$, complementary slackness $\\alpha_j^*[y_j(\\mathbf{w}^{*\\top}\\mathbf{x}_j + b^*) - 1 + \\xi_j^*] = 0$ forces $y_j(\\mathbf{w}^{*\\top}\\mathbf{x}_j + b^*) = 1$. Multiplying by $y_j$ (since $y_j^2 = 1$):\n$$b^* = y_j - \\mathbf{w}^{*\\top}\\mathbf{x}_j$$\n- **Why $\\alpha_j^* = C$ fails**: Here $\\mu_j^* = 0$, so $\\xi_j^* > 0$ is permitted (margin violation); then $y_j(\\mathbf{w}^{*\\top}\\mathbf{x}_j + b^*) = 1 - \\xi_j^* \\ne 1$, so $y_j - \\mathbf{w}^{*\\top}\\mathbf{x}_j$ would be off by $y_j \\xi_j^*$."
+        },
+        {
+          "label": "Step 3 — Part (c): Explicit 6D Feature Map for (x₁ᵀx₂ + 1)²",
+          "points": "2.5 pts",
+          "content": "Expand the square completely:\n$$(\\mathbf{x}_1^\\top \\mathbf{x}_2 + 1)^2 = (x_{11}x_{21} + x_{12}x_{22} + 1)^2$$\n$$= x_{11}^2 x_{21}^2 + x_{12}^2 x_{22}^2 + 2 x_{11}x_{12} x_{21}x_{22} + 2 x_{11}x_{21} + 2 x_{12}x_{22} + 1$$\nFactor each factor of $2$ as $\\sqrt{2} \\cdot \\sqrt{2}$ to read off $\\phi: \\mathbb{R}^2 \\to \\mathbb{R}^6$:\n$$\\phi(x_1, x_2) = \\begin{pmatrix} x_1^2 & x_2^2 & \\sqrt{2}\\,x_1 x_2 & \\sqrt{2}\\,x_1 & \\sqrt{2}\\,x_2 & 1 \\end{pmatrix}^\\top \\in \\mathbb{R}^6$$\nVerify: $\\phi(\\mathbf{x}_1)^\\top \\phi(\\mathbf{x}_2) = x_{11}^2 x_{21}^2 + x_{12}^2 x_{22}^2 + 2x_{11}x_{12}x_{21}x_{22} + 2x_{11}x_{21} + 2x_{12}x_{22} + 1 = (\\mathbf{x}_1^\\top \\mathbf{x}_2 + 1)^2$."
+        }
+      ],
+      "traps": [
+        "Forgetting the $\\sqrt{2}$ coefficients on the three cross-terms ($x_1 x_2$, $x_1$, $x_2$) — without $\\sqrt{2}$, the dot product misses the factor of $2$!",
+        "Writing 'use any support vector with $\\alpha_i^* > 0$' for $b^*$: that is true for **hard-margin** SVM, but WRONG for **soft-margin** SVM where $\\alpha_i^* = C$ points can violate the margin."
+      ]
+    },
+    {
+      "id": "e24-p6-xor-kernel",
+      "moduleId": "ch07-svm",
+      "topic": "Feasibility & Kernel Construction",
+      "tier": "past-exam",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exam 2024 · P6 (4 pts)",
+      "examYear": "2024",
+      "title": "XOR Square Dataset: Hard-Margin Dual Blow-Up, Custom Feature-Map Kernel & Soft-Margin Limits",
+      "prompt": "Consider four 2D points on the corners of the centered length-2 square (XOR configuration):\n- **Positive class ($+1$)**: $(+1, +1)$ and $(-1, -1)$\n- **Negative class ($-1$)**: $(+1, -1)$ and $(-1, +1)$\n\n**(a)** Suppose you attempt to solve the **hard-margin SVM dual** with a linear kernel on this dataset. Is the primal feasible? What happens to the dual objective and Lagrange multipliers $\\alpha_i$?\n**(b)** Construct a kernel function $k: \\mathbb{R}^2 \\times \\mathbb{R}^2 \\to \\mathbb{R}$ for which the hard-margin SVM becomes feasible, and explicitly verify that $k$ is a valid kernel using the lecture's kernel-preserving rules.\n**(c)** If you must keep the **linear kernel** and leave the data unmodified, what alternative SVM formulation fixes the dual blow-up from (a), and what is the lowest possible training misclassification rate it can achieve?",
+      "givens": [
+        "XOR corners: $(+1,+1), (-1,-1) \\in \\text{Class }+1$; $(+1,-1), (-1,+1) \\in \\text{Class }-1$.",
+        "Notice the product $x_1 x_2$ equals $+1$ for all positive points and $-1$ for all negative points!"
+      ],
+      "formulaRefs": [
+        "F7.1",
+        "F7.2",
+        "F7.3",
+        "F7.5"
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Part (a): Primal Infeasibility & Unbounded Dual",
+          "points": "1.5 pts",
+          "content": "The XOR dataset is **not linearly separable** in $\\mathbb{R}^2$ (no line can place opposite corners on the same side while separating the other diagonal). Therefore:\n- The hard-margin **primal problem is infeasible** (no $(\\mathbf{w}, b)$ satisfies all four constraints $y_i(\\mathbf{w}^\\top \\mathbf{x}_i + b) \\ge 1$).\n- By weak/strong duality, the **dual problem is unbounded from above**, and **at least one Lagrange multiplier $\\alpha_i \\to +\\infty$**."
+        },
+        {
+          "label": "Step 2 — Part (b): Valid Kernel Making XOR Linearly Separable",
+          "points": "1.5 pts",
+          "content": "Define the finite-dimensional feature map $\\phi: \\mathbb{R}^2 \\to \\mathbb{R}^3$:\n$$\\phi(x, y) = \\begin{pmatrix} x \\\\ y \\\\ xy \\end{pmatrix}$$\nIn $\\mathbb{R}^3$, the third coordinate $xy$ is $+1$ for all positive points and $-1$ for all negative points, so the hyperplane with normal $\\hat{\\mathbf{w}} = (0, 0, 1)^\\top, b = 0$ cleanly separates the classes with margin $2$! *(Even the 1D map $\\phi(x,y) = xy$ works!)*\n\nDefine the induced kernel:\n$$k\\!\\left((x_1, y_1)^\\top, (x_2, y_2)^\\top\\right) = \\phi(x_1, y_1)^\\top \\phi(x_2, y_2) = x_1 x_2 + y_1 y_2 + x_1 y_1 x_2 y_2$$\n**Kernel validity**: The standard Euclidean inner product $k_3(\\mathbf{u}, \\mathbf{v}) = \\mathbf{u}^\\top \\mathbf{v}$ on $\\mathbb{R}^3$ is a valid kernel, and pre-composition with any feature map $\\phi$ preserves the kernel property (Rule 4 of `F7.5`)."
+        },
+        {
+          "label": "Step 3 — Part (c): Soft-Margin SVM & Minimum Linear Error",
+          "points": "1 pt",
+          "content": "Switch to a **soft-margin SVM** (introducing slack variables $\\xi_i \\ge 0$ and upper-bounding $0 \\le \\alpha_i \\le C$). This makes the primal feasible and the dual bounded.\n\nHowever, it will **not** yield a good classifier: any linear hyperplane in $\\mathbb{R}^2$ misclassifies at least **1 of the 4** XOR corners, so the lowest achievable training misclassification rate is **$1/4 = 0.25$ (25%)**—making a nonlinear kernel essential."
+        }
+      ],
+      "traps": [
+        "Forgetting to **explicitly justify** why your chosen $k$ is a valid kernel (e.g., citing Rule 4: pre-composition of the standard inner product with $\\phi$) loses points in part (b).",
+        "Saying the minimum linear error on XOR is 50% instead of **25%**: a line cutting off a single corner (e.g. $x + y = 1$) classifies 3 of the 4 points correctly (only 1 error = $0.25$!)."
+      ]
+    },
+    {
+      "id": "e23-p6-geom-kernel",
+      "moduleId": "ch07-svm",
+      "topic": "Mercer Kernels & Proof Techniques",
+      "tier": "past-exam",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Exam 2023 · P6 (3 pts)",
+      "examYear": "2023",
+      "title": "Proving an Infinite-Dimensional Geometric-Series Kernel Is Valid",
+      "prompt": "Given constants $a \\in \\mathbb{R}_{>0}$, $b \\in \\mathbb{R}$, and input vectors $\\mathbf{x}, \\mathbf{y} \\in (0, 1)^n$ (so $x_i, y_j \\in (0, 1)$ for all coordinates), prove that\n$$k(\\mathbf{x}, \\mathbf{y}) = \\frac{a}{1 - (\\min_i x_i)(\\min_j y_j)} + b^2$$\nis a valid kernel.\n\n*Hint*: Use the geometric series $\\frac{a}{1 - r} = \\sum_{m=0}^\\infty a r^m$ for $|r| < 1$, together with the five kernel-preserving operations (`F7.5`).",
+      "givens": [
+        "$a > 0$, $b \\in \\mathbb{R}$, and $x_i, y_j \\in (0, 1) \\implies \\min_i x_i \\in (0, 1)$ and $\\min_j y_j \\in (0, 1)$.",
+        "Therefore $r = (\\min_i x_i)(\\min_j y_j) \\in (0, 1)$, so $|r| < 1$ holds everywhere on the domain!"
+      ],
+      "formulaRefs": [
+        "F7.5"
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Verify Convergence & Expand via Geometric Series",
+          "points": "1.5 pts",
+          "content": "Let $g(\\mathbf{x}) = \\min_i x_i$. Since $x_i, y_j \\in (0, 1)$, we have $0 < g(\\mathbf{x}) < 1$ and $0 < g(\\mathbf{y}) < 1$, hence $0 < g(\\mathbf{x})g(\\mathbf{y}) < 1$. The geometric series therefore converges absolutely:\n$$k(\\mathbf{x}, \\mathbf{y}) = b^2 + \\sum_{m=0}^\\infty a\\,\\bigl(g(\\mathbf{x}) g(\\mathbf{y})\\bigr)^m = b \\cdot b + \\sum_{m=0}^\\infty \\Bigl(\\sqrt{a}\\, g(\\mathbf{x})^m\\Bigr)\\Bigl(\\sqrt{a}\\, g(\\mathbf{y})^m\\Bigr)$$"
+        },
+        {
+          "label": "Step 2 — Construct Explicit Infinite-Dimensional Feature Map & Conclude",
+          "points": "1.5 pts",
+          "content": "Since $a > 0$, $\\sqrt{a} \\in \\mathbb{R}$ is real. Define the $\\ell_2$-summable feature map $\\phi: (0,1)^n \\to \\ell_2$:\n$$\\phi(\\mathbf{x}) = \\Bigl(b,\\; \\sqrt{a},\\; \\sqrt{a}\\,\\min_i x_i,\\; \\sqrt{a}\\,(\\min_i x_i)^2,\\; \\sqrt{a}\\,(\\min_i x_i)^3,\\; \\dots\\Bigr)^\\top$$\nThen $k(\\mathbf{x}, \\mathbf{y}) = \\langle \\phi(\\mathbf{x}), \\phi(\\mathbf{y}) \\rangle$. *(Note $\\|\\phi(\\mathbf{x})\\|_2^2 = b^2 + \\frac{a}{1 - g(\\mathbf{x})^2} < \\infty$.)*\n\nAlternatively by closure rules: $k_{\\text{min}}(\\mathbf{x}, \\mathbf{y}) = g(\\mathbf{x})g(\\mathbf{y})$ is a valid kernel (Rule 4), so every power $a\\,[g(\\mathbf{x})g(\\mathbf{y})]^m$ is a valid kernel (Rules 2 & 3), $b^2$ is a valid kernel via $\\phi_0(\\mathbf{x}) = b$ (Rule 4), and their convergent sum of PSD kernels remains PSD (Rule 1 + pointwise limit)."
+        }
+      ],
+      "traps": [
+        "Forgetting to check $|r| < 1$ before applying the geometric series (and forgetting to note $a > 0$ so $\\sqrt{a}$ is real!).",
+        "Thinking $\\min_i x_i$ breaks linearity so it cannot be part of a kernel — Rule 4 allows ANY arbitrary nonlinear map $\\phi: \\mathcal{X} \\to \\mathcal{X}'$, even non-differentiable ones like $\\min_i x_i$!"
+      ]
+    },
+    {
+      "id": "r23-p7-implicit-bias",
+      "moduleId": "ch07-svm",
+      "topic": "Primal-Dual Duality",
+      "tier": "past-exam",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Retake 2023 · P7 (2 pts) · Exam 2022 · P7 (4 pts)",
+      "examYear": "2023R",
+      "title": "Augmented Implicit-Bias SVM: Non-Equivalence Proof & Exact Dual Function g(α)",
+      "prompt": "Using the augmentation trick $\\mathbf{x} \\mapsto \\tilde{\\mathbf{x}} = (\\mathbf{x}, 1)^\\top \\in \\mathbb{R}^{d+1}$ and $\\tilde{\\mathbf{w}} = (\\mathbf{w}, b)^\\top \\in \\mathbb{R}^{d+1}$, consider the modified hard-margin optimization problem:\n$$\\min_{\\tilde{\\mathbf{w}}}\\; \\frac{1}{2}\\tilde{\\mathbf{w}}^\\top \\tilde{\\mathbf{w}} \\qquad \\text{s.t.} \\qquad y_i \\tilde{\\mathbf{w}}^\\top \\tilde{\\mathbf{x}}_i - 1 \\ge 0 \\quad (i = 1, \\dots, N)$$\n\n**(a)** *(Retake 2023 P7)* Is this optimization problem equivalent to the standard hard-margin SVM with explicit bias $b$? Justify carefully.\n**(b)** *(Exam 2022 P7)* Write down the Lagrangian $\\mathcal{L}(\\tilde{\\mathbf{w}}, \\boldsymbol{\\alpha})$ (with $\\alpha_i \\ge 0$) and derive the closed-form dual function $g(\\boldsymbol{\\alpha}) = \\min_{\\tilde{\\mathbf{w}}} \\mathcal{L}(\\tilde{\\mathbf{w}}, \\boldsymbol{\\alpha})$.",
+      "givens": [
+        "$\\tilde{\\mathbf{w}}^\\top \\tilde{\\mathbf{w}} = \\|\\mathbf{w}\\|_2^2 + b^2$.",
+        "Standard hard-margin SVM minimizes $\\frac{1}{2}\\|\\mathbf{w}\\|_2^2$ (independent of $b$).",
+        "Lagrangian $\\mathcal{L}(\\tilde{\\mathbf{w}}, \\boldsymbol{\\alpha})$ is strictly convex in $\\tilde{\\mathbf{w}}$."
+      ],
+      "formulaRefs": [
+        "F7.1",
+        "F7.3"
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Part (a): Why Implicit-Bias SVM Is NOT Equivalent",
+          "points": "2 pts",
+          "content": "**No — the two problems are NOT equivalent.**\nIn the augmented problem, the objective is $\\frac{1}{2}\\|\\tilde{\\mathbf{w}}\\|_2^2 = \\frac{1}{2}\\|\\mathbf{w}\\|_2^2 + \\frac{1}{2}b^2$, so the magnitude of the bias term $b$ **directly penalizes the objective**. In standard hard-margin SVM, $b$ affects **only feasibility** (shifting the hyperplane offset) and does not appear in the objective $\\frac{1}{2}\\|\\mathbf{w}\\|_2^2$. Consequently, the augmented problem can prefer a smaller-margin hyperplane with smaller $|b|$ over the true maximum-margin hyperplane."
+        },
+        {
+          "label": "Step 2 — Part (b): Lagrangian & Dual Function g(α)",
+          "points": "4 pts",
+          "content": "Form the Lagrangian with $\\alpha_i \\ge 0$:\n$$\\mathcal{L}(\\tilde{\\mathbf{w}}, \\boldsymbol{\\alpha}) = \\frac{1}{2}\\tilde{\\mathbf{w}}^\\top \\tilde{\\mathbf{w}} - \\sum_{i=1}^N \\alpha_i\\bigl(y_i \\tilde{\\mathbf{w}}^\\top \\tilde{\\mathbf{x}}_i - 1\\bigr)$$\nBecause $\\mathcal{L}$ is strictly convex in $\\tilde{\\mathbf{w}}$, minimize by setting $\\nabla_{\\tilde{\\mathbf{w}}} \\mathcal{L} = \\mathbf{0}$:\n$$\\tilde{\\mathbf{w}} - \\sum_{i=1}^N \\alpha_i y_i \\tilde{\\mathbf{x}}_i = \\mathbf{0} \\implies \\tilde{\\mathbf{w}}^* = \\sum_{i=1}^N \\alpha_i y_i \\tilde{\\mathbf{x}}_i$$\nSubstitute $\\tilde{\\mathbf{w}}^*$ back into $\\mathcal{L}$:\n$$g(\\boldsymbol{\\alpha}) = \\frac{1}{2}\\left\\|\\sum_{i=1}^N \\alpha_i y_i \\tilde{\\mathbf{x}}_i\\right\\|_2^2 - \\sum_{i=1}^N \\alpha_i y_i \\left(\\sum_{j=1}^N \\alpha_j y_j \\tilde{\\mathbf{x}}_j\\right)^\\top \\tilde{\\mathbf{x}}_i + \\sum_{i=1}^N \\alpha_i = \\sum_{i=1}^N \\alpha_i - \\frac{1}{2}\\sum_{i=1}^N\\sum_{j=1}^N \\alpha_i \\alpha_j y_i y_j \\tilde{\\mathbf{x}}_i^\\top \\tilde{\\mathbf{x}}_j$$\n*(Notice the crucial difference from standard SVM: because there is no separate $\\partial \\mathcal{L}/\\partial b = 0$ condition, the constraint $\\sum_{i=1}^N \\alpha_i y_i = 0$ disappears—only $\\alpha_i \\ge 0$ remains!)*"
+        }
+      ],
+      "traps": [
+        "Adding $\\sum_{i=1}^N \\alpha_i y_i = 0$ to the augmented dual out of muscle memory! That constraint ONLY exists when $b$ is unregularized and differentiated separately."
+      ]
+    },
+    {
+      "id": "tb-bishop-71-hand-svm",
+      "moduleId": "ch07-svm",
+      "topic": "Hard-Margin Geometry & Duality",
+      "tier": "textbook-exercise",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "source": "Bishop PRML · Ch. 7.1 (Hand-Solved Hard-Margin SVM)",
+      "provenance": "Canonical 3-point geometric & KKT calculation from Bishop Ch. 7.1 and TUM Exercise Sheet on SVMs.",
+      "title": "Solving a 3-Point 2D Hard-Margin SVM by Hand: w*, b*, Margin & Dual Multipliers α*",
+      "prompt": "Consider a linearly separable 2D dataset of 3 points:\n- $\\mathbf{x}_1 = (0, 0)^\\top, \\; y_1 = -1$\n- $\\mathbf{x}_2 = (2, 0)^\\top, \\; y_2 = +1$\n- $\\mathbf{x}_3 = (0, 2)^\\top, \\; y_3 = +1$\n\n**(a)** Use symmetry and the canonical margin equations $y_i(\\mathbf{w}^{*\\top} \\mathbf{x}_i + b^*) = 1$ to find the exact optimal hard-margin parameters $\\mathbf{w}^*$, $b^*$, and the total geometric margin width $\\frac{2}{\\|\\mathbf{w}^*\\|_2}$.\n**(b)** Solve for the exact optimal dual multipliers $(\\alpha_1^*, \\alpha_2^*, \\alpha_3^*)$ and verify **strong duality** (primal objective equals dual objective).",
+      "givens": [
+        "All 3 points are support vectors (two $+1$ points symmetric across $x_1 = x_2$, one $-1$ point at the origin).",
+        "Primal objective: $\\frac{1}{2}\\|\\mathbf{w}^*\\|_2^2$; Dual objective: $\\sum_i \\alpha_i^* - \\frac{1}{2}\\|\\mathbf{w}^*\\|_2^2$."
+      ],
+      "formulaRefs": [
+        "F7.1",
+        "F7.3",
+        "F7.4"
+      ],
+      "numericChecks": [
+        {
+          "label": "Optimal bias b*",
+          "expected": -1,
+          "tolerance": 0.01,
+          "displayExpected": "-1",
+          "placeholder": "e.g. -1"
+        },
+        {
+          "label": "Total geometric margin width 2 / ||w*||₂ (decimal to 2+ places)",
+          "expected": 1.41421356,
+          "tolerance": 0.01,
+          "displayExpected": "√2 ≈ 1.414",
+          "placeholder": "e.g. 1.414"
+        },
+        {
+          "label": "Dual multiplier α₁* for x₁ = (0,0)",
+          "expected": 1,
+          "tolerance": 0.01,
+          "displayExpected": "1",
+          "placeholder": "e.g. 1"
+        }
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Part (a): Solve for w*, b* and Geometric Margin",
+          "points": "2 pts",
+          "content": "By symmetry between $\\mathbf{x}_2 = (2,0)$ and $\\mathbf{x}_3 = (0,2)$, we have $w_1 = w_2 = w$.\nEnforcing the active margin constraints $y_i(\\mathbf{w}^\\top \\mathbf{x}_i + b) = 1$:\n1. At $\\mathbf{x}_1 = (0,0), y_1 = -1$: $-1(0 + b) = 1 \\implies \\mathbf{b^* = -1}$.\n2. At $\\mathbf{x}_2 = (2,0), y_2 = +1$: $+1(2w - 1) = 1 \\implies w = 1$, so **$\\mathbf{w}^* = (1, 1)^\\top$**.\n3. Check $\\mathbf{x}_3 = (0,2), y_3 = +1$: $+1(2(1) - 1) = 1$ (satisfied!).\n\nNorm: $\\|\\mathbf{w}^*\\|_2 = \\sqrt{1^2 + 1^2} = \\sqrt{2}$.\nTotal geometric margin width: $\\frac{2}{\\|\\mathbf{w}^*\\|_2} = \\frac{2}{\\sqrt{2}} = \\mathbf{\\sqrt{2} \\approx 1.414}$ *(distance from decision boundary to each class is half of this, $1/\\sqrt{2}$)*."
+        },
+        {
+          "label": "Step 2 — Part (b): Dual Multipliers & Strong Duality Check",
+          "points": "2 pts",
+          "content": "Use $\\mathbf{w}^* = \\sum_{i=1}^3 \\alpha_i^* y_i \\mathbf{x}_i$:\n$$\\begin{pmatrix} 1 \\\\ 1 \\end{pmatrix} = \\alpha_1^*(-1)\\begin{pmatrix} 0 \\\\ 0 \\end{pmatrix} + \\alpha_2^*(+1)\\begin{pmatrix} 2 \\\\ 0 \\end{pmatrix} + \\alpha_3^*(+1)\\begin{pmatrix} 0 \\\\ 2 \\end{pmatrix} = \\begin{pmatrix} 2\\alpha_2^* \\\\ 2\\alpha_3^* \\end{pmatrix} \\implies \\alpha_2^* = \\alpha_3^* = \\mathbf{0.5}$$\nFrom $\\sum_{i=1}^3 \\alpha_i^* y_i = 0$: $-\\alpha_1^* + 0.5 + 0.5 = 0 \\implies \\mathbf{\\alpha_1^* = 1}$ (all $\\alpha_i^* > 0$, confirming all 3 points are SVs!).\n\n**Strong duality check**:\n- Primal value: $\\frac{1}{2}\\|\\mathbf{w}^*\\|_2^2 = \\frac{1}{2}(2) = \\mathbf{1}$.\n- Dual value: $(\\alpha_1^* + \\alpha_2^* + \\alpha_3^*) - \\frac{1}{2}\\|\\mathbf{w}^*\\|_2^2 = (1 + 0.5 + 0.5) - 1 = \\mathbf{1}$."
+        }
+      ],
+      "traps": [
+        "Confusing half-margin ($1/\\|\\mathbf{w}\\|_2 = 1/\\sqrt{2}$) with full geometric margin width ($2/\\|\\mathbf{w}\\|_2 = \\sqrt{2}$) — always state which convention you compute!",
+        "Forgetting the $\\sum \\alpha_i y_i = 0$ constraint when recovering $\\alpha_1^*$ for a point at the origin (since $\\mathbf{x}_1 = \\mathbf{0}$ vanishes from $\\mathbf{w}^* = \\sum \\alpha_i y_i \\mathbf{x}_i$!)."
+      ]
+    },
+    {
+      "id": "pred-poly-rbf-kernel-proof",
+      "moduleId": "ch07-svm",
+      "topic": "Kernel Algebra & Gram Matrices",
+      "tier": "prediction",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "source": "Exam Prediction · Retake 2022 P7 × Bishop 6.2 & 7.1",
+      "provenance": "Combines Retake 2022 P7's polynomial kernel closure proof with Gram matrix PSD verification and kernel-trick feature distance calculation.",
+      "title": "Polynomial Kernel Closure Proof, Gram Matrix Determinant & Feature-Space Distance",
+      "prompt": "**(a)** *(Retake 2022 P7a)* Given vectors $\\mathbf{a}, \\mathbf{b} \\in \\mathbb{R}^d$, a non-negative constant $c \\ge 0$, and $p \\in \\mathbb{N}$, prove using the five kernel-preserving operations (`F7.5`) that $k(\\mathbf{a}, \\mathbf{b}) = (\\mathbf{a}^\\top \\mathbf{b} + c)^p$ is a valid kernel.\n**(b)** Take $k(\\mathbf{x}, \\mathbf{z}) = (\\mathbf{x}^\\top \\mathbf{z} + 1)^2$ on two 2D points $\\mathbf{x}_1 = (1, 0)^\\top$ and $\\mathbf{x}_2 = (1, 2)^\\top$. Construct the $2 \\times 2$ Gram matrix $K$, compute $\\det(K)$ to verify $K \\succeq 0$, and compute the squared feature-space distance $\\|\\phi(\\mathbf{x}_1) - \\phi(\\mathbf{x}_2)\\|_2^2$ using **only** entries of $K$.",
+      "givens": [
+        "Points: $\\mathbf{x}_1 = (1, 0)^\\top$, $\\mathbf{x}_2 = (1, 2)^\\top$; kernel $k(\\mathbf{x}, \\mathbf{z}) = (\\mathbf{x}^\\top \\mathbf{z} + 1)^2$.",
+        "Kernel-trick squared distance identity: $\\|\\phi(\\mathbf{x}_1) - \\phi(\\mathbf{x}_2)\\|_2^2 = k(\\mathbf{x}_1, \\mathbf{x}_1) - 2k(\\mathbf{x}_1, \\mathbf{x}_2) + k(\\mathbf{x}_2, \\mathbf{x}_2)$."
+      ],
+      "formulaRefs": [
+        "F7.5"
+      ],
+      "numericChecks": [
+        {
+          "label": "Determinant det(K) of the 2×2 Gram matrix",
+          "expected": 128,
+          "tolerance": 0.1,
+          "displayExpected": "128",
+          "placeholder": "e.g. 128"
+        },
+        {
+          "label": "Squared feature-space distance ||φ(x₁) - φ(x₂)||₂²",
+          "expected": 32,
+          "tolerance": 0.1,
+          "displayExpected": "32",
+          "placeholder": "e.g. 32"
+        }
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Part (a): Kernel Closure Proof for (aᵀb + c)ᵖ",
+          "points": "2 pts",
+          "content": "1. $k_1(\\mathbf{a}, \\mathbf{b}) = \\mathbf{a}^\\top \\mathbf{b}$ is the standard Euclidean inner product, hence a valid kernel.\n2. $k_2(\\mathbf{a}, \\mathbf{b}) = c$ (with $c \\ge 0$) is a valid kernel by Rule 4 using the constant feature map $\\phi(\\mathbf{a}) = \\sqrt{c}$, since $\\phi(\\mathbf{a})\\phi(\\mathbf{b}) = c$.\n3. By Rule 1 (sum of kernels), $k_3(\\mathbf{a}, \\mathbf{b}) = \\mathbf{a}^\\top \\mathbf{b} + c$ is a valid kernel.\n4. By applying Rule 3 (product of kernels) $p - 1$ times, $k(\\mathbf{a}, \\mathbf{b}) = (\\mathbf{a}^\\top \\mathbf{b} + c)^p$ is a valid kernel for any $p \\in \\mathbb{N}$."
+        },
+        {
+          "label": "Step 2 — Part (b): Gram Matrix K, det(K) & Feature-Space Distance",
+          "points": "2 pts",
+          "content": "Compute the inner products and kernel entries:\n- $K_{11} = (\\mathbf{x}_1^\\top \\mathbf{x}_1 + 1)^2 = (1 + 1)^2 = 4$\n- $K_{12} = K_{21} = (\\mathbf{x}_1^\\top \\mathbf{x}_2 + 1)^2 = (1 + 1)^2 = 4$\n- $K_{22} = (\\mathbf{x}_2^\\top \\mathbf{x}_2 + 1)^2 = (5 + 1)^2 = 36$\n$$K = \\begin{pmatrix} 4 & 4 \\\\ 4 & 36 \\end{pmatrix}$$\nCheck PSD via leading principal minors: $K_{11} = 4 > 0$ and $\\det(K) = 4 \\cdot 36 - 4^2 = 144 - 16 = \\mathbf{128 > 0}$, so $K \\succ 0$.\n\nCompute squared feature-space distance without ever evaluating $\\phi$:\n$$\\|\\phi(\\mathbf{x}_1) - \\phi(\\mathbf{x}_2)\\|_2^2 = K_{11} - 2K_{12} + K_{22} = 4 - 2(4) + 36 = \\mathbf{32}$$"
+        }
+      ],
+      "traps": [
+        "Forgetting to justify why the constant $c \\ge 0$ itself is a kernel (via $\\phi(\\mathbf{a}) = \\sqrt{c}$ and Rule 4) — if $c < 0$, $(\\mathbf{a}^\\top \\mathbf{b} + c)^p$ can fail to be a valid kernel!"
+      ]
+    }
+  ]
+}

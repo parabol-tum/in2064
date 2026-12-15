@@ -1,0 +1,540 @@
+{
+  "id": "ch05-opt",
+  "number": "05",
+  "code": "Lecture 6",
+  "title": "Convexity, Hessians, Gradient Descent & Newton's Method",
+  "lead": "Why some ML objectives admit a single reliable global optimum while others trap optimizers: **convexity proofs** (0th/1st/2nd order), **strong convexity** via $L_2$ regularization, exact **GD step-size ceilings**, and **2nd-order Newton geometry**.",
+  "examStat": "Problem 4 or 5 on 15 / 15 exams",
+  "reading": "Boyd & Vandenberghe Ch. 2–4 & 9 · Murphy MLAPP 8.3",
+  "tutorSummary": "Covers 0th-, 1st-, and 2nd-order convexity criteria (chord above graph, tangent below graph, Hessian PSD z^T H z >= 0 everywhere), positive-diagonal Hessian trap, rank-1 degenerate convex Hessians (x^2 - 2xy + y^2 + x and e^{x+y}), strong convexity (f(y)-f(x) >= grad^T(y-x) + (mu/2)||y-x||^2) and proof that L2-regularized convex NLL has a unique global minimum, convexity-preserving operations (non-negative sum, pointwise max, affine composition; composition f o g counterexample), Lp norm convexity vs L0 pseudo-norm non-convexity counterexample, gradient descent exact step-size bound 0 < tau < 2/lambda_max (tau < 1/a on a(x-b)^2+c), condition number zig-zagging, and Newton's method 2nd-order Taylor update (can ascend at concave points; O(D^3) inversion; why >2nd-order fails in high D).",
+  "sections": [
+    {
+      "id": "sec-convexity-hessian",
+      "navLabel": "Convexity & Hessians",
+      "eyebrow": "01 · Characterizing Convexity",
+      "title": "Three Equivalent Tests & The Hessian PSD Traps",
+      "keyIdea": "A twice-differentiable function on a convex domain is convex iff its **Hessian $\\nabla^2 f(\\mathbf{x})$ is positive semidefinite** ($\\mathbf{z}^\\top \\nabla^2 f(\\mathbf{x})\\mathbf{z} \\ge 0$) at **every** point $\\mathbf{x}$. For convex $f$, every local minimum is global—yet global minima need NOT exist or be unique!",
+      "cards": [
+        {
+          "kicker": "Exam Trap · Retake 2026 P5(b)",
+          "title": "Positive Diagonals ≠ PSD",
+          "body": "Having strictly positive diagonal entries in $\\nabla^2 f(\\mathbf{x})$ does **NOT** prove PSD. You must verify all eigenvalues $\\lambda_k \\ge 0$ (or directly factor $\\mathbf{z}^\\top \\nabla^2 f(\\mathbf{x}) \\mathbf{z} \\ge 0$)."
+        },
+        {
+          "kicker": "Rank-1 Hessians · Retake 2026 P5(b,d)",
+          "title": "Convex ≠ Strictly Convex",
+          "body": "Both $f(x,y) = (x-y)^2 + x$ and $h(x,y) = e^{x+y}$ have rank-1 PSD Hessians (one eigenvalue is $0$): they are **convex**, NOT strictly convex, and neither has a global minimum!"
+        },
+        {
+          "kicker": "First-Principles Proofs · 2022–2023",
+          "title": "Norms, Max & Composition",
+          "body": "Non-negative sums, pointwise $\\max\\{f_1, f_2\\}$, and $L_p$ norms ($p \\ge 1$) are convex. The $L_0$ pseudo-norm and arbitrary compositions $f \\circ g$ are **NOT** generally convex."
+        }
+      ],
+      "equation": {
+        "title": "First-Order & Second-Order Convexity Criteria",
+        "formulaBadge": "F5.1 · F5.3",
+        "latex": "f(\\mathbf{y}) \\ge f(\\mathbf{x}) + \\nabla f(\\mathbf{x})^\\top(\\mathbf{y} - \\mathbf{x}) \\quad\\iff\\quad \\mathbf{z}^\\top \\nabla^2 f(\\mathbf{x})\\mathbf{z} \\ge 0 \\;\\; \\forall \\mathbf{x} \\in \\mathcal{X},\\, \\mathbf{z} \\in \\mathbb{R}^D",
+        "legend": [
+          "**Global check:** $\\nabla^2 f(\\mathbf{x}_0) \\succ 0$ at a *single* point $\\mathbf{x}_0$ does NOT prove strict convexity everywhere.",
+          "**Stationary point:** For convex $f$, $\\nabla f(\\mathbf{x}^*) = \\mathbf{0}$ guarantees a global min, NOT uniqueness (flat valleys allowed)."
+        ]
+      },
+      "labId": "convex-gd-lab",
+      "callout": {
+        "tone": "neutral",
+        "title": "Guided Exploration",
+        "body": "Experiment in the **Convexity & Gradient Descent Lab** above: dial the step size $\\tau$ past the stability threshold $2 / \\lambda_{\\max}$ to watch GD **explode** in oscillation, then increase the condition number $\\kappa = \\lambda_{\\max}/\\lambda_{\\min}$ to compare GD zig-zagging against 1-step **Newton's method**."
+      }
+    },
+    {
+      "id": "sec-strong-convexity",
+      "navLabel": "Strong Convexity",
+      "eyebrow": "02 · Strong Convexity & Regularization",
+      "title": "How $L_2$ Regularization Guarantees a Unique Global Minimum",
+      "keyIdea": "Plain convexity leaves flat directions where global optima can be non-unique or escape to infinity (like unregularized logistic regression on separable data). Adding $\\frac{\\lambda}{2}\\|\\mathbf{w}\\|_2^2$ ($\\lambda > 0$) makes any convex loss **$\\lambda$-strongly convex**, guaranteeing a **unique** finite global minimizer.",
+      "cards": [
+        {
+          "kicker": "Exam 2025 P5 · Algebraic Proof",
+          "title": "Convex + Quadratic = Strongly Convex",
+          "body": "If $E(\\mathbf{w})$ is convex, then $h(\\mathbf{w}) = E(\\mathbf{w}) + \\frac{\\lambda}{2}\\|\\mathbf{w}\\|_2^2$ satisfies $h(\\mathbf{y}) - h(\\mathbf{x}) \\ge (\\mathbf{y}-\\mathbf{x})^\\top \\nabla h(\\mathbf{x}) + \\frac{\\lambda}{2}\\|\\mathbf{y}-\\mathbf{x}\\|_2^2$ with $\\mu = \\lambda > 0$."
+        },
+        {
+          "kicker": "Three Tiers of Convexity",
+          "title": "Convex ⊃ Strict ⊃ Strong",
+          "body": "**Convex**: local min = global min. **Strictly convex**: at most 1 global min (still may not exist, e.g. $e^x$). **Strongly convex**: guaranteed **existence & uniqueness** of a finite global min!"
+        }
+      ],
+      "equation": {
+        "title": "Strong Convexity Definition & Hessian Equivalent",
+        "formulaBadge": "F5.2",
+        "latex": "f(\\mathbf{y}) - f(\\mathbf{x}) \\ge (\\mathbf{y} - \\mathbf{x})^\\top \\nabla f(\\mathbf{x}) + \\frac{\\mu}{2}\\|\\mathbf{y} - \\mathbf{x}\\|_2^2 \\quad (\\mu > 0) \\iff \\nabla^2 f(\\mathbf{x}) \\succeq \\mu \\mathbf{I}",
+        "legend": [
+          "**Setting $\\mu = 0$** recovers the ordinary first-order convexity inequality.",
+          "**Regularization bonus:** Adding $\\frac{\\lambda}{2}\\|\\mathbf{w}\\|_2^2$ also lowers the condition number $\\kappa$ and speeds up GD!"
+        ]
+      }
+    },
+    {
+      "id": "sec-gd-newton",
+      "navLabel": "GD & Newton",
+      "eyebrow": "03 · First-Order & Second-Order Optimization",
+      "title": "Gradient Descent Convergence Ceilings vs. Newton's Method",
+      "keyIdea": "**Gradient descent** converges on an $L$-smooth convex quadratic iff $0 < \\tau < \\frac{2}{\\lambda_{\\max}(\\mathbf{H})}$, slowing down when condition number $\\kappa = \\lambda_{\\max}/\\lambda_{\\min}$ is large. **Newton's method** multiplies by $\\mathbf{H}^{-1}$ to solve convex quadratics in **1 step**, but can **increase $f$** on non-convex regions.",
+      "cards": [
+        {
+          "kicker": "Exam 2023 P5 · Exact Bound",
+          "title": "Step-Size Ceiling τ < 2/L",
+          "body": "On $f(x) = a(x-b)^2 + c$, each step shrinks error by $|1 - 2\\tau a|$. Convergence requires $|1 - 2\\tau a| < 1 \\iff \\tau < \\frac{1}{a} = \\frac{2}{f''(x)}$; $\\tau = \\frac{1}{2a}$ jumps straight to $b$ in one step."
+        },
+        {
+          "kicker": "Exam 2024 P4(a) · Concave Trap",
+          "title": "Newton Is Not Always Descent",
+          "body": "Newton jumps to the stationary point of the 2nd-order Taylor parabola $\\hat{f}^2_{x_t}$. Where $f''(x_t) < 0$ (concave), that parabola opens downward, so Newton jumps to its **maximum**, increasing $f$!"
+        },
+        {
+          "kicker": "Exam 2024 P4(c) · Scaling Wall",
+          "title": "Why >2nd-Order Methods Fail",
+          "body": "Higher-order Taylor tensors grow combinatorially ($O(D^m)$ entries), minimizing degree-$\\ge 3$ multivariate polynomials is intractable, and high-degree local approximations oscillate wildly."
+        }
+      ],
+      "equation": {
+        "title": "Gradient Descent vs. Newton Update",
+        "formulaBadge": "F5.4 · F5.5",
+        "latex": "\\text{GD: } \\mathbf{x}^{(t+1)} = \\mathbf{x}^{(t)} - \\tau \\nabla f(\\mathbf{x}^{(t)}), \\qquad \\text{Newton: } \\mathbf{x}^{(t+1)} = \\mathbf{x}^{(t)} - [\\nabla^2 f(\\mathbf{x}^{(t)})]^{-1}\\nabla f(\\mathbf{x}^{(t)})",
+        "legend": [
+          "**Per-step cost:** GD is $O(D)$ per step; Newton requires forming and inverting $\\mathbf{H} \\in \\mathbb{R}^{D \\times D}$ at $O(D^3)$.",
+          "**SGD trade-off:** Estimates $\\nabla f$ from a mini-batch in $O(B \\cdot D)$ — cheap noisy steps that need decaying $\\tau_t$."
+        ]
+      },
+      "callout": {
+        "tone": "rose",
+        "title": "Double-Check the Factor of 2 in Quadratic Curvature!",
+        "body": "In Exam 2023 P5, $f(x) = a(x-b)^2 + c$ has $f''(x) = 2a$, so the convergence ceiling is $\\tau < \\frac{2}{2a} = \\frac{1}{a}$ (NOT $2/a$). Similarly, for $f(\\mathbf{x}) = \\frac{1}{2}\\mathbf{x}^\\top \\mathbf{A}\\mathbf{x}$, $\\mathbf{H} = \\mathbf{A}$, whereas for $f(\\mathbf{x}) = \\mathbf{x}^\\top \\mathbf{A}\\mathbf{x}$, $\\mathbf{H} = 2\\mathbf{A}$! Always differentiate explicitly."
+      }
+    },
+    {
+      "id": "sec-playbook",
+      "navLabel": "Playbook",
+      "eyebrow": "04 · Comparison & Exam Playbook",
+      "title": "Optimizer Trade-Offs & Exam Signal Matrix",
+      "tables": [
+        {
+          "heading": "First-Order vs. Second-Order Optimizers",
+          "headers": [
+            "Method",
+            "Cost / Step",
+            "Curvature Scaling?",
+            "Guaranteed Descent?",
+            "Main Bottleneck"
+          ],
+          "rows": [
+            [
+              "**Batch GD**",
+              "$O(ND)$",
+              "No (isotropic $\\tau$)",
+              "Yes if $0 < \\tau < 2/L$",
+              "Slow zig-zagging when $\\kappa = \\lambda_{\\max}/\\lambda_{\\min} \\gg 1$"
+            ],
+            [
+              "**Mini-Batch SGD**",
+              "$O(BD)$",
+              "No (noisy gradient)",
+              "Only in expectation",
+              "Gradient variance requires decaying $\\tau_t$"
+            ],
+            [
+              "**Newton's Method**",
+              "$O(ND^2 + D^3)$",
+              "Yes ($\\mathbf{H}^{-1}$, 1-step on convex quadratics)",
+              "No! Jumps to maxima if $\\mathbf{H}$ indefinite / negative definite",
+              "$O(D^3)$ Hessian inversion infeasible for deep nets"
+            ]
+          ]
+        },
+        {
+          "heading": "Exam Signal → Action Playbook",
+          "headers": [
+            "When the exam mentions…",
+            "Immediate move",
+            "Watch out for"
+          ],
+          "rows": [
+            [
+              "\"Prove $f(\\mathbf{x})$ is convex via Hessian\"",
+              "Compute $\\nabla^2 f(\\mathbf{x})$ and factor $\\mathbf{z}^\\top \\nabla^2 f \\mathbf{z}$ as a sum of squares (`F5.1`)",
+              "Explicitly cite domain constraints (e.g., $x_i > 0$ or $y > 0$) in the final $\\ge 0$ step!"
+            ],
+            [
+              "\"Prove $L_p$ convex / disprove $L_0$ convex\"",
+              "Triangle ineq. + homogeneity for $L_p$; $\\mathbf{v}=(1,0), \\mathbf{w}=(0,1)$ for $L_0$ (`F5.3`)",
+              "Explicitly justify dropping $|\\lambda| = \\lambda$ and $|1-\\lambda| = 1-\\lambda$ since $\\lambda \\in [0, 1]$ (-0.5 pt if skipped!)."
+            ],
+            [
+              "\"Prove $E(\\mathbf{w}) + \\frac{\\lambda}{2}\\|\\mathbf{w}\\|_2^2$ is strongly convex\"",
+              "Plug into definition, apply convexity of $E$, expand $\\|\\mathbf{y}-\\mathbf{x}\\|_2^2$, choose $\\mu = \\lambda$ (`F5.2`)",
+              "Keep $\\mu$ symbolic until cross-terms $(\\lambda - \\mu)\\mathbf{y}^\\top\\mathbf{x}$ cancel cleanly at $\\mu = \\lambda$."
+            ],
+            [
+              "\"For which $\\tau > 0$ does GD converge?\"",
+              "Write $f(x^{(t+1)}) < f(x^{(t)})$ $\\to$ $(1 - \\tau L)^2 < 1 \\iff \\tau < 2/L$ (`F5.4`)",
+              "Watch the factor of 2 in $f''(x) = 2a$!"
+            ],
+            [
+              "\"All-or-Nothing Hessian MC (e.g., $e^{x+y}$, $x^2-2xy+y^2+x$)\"",
+              "Compute $2 \\times 2$ Hessian, trace, and determinant ($\\det = 0 \\implies$ rank 1!)",
+              "Positive diagonals $\\ne$ PSD; rank-1 PSD $\\implies$ convex but NOT strictly convex."
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "r26-p5-hessian-aon",
+      "moduleId": "ch05-opt",
+      "topic": "Convexity & Hessian Properties",
+      "tier": "past-exam",
+      "kind": "all-or-nothing",
+      "difficulty": "hard",
+      "source": "Retake 2026 · P5 (6 pts)",
+      "examYear": "2026R",
+      "title": "All-or-Nothing Hessian & Convexity Gauntlet ($x^2 - 2xy + y^2 + x$ & $e^{x+y}$)",
+      "prompt": "**TUM All-or-Nothing Scoring Rule (Retake 2026 P5):** Full credit is awarded **if and only if** you select the exact set of true statements (0 points for any missing or extra selection).\n\nLet all functions below be twice continuously differentiable on $\\mathbb{R}^n$ (or $\\mathbb{R}^2$). Select **all true statements**:",
+      "givens": [
+        "For $f(x, y) = x^2 - 2xy + y^2 + x$: $\\nabla^2 f(x, y) = \\begin{pmatrix} 2 & -2 \\\\ -2 & 2 \\end{pmatrix}$.",
+        "For $h(x, y) = e^{x+y}$: $\\nabla^2 h(x, y) = e^{x+y}\\begin{pmatrix} 1 & 1 \\\\ 1 & 1 \\end{pmatrix}$."
+      ],
+      "formulaRefs": [
+        "F5.1",
+        "F5.2",
+        "F5.3"
+      ],
+      "options": [
+        {
+          "text": "If $f : \\mathbb{R}^n \\to \\mathbb{R}$ is convex, then every local minimum of $f$ is a global minimum.",
+          "correct": true,
+          "why": "**True** (Retake 2026 P5a): Fundamental theorem of convex optimization—any local minimizer of a convex function on a convex domain is globally optimal."
+        },
+        {
+          "text": "If $\\nabla^2 f(\\mathbf{x}_0)$ has all eigenvalues $> 0$ at a single point $\\mathbf{x}_0$, then $f$ is strictly convex on $\\mathbb{R}^n$.",
+          "correct": false,
+          "why": "**False** (Retake 2026 P5a): Positive definiteness at one point only proves local strict convexity near $\\mathbf{x}_0$, NOT globally (e.g., $f(x) = x^3$ has $f''(1) = 6 > 0$ yet is concave for $x < 0$)."
+        },
+        {
+          "text": "If $f$ and $g$ are both convex functions, then their composition $f \\circ g$ is always convex.",
+          "correct": false,
+          "why": "**False** (Retake 2026 P5a): Composition requires $f$ to be non-decreasing too! Counterexample: $g(x) = x^2 - 1$ (convex) and $f(z) = z^2$ (convex), yet $f(g(x)) = (x^2 - 1)^2$ is a non-convex double well."
+        },
+        {
+          "text": "For $f(x, y) = x^2 - 2xy + y^2 + x$, the Hessian is positive semidefinite because all eigenvalues are $\\ge 0$, so $f$ is convex but not strictly convex.",
+          "correct": true,
+          "why": "**True** (Retake 2026 P5b): $\\mathbf{H} = \\begin{pmatrix} 2 & -2 \\\\ -2 & 2 \\end{pmatrix}$ has $\\operatorname{tr}(\\mathbf{H}) = 4$ and $\\det(\\mathbf{H}) = 0$, so its eigenvalues are $0$ and $4$ (PSD, not PD; flat along $x = y$, where $f(t, t) = t$ is linear!)."
+        },
+        {
+          "text": "For $h(x, y) = e^{x+y}$, the Hessian has rank $1$ everywhere, and $h$ is convex but not strictly convex (and has no global minimum).",
+          "correct": true,
+          "why": "**True** (Retake 2026 P5d): $\\mathbf{H} = e^{x+y}\\begin{pmatrix} 1 & 1 \\\\ 1 & 1 \\end{pmatrix} = e^{x+y}\\mathbf{1}\\mathbf{1}^\\top$ has rank $1$ (eigenvalues $0$ and $2e^{x+y} > 0$), is constant along $x + y = c$, and approaches $0$ as $x+y \\to -\\infty$ without ever attaining it."
+        },
+        {
+          "text": "If $f$ is convex and $\\nabla f(\\mathbf{x}^*) = \\mathbf{0}$, then $\\mathbf{x}^*$ must be the unique global minimum and $\\nabla^2 f(\\mathbf{x}^*)$ must be positive definite.",
+          "correct": false,
+          "why": "**False** (Retake 2026 P5c): $\\mathbf{x}^*$ IS a global minimum, but there may be other points $\\mathbf{x}' \\ne \\mathbf{x}^*$ with $f(\\mathbf{x}') = f(\\mathbf{x}^*)$ (e.g., $f(x, y) = x^2$ along the entire $y$-axis), and $\\nabla^2 f(\\mathbf{x}^*)$ can be singular PSD (e.g., $f(x) = x^4$ at $x=0$)."
+        }
+      ],
+      "steps": [
+        {
+          "label": "Complete Verification of All 6 Retake 2026 P5 Statements",
+          "points": "6 pts",
+          "content": "The exact true set is **Statements 1, 4, and 5**.\n- For **Statement 4**, note that $f(x, y) = (x - y)^2 + x$ also has NO global minimum (set $y = x$ and send $x \\to -\\infty$). Also note Retake 2026's classic distractor: *'PSD because all diagonal entries are positive'* is **FALSE**!\n- For **Statement 5**, $\\mathbf{H} = e^{x+y}\\begin{pmatrix}1 & 1\\\\ 1 & 1\\end{pmatrix}$ has identical columns, immediately proving $\\operatorname{rank}(\\mathbf{H}) = 1$ everywhere."
+        }
+      ],
+      "traps": [
+        "Believing 'positive diagonal entries $\\implies$ PSD'—always check $\\det(\\mathbf{H}) \\ge 0$ (for $2 \\times 2$) or eigenvalues $\\ge 0$!",
+        "Assuming every convex function has a global minimum—both $f(x,y) = (x-y)^2 + x$ and $h(x,y) = e^{x+y}$ are counterexamples!"
+      ]
+    },
+    {
+      "id": "e25-p5-strong-convexity",
+      "moduleId": "ch05-opt",
+      "topic": "Strong Convexity & Regularization",
+      "tier": "past-exam",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Exam 2025 · P5 (6 pts)",
+      "examYear": "2025",
+      "title": "Prove $L_2$-Regularized Logistic Regression NLL Is Strongly Convex (Unique Global Min)",
+      "prompt": "Recall that a differentiable function $f : \\mathbb{R}^d \\to \\mathbb{R}$ is **$\\mu$-strongly convex** ($\\mu > 0$) if for all $\\mathbf{x}, \\mathbf{y} \\in \\mathbb{R}^d$:\n$$f(\\mathbf{y}) - f(\\mathbf{x}) \\ge (\\mathbf{y} - \\mathbf{x})^\\top \\nabla f(\\mathbf{x}) + \\frac{\\mu}{2}\\|\\mathbf{y} - \\mathbf{x}\\|_2^2.$$\nLet $E(\\mathbf{w}) = -\\log p(\\mathbf{y} \\mid \\mathbf{X}, \\mathbf{w})$ be the negative log-likelihood of a logistic regression model (you may use without proof that $E(\\mathbf{w})$ is **convex** on $\\mathbb{R}^d$).\n\nProve that the $L_2$-regularized objective\n$$h(\\mathbf{w}) = E(\\mathbf{w}) + \\frac{\\lambda}{2}\\|\\mathbf{w}\\|_2^2$$\nis **strongly convex** for any $\\lambda > 0$ (and hence possesses a **unique** global minimum). State the strong convexity constant $\\mu$.",
+      "givens": [
+        "Convexity of $E$: for all $\\mathbf{x}, \\mathbf{y} \\in \\mathbb{R}^d$, $E(\\mathbf{y}) - E(\\mathbf{x}) \\ge (\\mathbf{y} - \\mathbf{x})^\\top \\nabla E(\\mathbf{x})$.",
+        "Gradient of quadratic penalty: $\\nabla_{\\mathbf{x}}\\!\\left(\\frac{\\lambda}{2}\\|\\mathbf{x}\\|_2^2\\right) = \\lambda \\mathbf{x}$."
+      ],
+      "formulaRefs": [
+        "F5.1",
+        "F5.2"
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Expand the Right-Hand Side of the Strong Convexity Definition",
+          "points": "2 pts",
+          "content": "For arbitrary $\\mathbf{x}, \\mathbf{y} \\in \\mathbb{R}^d$ and a candidate $\\mu > 0$, start from the RHS for $h(\\mathbf{w}) = E(\\mathbf{w}) + \\frac{\\lambda}{2}\\|\\mathbf{w}\\|_2^2$:\n$$\\begin{aligned}\n(\\mathbf{y} - \\mathbf{x})^\\top \\nabla h(\\mathbf{x}) + \\frac{\\mu}{2}\\|\\mathbf{y} - \\mathbf{x}\\|_2^2 &= (\\mathbf{y} - \\mathbf{x})^\\top \\nabla E(\\mathbf{x}) + (\\mathbf{y} - \\mathbf{x})^\\top (\\lambda \\mathbf{x}) + \\frac{\\mu}{2}\\|\\mathbf{y} - \\mathbf{x}\\|_2^2\n\\end{aligned}$$"
+        },
+        {
+          "label": "Step 2 — Apply Convexity of E and Expand the Squared Norm",
+          "points": "2.5 pts",
+          "content": "Since $E$ is convex, $(\\mathbf{y} - \\mathbf{x})^\\top \\nabla E(\\mathbf{x}) \\le E(\\mathbf{y}) - E(\\mathbf{x})$. Substituting this inequality and expanding $\\|\\mathbf{y} - \\mathbf{x}\\|_2^2 = \\|\\mathbf{y}\\|_2^2 - 2\\mathbf{y}^\\top \\mathbf{x} + \\|\\mathbf{x}\\|_2^2$:\n$$\\begin{aligned}\n(\\mathbf{y} - \\mathbf{x})^\\top \\nabla h(\\mathbf{x}) + \\frac{\\mu}{2}\\|\\mathbf{y} - \\mathbf{x}\\|_2^2 &\\le E(\\mathbf{y}) - E(\\mathbf{x}) + \\lambda \\mathbf{y}^\\top \\mathbf{x} - \\lambda\\|\\mathbf{x}\\|_2^2 + \\frac{\\mu}{2}\\|\\mathbf{y}\\|_2^2 - \\mu \\mathbf{y}^\\top \\mathbf{x} + \\frac{\\mu}{2}\\|\\mathbf{x}\\|_2^2\n\\end{aligned}$$"
+        },
+        {
+          "label": "Step 3 — Choose μ = λ to Recover h(y) − h(x)",
+          "points": "1.5 pts",
+          "content": "Setting **$\\mu = \\lambda > 0$** cancels the cross term $(\\lambda - \\mu)\\mathbf{y}^\\top \\mathbf{x} = 0$ and combines $(-\\lambda + \\frac{\\lambda}{2})\\|\\mathbf{x}\\|_2^2 = -\\frac{\\lambda}{2}\\|\\mathbf{x}\\|_2^2$:\n$$\\begin{aligned}\n(\\mathbf{y} - \\mathbf{x})^\\top \\nabla h(\\mathbf{x}) + \\frac{\\lambda}{2}\\|\\mathbf{y} - \\mathbf{x}\\|_2^2 &\\le E(\\mathbf{y}) - E(\\mathbf{x}) + \\frac{\\lambda}{2}\\|\\mathbf{y}\\|_2^2 - \\frac{\\lambda}{2}\\|\\mathbf{x}\\|_2^2 = h(\\mathbf{y}) - h(\\mathbf{x})\n\\end{aligned}$$\nTherefore $h(\\mathbf{w})$ is **strongly convex with parameter $\\mu = \\lambda > 0$**, which guarantees a unique global minimum!"
+        }
+      ],
+      "traps": [
+        "Assuming $\\nabla^2 E(\\mathbf{w})$ exists without checking—the first-order proof above works for ANY differentiable convex loss $E(\\mathbf{w})$ directly from the exam's definition!",
+        "Choosing $\\mu = \\lambda/2$ instead of $\\mu = \\lambda$: remember $\\frac{\\lambda}{2}\\|\\mathbf{w}\\|_2^2$ has Hessian $\\lambda \\mathbf{I}$, so its strong convexity constant is $\\mu = \\lambda$."
+      ]
+    },
+    {
+      "id": "r23-p5-lp-l0-convexity",
+      "moduleId": "ch05-opt",
+      "topic": "Norms & Convexity Proofs",
+      "tier": "past-exam",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Retake 2023 · P5 (5.5 pts)",
+      "examYear": "2023R",
+      "title": "$L_p$-Norm Convexity Proof, $L_0$ Counterexample & Global Regularized Minima",
+      "prompt": "For $p \\ge 1$, the $L_p$-norm $\\|\\mathbf{v}\\|_p = \\left(\\sum_{i=1}^d |v_i|^p\\right)^{1/p}$ satisfies the norm axioms: (i) non-negativity, (ii) absolute homogeneity $\\|\\alpha \\mathbf{v}\\|_p = |\\alpha|\\|\\mathbf{v}\\|_p$, and (iii) triangle inequality $\\|\\mathbf{v} + \\mathbf{w}\\|_p \\le \\|\\mathbf{v}\\|_p + \\|\\mathbf{w}\\|_p$.\n\n**(a)** Prove that for $p \\ge 1$, $\\|\\cdot\\|_p$ is convex on $\\mathbb{R}^d$.\n**(b)** The $L_0$-pseudo-norm $\\|\\mathbf{v}\\|_0 = \\sum_{i=1}^d \\mathbb{I}(v_i \\ne 0)$ counts non-zero entries. Prove or disprove whether $\\|\\cdot\\|_0$ is convex on $\\mathbb{R}^d$ (for $d \\ge 2$).\n**(c)** Given a convex loss $L(\\boldsymbol{\\omega})$, we form $L_{\\text{reg}}(\\boldsymbol{\\omega}) = L(\\boldsymbol{\\omega}) + \\lambda \\|\\boldsymbol{\\omega}\\|_p$ with $p \\ge 1$ and $\\lambda \\ge 0$. Will every local minimizer of $L_{\\text{reg}}$ be a global minimizer? Justify your answer.",
+      "givens": [
+        "Convexity definition: $f(\\lambda \\mathbf{v} + (1 - \\lambda)\\mathbf{w}) \\le \\lambda f(\\mathbf{v}) + (1 - \\lambda)f(\\mathbf{w})$ for all $\\mathbf{v}, \\mathbf{w} \\in \\mathbb{R}^d$ and $\\lambda \\in [0, 1]$.",
+        "Note: for $\\lambda \\in [0, 1]$, both $\\lambda \\ge 0$ and $1 - \\lambda \\ge 0$."
+      ],
+      "formulaRefs": [
+        "F5.1",
+        "F5.3"
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Part (a): Prove Lₚ Norm Convexity Directly From Axioms",
+          "points": "2 pts",
+          "content": "Let $\\mathbf{v}, \\mathbf{w} \\in \\mathbb{R}^d$ and $\\lambda \\in [0, 1]$. Apply the triangle inequality, then absolute homogeneity:\n$$\\begin{aligned}\n\\|\\lambda \\mathbf{v} + (1 - \\lambda)\\mathbf{w}\\|_p &\\le \\|\\lambda \\mathbf{v}\\|_p + \\|(1 - \\lambda)\\mathbf{w}\\|_p && (\\text{triangle inequality}) \\\\\n&= |\\lambda|\\|\\mathbf{v}\\|_p + |1 - \\lambda|\\|\\mathbf{w}\\|_p && (\\text{absolute homogeneity}) \\\\\n&= \\lambda\\|\\mathbf{v}\\|_p + (1 - \\lambda)\\|\\mathbf{w}\\|_p && (\\text{since } \\lambda \\in [0, 1] \\implies \\lambda \\ge 0,\\; 1 - \\lambda \\ge 0)\n\\end{aligned}$$\nHence $\\|\\cdot\\|_p$ is convex on $\\mathbb{R}^d$ for all $p \\ge 1$."
+        },
+        {
+          "label": "Step 2 — Part (b): Disprove L₀ Convexity via Concrete Counterexample",
+          "points": "1.5 pts",
+          "content": "**False ($\\|\\cdot\\|_0$ is NOT convex).** Choose $\\mathbf{v} = (1, 0)^\\top$, $\\mathbf{w} = (0, 1)^\\top$ (pad with zeros if $d > 2$), and $\\lambda = \\frac{1}{2} \\in (0, 1)$:\n- LHS: $\\|\\lambda \\mathbf{v} + (1 - \\lambda)\\mathbf{w}\\|_0 = \\|(0.5, 0.5)^\\top\\|_0 = \\mathbf{2}$.\n- RHS: $\\lambda\\|\\mathbf{v}\\|_0 + (1 - \\lambda)\\|\\mathbf{w}\\|_0 = \\frac{1}{2}(1) + \\frac{1}{2}(1) = \\mathbf{1}$.\n\nSince $2 > 1$, the convexity inequality is violated!"
+        },
+        {
+          "label": "Step 3 — Part (c): Global Optimality of L_reg(ω)",
+          "points": "2 pts",
+          "content": "**Yes.**\n1. From Part (a), $\\|\\boldsymbol{\\omega}\\|_p$ is convex for $p \\ge 1$.\n2. Multiplying a convex function by a non-negative scalar $\\lambda \\ge 0$ preserves convexity, so $\\lambda\\|\\boldsymbol{\\omega}\\|_p$ is convex.\n3. The sum of two convex functions $L(\\boldsymbol{\\omega})$ and $\\lambda\\|\\boldsymbol{\\omega}\\|_p$ is convex.\n4. For any convex function on $\\mathbb{R}^d$, **every local minimizer is a global minimizer**."
+        }
+      ],
+      "traps": [
+        "Official Retake 2023 grading note: in Part (a), **you MUST explicitly justify removing the absolute values** $|\\lambda| = \\lambda$ and $|1 - \\lambda| = 1 - \\lambda$ using $\\lambda \\in [0, 1]$—otherwise $-0.5$ pts are deducted!"
+      ]
+    },
+    {
+      "id": "e23-p5-gd-convergence",
+      "moduleId": "ch05-opt",
+      "topic": "Gradient Descent Convergence",
+      "tier": "past-exam",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exam 2023 · P5 (5 pts)",
+      "examYear": "2023",
+      "title": "Exact Step-Size Convergence Bound for Gradient Descent on a 1D Quadratic",
+      "prompt": "Consider the convex quadratic function $f : \\mathbb{R} \\to \\mathbb{R}$ defined by\n$$f(x) = a(x - b)^2 + c, \\qquad a > 0, \\; b, c \\in \\mathbb{R}.$$\nWe minimize $f(x)$ using gradient descent with a fixed learning rate $\\tau > 0$: $x^{(t+1)} = x^{(t)} - \\tau f'(x^{(t)})$.\n\nFor which values of $\\tau > 0$ does gradient descent strictly converge to the global minimizer $b$ from any starting point $x^{(0)} \\ne b$? Prove your answer using the condition $f(x^{(t+1)}) < f(x^{(t)})$.",
+      "givens": [
+        "First derivative: $f'(x) = 2a(x - b)$; second derivative: $f''(x) = 2a > 0$.",
+        "Convergence criterion: $f(x^{(t+1)}) < f(x^{(t)})$ for all $x^{(t)} \\ne b$."
+      ],
+      "formulaRefs": [
+        "F5.4"
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Write One Gradient Descent Update",
+          "points": "1.5 pts",
+          "content": "Differentiating gives $f'(x) = 2a(x - b)$. Therefore the GD update is:\n$$x^{(t+1)} = x^{(t)} - 2\\tau a (x^{(t)} - b)$$\nSubtract $b$ from both sides to isolate the error $x^{(t+1)} - b$:\n$$x^{(t+1)} - b = (1 - 2\\tau a)(x^{(t)} - b)$$"
+        },
+        {
+          "label": "Step 2 — Substitute Into f(x⁽ᵗ⁺¹⁾) < f(x⁽ᵗ⁾)",
+          "points": "2 pts",
+          "content": "Evaluate $f$ at the updated point:\n$$f(x^{(t+1)}) = a(x^{(t+1)} - b)^2 + c = a(1 - 2\\tau a)^2 (x^{(t)} - b)^2 + c$$\nImpose strict decrease $f(x^{(t+1)}) < f(x^{(t)})$ for $x^{(t)} \\ne b$ (so $a(x^{(t)} - b)^2 > 0$):\n$$a(1 - 2\\tau a)^2(x^{(t)} - b)^2 + c < a(x^{(t)} - b)^2 + c \\iff (1 - 2\\tau a)^2 < 1$$"
+        },
+        {
+          "label": "Step 3 — Solve Inequality for τ > 0",
+          "points": "1.5 pts",
+          "content": "Taking square roots:\n$$-1 < 1 - 2\\tau a < 1 \\iff 0 < 2\\tau a < 2 \\iff \\mathbf{0 < \\tau < \\frac{1}{a} = \\frac{2}{f''(x)}}$$\nNotice the regimes:\n- **$0 < \\tau < \\frac{1}{2a}$**: monotonic convergence from one side.\n- **$\\tau = \\frac{1}{2a}$**: exact 1-step convergence ($x^{(1)} = b$, identical to Newton's method!).\n- **$\\frac{1}{2a} < \\tau < \\frac{1}{a}$**: damped oscillation converging to $b$.\n- **$\\tau \\ge \\frac{1}{a}$**: perpetual oscillation ($\\tau = 1/a$) or exponential divergence ($\\tau > 1/a$)."
+        }
+      ],
+      "traps": [
+        "Forgetting the factor of $2$ from differentiating $(x - b)^2$ and reporting $\\tau < 2/a$ instead of $\\tau < 1/a = 2/f''(x)$!"
+      ]
+    },
+    {
+      "id": "tb-boyd-quad-over-lin",
+      "moduleId": "ch05-opt",
+      "topic": "Hessian & First-Principles Convexity Proofs",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Boyd & Vandenberghe §3.1.5 & §3.2.3 · Retake 2022 P5 & Exam 2022 P4(b)",
+      "provenance": "Two iconic Boyd textbook proofs that appeared verbatim as TUM Problem 4/5 exams in 2022.",
+      "title": "Boyd Classics: Quadratic-Over-Linear $x^2/y$ via Hessian & Pointwise Max From Scratch",
+      "prompt": "**(a)** *(Retake 2022 P5 / Boyd §3.1.5)* Prove that the quadratic-over-linear function $f(x, y) = \\frac{x^2}{y}$ is **convex** on the open half-plane $\\mathcal{X} = \\mathbb{R} \\times \\mathbb{R}_{>0} = \\{(x, y) \\in \\mathbb{R}^2 \\mid y > 0\\}$ by showing its Hessian is positive semidefinite.\n**(b)** *(Exam 2022 P4b / Boyd §3.2.3)* Let $f_1, f_2 : \\mathbb{R}^d \\to \\mathbb{R}$ be convex functions. Prove from the **definition of convexity alone** (without citing convexity-preservation rules) that $h(\\mathbf{x}) = \\max\\{f_1(\\mathbf{x}), f_2(\\mathbf{x})\\}$ is convex.",
+      "givens": [
+        "Part (a): Show $\\mathbf{z}^\\top \\nabla^2 f(x, y)\\mathbf{z} \\ge 0$ for every $\\mathbf{z} = (z_1, z_2)^\\top \\in \\mathbb{R}^2$ and every $(x, y)$ with $y > 0$.",
+        "Part (b): Use $\\max\\{a + b, c + d\\} \\le \\max\\{a, c\\} + \\max\\{b, d\\}$ and $\\lambda \\ge 0, 1 - \\lambda \\ge 0$."
+      ],
+      "formulaRefs": [
+        "F5.1",
+        "F5.3"
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Part (a): Compute Gradient & Hessian of f(x, y) = x²/y",
+          "points": "1.5 pts",
+          "content": "First partial derivatives: $\\frac{\\partial f}{\\partial x} = \\frac{2x}{y}$ and $\\frac{\\partial f}{\\partial y} = -\\frac{x^2}{y^2}$. Differentiating again gives the symmetric Hessian:\n$$\\nabla^2 f(x, y) = \\begin{pmatrix} \\frac{2}{y} & -\\frac{2x}{y^2} \\\\ -\\frac{2x}{y^2} & \\frac{2x^2}{y^3} \\end{pmatrix}$$"
+        },
+        {
+          "label": "Step 2 — Factor zᵀ∇²f(x, y)z Into a Perfect Square",
+          "points": "1.5 pts",
+          "content": "For any $\\mathbf{z} = (z_1, z_2)^\\top \\in \\mathbb{R}^2$:\n$$\\begin{aligned}\n\\mathbf{z}^\\top \\nabla^2 f(x, y)\\mathbf{z} &= \\frac{2}{y} z_1^2 - \\frac{4x}{y^2} z_1 z_2 + \\frac{2x^2}{y^3} z_2^2 \\\\\n&= \\frac{2}{y^3}\\left(z_1^2 y^2 - 2 z_1 y z_2 x + z_2^2 x^2\\right) \\\\\n&= \\frac{2}{y^3}(z_1 y - z_2 x)^2 \\ge 0\n\\end{aligned}$$\nThe final inequality holds because $(z_1 y - z_2 x)^2 \\ge 0$ and **$y > 0 \\implies y^3 > 0$**. Thus $\\nabla^2 f(x, y) \\succeq 0$ everywhere on the convex domain $\\mathbb{R} \\times \\mathbb{R}_{>0}$, proving $f$ is convex."
+        },
+        {
+          "label": "Step 3 — Part (b): First-Principles Proof for h(x) = max{f₁(x), f₂(x)}",
+          "points": "2 pts",
+          "content": "Let $\\mathbf{x}, \\mathbf{y} \\in \\mathbb{R}^d$ and $\\lambda \\in [0, 1]$. Using convexity of $f_1$ and $f_2$:\n$$\\begin{aligned}\nh(\\lambda \\mathbf{x} + (1 - \\lambda)\\mathbf{y}) &= \\max\\big\\{f_1(\\lambda \\mathbf{x} + (1 - \\lambda)\\mathbf{y}),\\; f_2(\\lambda \\mathbf{x} + (1 - \\lambda)\\mathbf{y})\\big\\} \\\\\n&\\le \\max\\big\\{\\lambda f_1(\\mathbf{x}) + (1 - \\lambda)f_1(\\mathbf{y}),\\; \\lambda f_2(\\mathbf{x}) + (1 - \\lambda)f_2(\\mathbf{y})\\big\\} \\\\\n&\\le \\max\\big\\{\\lambda f_1(\\mathbf{x}),\\; \\lambda f_2(\\mathbf{x})\\big\\} + \\max\\big\\{(1 - \\lambda)f_1(\\mathbf{y}),\\; (1 - \\lambda)f_2(\\mathbf{y})\\big\\} \\\\\n&= \\lambda \\max\\{f_1(\\mathbf{x}), f_2(\\mathbf{x})\\} + (1 - \\lambda)\\max\\{f_1(\\mathbf{y}), f_2(\\mathbf{y})\\} \\\\\n&= \\lambda h(\\mathbf{x}) + (1 - \\lambda)h(\\mathbf{y})\n\\end{aligned}$$\nFactoring out $\\lambda$ and $1 - \\lambda$ from $\\max$ is valid because $\\lambda \\ge 0$ and $1 - \\lambda \\ge 0$. Hence $h$ is convex."
+        }
+      ],
+      "traps": [
+        "In Part (a), notice $\\det(\\nabla^2 f) = \\frac{4x^2}{y^4} - \\frac{4x^2}{y^4} = 0$! So $f(x, y) = x^2/y$ is PSD (convex) everywhere on $y > 0$, NOT strictly positive definite (it is linear along every ray $x = c y$)."
+      ]
+    },
+    {
+      "id": "pred-opt-gd-newton-numeric",
+      "moduleId": "ch05-opt",
+      "topic": "GD Step-Size Bound & Newton's Method",
+      "tier": "prediction",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "source": "Exam Prediction · Boyd Ch. 9 × Exam 2023 P5 & Exam 2024 P4",
+      "provenance": "Combines Exam 2023 P5's GD step-size ceiling with Exam 2024 P4's 2nd-order Newton update on an ill-conditioned 2D quadratic.",
+      "title": "2D Convex Quadratic: Maximum Converging GD Step Size & 1-Step Newton Update",
+      "prompt": "Consider the strictly convex 2D quadratic objective:\n$$f(x_1, x_2) = 2x_1^2 + \\frac{1}{2}x_2^2 - 4x_1 - 2x_2$$\nstarting from $\\mathbf{x}^{(0)} = (0, 0)^\\top$.\n\n**(a)** Compute the gradient $\\nabla f(\\mathbf{x})$ and Hessian $\\mathbf{H} = \\nabla^2 f(\\mathbf{x})$, and find the **maximum fixed GD step size $\\tau_{\\max}$** below which gradient descent converges from any starting point ($0 < \\tau < \\tau_{\\max}$).\n**(b)** Compute the exact **Newton update** $\\mathbf{x}^{(1)} = \\mathbf{x}^{(0)} - \\mathbf{H}^{-1}\\nabla f(\\mathbf{x}^{(0)})$ from $\\mathbf{x}^{(0)} = (0, 0)^\\top$, and verify that $\\mathbf{x}^{(1)}$ is already the exact global minimizer.",
+      "givens": [
+        "Eigenvalues of diagonal $\\mathbf{H}$ are simply its diagonal entries ($\\lambda_{\\max} = \\max_k H_{kk}$).",
+        "Multivariate quadratic GD stability bound: $0 < \\tau < \\frac{2}{\\lambda_{\\max}(\\mathbf{H})}$."
+      ],
+      "formulaRefs": [
+        "F5.4",
+        "F5.5"
+      ],
+      "numericChecks": [
+        {
+          "label": "Maximum GD step size τ_max = 2 / λ_max(H)",
+          "expected": 0.5,
+          "tolerance": 0.005,
+          "displayExpected": "0.5",
+          "placeholder": "e.g. 0.5"
+        },
+        {
+          "label": "Newton update coordinate x₁⁽¹⁾",
+          "expected": 1,
+          "tolerance": 0.01,
+          "displayExpected": "1",
+          "placeholder": "e.g. 1"
+        },
+        {
+          "label": "Newton update coordinate x₂⁽¹⁾",
+          "expected": 2,
+          "tolerance": 0.01,
+          "displayExpected": "2",
+          "placeholder": "e.g. 2"
+        }
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Part (a): Gradient, Hessian & GD Stability Ceiling",
+          "points": "1.5 pts",
+          "content": "Differentiate $f(x_1, x_2) = 2x_1^2 + \\frac{1}{2}x_2^2 - 4x_1 - 2x_2$:\n$$\\nabla f(\\mathbf{x}) = \\begin{pmatrix} 4x_1 - 4 \\\\ x_2 - 2 \\end{pmatrix}, \\qquad \\mathbf{H} = \\nabla^2 f(\\mathbf{x}) = \\begin{pmatrix} 4 & 0 \\\\ 0 & 1 \\end{pmatrix}$$\nThe eigenvalues are $\\lambda_{\\max} = 4$ and $\\lambda_{\\min} = 1$ (condition number $\\kappa = 4$). By `F5.4`, GD converges iff:\n$$0 < \\tau < \\tau_{\\max} = \\frac{2}{\\lambda_{\\max}(\\mathbf{H})} = \\frac{2}{4} = \\mathbf{0.5}$$"
+        },
+        {
+          "label": "Step 2 — Part (b): Exact 1-Step Newton Update",
+          "points": "1.5 pts",
+          "content": "At $\\mathbf{x}^{(0)} = (0, 0)^\\top$, $\\nabla f(\\mathbf{0}) = (-4, -2)^\\top$ and $\\mathbf{H}^{-1} = \\begin{pmatrix} 1/4 & 0 \\\\ 0 & 1 \\end{pmatrix}$:\n$$\\mathbf{x}^{(1)} = \\begin{pmatrix} 0 \\\\ 0 \\end{pmatrix} - \\begin{pmatrix} 1/4 & 0 \\\\ 0 & 1 \\end{pmatrix}\\begin{pmatrix} -4 \\\\ -2 \\end{pmatrix} = \\mathbf{\\begin{pmatrix} 1 \\\\ 2 \\end{pmatrix}}$$\nVerification: $\\nabla f(1, 2) = (4(1) - 4,\\; 2 - 2)^\\top = (0, 0)^\\top$, and since $\\mathbf{H} \\succ 0$, $(1, 2)^\\top$ is the unique global minimizer—reached in **exactly 1 Newton step**!"
+        }
+      ],
+      "traps": [
+        "Reading the quadratic coefficients $2$ and $1/2$ directly as the Hessian entries instead of differentiating twice ($4$ and $1$)—that factor-of-2 mistake doubles $\\tau_{\\max}$ to $1.0$ (where GD actually diverges along $x_1$!)."
+      ]
+    },
+    {
+      "id": "pred-opt-aon-traps",
+      "moduleId": "ch05-opt",
+      "topic": "All-or-Nothing Concept Traps",
+      "tier": "prediction",
+      "kind": "all-or-nothing",
+      "difficulty": "hard",
+      "source": "Exam Prediction · All-or-Nothing MC",
+      "provenance": "Synthesizes Exam 2024 P4 (Newton non-descent & >2nd-order limits), Exam 2025 P5 (strong convexity), and Boyd Ch. 9 into TUM's strict all-or-nothing format.",
+      "title": "Strict All-or-Nothing Challenge: Newton's Method, GD/SGD, Condition Number & Strong Convexity",
+      "prompt": "**TUM All-or-Nothing Scoring Rule:** Full credit is awarded **if and only if** you select the exact set of true statements.\n\nSelect **all true statements** about optimization algorithms and convexity:",
+      "givens": [
+        "Consider smooth objectives $f : \\mathbb{R}^D \\to \\mathbb{R}$ optimized via GD, SGD, or Newton's method."
+      ],
+      "formulaRefs": [
+        "F5.1",
+        "F5.2",
+        "F5.4",
+        "F5.5"
+      ],
+      "options": [
+        {
+          "text": "On a general non-convex twice-differentiable function, pure Newton's method is NOT guaranteed to decrease $f(\\mathbf{x}^{(t)})$ at every iteration because it can jump toward a local maximum where the Hessian is negative definite.",
+          "correct": true,
+          "why": "**True** (Exam 2024 P4a): At a concave point ($f''(x_t) < 0$), the 2nd-order Taylor parabola opens downward, so Newton's stationary point maximizes the parabola and increases $f$."
+        },
+        {
+          "text": "If a symmetric matrix $\\mathbf{H} \\in \\mathbb{R}^{D \\times D}$ has strictly positive diagonal entries $H_{ii} > 0$ for all $i$, then $\\mathbf{H}$ is guaranteed to be positive semidefinite.",
+          "correct": false,
+          "why": "**False** (Retake 2026 P5b): Counterexample $\\mathbf{H} = \\begin{pmatrix} 1 & 2 \\\\ 2 & 1 \\end{pmatrix}$ has positive diagonals ($1, 1$) but eigenvalues $3$ and $-1 < 0$ (indefinite!)."
+        },
+        {
+          "text": "Adding $\\frac{\\lambda}{2}\\|\\mathbf{w}\\|_2^2$ ($\\lambda > 0$) to any differentiable convex loss $E(\\mathbf{w})$ produces a $\\lambda$-strongly convex objective with a unique global minimum.",
+          "correct": true,
+          "why": "**True** (Exam 2025 P5): Strong convexity ($\\mu = \\lambda > 0$) guarantees both existence and uniqueness of a finite global minimizer."
+        },
+        {
+          "text": "For a strictly convex quadratic $f(\\mathbf{x}) = \\frac{1}{2}\\mathbf{x}^\\top \\mathbf{H}\\mathbf{x} + \\mathbf{b}^\\top \\mathbf{x}$, pure Newton's method reaches the exact global minimum in a single step regardless of the condition number $\\kappa = \\lambda_{\\max}/\\lambda_{\\min}$.",
+          "correct": true,
+          "why": "**True** (F5.5): Because $f$ equals its own 2nd-order Taylor expansion globally, setting $\\nabla f(\\mathbf{x}^{(1)}) = \\mathbf{0}$ jumps directly to $\\mathbf{x}^* = -\\mathbf{H}^{-1}\\mathbf{b}$ in 1 step."
+        },
+        {
+          "text": "Third- and fourth-order Taylor optimization methods are preferred over GD and Newton in high-dimensional deep learning ($D \\gg 10^6$) because higher-degree polynomials are easier to minimize globally.",
+          "correct": false,
+          "why": "**False** (Exam 2024 P4c): Higher-order Taylor tensors explode combinatorially ($O(D^m)$), minimizing degree-$\\ge 3$ polynomials is hard (multiple local minima), and they are rarely used in high dimensions."
+        },
+        {
+          "text": "If a function $f$ is strictly convex on $\\mathbb{R}$, it is guaranteed to attain a global minimum at some finite $x^* \\in \\mathbb{R}$.",
+          "correct": false,
+          "why": "**False** (F5.2): Counterexample $f(x) = e^x$ is strictly convex everywhere ($f''(x) = e^x > 0$), yet $\\inf_x e^x = 0$ is never attained at any finite $x^*$! (**Strong** convexity guarantees attainment; strict convexity only guarantees *at most one* minimizer.)"
+        }
+      ],
+      "steps": [
+        {
+          "label": "Complete Verification of All 6 Statements",
+          "points": "All-or-Nothing",
+          "content": "The exact true set is **Statements 1, 3, and 4**.\n- Statement 2 is the Retake 2026 P5b positive-diagonal trap.\n- Statement 5 reverses Exam 2024 P4c.\n- Statement 6 highlights the subtle distinction between **strict convexity** ($e^x$ has no finite min) and **strong convexity** (always attains a unique finite min)."
+        }
+      ],
+      "traps": [
+        "Statement 6 is a classic PhD/TUM qualifier trap: strictly convex $\\implies$ *at most* one global minimum, NOT that one exists! Strongly convex ($\\mu > 0$) forces $f(\\mathbf{x}) \\to +\\infty$ as $\\|\\mathbf{x}\\| \\to \\infty$, guaranteeing existence AND uniqueness."
+      ]
+    }
+  ]
+}

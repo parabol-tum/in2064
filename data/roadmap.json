@@ -81,7 +81,7 @@
     "code": "Lecture 3",
     "title": "Probabilistic Inference (MLE, MAP & Bayesian)",
     "shortTitle": "Probabilistic Inference",
-    "status": "upcoming",
+    "status": "ready",
     "difficulty": "core",
     "examSlot": "Problem 2 (4–6 pts)",
     "examFrequency": "15 / 15 exams",
@@ -102,7 +102,8 @@
     "keyPatterns": [
       "Bounded-support MLE (never blindly differentiate — check monotonicity!)",
       "Recognizing conjugate posteriors by kernel matching"
-    ]
+    ],
+    "route": "/chapters/ch02-prob-inf"
   },
   {
     "id": "ch03-linreg",
@@ -110,7 +111,7 @@
     "code": "Lecture 4",
     "title": "Linear Regression, Regularization & Bias-Variance",
     "shortTitle": "Linear Regression",
-    "status": "upcoming",
+    "status": "ready",
     "difficulty": "core",
     "examSlot": "Problem 3 (3–6 pts)",
     "examFrequency": "14 / 15 exams",
@@ -136,7 +137,8 @@
     "keyPatterns": [
       "Closed-form normal equations & invertibility with Ridge λI",
       "GLM log-likelihood derivation for non-Gaussian count/positive targets"
-    ]
+    ],
+    "route": "/chapters/ch03-linreg"
   },
   {
     "id": "ch04-linclf",
@@ -144,7 +146,7 @@
     "code": "Lecture 5",
     "title": "Linear Classification (Generative & Discriminative)",
     "shortTitle": "Linear Classification",
-    "status": "upcoming",
+    "status": "ready",
     "difficulty": "core",
     "examSlot": "Problem 4 (4–6 pts)",
     "examFrequency": "14 / 15 exams",
@@ -166,7 +168,8 @@
     "keyPatterns": [
       "Deriving log-odds ratio log(p(y=1|x)/p(y=0|x)) for custom class-conditionals",
       "When shared covariance yields linear vs quadratic decision boundaries"
-    ]
+    ],
+    "route": "/chapters/ch04-linclf"
   },
   {
     "id": "ch05-opt",
@@ -174,7 +177,7 @@
     "code": "Lecture 6",
     "title": "Convex Optimization & Gradient Methods",
     "shortTitle": "Optimization",
-    "status": "upcoming",
+    "status": "ready",
     "difficulty": "core",
     "examSlot": "Problem 5 (5–6 pts)",
     "examFrequency": "13 / 15 exams",
@@ -201,7 +204,8 @@
     "keyPatterns": [
       "Proving convexity / μ-strong convexity via H(x) ≽ μI",
       "Preservation of convexity under composition, affine maps & pointwise max"
-    ]
+    ],
+    "route": "/chapters/ch05-opt"
   },
   {
     "id": "ch06-dl",
@@ -209,7 +213,7 @@
     "code": "Lectures 7–8",
     "title": "Deep Learning I & II (Backprop, CNNs & Training)",
     "shortTitle": "Deep Learning",
-    "status": "upcoming",
+    "status": "ready",
     "difficulty": "core",
     "examSlot": "Problem 6 (6 pts)",
     "examFrequency": "15 / 15 exams",
@@ -236,7 +240,8 @@
     "keyPatterns": [
       "Matrix chain rule with shape-matching verification on custom layers",
       "Piecewise-linear regions of 1-hidden-layer ReLU networks"
-    ]
+    ],
+    "route": "/chapters/ch06-dl"
   },
   {
     "id": "ch07-svm",
@@ -244,7 +249,7 @@
     "code": "Lecture 9",
     "title": "Support Vector Machines & Kernel Methods",
     "shortTitle": "SVM & Kernels",
-    "status": "upcoming",
+    "status": "ready",
     "difficulty": "advanced",
     "examSlot": "Problem 7 (3–7 pts)",
     "examFrequency": "15 / 15 exams",
@@ -266,7 +271,8 @@
     "keyPatterns": [
       "Reading support vectors, margin violations & b from α_i and ξ_i via KKT",
       "Proving or disproving valid kernels via Gram matrix PSD & closure rules"
-    ]
+    ],
+    "route": "/chapters/ch07-svm"
   },
   {
     "id": "ch08-dr",
@@ -274,7 +280,7 @@
     "code": "Lectures 10–11",
     "title": "Dimensionality Reduction, PCA & SVD",
     "shortTitle": "Dim Reduction & SVD",
-    "status": "upcoming",
+    "status": "ready",
     "difficulty": "advanced",
     "examSlot": "Problem 8 (4–5 pts)",
     "examFrequency": "14 / 15 exams",
@@ -306,7 +312,8 @@
     "keyPatterns": [
       "Computing SVD / PCA by hand from U, Σ, V^T and Frobenius approximation error",
       "Explained variance ratio & total variance Tr(Σ) under orthogonal transforms"
-    ]
+    ],
+    "route": "/chapters/ch08-dr"
   },
   {
     "id": "ch09-cluster",
@@ -314,7 +321,7 @@
     "code": "Lecture 12",
     "title": "Clustering, Gaussian Mixtures & EM Algorithm",
     "shortTitle": "Clustering & EM",
-    "status": "upcoming",
+    "status": "ready",
     "difficulty": "advanced",
     "examSlot": "Problem 9 (3–6 pts)",
     "examFrequency": "15 / 15 exams",
@@ -341,6 +348,7 @@
     "keyPatterns": [
       "Proving GMM responsibilities collapse to hard 0/1 K-Means assignments as σ → 0",
       "Deriving E-step and M-step updates for custom mixture distributions"
-    ]
+    ],
+    "route": "/chapters/ch09-cluster"
   }
 ]

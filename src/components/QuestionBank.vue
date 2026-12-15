@@ -28,6 +28,14 @@
           class="search-input"
           placeholder="Search problems, norms, Gini, pruning…"
         />
+        <div class="seg-group mode-switch" role="group" aria-label="Study mode">
+          <button type="button" class="seg-btn" :class="{ active: studyMode === 'test' }" @click="setStudyMode('test')">
+            Test Mode
+          </button>
+          <button type="button" class="seg-btn" :class="{ active: studyMode === 'review' }" @click="setStudyMode('review')">
+            Review All
+          </button>
+        </div>
         <span class="prog-pill">
           ✓ {{ reviewedCount }} / {{ questions.length }} reviewed
         </span>
@@ -313,6 +321,14 @@ const props = defineProps<{
 const tier = ref<"all" | QuestionTier>("all");
 const topicFilter = ref("all");
 const search = ref("");
+const studyMode = ref<"test" | "review">("test");
+
+function setStudyMode(mode: "test" | "review") {
+  studyMode.value = mode;
+  for (const q of props.questions) {
+    stepCounts[q.id] = mode === "review" ? q.steps.length : 0;
+  }
+}
 
 const store = ref<StudyStoreData>({
   version: 1,

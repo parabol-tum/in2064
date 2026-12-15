@@ -2,49 +2,58 @@
 
 An **intuition-first, interactive visual study & exam-mastery platform** for **Machine Learning (IN2064, Prof. Dr. Stephan Günnemann)** at Technical University of Munich (TUM).
 
-Built with **Astro 6 + Vue 3 Islands + Build-time KaTeX**, featuring **100% decoupled JSON content**, **Firebase live online presence & Google cloud sync**, **official TUM branding**, **mobile-first study ergonomics**, and a **bring-your-own DeepSeek / Qwen / Ollama AI Tutor**.
+Built with **Astro 6 + Vue 3 Islands + Build-time KaTeX**, featuring **100% decoupled Zod-validated JSON content**, **all 9 TUM IN2064 exam modules**, **11 interactive visual labs**, **Firebase live online presence & Google cloud sync**, **official TUM branding**, **mobile-first study ergonomics**, and a **bring-your-own DeepSeek / Qwen / Ollama AI Tutor**.
 
 🔗 **Live (after GitHub Pages deploy):** https://c0nsTantin77.github.io/ml-exam-qa/
 
 ---
 
 ## Contents
-- **10-Module TUM IN2064 Learning Roadmap** mapped to official lecture reading chapters (Murphy *MLAPP*, Bishop *PRML*, Boyd *Convex Optimization*, Goodfellow *Deep Learning*).
-- **Module 01 · k-Nearest Neighbors & Decision Trees** *(Live)*:
-  - **4 intuition-first lecture sections** with Key Idea anchors and zero raw formula walls.
-  - **3 interactive visual labs**: *k-NN Decision Boundary & Feature Scaling Playground*, *Lₚ Unit Ball Nesting & Curse of Dimensionality*, and *Decision Tree Splitting, Impurity Concavity & Diagonal Staircase Lab*.
-  - **10 numbered Cheat-Sheet formulas** (`F1.1`–`F1.10`) cross-linked to every exam problem that uses them.
-  - **14 tiered practice problems**: 8 authentic **2018–2026 TUM Past Exams**, 3 **Bishop PRML & Exercise Sheet 2** source problems, and 3 **grounded Exam Predictions** with explicit mother-problem provenance.
+**71 curated problems**, **50 numbered formulas (`F1.1`–`F9.5`)**, and **11 interactive visual labs** covering every exam slot (Problems 1–9) of TUM IN2064:
+
+| Module | Topic | Visual Labs | Formulas | Problems |
+| :--- | :--- | :---: | :---: | :---: |
+| **01** | k-Nearest Neighbors & Decision Trees | 3 | `F1.1–F1.10` | 15 |
+| **02** | Probabilistic Inference (MLE, MAP, Bayes) | 1 | `F2.1–F2.5` | 7 |
+| **03** | Linear Regression, Ridge & Bias–Variance | 1 | `F3.1–F3.5` | 7 |
+| **04** | Linear Classification (LDA/QDA & Logistic) | 1 | `F4.1–F4.5` | 7 |
+| **05** | Convex Optimization & Gradient Descent | 1 | `F5.1–F5.5` | 7 |
+| **06** | Deep Learning I & II (Backprop, CNNs, LayerNorm) | 1 | `F6.1–F6.5` | 7 |
+| **07** | Support Vector Machines & Kernels | 1 | `F7.1–F7.5` | 7 |
+| **08** | Dimensionality Reduction, PCA & SVD | 1 | `F8.1–F8.5` | 7 |
+| **09** | Clustering, K-Means, GMMs & EM Algorithm | 1 | `F9.1–F9.5` | 7 |
 
 ---
 
 ## Features
-- **Decoupled Content Architecture (`data/*.json` + Zod)**: Every lecture section, formula, roadmap module, changelog entry, and exam question lives in pure JSON under `data/`, validated at build time by `src/content.config.ts`. Editing questions or adding Module 02 (`data/ch02_*.json`) never touches Astro or Vue layout code.
-- **Step-by-Step Exam Scaffolding**: Progressive active recall (`1. Givens → 2. Linked Formula Hints → 3. Step-by-Step Solution → 4. Exam Traps`), interactive fraction/decimal numeric self-checks, and strict TUM **All-or-Nothing** multiple-choice grading.
+- **Decoupled Content Architecture (`data/*.json` + Zod)**: Every lecture section, formula, roadmap module, changelog entry, and exam question lives in pure JSON under `data/`, validated at build time by `src/content.config.ts`. Editing questions or adding new past exams never touches Astro or Vue layout code.
+- **Instant Site-Wide Search (`/` or `Ctrl+K`)**: Search across all 9 modules, 50 formulas, and 71 problems with live highlighted matches.
+- **Past Exams Browser (`/exams`)**: Practice full TUM IN2064 exams year by year (`2018–2026` Exams & Retakes) with per-paper review progress bars.
+- **Step-by-Step Exam Scaffolding & Review/Test Mode**: Toggle **Test Mode** (active recall) vs **Review All**, check numeric fractions/decimals and strict TUM **All-or-Nothing** multiple choice, and unlock `1. Givens → 2. Linked Formula Hints → 3. Step-by-Step Solution → 4. Exam Traps`.
 - **Live Online Presence & Cloud Sync (Firebase)**:
-  - Live `"students studying right now"` indicator powered by Firebase Realtime Database (`/presence` with heartbeat + `onDisconnect` cleanup).
-  - Optional **Google Sign-In** syncs reviewed problems, Wrong Book, SM-2 schedules, and personal notes across phone & desktop under an isolated `users/{uid}.mlProgress` field (safe to coexist with `i2dl-exam-qa` on the same Firebase account).
-  - **Portable by design**: localStorage-first with 1-click JSON export/import backup.
+  - Live `"students studying right now"` strip powered by Firebase Realtime Database (`/presence`).
+  - Optional **Google Sign-In** syncs reviewed problems, Wrong Book, SM-2 schedules, and personal notes across phone & desktop under an isolated `users/{uid}.mlProgress` field (safe to coexist with `i2dl-exam-qa` on the same Firebase project).
+  - Portable JSON export/import backup + guarded Reset Progress on the Review page.
 - **Open-Model AI Tutor Agent (DeepSeek / Qwen / OpenRouter / Ollama)**:
   - Highlight any sentence or formula to float a context-aware **Ask AI** pill.
-  - Auto-injects the active chapter's summary, formulas, questions, and your local browser study progress/Wrong Book.
-  - Streams responses with live KaTeX math rendering and 4 exam-prep skills (*Intuitive Walkthrough*, *Plan Next Study Step*, *Visual Diagram Breakdown*, *Distill Cheat Sheet*).
-- **TUM Identity & Mobile-First Ergonomics**: Official TUM Blue (`#3070b3`) and TUM logo mark paired with a calm editorial layout, sticky mobile bottom dock (`Learn` / `Practice` / `Formulas`), `16px` inputs (no iOS auto-zoom), and `44px+` quiz tap targets.
+  - Auto-injects the active chapter's summary, formulas, questions, and your local browser study progress/Wrong Book, streaming live KaTeX math responses.
+- **TUM Identity & Mobile-First Ergonomics**: Inline official TUM Blue (`#3070b3`) logo mark, calm editorial layout, sticky mobile bottom dock (`Learn` / `Practice` / `Formulas`), Back-to-Top button, `16px` inputs (no iOS zoom), and `44px+` quiz tap targets.
 
 ---
 
 ## Recent updates
-- **2026-12-15** — 🧱 **Content decoupling, Firebase live presence & TUM mobile UX**: moved all chapter lectures, formulas, roadmap modules, and exam questions into Zod-validated JSON under `data/` (`src/pages/chapters/[id].astro` renders dynamically); wired up Firebase RTDB live presence and Google cloud sync (`users/{uid}.mlProgress`); added official TUM logo & TUM Blue accents, Recent Updates panel, and a thumb-friendly mobile bottom dock.
+- **2026-12-15** — 🎓 **Full TUM IN2064 syllabus live (Modules 01–09)**: authored Modules 02–09 from 2022–2026 real TUM past exams & official textbooks (71 problems total, 50 numbered formulas `F1.1–F9.5`, 11 interactive visual labs); added site-wide instant search (`/` or `Ctrl+K`), Past Exams browser (`/exams`), Review/Test toggle, homepage progress tracker, and fixed inline TUM SVG logo + external `chapter.css`.
+- **2026-12-15** — 🧱 **Content decoupling, Firebase live presence & TUM mobile UX**: moved all chapter lectures, formulas, roadmap modules, and exam questions into Zod-validated JSON under `data/` (`src/pages/chapters/[id].astro` renders dynamically); wired Firebase RTDB live presence and Google cloud sync (`users/{uid}.mlProgress`); added official TUM branding and a thumb-friendly mobile bottom dock.
 - **2026-12-15** — 🤖 **Open-model AI Tutor Agent**: added a slide-over AI Tutor supporting DeepSeek, Qwen (DashScope), OpenRouter free models, and keyless local Ollama, complete with highlight-to-ask selection pills, live KaTeX streaming, and progress-aware study skills.
-- **2026-12-15** — ✨ **Calm editorial redesign & inline KaTeX fix**: split Module 01 into focused *Learn & Labs / Practice / Formulas* views, eliminated inline math line-break bugs across all pages, and added 5-second *Key Idea* anchors.
-- **2026-12-14** — 🚀 **Initial launch**: scaffolded Astro 6 + Vue 3 + build-time KaTeX architecture with the 10-module TUM IN2064 Roadmap, Formula Cheat Sheet Hub (`F1.1`–`F1.10`), SM-2 Flashcard Review, and Module 01 (*k-NN & Decision Trees*) with 3 interactive visual labs and 14 tiered exam/textbook/prediction problems.
+- **2026-12-15** — ✨ **Calm editorial redesign & inline KaTeX fix**: split chapters into focused *Learn & Labs / Practice / Formulas* views, eliminated inline math line-break bugs across all pages, and added 5-second *Key Idea* anchors.
+- **2026-12-14** — 🚀 **Initial launch**: scaffolded Astro 6 + Vue 3 + build-time KaTeX architecture with the 10-module Roadmap, Formula Cheat Sheet Hub, SM-2 Flashcard Review, and Module 01 (*k-NN & Decision Trees*).
 
 ---
 
 ## Editing Content (Without Touching UI Code)
-All course content is strictly decoupled in `data/`:
-- `data/ch01_knn_dt.json` — Module 01 lecture sections + tiered questions (add `data/ch02_*.json` to auto-generate `/chapters/ch02-*`)
-- `data/formulas.json` — Numbered formulas (`F1.1`–`F1.10`, etc.)
+All course content is decoupled in `data/`:
+- `data/ch01_knn_dt.json` … `data/ch09_cluster.json` — Chapter lecture sections + tiered questions
+- `data/formulas.json` — Numbered formulas (`F1.1`–`F9.5`)
 - `data/roadmap.json` — 10-module syllabus roadmap & reading material mapping
 - `data/updates.json` — Homepage Recent Updates changelog
 

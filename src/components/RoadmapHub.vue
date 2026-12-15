@@ -47,7 +47,12 @@
               <span>{{ mod.examSlot }}</span>
               <span>·</span>
               <span>{{ mod.examFrequency }}</span>
-              <span v-if="mod.status === 'ready'">· {{ ch01Stats.questions }} problems · {{ ch01Stats.labs }} visual labs</span>
+              <span v-if="statsByModule[mod.id]">
+                · {{ statsByModule[mod.id].questions }} problems · {{ statsByModule[mod.id].labs }} lab{{ statsByModule[mod.id].labs === 1 ? '' : 's' }}
+              </span>
+              <span v-if="reviewedCount(mod.id) > 0" class="rm-prog-tag">
+                · ✓ {{ reviewedCount(mod.id) }}/{{ statsByModule[mod.id]?.questions ?? 0 }}
+              </span>
             </div>
           </div>
           <div class="rm-arrow">→</div>
@@ -107,12 +112,11 @@
         </div>
 
         <div class="insp-cta">
-          <a v-if="selected.status === 'ready'" :href="ch01Href" class="btn btn-primary cta-full">
-            Start Module 01: Lecture, Labs &amp; 14 Exam Problems →
+          <a v-if="selected.status === 'ready' && moduleHref(selected)" :href="moduleHref(selected)" class="btn btn-primary cta-full">
+            Open Module {{ selected.number }}: Lecture, Labs &amp; {{ statsByModule[selected.id]?.questions ?? '' }} Problems →
           </a>
           <div v-else class="soon-banner">
-            <strong>Next on the Roadmap:</strong> Module 01 (kNN &amp; DT) is our live flagship template.
-            Complete it first, then we roll out {{ selected.shortTitle }} with the same interactive visual labs and textbook-grounded predictions.
+            <strong>Math Foundation Refresher:</strong> Matrix calculus and probability identities are embedded directly inside Modules 01–09 and the Formula Cheat Sheet.
           </div>
         </div>
       </aside>
@@ -121,17 +125,41 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { ref, computed, onMounted, onUnmounted } from "vue";
 import type { RoadmapModule } from "../lib/types";
+import { loadStore, type StudyStoreData } from "../lib/sm2";
+
+export interface ModuleStat {
+  questions: number;
+  labs: number;
+  questionIds: string[];
+  href: string;
+}
 
 const props = defineProps<{
   modules: RoadmapModule[];
-  ch01Href: string;
-  ch01Stats: { questions: number; labs: number; formulas: number };
+  statsByModule: Record<string, ModuleStat>;
 }>();
 
 const filter = ref<"all" | "foundation" | "core" | "advanced">("all");
 const selectedId = ref("ch01-knn-dt");
+const store = ref<StudyStoreData>({
+  version: 1,
+  reviewed: {},
+  wrongBook: {},
+  notes: {},
+  srs: {},
+});
+
+const sync = () => {
+  store.value = loadStore();
+};
+
+onMounted(() => {
+  sync();
+  window.addEventListener("ml-study-updated", sync);
+});
+onUnmounted(() => window.removeEventListener("ml-study-updated", sync));
 
 const filteredModules = computed(() =>
   filter.value === "all"
@@ -146,6 +174,15 @@ const selected = computed(
 function moduleNameById(id: string) {
   const m = props.modules.find((x) => x.id === id);
   return m ? `${m.number} · ${m.shortTitle}` : id;
+}
+
+function moduleHref(mod: RoadmapModule) {
+  return props.statsByModule[mod.id]?.href ?? "";
+}
+
+function reviewedCount(modId: string) {
+  const ids = props.statsByModule[modId]?.questionIds ?? [];
+  return ids.filter((id) => !!store.value.reviewed[id]).length;
 }
 </script>
 

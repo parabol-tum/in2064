@@ -97,5 +97,405 @@
     "source": "Retake 2018 P1 · Lecture 2b (DT) · Slide 12",
     "cheatSheet": "helpful",
     "watchOut": "Check the course's depth convention: Retake 2018 official solution accepts max depth $N$ (or $N-1$ when each leaf holds $\\ge 1$ sample without empty leaves). State your assumption clearly for full credit."
+  },
+  {
+    "id": "F2.1",
+    "moduleId": "ch02-prob-inf",
+    "title": "Bayes' Theorem & Valid Parameter Distributions",
+    "latex": "p(\\theta \\mid \\mathcal{D}) = \\frac{p(\\mathcal{D} \\mid \\theta)\\, p(\\theta)}{p(\\mathcal{D})}, \\qquad p(\\mathcal{D}) = \\int p(\\mathcal{D} \\mid \\theta)\\, p(\\theta)\\, d\\theta",
+    "intuition": "Updates prior belief $p(\\theta)$ with data likelihood $p(\\mathcal{D} \\mid \\theta)$ to produce the posterior $p(\\theta \\mid \\mathcal{D})$. The denominator $p(\\mathcal{D})$ (marginal likelihood / evidence) normalizes the posterior so it integrates to $1$ over $\\theta$.",
+    "source": "Lecture 3 · Murphy MLAPP §3.1 · Retake 2023 P2(a)",
+    "cheatSheet": "essential",
+    "watchOut": "Only the **prior** $p(\\theta)$ and **posterior** $p(\\theta \\mid \\mathcal{D})$ are valid probability distributions over $\\theta$! The likelihood $p(\\mathcal{D} \\mid \\theta)$ is normalized over $\\mathcal{D}$, NOT over $\\theta$, and the evidence $p(\\mathcal{D})$ does not depend on $\\theta$."
+  },
+  {
+    "id": "F2.2",
+    "moduleId": "ch02-prob-inf",
+    "title": "Maximum Likelihood Estimation (MLE) & Log-Likelihood",
+    "latex": "\\hat{\\theta}_{\\text{MLE}} = \\arg\\max_{\\theta} \\prod_{i=1}^N p(x_i \\mid \\theta) = \\arg\\max_{\\theta} \\sum_{i=1}^N \\log p(x_i \\mid \\theta)",
+    "intuition": "Picks the parameter $\\theta$ that makes the observed i.i.d. data most probable. Taking $\\log$ converts products into sums without changing the $\\arg\\max$ because $\\log(\\cdot)$ is strictly increasing.",
+    "source": "Lecture 3 · Murphy MLAPP §3.2 · Retake 2026 P2 & Exam 2025 P2",
+    "cheatSheet": "essential",
+    "watchOut": "Do NOT blindly differentiate and set to zero! When the support depends on $\\theta$ — such as Uniform $U(0, b)$ or shifted exponential $x \\ge \\theta$ — the likelihood is monotonic on its non-zero domain and achieves its maximum at the **boundary** ($\\max_i x_i$ or $\\min_i x_i$)."
+  },
+  {
+    "id": "F2.3",
+    "moduleId": "ch02-prob-inf",
+    "title": "Maximum A Posteriori (MAP) Estimation",
+    "latex": "\\hat{\\theta}_{\\text{MAP}} = \\arg\\max_{\\theta} p(\\theta \\mid \\mathcal{D}) = \\arg\\max_{\\theta} \\Big[ \\log p(\\mathcal{D} \\mid \\theta) + \\log p(\\theta) \\Big]",
+    "intuition": "Finds the mode of the posterior distribution by adding the log-prior to the log-likelihood. Because the evidence $p(\\mathcal{D})$ is constant with respect to $\\theta$, it can be dropped during optimization.",
+    "source": "Lecture 3 · Murphy MLAPP §3.2 · Retake 2022 P2 & Exam 2023 P2",
+    "cheatSheet": "essential",
+    "watchOut": "As $N \\to \\infty$, the likelihood term scales with $N$ while the prior stays $O(1)$, so MAP converges to MLE whenever the prior assigns non-zero mass around the true $\\theta$. On bounded domains (e.g., Beta prior + Uniform likelihood), always check the sign of the combined exponent!"
+  },
+  {
+    "id": "F2.4",
+    "moduleId": "ch02-prob-inf",
+    "title": "Beta-Binomial Conjugacy, MAP Mode & Posterior Predictive",
+    "latex": "\\theta \\mid \\mathcal{D} \\sim \\operatorname{Beta}(\\alpha + N_1,\\; \\beta + N_0), \\qquad p(\\tilde{x}=1 \\mid \\mathcal{D}) = \\mathbb{E}[\\theta \\mid \\mathcal{D}] = \\frac{\\alpha + N_1}{\\alpha + \\beta + N}",
+    "intuition": "A $\\operatorname{Beta}(\\alpha, \\beta)$ prior acts like $\\alpha - 1$ pseudo-heads and $\\beta - 1$ pseudo-tails. Observing $N_1$ heads and $N_0$ tails simply adds counts to the parameters. Integrating out $\\theta$ yields the smoothed posterior predictive probability (Laplace smoothing when $\\alpha = \\beta = 1$).",
+    "source": "Lecture 3 · Murphy MLAPP §3.3",
+    "cheatSheet": "essential",
+    "watchOut": "Do not confuse the **posterior mean** $\\frac{\\alpha + N_1}{\\alpha + \\beta + N}$ (which equals the posterior predictive $p(\\tilde{x}=1 \\mid \\mathcal{D})$) with the **MAP mode** $\\frac{\\alpha + N_1 - 1}{\\alpha + \\beta + N - 2}$ (valid when $\\alpha + N_1 > 1$ and $\\beta + N_0 > 1$)."
+  },
+  {
+    "id": "F2.5",
+    "moduleId": "ch02-prob-inf",
+    "title": "Gaussian-Gaussian Conjugacy & Posterior Predictive",
+    "latex": "\\frac{1}{\\sigma_N^2} = \\frac{1}{\\sigma_0^2} + \\frac{N}{\\sigma^2}, \\qquad \\mu_N = \\sigma_N^2\\!\\left(\\frac{\\mu_0}{\\sigma_0^2} + \\frac{N\\bar{x}}{\\sigma^2}\\right), \\qquad p(\\tilde{x} \\mid \\mathcal{D}) = \\mathcal{N}(\\mu_N,\\; \\sigma^2 + \\sigma_N^2)",
+    "intuition": "With known noise variance $\\sigma^2$ and prior $\\theta \\sim \\mathcal{N}(\\mu_0, \\sigma_0^2)$, **precisions add** ($\\tau_N = \\tau_0 + N\\tau$) and the posterior mean is a precision-weighted average of prior mean $\\mu_0$ and sample mean $\\bar{x}$.",
+    "source": "Lecture 3 · Murphy MLAPP §3.2 & Bishop PRML §2.3.6",
+    "cheatSheet": "helpful",
+    "watchOut": "Full Bayesian prediction integrates out parameter uncertainty: $p(\\tilde{x} \\mid \\mathcal{D}) = \\int p(\\tilde{x} \\mid \\theta) p(\\theta \\mid \\mathcal{D})\\, d\\theta$, which adds $\\sigma_N^2$ to the observation noise $\\sigma^2$ (wider than plug-in MLE/MAP)."
+  },
+  {
+    "id": "F3.1",
+    "moduleId": "ch03-linreg",
+    "title": "Ordinary Least Squares (OLS) & Pseudoinverse",
+    "latex": "\\mathbf{w}^*_{\\text{OLS}} = \\arg\\min_{\\mathbf{w}} \\frac{1}{2}\\|\\mathbf{y} - \\mathbf{\\Phi}\\mathbf{w}\\|_2^2 = (\\mathbf{\\Phi}^\\top \\mathbf{\\Phi})^{-1}\\mathbf{\\Phi}^\\top \\mathbf{y}",
+    "intuition": "Minimizing squared error equals MLE under i.i.d. Gaussian target noise $p(y_i \\mid \\mathbf{x}_i, \\mathbf{w}) = \\mathcal{N}(\\mathbf{w}^\\top \\boldsymbol{\\phi}(\\mathbf{x}_i), \\sigma^2)$. Geometrically, $\\mathbf{\\Phi}\\mathbf{w}^*_{\\text{OLS}}$ is the orthogonal projection of $\\mathbf{y}$ onto the column space of $\\mathbf{\\Phi}$.",
+    "source": "Lecture 4 · Bishop PRML §3.1 · Exam 2023 P3",
+    "cheatSheet": "essential",
+    "watchOut": "Never write $\\mathbf{w}^* = \\mathbf{\\Phi}^{-1}\\mathbf{y}$ (non-square $\\mathbf{\\Phi} \\in \\mathbb{R}^{N \\times D}$ is not invertible!). Moreover, $(\\mathbf{\\Phi}^\\top \\mathbf{\\Phi})^{-1}$ fails to exist whenever columns are collinear or $D > N$."
+  },
+  {
+    "id": "F3.2",
+    "moduleId": "ch03-linreg",
+    "title": "Ridge Regression: Primal & Dual Closed-Form Solutions",
+    "latex": "\\mathbf{w}^*_{\\text{ridge}} = (\\mathbf{X}^\\top \\mathbf{X} + \\lambda \\mathbf{I}_D)^{-1}\\mathbf{X}^\\top \\mathbf{y} = \\mathbf{X}^\\top (\\mathbf{X}\\mathbf{X}^\\top + \\lambda \\mathbf{I}_N)^{-1}\\mathbf{y}, \\qquad \\lambda > 0",
+    "intuition": "Adding $\\lambda \\mathbf{I}$ shifts every eigenvalue of PSD $\\mathbf{X}^\\top \\mathbf{X}$ from $\\lambda_k \\ge 0$ to $\\lambda_k + \\lambda > 0$, guaranteeing strict positive definiteness and invertibility. The dual form replaces a $D \\times D$ inverse with an $N \\times N$ inverse.",
+    "source": "Lecture 4 · Bishop PRML §3.1.4 · Exam 2023 P3(c) & Retake 2026 P3",
+    "cheatSheet": "essential",
+    "watchOut": "Use the **dual form** when $D \\gg N$ ($O(N^3)$ vs. $O(D^3)$) or when applying kernels $K_{ij} = \\boldsymbol{\\phi}(\\mathbf{x}_i)^\\top \\boldsymbol{\\phi}(\\mathbf{x}_j)$. Note: the bias term $w_0$ is usually excluded from the penalty $\\lambda \\|\\mathbf{w}\\|_2^2$ so predictions remain shift-equivariant."
+  },
+  {
+    "id": "F3.3",
+    "moduleId": "ch03-linreg",
+    "title": "MAP Regularization: Gaussian (L₂ Ridge) vs. Laplace (L₁ LASSO)",
+    "latex": "-\\log p(\\mathbf{w} \\mid \\mathbf{X}, \\mathbf{y}) = \\frac{1}{2\\sigma^2}\\sum_{i=1}^N (y_i - \\mathbf{x}_i^\\top \\mathbf{w})^2 + \\lambda \\|\\mathbf{w}\\|_p^p + \\text{const}, \\qquad p \\in \\{1, 2\\}",
+    "intuition": "Zero-mean Gaussian prior $\\mathcal{N}(\\mathbf{0}, \\tau^2 \\mathbf{I})$ yields **$L_2$ Ridge** (smooth shrinkage, closed-form solution). Zero-mean Laplace prior $\\propto \\exp(-\\|\\mathbf{w}\\|_1 / b)$ yields **$L_1$ LASSO** (sharp peak at $0$ and diamond contour corners push small weights to **exact zero**, inducing sparsity).",
+    "source": "Lecture 4 · Bishop PRML §3.1.4 · Exam 2022 P3",
+    "cheatSheet": "essential",
+    "watchOut": "Do not confuse a **Laplace prior** on $\\mathbf{w}$ (produces $L_1$ regularization / sparse weights, Exam 2022 P3) with a **Laplace likelihood** on $y_i$ (produces $L_1$ absolute-error loss / outlier robustness, Retake 2023 P3)!"
+  },
+  {
+    "id": "F3.4",
+    "moduleId": "ch03-linreg",
+    "title": "Generalized Linear Models: Poisson & Laplace Regression NLL",
+    "latex": "\\text{Poisson } (\\lambda_i = e^{\\boldsymbol{\\theta}^\\top \\mathbf{x}_i}): \\; -\\log p(\\mathbf{y} \\mid \\mathbf{X}, \\boldsymbol{\\theta}) = \\sum_{i=1}^N \\!\\Big(e^{\\boldsymbol{\\theta}^\\top \\mathbf{x}_i} - y_i \\boldsymbol{\\theta}^\\top \\mathbf{x}_i + \\log(y_i!)\\Big)",
+    "intuition": "Replacing the Gaussian likelihood adapts linear predictors $\\boldsymbol{\\theta}^\\top \\mathbf{x}_i$ to non-Gaussian targets: Poisson with log-link guarantees positive count rates $\\lambda_i > 0$ (no closed form, solved by GD), while Laplace likelihood yields $L_1$ MAE loss that resists target outliers.",
+    "source": "Lecture 4 · Exam 2025 P3 & Retake 2023 P3",
+    "cheatSheet": "helpful",
+    "watchOut": "In Poisson regression, $\\log(y_i!)$ is constant in $\\boldsymbol{\\theta}$ and vanishes on differentiation, leaving the clean residual-times-feature gradient $\\nabla_{\\boldsymbol{\\theta}} \\text{NLL} = \\sum_{i=1}^N (e^{\\boldsymbol{\\theta}^\\top \\mathbf{x}_i} - y_i)\\mathbf{x}_i$."
+  },
+  {
+    "id": "F3.5",
+    "moduleId": "ch03-linreg",
+    "title": "Bias-Variance-Noise Decomposition (Squared Error)",
+    "latex": "\\mathbb{E}_{\\mathcal{D}, y}\\!\\left[(y - \\hat{f}_{\\mathcal{D}}(\\mathbf{x}))^2\\right] = \\underbrace{\\left(\\mathbb{E}_{\\mathcal{D}}[\\hat{f}_{\\mathcal{D}}(\\mathbf{x})] - f(\\mathbf{x})\\right)^2}_{\\text{Bias}^2} + \\underbrace{\\mathbb{E}_{\\mathcal{D}}\\!\\left[\\left(\\hat{f}_{\\mathcal{D}}(\\mathbf{x}) - \\mathbb{E}_{\\mathcal{D}}[\\hat{f}_{\\mathcal{D}}(\\mathbf{x})]\\right)^2\\right]}_{\\text{Variance}} + \\underbrace{\\sigma^2}_{\\text{Irreducible Noise}}",
+    "intuition": "Expected squared test error splits cleanly into systematic underfitting ($\\text{Bias}^2$), sensitivity to which training set $\\mathcal{D}$ was drawn ($\\text{Variance}$), and inherent observation noise ($\\sigma^2$).",
+    "source": "Lecture 4 · Bishop PRML §3.2 (Eq. 3.41)",
+    "cheatSheet": "essential",
+    "watchOut": "Increasing regularization $\\lambda$ (or lowering polynomial degree) **increases Bias²** and **decreases Variance**, while irreducible noise $\\sigma^2$ is fixed by the data-generating process and can never be reduced by any model."
+  },
+  {
+    "id": "F4.1",
+    "moduleId": "ch04-linclf",
+    "title": "Linear Decision Hyperplane & Signed Distance",
+    "latex": "y(\\mathbf{x}) = \\mathbf{w}^\\top \\boldsymbol{\\phi}(\\mathbf{x}) + w_0 = 0, \\qquad d_{\\perp}(\\mathbf{x}) = \\frac{|\\mathbf{w}^\\top \\mathbf{x} + w_0|}{\\|\\mathbf{w}\\|_2}, \\qquad d_{\\text{origin}} = \\frac{|w_0|}{\\|\\mathbf{w}\\|_2}",
+    "intuition": "The weight vector $\\mathbf{w}$ is orthogonal to every vector lying inside the hyperplane $y(\\mathbf{x}) = 0$, pointing toward the positive class. Bias $w_0$ translates the boundary along $\\mathbf{w}$ without rotating it.",
+    "source": "Lecture 5 · Bishop PRML §4.1.1 · Exam 2023 P4 & Exam 2024 P3",
+    "cheatSheet": "essential",
+    "watchOut": "A model using a nonlinear basis map $\\boldsymbol{\\phi}(\\mathbf{x})$ (like polynomials $(1, x, \\dots, x^d)^\\top$ or $(x, y - \\sin x)^\\top$) is still a **linear classifier** in feature space $\\boldsymbol{\\phi}$ and parameters $\\mathbf{w}$, even though its boundary in raw input space $\\mathbf{x}$ is curved!"
+  },
+  {
+    "id": "F4.2",
+    "moduleId": "ch04-linclf",
+    "title": "Generative Binary Posterior & Log-Odds Criterion",
+    "latex": "p(y=1 \\mid \\mathbf{x}) = \\sigma(a(\\mathbf{x})) = \\frac{1}{1 + e^{-a(\\mathbf{x})}}, \\qquad a(\\mathbf{x}) = \\ln \\frac{p(\\mathbf{x} \\mid y=1)\\, p(y=1)}{p(\\mathbf{x} \\mid y=0)\\, p(y=0)}",
+    "intuition": "Applying Bayes' rule to any binary generative model expresses the class posterior as a sigmoid of the **log-odds** $a(\\mathbf{x})$. The decision boundary is $p(y=1 \\mid \\mathbf{x}) = p(y=0 \\mid \\mathbf{x}) \\iff a(\\mathbf{x}) = 0$.",
+    "source": "Lecture 5 · Bishop PRML §4.2 · Retake 2023 P4, Exam 2025 P4, Retake 2026 P4",
+    "cheatSheet": "essential",
+    "watchOut": "To test whether a generative classifier is **linear in $\\mathbf{x}$**, compute $a(\\mathbf{x})$ and check if it simplifies to $\\mathbf{w}^\\top \\mathbf{x} + w_0$! Shared-$\\Sigma$ Gaussians, Exponential, and Poisson densities yield linear $a(\\mathbf{x})$, whereas **Laplace** gives piecewise-linear $|x-\\mu_0| - |x-\\mu_1|$ (NOT linear!)."
+  },
+  {
+    "id": "F4.3",
+    "moduleId": "ch04-linclf",
+    "title": "LDA vs. QDA & Naive Bayes Factorization",
+    "latex": "\\text{LDA } (\\Sigma_0=\\Sigma_1=\\Sigma): \\; \\mathbf{w} = \\Sigma^{-1}(\\boldsymbol{\\mu}_1 - \\boldsymbol{\\mu}_0); \\qquad \\text{Naive Bayes: } p(\\mathbf{x} \\mid y=c) = \\prod_{j=1}^D p(x_j \\mid y=c)",
+    "intuition": "In Gaussian generative classification, sharing one covariance matrix $\\Sigma$ cancels the quadratic term $-\\frac{1}{2}\\mathbf{x}^\\top \\Sigma^{-1}\\mathbf{x}$ in the log-odds, giving linear boundaries (**LDA**); distinct $\\Sigma_c$ keeps the quadratic term (**QDA**). **Naive Bayes** assumes features are conditionally independent given $y$.",
+    "source": "Lecture 5 · Bishop PRML §4.2.2 · Retake 2022 P4",
+    "cheatSheet": "essential",
+    "watchOut": "In Naive Bayes with bounded supports (e.g., Uniform $U(a,b)$ or degenerate $\\operatorname{Bern}(1)$), a single feature outside a class's support multiplies the entire product to **$0$**, instantly eliminating that class regardless of the prior!"
+  },
+  {
+    "id": "F4.4",
+    "moduleId": "ch04-linclf",
+    "title": "Logistic Regression: Sigmoid Derivative & Cross-Entropy Gradient",
+    "latex": "\\sigma'(a) = \\sigma(a)(1 - \\sigma(a)), \\qquad \\nabla_{\\mathbf{w}} E(\\mathbf{w}) = \\sum_{n=1}^N \\!\\left(\\sigma(\\mathbf{w}^\\top \\boldsymbol{\\phi}_n) - y_n\\right)\\boldsymbol{\\phi}_n",
+    "intuition": "Logistic regression directly models $p(y=1 \\mid \\mathbf{x}) = \\sigma(\\mathbf{w}^\\top \\boldsymbol{\\phi}(\\mathbf{x}))$ by minimizing binary cross-entropy $E(\\mathbf{w}) = -\\sum_n [y_n \\ln \\hat{y}_n + (1-y_n)\\ln(1-\\hat{y}_n)]$. The gradient has the exact same $(\\hat{y}_n - y_n)\\boldsymbol{\\phi}_n$ form as linear regression.",
+    "source": "Lecture 5 · Bishop PRML §4.3.2",
+    "cheatSheet": "essential",
+    "watchOut": "Binary cross-entropy is **convex** (no spurious local minima), yet has **no closed-form solution** (requires GD or Newton/IRLS). On **linearly separable** data without $L_2$ regularization, MLE drives $\\|\\mathbf{w}\\|_2 \\to \\infty$ so $\\sigma(\\pm\\infty) \\to \\{0, 1\\}$!"
+  },
+  {
+    "id": "F4.5",
+    "moduleId": "ch04-linclf",
+    "title": "Multiclass Softmax & Categorical Cross-Entropy",
+    "latex": "p(y = k \\mid \\mathbf{x}) = \\operatorname{softmax}_k(\\mathbf{a}) = \\frac{\\exp(a_k)}{\\sum_{j=1}^K \\exp(a_j)}, \\qquad a_k = \\mathbf{w}_k^\\top \\boldsymbol{\\phi}(\\mathbf{x})",
+    "intuition": "Generalizes the logistic sigmoid to $K \\ge 2$ mutually exclusive classes, producing a valid categorical probability vector summing to $1$. Under one-hot targets $\\mathbf{t}_n$, the gradient w.r.t. $\\mathbf{w}_k$ is $\\sum_n (\\hat{y}_{nk} - t_{nk})\\boldsymbol{\\phi}_n$.",
+    "source": "Lecture 5 · Bishop PRML §4.3.4",
+    "cheatSheet": "helpful",
+    "watchOut": "Never apply independent elementwise sigmoids to multiclass logits when classes are mutually exclusive—the outputs will not sum to $1$. Also note that adding a constant $c$ to all logits $a_k$ leaves Softmax unchanged (shift-invariant)."
+  },
+  {
+    "id": "F5.1",
+    "moduleId": "ch05-opt",
+    "title": "Zeroth-, First-, and Second-Order Convexity Conditions",
+    "latex": "f(\\lambda \\mathbf{x} + (1-\\lambda)\\mathbf{y}) \\le \\lambda f(\\mathbf{x}) + (1-\\lambda)f(\\mathbf{y}) \\iff f(\\mathbf{y}) \\ge f(\\mathbf{x}) + \\nabla f(\\mathbf{x})^\\top(\\mathbf{y}-\\mathbf{x}) \\iff \\nabla^2 f(\\mathbf{x}) \\succeq 0",
+    "intuition": "A function on a convex domain is convex iff every chord lies above the graph (0th-order), every tangent plane lies below the graph (1st-order), or its Hessian is positive semidefinite ($\\mathbf{z}^\\top \\nabla^2 f(\\mathbf{x}) \\mathbf{z} \\ge 0$ for all $\\mathbf{z}$) **everywhere** on its domain (2nd-order).",
+    "source": "Lecture 6 · Boyd & Vandenberghe §3.1 · Retake 2022 P5 & Retake 2026 P5",
+    "cheatSheet": "essential",
+    "watchOut": "Positive diagonal entries of $\\nabla^2 f(\\mathbf{x})$ do **NOT** prove PSD (e.g., $\\begin{pmatrix}1 & 2\\\\ 2 & 1\\end{pmatrix}$ has eigenvalue $-1$)! Also, $\\nabla^2 f(\\mathbf{x}_0) \\succ 0$ at a single point $\\mathbf{x}_0$ does NOT imply strict convexity globally."
+  },
+  {
+    "id": "F5.2",
+    "moduleId": "ch05-opt",
+    "title": "Strong Convexity & Unique Global Minimizer",
+    "latex": "f(\\mathbf{y}) - f(\\mathbf{x}) \\ge (\\mathbf{y} - \\mathbf{x})^\\top \\nabla f(\\mathbf{x}) + \\frac{\\mu}{2}\\|\\mathbf{y} - \\mathbf{x}\\|_2^2 \\quad (\\mu > 0) \\iff \\nabla^2 f(\\mathbf{x}) \\succeq \\mu \\mathbf{I}",
+    "intuition": "Strong convexity bounds $f$ from below by a strictly curved quadratic bowl of curvature $\\mu > 0$. Unlike plain convexity, $\\mu$-strong convexity guarantees a **unique** global minimum $\\mathbf{x}^*$ and linear convergence of gradient descent.",
+    "source": "Lecture 6 · Boyd §9.1.2 · Exam 2025 P5",
+    "cheatSheet": "essential",
+    "watchOut": "Plain convexity guarantees every local min is global, NOT that a global min exists (e.g., $e^{x+y}$ has none) or is unique (e.g., $x^2 - 2xy + y^2$ has a whole line of minima). Adding $\\frac{\\lambda}{2}\\|\\mathbf{w}\\|_2^2$ ($\\lambda > 0$) to ANY convex loss makes it $\\lambda$-strongly convex!"
+  },
+  {
+    "id": "F5.3",
+    "moduleId": "ch05-opt",
+    "title": "Convexity-Preserving Rules & Norms",
+    "latex": "\\alpha f + \\beta g \\;(\\alpha,\\beta \\ge 0), \\quad \\max\\{f_1, f_2\\}, \\quad f(\\mathbf{A}\\mathbf{x}+\\mathbf{b}), \\quad \\|\\mathbf{x}\\|_p \\;(p \\ge 1) \\quad \\text{are all convex}",
+    "intuition": "Convexity is closed under non-negative weighted sums, pointwise maximum, and affine pre-composition. Every $L_p$ norm ($p \\ge 1$) is convex directly by the triangle inequality and absolute homogeneity.",
+    "source": "Lecture 6 · Boyd §3.2 · Exam 2022 P4(b) & Retake 2023 P5",
+    "cheatSheet": "essential",
+    "watchOut": "The general composition $f(g(\\mathbf{x}))$ of two convex functions is **NOT** always convex (requires $f$ to be non-decreasing as well!). Also, the $L_0$ pseudo-norm $\\|\\mathbf{v}\\|_0$ is **NOT convex** (counterexample: $\\mathbf{v}=(1,0)^\\top, \\mathbf{w}=(0,1)^\\top$)."
+  },
+  {
+    "id": "F5.4",
+    "moduleId": "ch05-opt",
+    "title": "Gradient Descent & Exact Quadratic Step-Size Bound",
+    "latex": "\\mathbf{x}^{(t+1)} = \\mathbf{x}^{(t)} - \\tau \\nabla f(\\mathbf{x}^{(t)}), \\qquad \\text{converges for } 0 < \\tau < \\frac{2}{L} = \\frac{2}{\\lambda_{\\max}(\\mathbf{H})}",
+    "intuition": "Moves opposite the steepest ascent direction. On a quadratic with Hessian $\\mathbf{H}$, each eigen-direction contracts by $(1 - \\tau \\lambda_k)$, so convergence requires $|1 - \\tau \\lambda_{\\max}| < 1 \\iff \\tau < 2/\\lambda_{\\max}$.",
+    "source": "Lecture 6 · Boyd §9.3 · Exam 2023 P5",
+    "cheatSheet": "essential",
+    "watchOut": "For $f(x) = a(x-b)^2 + c$, the second derivative is $f''(x) = 2a$ (NOT $a$), so the convergence bound is $\\tau < \\frac{2}{2a} = \\frac{1}{a}$! When the condition number $\\kappa = \\lambda_{\\max}/\\lambda_{\\min} \\gg 1$, GD zig-zags slowly across narrow valleys."
+  },
+  {
+    "id": "F5.5",
+    "moduleId": "ch05-opt",
+    "title": "Newton's Method (2nd-Order Taylor Minimization)",
+    "latex": "\\mathbf{x}^{(t+1)} = \\mathbf{x}^{(t)} - \\left[\\nabla^2 f(\\mathbf{x}^{(t)})\\right]^{-1} \\nabla f(\\mathbf{x}^{(t)})",
+    "intuition": "Minimizes the local 2nd-order Taylor quadratic $\\hat{f}^2_{\\mathbf{x}_t}(\\mathbf{x})$ at each step, automatically rescaling every direction by its curvature (affine-invariant, solves any strictly convex quadratic in **1 step**).",
+    "source": "Lecture 6 · Boyd §9.5 · Exam 2024 P4",
+    "cheatSheet": "helpful",
+    "watchOut": "Newton's method is **NOT guaranteed to decrease $f$** on non-convex functions: if $\\nabla^2 f(\\mathbf{x}_t)$ is negative definite (concave region), Newton jumps to the *maximum* of the local parabola! Computing/inverting $\\mathbf{H}$ costs $O(D^3)$, and $>2$nd-order methods grow combinatorially in $D$."
+  },
+  {
+    "id": "F6.1",
+    "moduleId": "ch06-dl",
+    "title": "Multivariate Chain Rule & Reverse-Mode Backpropagation",
+    "latex": "\\frac{\\partial \\mathcal{L}}{\\partial \\mathbf{x}} = \\sum_{p \\in \\text{paths}(\\mathbf{x} \\to \\mathcal{L})} \\prod_{(u \\to v) \\in p} \\frac{\\partial v}{\\partial u}, \\qquad \\frac{\\partial \\mathcal{L}}{\\partial W} = \\boldsymbol{\\delta}\\,\\mathbf{a}_{\\text{in}}^\\top",
+    "intuition": "In a computational graph, gradients flow backward from scalar loss $\\mathcal{L}$ by multiplying each node's incoming upstream gradient by its local Jacobian. Whenever a variable fans out along **multiple paths** (such as a residual skip connection $\\mathbf{y} = \\mathbf{z} + \\mathbf{x}$), its total gradient is the **sum** over all paths.",
+    "source": "Lecture 7 (Deep Learning I) · Goodfellow Ch. 6.5 · Retake 2026 P6",
+    "cheatSheet": "essential",
+    "watchOut": "Only cache forward intermediates that actually appear in a local derivative! For $\\mathbf{s} = \\mathbf{y} \\odot \\mathbf{y}$ and $\\mathbf{y} = W\\mathbf{x} + \\mathbf{x}$, $\\partial \\mathbf{s}/\\partial \\mathbf{y} = 2\\mathbf{y}$ requires caching $\\mathbf{y}$, whereas addition and summation have constant derivatives ($1$) and need no extra cache."
+  },
+  {
+    "id": "F6.2",
+    "moduleId": "ch06-dl",
+    "title": "Activation Functions & Vanishing Gradient Derivatives",
+    "latex": "\\sigma'(z) = \\sigma(z)(1 - \\sigma(z)) \\le \\frac{1}{4}, \\qquad \\operatorname{ReLU}'(z) = \\mathbb{I}[z > 0], \\qquad \\operatorname{LeakyReLU}'(z) = \\begin{cases} 1 & z > 0 \\\\ \\alpha & z \\le 0 \\end{cases}",
+    "intuition": "Sigmoid saturates as $|z|$ grows large, driving $\\sigma'(z) \\to 0$ and multiplying gradients by at most $1/4$ per layer (exponentially vanishing gradients in deep networks). ReLU keeps unit slope ($1$) for all active units ($z > 0$), while LeakyReLU adds small slope $\\alpha > 0$ on $z \\le 0$ to prevent dying neurons.",
+    "source": "Lecture 7 (Deep Learning I) · Goodfellow Ch. 6.3 · Retake 2023 P6 · Exam 2025 P6",
+    "cheatSheet": "essential",
+    "watchOut": "A 1-hidden-layer network with $K$ ReLU or LeakyReLU units is piecewise linear with at most $2^K$ distinct gradient vectors $\\nabla_{\\mathbf{x}} f(\\mathbf{x})$—replacing ReLU with LeakyReLU changes the inactive slope from $0$ to $\\alpha$, NOT the maximum count $2^K$!"
+  },
+  {
+    "id": "F6.3",
+    "moduleId": "ch06-dl",
+    "title": "Layer Normalization Forward Pass & Coupled Backward Chain Rule",
+    "latex": "\\hat{x}_i = \\frac{x_i - \\mu}{\\sqrt{\\sigma^2 + \\epsilon}}, \\quad y_i = \\gamma \\hat{x}_i + \\beta, \\quad \\frac{d\\mathcal{L}}{dx_i} = \\sum_{j=1}^m \\frac{d\\mathcal{L}}{dy_j}\\,\\gamma\\!\\left(\\frac{\\partial \\hat{x}_j}{\\partial x_i} + \\frac{\\partial \\hat{x}_j}{\\partial \\mu}\\frac{\\partial \\mu}{\\partial x_i} + \\frac{\\partial \\hat{x}_j}{\\partial \\sigma^2}\\frac{\\partial \\sigma^2}{\\partial x_i}\\right)",
+    "intuition": "LayerNorm normalizes across the $m$ features of a single sample (unlike BatchNorm, which normalizes across the mini-batch). Because every output $\\hat{x}_j$ depends on $x_i$ indirectly through the shared mean $\\mu$ and variance $\\sigma^2$, the backward pass couples all $m$ entries via a sum over $j=1\\dots m$.",
+    "source": "Lecture 8 (Deep Learning II) · Retake 2022 P6",
+    "cheatSheet": "essential",
+    "watchOut": "Do not forget the cross-terms through $\\mu$ and $\\sigma^2$! Also note $\\frac{\\partial \\sigma^2}{\\partial \\mu} = -\\frac{2}{m}\\sum_{k=1}^m (x_k - \\mu) = 0$ identically, so the $\\mu \\to \\sigma^2$ path vanishes."
+  },
+  {
+    "id": "F6.4",
+    "moduleId": "ch06-dl",
+    "title": "2D Convolutional Layer Output Shape & Parameter Count",
+    "latex": "O = \\left\\lfloor \\frac{W_{\\text{in}} - K + 2P}{S} \\right\\rfloor + 1, \\qquad \\#\\text{params} = C_{\\text{out}}\\,\\bigl(C_{\\text{in}} \\cdot K_h \\cdot K_w + 1\\bigr)",
+    "intuition": "Convolutions exploit translation equivariance and **parameter sharing**: each output channel slides one $C_{\\text{in}} \\times K_h \\times K_w$ kernel (plus 1 scalar bias) across every spatial location, so parameter count is completely independent of image height and width $W_{\\text{in}}$.",
+    "source": "Lecture 8 (Deep Learning II) · Goodfellow Ch. 9.1–9.3",
+    "cheatSheet": "essential",
+    "watchOut": "Pooling layers (MaxPool / AvgPool) change spatial dimensions via the same $O$ formula with $P=0$, but have **zero** learnable parameters. Never multiply Conv parameter counts by the spatial output area $O_h \\times O_w$!"
+  },
+  {
+    "id": "F6.5",
+    "moduleId": "ch06-dl",
+    "title": "Deep Learning Regularization & Variance-Preserving Initialization",
+    "latex": "\\mathcal{L}_{\\text{reg}} = \\mathcal{L} + \\frac{\\lambda}{2}\\|W\\|_F^2, \\qquad \\operatorname{Var}(W_{ij}) = \\begin{cases} \\frac{2}{n_{\\text{in}} + n_{\\text{out}}} & \\text{Xavier / Glorot} \\\\ \\frac{2}{n_{\\text{in}}} & \\text{He (ReLU)} \\end{cases}",
+    "intuition": "$L_2$ weight decay shrinks weights by $(1 - \\eta\\lambda)$ each SGD step; Dropout randomly zeroes activations with probability $p$ during training (scaling survivors by $\\frac{1}{1-p}$ in inverted dropout so test time needs no rescaling). Xavier/He initialization keeps activation and gradient variances stable across depth.",
+    "source": "Lecture 8 (Deep Learning II) · Goodfellow Ch. 7 & 8",
+    "cheatSheet": "helpful",
+    "watchOut": "At **test/inference time**, Dropout is turned OFF (all units active) and BatchNorm uses **running population statistics** rather than mini-batch statistics; LayerNorm computes exact per-sample statistics at both train and test time."
+  },
+  {
+    "id": "F7.1",
+    "moduleId": "ch07-svm",
+    "title": "Hard-Margin SVM Primal & Geometric Margin",
+    "latex": "\\min_{\\mathbf{w},\\, b}\\; \\frac{1}{2}\\|\\mathbf{w}\\|_2^2 \\quad \\text{s.t.} \\quad y_i(\\mathbf{w}^\\top \\mathbf{x}_i + b) \\ge 1 \\;\\; \\forall i, \\qquad \\text{margin} = \\frac{2}{\\|\\mathbf{w}\\|_2}",
+    "intuition": "Maximizing the geometric margin $2 / \\|\\mathbf{w}\\|_2$ between the two canonical supporting hyperplanes $\\mathbf{w}^\\top\\mathbf{x} + b = \\pm 1$ is equivalent to minimizing the strictly convex quadratic $\\frac{1}{2}\\|\\mathbf{w}\\|_2^2$. Feasible **if and only if** the dataset is linearly separable.",
+    "source": "Lecture 9 (SVM & Kernels) · Bishop PRML 7.1 · Exam 2024 P6",
+    "cheatSheet": "essential",
+    "watchOut": "Absorbing the bias $b$ into $\\tilde{\\mathbf{w}} = (\\mathbf{w}, b)$ and minimizing $\\frac{1}{2}\\|\\tilde{\\mathbf{w}}\\|_2^2$ is **NOT equivalent** to standard hard-margin SVM, because it penalizes $b^2$ in the objective (Retake 2023 P7) and drops the dual constraint $\\sum_i \\alpha_i y_i = 0$!"
+  },
+  {
+    "id": "F7.2",
+    "moduleId": "ch07-svm",
+    "title": "Soft-Margin SVM Primal & Hinge Loss Equivalence",
+    "latex": "\\min_{\\mathbf{w},\\, b,\\, \\boldsymbol{\\xi}}\\; \\frac{1}{2}\\|\\mathbf{w}\\|_2^2 + C\\sum_{i=1}^N \\xi_i \\quad \\text{s.t.} \\quad y_i(\\mathbf{w}^\\top\\mathbf{x}_i + b) \\ge 1 - \\xi_i,\\;\\; \\xi_i \\ge 0",
+    "intuition": "Introduces slack variables $\\xi_i \\ge 0$ so non-separable data becomes feasible: $\\xi_i = 0$ (outside/on margin), $0 < \\xi_i < 1$ (correctly classified, strictly inside margin), $\\xi_i = 1$ (on decision boundary), $\\xi_i > 1$ (misclassified). Equivalently minimizes $\\frac{1}{2}\\|\\mathbf{w}\\|_2^2 + C\\sum_i \\max(0, 1 - y_i(\\mathbf{w}^\\top\\mathbf{x}_i + b))$.",
+    "source": "Lecture 9 (SVM & Kernels) · Bishop PRML 7.1.1 · Exam 2025 P7 · Retake 2026 P7",
+    "cheatSheet": "essential",
+    "watchOut": "Smaller $C$ tolerates more slack ($\\sum \\xi_i^*$ increases or stays equal) and produces a **wider** margin ($2/\\|\\mathbf{w}^*\\|$ increases or stays equal). Larger $C$ penalizes violations more heavily, approaching hard-margin as $C \\to \\infty$ (still infeasible to get zero error if data is non-separable!)."
+  },
+  {
+    "id": "F7.3",
+    "moduleId": "ch07-svm",
+    "title": "SVM Dual Optimization Problem & Kernelized Decision Rule",
+    "latex": "\\max_{\\boldsymbol{\\alpha}}\\; \\sum_{i=1}^N \\alpha_i - \\frac{1}{2}\\sum_{i=1}^N\\sum_{j=1}^N \\alpha_i \\alpha_j y_i y_j k(\\mathbf{x}_i, \\mathbf{x}_j) \\quad \\text{s.t.} \\quad \\sum_{i=1}^N \\alpha_i y_i = 0,\\;\\; 0 \\le \\alpha_i \\le C",
+    "intuition": "Because training inputs appear exclusively inside inner products $\\mathbf{x}_i^\\top \\mathbf{x}_j$, replacing them with a Mercer kernel $k(\\mathbf{x}_i, \\mathbf{x}_j) = \\phi(\\mathbf{x}_i)^\\top \\phi(\\mathbf{x}_j)$ learns nonlinear boundaries without ever explicitly computing $\\phi(\\mathbf{x})$. Hard-margin is the special case $C = \\infty$ ($\\alpha_i \\ge 0$).",
+    "source": "Lecture 9 (SVM & Kernels) · Bishop PRML 7.1 · Exam 2025 P7",
+    "cheatSheet": "essential",
+    "watchOut": "If a dataset is NOT linearly separable under a chosen kernel, the hard-margin primal is infeasible and the dual objective is **unbounded above** (at least one $\\alpha_i \\to \\infty$; Exam 2024 P6a)."
+  },
+  {
+    "id": "F7.4",
+    "moduleId": "ch07-svm",
+    "title": "KKT Support Vector Taxonomy & Primal Recovery",
+    "latex": "\\mathbf{w}^* = \\sum_{i=1}^N \\alpha_i^* y_i \\mathbf{x}_i, \\qquad b^* = y_j - \\sum_{i=1}^N \\alpha_i^* y_i k(\\mathbf{x}_i, \\mathbf{x}_j) \\quad \\text{for any } j \\text{ with } 0 < \\alpha_j^* < C",
+    "intuition": "By complementary slackness: (1) $\\alpha_i^* = 0 \\implies$ non-SV outside/on margin (removing it does not change the hyperplane); (2) $0 < \\alpha_i^* < C \\implies$ free SV with $\\xi_i^* = 0$ lying **exactly** on the margin $y_i f(\\mathbf{x}_i) = 1$; (3) $\\alpha_i^* = C \\implies$ bounded SV with $\\xi_i^* \\ge 0$ (may violate margin).",
+    "source": "Lecture 9 (SVM & Kernels) · Bishop PRML 7.1.1 · Exam 2025 P7b · Retake 2026 P7",
+    "cheatSheet": "essential",
+    "watchOut": "NEVER use a bounded support vector with $\\alpha_j^* = C$ to recover $b^*$! Because $\\xi_j^*$ can be strictly positive when $\\alpha_j^* = C$, the margin equality $y_j(\\mathbf{w}^{*\\top}\\mathbf{x}_j + b^*) = 1$ does NOT hold for those points."
+  },
+  {
+    "id": "F7.5",
+    "moduleId": "ch07-svm",
+    "title": "Mercer's Theorem & Five Kernel-Preserving Operations",
+    "latex": "k(\\mathbf{x}, \\mathbf{z}) = \\phi(\\mathbf{x})^\\top \\phi(\\mathbf{z}) \\iff K_{ij} = k(\\mathbf{x}_i, \\mathbf{x}_j) \\succeq 0; \\quad k_1+k_2,\\; c k_1\\,(c>0),\\; k_1 k_2,\\; k_3(\\phi(\\mathbf{x}),\\phi(\\mathbf{z})),\\; \\mathbf{x}^\\top A\\mathbf{z}\\,(A\\succeq 0)",
+    "intuition": "A symmetric function $k$ is a valid kernel iff its Gram matrix $K$ is positive semidefinite for every finite sample set. On TUM exams, you prove validity either by constructing an explicit inner product $\\phi(\\mathbf{x})^\\top\\phi(\\mathbf{z})$ (possibly infinite via series expansion) or by chaining the five closure rules.",
+    "source": "Lecture 9 (SVM & Kernels) · Bishop PRML 6.2 · Retake 2022 P7 · Exam 2023 P6",
+    "cheatSheet": "essential",
+    "watchOut": "Check signs carefully! Subtraction $k_1 - k_2$ or multiplying by $c < 0$ does **NOT** preserve PSD-ness. A non-negative constant $c \\ge 0$ IS a valid kernel via $\\phi(\\mathbf{x}) = \\sqrt{c}$."
+  },
+  {
+    "id": "F8.1",
+    "moduleId": "ch08-dr",
+    "title": "PCA Covariance Eigen-Decomposition & Orthogonal Projection",
+    "latex": "\\Sigma = \\frac{1}{N} X^\\top X = \\Gamma \\Lambda \\Gamma^\\top, \\qquad Z = X \\Gamma_k, \\qquad \\hat{X} = Z \\Gamma_k^\\top = X \\Gamma_k \\Gamma_k^\\top",
+    "intuition": "For a zero-mean data matrix $X \\in \\mathbb{R}^{N\\times D}$, the top $k$ eigenvectors $\\Gamma_k \\in \\mathbb{R}^{D\\times k}$ of $\\Sigma$ simultaneously **maximize** projected variance and **minimize** mean squared reconstruction error. Rotating the data by $R$ ($\\tilde{X} = XR$) rotates eigenvectors to $\\tilde{\\Gamma} = R^\\top \\Gamma$, leaving projections $X\\Gamma$ invariant up to sign flips.",
+    "source": "Lecture 10 (PCA) · Bishop PRML 12.1 · Exam 2022 P8 · Retake 2023 P8",
+    "cheatSheet": "essential",
+    "watchOut": "PCA assumes $X$ is **centered** (zero mean per feature). If $\\operatorname{rank}(X) = r < D$, keeping $k = r$ components is **100% lossless** and turns the singular OLS design matrix into an invertible orthogonal projection $P = X\\Gamma_r$ with $P^\\top P = N\\Lambda_r$."
+  },
+  {
+    "id": "F8.2",
+    "moduleId": "ch08-dr",
+    "title": "Total Variance Invariance & Reconstruction Error",
+    "latex": "\\operatorname{TVar}(X) = \\operatorname{Tr}(\\Sigma) = \\sum_{j=1}^D \\lambda_j, \\qquad \\operatorname{EVR}_k = \\frac{\\sum_{j=1}^k \\lambda_j}{\\sum_{j=1}^D \\lambda_j}, \\qquad \\frac{1}{N}\\|X - \\hat{X}\\|_F^2 = \\sum_{j=k+1}^D \\lambda_j",
+    "intuition": "Changing to any orthonormal basis $\\Gamma$ ($\\Gamma\\Gamma^\\top = I$) preserves total variance because $\\operatorname{Tr}(\\Gamma^\\top \\Sigma \\Gamma) = \\operatorname{Tr}(\\Gamma\\Gamma^\\top\\Sigma) = \\operatorname{Tr}(\\Sigma)$. Discarding components $k+1\\dots D$ loses exact variance equal to the sum of the dropped eigenvalues.",
+    "source": "Lecture 10 (PCA) · Bishop PRML 12.1.2 · Exam 2025 P8 · Exam 2024 P7",
+    "cheatSheet": "essential",
+    "watchOut": "Total variance is the **sum** of eigenvalues ($\\operatorname{Tr}(\\Sigma)$), NOT their product ($\\det(\\Sigma)$). The reconstruction MSE equals the sum of **discarded** eigenvalues $\\sum_{j=k+1}^D \\lambda_j$, while total SSE multiplies by $N$."
+  },
+  {
+    "id": "F8.3",
+    "moduleId": "ch08-dr",
+    "title": "Singular Value Decomposition (SVD) & Eckart–Young Theorem",
+    "latex": "M = U \\Sigma V^\\top = \\sum_{i=1}^r \\sigma_i \\mathbf{u}_i \\mathbf{v}_i^\\top, \\qquad M_k = \\arg\\min_{\\operatorname{rank}(B)\\le k} \\|M - B\\|_F = U_k \\Sigma_k V_k^\\top, \\qquad \\lambda_i = \\frac{\\sigma_i^2}{N}",
+    "intuition": "Every matrix $M \\in \\mathbb{R}^{N\\times D}$ decomposes into orthonormal left singular vectors $U$ (rows/users), nonnegative singular values $\\Sigma$, and orthonormal right singular vectors $V$ (columns/items/features). Eckart–Young guarantees truncating to the $k$ **largest** singular values gives the globally optimal rank-$k$ Frobenius approximation with error $\\sqrt{\\sum_{i>k} \\sigma_i^2}$.",
+    "source": "Lecture 11 (SVD) · MMDS Ch. 11.3 · Retake 2026 P8",
+    "cheatSheet": "essential",
+    "watchOut": "ALWAYS inspect the diagonal of $\\Sigma$ before slicing! Retake 2026 P8 intentionally listed singular values **unsorted** as $(2, 1, 3)$, so the top-2 approximation had to select triplets 3 and 1—not columns 1 and 2!"
+  },
+  {
+    "id": "F8.4",
+    "moduleId": "ch08-dr",
+    "title": "SVD Folding-In (Concept Space) & Power Iteration",
+    "latex": "\\mathbf{z} = V_k^\\top \\mathbf{x}_{\\text{new}}, \\quad \\hat{\\mathbf{x}}_{\\text{new}} = V_k \\mathbf{z}; \\qquad \\mathbf{x}^{(t+1)} = \\frac{A\\mathbf{x}^{(t)}}{\\|A\\mathbf{x}^{(t)}\\|_2} \\to \\mathbf{v}_1, \\quad \\lambda_1 = \\frac{\\mathbf{v}_1^\\top A\\mathbf{v}_1}{\\mathbf{v}_1^\\top \\mathbf{v}_1}",
+    "intuition": "To map an unseen user/sample $\\mathbf{x}_{\\text{new}} \\in \\mathbb{R}^D$ into the $k$-D SVD concept space, project with the **right** singular vectors $V_k^\\top$ (never $U_k$, which only indexes training rows), then reconstruct with $V_k \\mathbf{z}$. Power iteration extracts the dominant eigenvector $\\mathbf{v}_1$ at rate $|\\lambda_2 / \\lambda_1|^t$ and recovers $\\lambda_1$ via the Rayleigh quotient.",
+    "source": "Lecture 11 (SVD) · MMDS Ch. 11.3 · Exam 2024 P8 · Retake 2026 P8",
+    "cheatSheet": "essential",
+    "watchOut": "Power iteration requires a unique dominant eigenvalue ($|\\lambda_1| > |\\lambda_2|$) AND a non-zero initial projection $c_1 = \\mathbf{v}_1^\\top \\mathbf{x}^{(0)} \\ne 0$. Convergence slows dramatically when $|\\lambda_2 / \\lambda_1| \\approx 1$."
+  },
+  {
+    "id": "F8.5",
+    "moduleId": "ch08-dr",
+    "title": "Linear Autoencoder Equivalence to PCA & Non-Uniqueness",
+    "latex": "\\min_{W_1,\\, W_2} \\|X - X W_1 W_2\\|_F^2 \\implies W_1 = V_k P,\\;\\; W_2 = P^{-1} V_k^\\top \\quad (\\forall\\,\\text{invertible } P \\in \\mathbb{R}^{k\\times k})",
+    "intuition": "A linear autoencoder with squared reconstruction loss spans the **exact same** $k$-dimensional principal subspace as PCA/SVD, but its optimal weights are **not unique** (any invertible latent basis change $P$ yields identical reconstruction) and its latent axes are neither orthogonal nor ordered by variance.",
+    "source": "Lecture 11 (Dimensionality Reduction) · Exam 2023 P8 · Exam 2024 P7c",
+    "cheatSheet": "helpful",
+    "watchOut": "Unlike PCA, dropping the last $m - k$ latent dimensions of an $m$-D autoencoder does NOT guarantee lossless compression even when $\\operatorname{rank}(X) = k < m$, because information can be spread across all $m$ latent coordinates (Exam 2024 P7c)."
+  },
+  {
+    "id": "F9.1",
+    "moduleId": "ch09-cluster",
+    "title": "K-Means Objective & Alternating Coordinate Descent",
+    "latex": "J(Z, \\boldsymbol{\\mu}) = \\sum_{i=1}^N \\sum_{k=1}^K z_{ik}\\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2, \\qquad z_{ik} = \\mathbb{I}\\!\\left[k = \\arg\\min_j \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_j\\|_2^2\\right], \\qquad \\boldsymbol{\\mu}_k = \\frac{\\sum_{i=1}^N z_{ik}\\mathbf{x}_i}{\\sum_{i=1}^N z_{ik}}",
+    "intuition": "K-Means alternates two exact minimization steps: (1) assign each sample to its nearest centroid (producing linear Voronoi cells), and (2) set each centroid to the Euclidean mean of its assigned points. Because $J$ is bounded below by $0$ and strictly decreases whenever assignments change, K-Means terminates in finitely many steps—but only at a **local** minimum.",
+    "source": "Lecture 12 (Clustering) · Bishop PRML 9.1 · Exam 2022 P9",
+    "cheatSheet": "essential",
+    "watchOut": "K-Means assumes isotropic equal-variance spherical clusters under raw Euclidean distance—unscaled features stretch axes and warp Voronoi boundaries (Exam 2022 P9b), and $J(Z, \\boldsymbol{\\mu})$ is non-convex so bad initialization yields poor local optima."
+  },
+  {
+    "id": "F9.2",
+    "moduleId": "ch09-cluster",
+    "title": "K-Means++ Distance-Squared Seeding",
+    "latex": "P(\\text{choose } \\mathbf{x}_i \\text{ next}) = \\frac{D(\\mathbf{x}_i)^2}{\\sum_{j=1}^N D(\\mathbf{x}_j)^2}, \\qquad D(\\mathbf{x}_i) = \\min_{c \\in \\mathcal{C}_{\\text{chosen}}} \\|\\mathbf{x}_i - \\mathbf{c}\\|_2",
+    "intuition": "Pick the first centroid uniformly at random from the dataset; thereafter, pick each new centroid with probability proportional to its **squared** Euclidean distance to the **closest** already-chosen centroid. This spreads initial seeds across distinct clusters and guarantees $O(\\log K)$-competitive expected cost.",
+    "source": "Lecture 12 (Clustering) · Exam 2025 P9b",
+    "cheatSheet": "essential",
+    "watchOut": "Do NOT forget to **square** $D(\\mathbf{x}_i)$! Using raw distance $D(\\mathbf{x}_i)$ instead of $D(\\mathbf{x}_i)^2$ gives the wrong probability (on $D=\\{0,1,3\\}$, Exam 2025 P9b gives $9/10$, not $7/9$)."
+  },
+  {
+    "id": "F9.3",
+    "moduleId": "ch09-cluster",
+    "title": "Gaussian Mixture Model (GMM) Density & Covariance Hierarchy",
+    "latex": "p(\\mathbf{x} \\mid \\boldsymbol{\\theta}) = \\sum_{k=1}^K \\pi_k\\,\\mathcal{N}(\\mathbf{x} \\mid \\boldsymbol{\\mu}_k, \\Sigma_k), \\qquad \\sum_{k=1}^K \\pi_k = 1,\\;\\; \\pi_k \\ge 0",
+    "intuition": "A generative latent-variable model combining $K$ Gaussians weighted by mixing priors $\\pi_k$. Covariance structure governs cluster geometry: **isotropic** ($\\Sigma_k = \\sigma_k^2 I$, spheres), **diagonal** (axis-aligned ellipses), and **full** (arbitrarily rotated ellipses with feature correlation).",
+    "source": "Lecture 12 (Clustering) · Bishop PRML 9.2 · Exam 2023 P9 · Retake 2023 P9",
+    "cheatSheet": "essential",
+    "watchOut": "GMM MLE has **singularities**: if a single component places $\\boldsymbol{\\mu}_k = \\mathbf{x}_i$ and shrinks $\\det(\\Sigma_k) \\to 0$, its density spikes to $+\\infty$ while other components explain the rest of the data, making the log-likelihood **unbounded above** (Exam 2023 P9b)."
+  },
+  {
+    "id": "F9.4",
+    "moduleId": "ch09-cluster",
+    "title": "EM Algorithm for GMM: E-Step Responsibilities & M-Step Updates",
+    "latex": "\\gamma_{ik} = \\frac{\\pi_k \\mathcal{N}(\\mathbf{x}_i \\mid \\boldsymbol{\\mu}_k, \\Sigma_k)}{\\sum_{j=1}^K \\pi_j \\mathcal{N}(\\mathbf{x}_i \\mid \\boldsymbol{\\mu}_j, \\Sigma_j)}, \\quad N_k = \\sum_{i=1}^N \\gamma_{ik}, \\quad \\boldsymbol{\\mu}_k^{\\text{new}} = \\frac{1}{N_k}\\sum_{i=1}^N \\gamma_{ik}\\mathbf{x}_i, \\quad \\Sigma_k^{\\text{new}} = \\frac{1}{N_k}\\sum_{i=1}^N \\gamma_{ik}(\\mathbf{x}_i-\\boldsymbol{\\mu}_k^{\\text{new}})(\\mathbf{x}_i-\\boldsymbol{\\mu}_k^{\\text{new}})^\\top, \\quad \\pi_k^{\\text{new}} = \\frac{N_k}{N}",
+    "intuition": "Because $\\log \\sum_k$ couples all parameters, EM alternates: **E-step** computes posterior responsibilities $\\gamma_{ik} = p(z_i = k \\mid \\mathbf{x}_i, \\boldsymbol{\\theta}^{(t)})$ via Bayes' rule; **M-step** re-estimates each component's mean, covariance, and mixing weight as responsibility-weighted averages using effective count $N_k$.",
+    "source": "Lecture 12 (Clustering) · Bishop PRML 9.2.2 · Murphy 11.4",
+    "cheatSheet": "essential",
+    "watchOut": "Always multiply $\\mathcal{N}(\\mathbf{x}_i \\mid \\boldsymbol{\\mu}_k, \\Sigma_k)$ by the prior $\\pi_k$ in the E-step! Also verify $\\sum_{k=1}^K \\gamma_{ik} = 1$ for every sample $i$ and $\\sum_{k=1}^K N_k = N$."
+  },
+  {
+    "id": "F9.5",
+    "moduleId": "ch09-cluster",
+    "title": "EM Lower Bound (ELBO) & K-Means as Zero-Variance GMM Limit",
+    "latex": "\\log p(X \\mid \\boldsymbol{\\theta}) \\ge \\mathcal{L}(q, \\boldsymbol{\\theta}) = \\mathbb{E}_{q(Z)}[\\log p(X, Z \\mid \\boldsymbol{\\theta})] - \\mathbb{E}_{q(Z)}[\\log q(Z)]; \\qquad \\Sigma_k = \\sigma^2 I,\\; \\sigma \\to 0 \\implies \\gamma_{ik} \\to \\mathbb{I}[k = k^*]",
+    "intuition": "By Jensen's inequality, the E-step tightens the lower bound by setting $q(Z) = p(Z \\mid X, \\boldsymbol{\\theta}^{(t)})$ (zeroing the KL divergence), and the M-step maximizes the expected complete-data log-likelihood, guaranteeing $\\log p(X \\mid \\boldsymbol{\\theta}^{(t+1)}) \\ge \\log p(X \\mid \\boldsymbol{\\theta}^{(t)})$. Letting shared isotropic $\\sigma \\to 0$ collapses soft responsibilities to hard K-Means assignments.",
+    "source": "Lecture 12 (Clustering) · Bishop PRML 9.3.2 & 9.4 · Retake 2026 P9",
+    "cheatSheet": "essential",
+    "watchOut": "In the $\\sigma \\to 0$ limit proof (Retake 2026 P9), compare the **ratio** $\\gamma_{ik^*} / \\gamma_{ik} = \\frac{\\pi_{k^*}}{\\pi_k}\\exp\\bigl(\\frac{\\|\\mathbf{x}_i-\\boldsymbol{\\mu}_k\\|^2 - \\|\\mathbf{x}_i-\\boldsymbol{\\mu}_{k^*}\\|^2}{2\\sigma^2}\\bigr) \\to \\infty$ so the normalizing constants $(2\\pi\\sigma^2)^{-D/2}$ cancel cleanly!"
   }
 ]

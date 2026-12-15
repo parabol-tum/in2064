@@ -1,6 +1,7 @@
 ---
 import "katex/dist/katex.min.css";
 import "../styles/global.css";
+import "../styles/chapter.css";
 import "../styles/responsive.css";
 import TumLogo from "../components/TumLogo.astro";
 import AiTutor, { type TutorContext } from "../components/AiTutor.vue";
@@ -9,7 +10,7 @@ import { url } from "../lib/paths";
 interface Props {
   title: string;
   description?: string;
-  activeNav?: "roadmap" | "ch01" | "cheatsheet" | "review";
+  activeNav?: "roadmap" | "chapter" | "exams" | "cheatsheet" | "review";
   tutorContext?: TutorContext;
 }
 
@@ -56,8 +57,11 @@ const {
         <div class="topbar-right">
           <nav class="topnav" aria-label="Primary navigation">
             <a href={url("/")} class={activeNav === "roadmap" ? "active" : ""}>Roadmap</a>
-            <a href={url("/chapters/ch01-knn-dt")} class={activeNav === "ch01" ? "active" : ""}>
-              01 · kNN &amp; DT
+            <a href={url("/chapters/ch01-knn-dt")} class={activeNav === "chapter" ? "active" : ""}>
+              Modules
+            </a>
+            <a href={url("/exams")} class={activeNav === "exams" ? "active" : ""}>
+              Past Exams
             </a>
             <a href={url("/cheatsheet")} class={activeNav === "cheatsheet" ? "active" : ""}>
               Cheat Sheet
@@ -83,11 +87,25 @@ const {
       </div>
     </footer>
 
+    <button id="toTop" type="button" class="to-top no-print" aria-label="Back to top" hidden>
+      ↑
+    </button>
+
     <AiTutor client:idle context={tutorContext} />
 
     <script>
       import { bootCloudAndPresence } from "../lib/client/cloud";
       bootCloudAndPresence();
+
+      const topBtn = document.getElementById("toTop");
+      if (topBtn) {
+        const toggleTop = () => {
+          topBtn.hidden = window.scrollY < 480;
+        };
+        window.addEventListener("scroll", toggleTop, { passive: true });
+        topBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+        toggleTop();
+      }
     </script>
   </body>
 </html>

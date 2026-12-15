@@ -1,0 +1,547 @@
+{
+  "id": "ch09-cluster",
+  "number": "09",
+  "code": "Lecture 12",
+  "title": "Clustering: K-Means, K-Means++, GMMs & EM",
+  "lead": "Unsupervised discovery of latent groups: **K-Means** partitions space into hard Euclidean Voronoi cells, while **Gaussian Mixture Models** trained by **EM** generalize clustering to soft posterior responsibilities and elliptical covariances—collapsing back to K-Means as $\\sigma \\to 0$.",
+  "examStat": "Problem 9 on every recent exam (2–6 pts)",
+  "reading": "Bishop PRML 9.1–9.3 · Murphy MLAPP 11.4",
+  "tutorSummary": "Covers K-Means objective J(Z,μ), alternating assignment & centroid updates, finite termination at local optima, Voronoi boundaries & feature-scale sensitivity (Exam 2022 P9 & Retake 2022 P9), K-Means++ distance-squared seeding P(x_i) ∝ D(x_i)² (Exam 2025 P9b), Gaussian Mixture Models (mixing priors π_k, isotropic vs diagonal vs full covariance Σ_k in Exam 2023 P9a, GMM advantages over K-Means in Exam 2024 P9), EM algorithm (E-step responsibilities γ_ik, M-step closed-form μ_k, Σ_k, π_k, ELBO monotonic log-likelihood), GMM likelihood singularity when μ_k = x_i and det(Σ_k) → 0 (Exam 2023 P9b), two-latent-variable factored GMM responsibilities (Retake 2023 P9b), and the σ → 0 proof reducing isotropic GMM-EM to K-Means (Retake 2026 P9).",
+  "sections": [
+    {
+      "id": "sec-kmeans",
+      "navLabel": "K-Means & ++",
+      "eyebrow": "01 · Hard Partitioning & Smart Seeding",
+      "title": "K-Means Coordinate Descent, Voronoi Geometry & K-Means++",
+      "keyIdea": "K-Means minimizes within-cluster squared Euclidean distortion $J(Z, \\boldsymbol{\\mu})$ by alternating **hard nearest-centroid assignment** and **mean recomputation**. Because $J$ is non-convex, bad seeds trap it in local optima—so **K-Means++** spreads initial centroids with probability proportional to **$D(\\mathbf{x}_i)^2$**.",
+      "cards": [
+        {
+          "kicker": "Convergence · Bishop 9.1",
+          "title": "Finite Steps, Local Minima",
+          "body": "Each E/M-like step never increases $J \\ge 0$, and there are only finitely many partitions ($K^N$). Thus K-Means always terminates—but is **not** guaranteed to find the global optimum."
+        },
+        {
+          "kicker": "Geometry · Exam 2022 P9",
+          "title": "Linear Voronoi & Scale Bias",
+          "body": "Decision boundaries are perpendicular bisectors between centroids (isotropic spheres). Unscaled features with large variance dominate $\\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2$ and distort cluster assignments."
+        },
+        {
+          "kicker": "Seeding · Exam 2025 P9b",
+          "title": "K-Means++ Uses Squared D²",
+          "body": "Pick $c_1$ uniformly at random; pick each next centroid with probability $D(\\mathbf{x}_i)^2 / \\sum_j D(\\mathbf{x}_j)^2$, where $D(\\mathbf{x}_i)$ is the distance to the **nearest** chosen center."
+        }
+      ],
+      "equation": {
+        "title": "K-Means Distortion Objective & K-Means++ Seeding Law",
+        "formulaBadge": "F9.1 · F9.2",
+        "latex": "J(Z, \\boldsymbol{\\mu}) = \\sum_{i=1}^N \\sum_{k=1}^K z_{ik}\\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2, \\qquad P(\\text{pick } \\mathbf{x}_i) = \\frac{D(\\mathbf{x}_i)^2}{\\sum_{j=1}^N D(\\mathbf{x}_j)^2}",
+        "legend": [
+          "**Assignment:** $z_{ik} = 1$ iff $k = \\arg\\min_j \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_j\\|_2^2$",
+          "**Update:** $\\boldsymbol{\\mu}_k = \\frac{1}{|C_k|}\\sum_{i \\in C_k} \\mathbf{x}_i$ (exact minimizer of squared error)"
+        ]
+      }
+    },
+    {
+      "id": "sec-gmm-em",
+      "navLabel": "GMM & EM",
+      "eyebrow": "02 · Gaussian Mixture Models & Expectation-Maximization",
+      "title": "Soft Responsibilities, Closed-Form M-Step & the Singularity Trap",
+      "keyIdea": "A GMM models density as a weighted sum $p(\\mathbf{x}) = \\sum_k \\pi_k \\mathcal{N}(\\mathbf{x} \\mid \\boldsymbol{\\mu}_k, \\Sigma_k)$. Because $\\log\\sum_k$ has no closed-form MLE, **EM** alternates soft Bayes responsibilities $\\gamma_{ik}$ (E-step) and weighted parameter updates (M-step), monotonically increasing the log-likelihood.",
+      "cards": [
+        {
+          "kicker": "E-Step · Bayes' Rule",
+          "title": "Soft Responsibilities γᵢₖ",
+          "body": "$\\gamma_{ik} = p(z_i = k \\mid \\mathbf{x}_i, \\boldsymbol{\\theta})$ weights each component density by its mixing prior $\\pi_k$ and normalizes so $\\sum_{k=1}^K \\gamma_{ik} = 1$ for every data point."
+        },
+        {
+          "kicker": "M-Step · Effective Counts",
+          "title": "Responsibility-Weighted MLE",
+          "body": "Let $N_k = \\sum_{i=1}^N \\gamma_{ik}$ be the soft cluster size. Then $\\boldsymbol{\\mu}_k, \\Sigma_k$ are weighted sample means/covariances, and $\\pi_k^{\\text{new}} = N_k / N$."
+        },
+        {
+          "kicker": "Pathology · Exam 2023 P9b",
+          "title": "Unbounded Singularity Spike",
+          "body": "If one component centers on a single point ($\\boldsymbol{\\mu}_k = \\mathbf{x}_i$) and shrinks $\\det(\\Sigma_k) \\to 0$, its Gaussian peak blows up to $+\\infty$ while other components fit the remaining data!"
+        }
+      ],
+      "equation": {
+        "title": "EM Algorithm for Gaussian Mixture Models",
+        "formulaBadge": "F9.3 · F9.4",
+        "latex": "\\gamma_{ik} = \\frac{\\pi_k \\mathcal{N}(\\mathbf{x}_i \\mid \\boldsymbol{\\mu}_k, \\Sigma_k)}{\\sum_{j=1}^K \\pi_j \\mathcal{N}(\\mathbf{x}_i \\mid \\boldsymbol{\\mu}_j, \\Sigma_j)}, \\qquad \\boldsymbol{\\mu}_k^{\\text{new}} = \\frac{1}{N_k}\\sum_{i=1}^N \\gamma_{ik}\\mathbf{x}_i, \\qquad \\pi_k^{\\text{new}} = \\frac{N_k}{N}",
+        "legend": [
+          "**Effective count:** $N_k = \\sum_{i=1}^N \\gamma_{ik}$ with $\\sum_{k=1}^K N_k = N$",
+          "**Covariance update:** $\\Sigma_k^{\\text{new}} = \\frac{1}{N_k}\\sum_{i=1}^N \\gamma_{ik}(\\mathbf{x}_i - \\boldsymbol{\\mu}_k^{\\text{new}})(\\mathbf{x}_i - \\boldsymbol{\\mu}_k^{\\text{new}})^\\top$"
+        ]
+      },
+      "labId": "gmm-em-lab",
+      "callout": {
+        "tone": "neutral",
+        "title": "Guided Exploration",
+        "body": "Step through E- and M-iterations in the interactive GMM/EM lab above. Toggle between **isotropic**, **diagonal**, and **full** covariances on tilted ellipses to see why isotropic models slice diagonal clusters in half, and watch the log-likelihood climb monotonically after every single EM iteration."
+      }
+    },
+    {
+      "id": "sec-geometry",
+      "navLabel": "Covariance & Limit",
+      "eyebrow": "03 · Covariance Hierarchy & Zero-Variance Limit",
+      "title": "Isotropic vs. Diagonal vs. Full Σₖ & K-Means as σ → 0",
+      "keyIdea": "Covariance constraints control cluster geometry (spheres vs. axis-aligned ellipses vs. rotated ellipses), and restricting a GMM to shared isotropic covariance $\\Sigma_k = \\sigma^2 I$ in the limit $\\sigma \\to 0$ recovers **exact K-Means**.",
+      "cards": [
+        {
+          "kicker": "Isotropic · Σₖ = σₖ² I",
+          "title": "Circular / Spherical Clusters",
+          "body": "Equal variance in every direction, zero correlation. Allows **different cluster radii** $\\sigma_k$, unlike plain K-Means, but cannot model elongated ellipses."
+        },
+        {
+          "kicker": "Diagonal · diag(σ²)",
+          "title": "Axis-Aligned Ellipses",
+          "body": "Different variances along $x_1$ and $x_2$, but zero off-diagonal covariance—cannot tilt to fit correlated diagonal clusters (Exam 2023 P9a)."
+        },
+        {
+          "kicker": "Limit Proof · Retake 2026 P9",
+          "title": "GMM (σ → 0) ≡ K-Means",
+          "body": "When $\\Sigma_k = \\sigma^2 I$ and $\\sigma \\to 0$, the ratio $\\gamma_{ik^*}/\\gamma_{ik} \\propto \\exp(\\Delta d^2 / 2\\sigma^2) \\to \\infty$, collapsing soft responsibilities to hard 0/1 K-Means assignments!"
+        }
+      ],
+      "equation": {
+        "title": "ELBO Lower Bound & Zero-Variance K-Means Limit",
+        "formulaBadge": "F9.5",
+        "latex": "\\frac{\\gamma_{ik^*}}{\\gamma_{ik}} = \\frac{\\pi_{k^*}}{\\pi_k}\\exp\\!\\left(\\frac{\\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2 - \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_{k^*}\\|_2^2}{2\\sigma^2}\\right) \\xrightarrow{\\sigma \\to 0} +\\infty \\implies \\gamma_{ik} \\to \\mathbb{I}[k = k^*]",
+        "legend": [
+          "**Nearest centroid:** $k^* = \\arg\\min_j \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_j\\|_2^2$",
+          "**Consequence:** M-step $\\boldsymbol{\\mu}_k^{\\text{new}} = \\frac{1}{n_k}\\sum_{i:\\gamma_{ik}=1} \\mathbf{x}_i$ becomes the exact K-Means mean update!"
+        ]
+      },
+      "callout": {
+        "tone": "rose",
+        "title": "Why Single-Gaussian MLE Never Blows Up, Yet GMM MLE Does",
+        "body": "For a single Gaussian ($K=1$), shrinking $\\Sigma$ toward $0$ on one point drives the likelihood of all other points to $0$ exponentially faster than $\\det(\\Sigma)^{-1/2}$ grows. In a $K \\ge 2$ GMM, a **second component** keeps finite variance for all other points, leaving the collapsing component free to spike to $+\\infty$! Fix in practice by adding regularization $+\\epsilon I$ to $\\Sigma_k$ or using a Bayesian prior."
+      }
+    },
+    {
+      "id": "sec-playbook",
+      "navLabel": "Playbook",
+      "eyebrow": "04 · Comparison Matrix & Exam Playbook",
+      "title": "K-Means vs. GMM Covariance Hierarchy & Exam Signal Playbook",
+      "tables": [
+        {
+          "heading": "Clustering Model Comparison Matrix",
+          "headers": [
+            "Model",
+            "Assignments",
+            "Cluster Shape",
+            "Advantages / Watch-Outs"
+          ],
+          "rows": [
+            [
+              "**K-Means**",
+              "Hard ($z_{ik} \\in \\{0, 1\\}$)",
+              "Equal-scale Voronoi spheres",
+              "Fast, lower compute cost; fails on unequal sizes or ellipses"
+            ],
+            [
+              "**GMM · Isotropic** ($\\Sigma_k = \\sigma_k^2 I$)",
+              "Soft ($\\gamma_{ik} \\in [0, 1]$)",
+              "Spheres of **varying** radii $\\sigma_k$",
+              "Captures unequal cluster sizes; still fails on elongated/tilted blobs"
+            ],
+            [
+              "**GMM · Diagonal**",
+              "Soft ($\\gamma_{ik} \\in [0, 1]$)",
+              "Axis-aligned ellipses",
+              "$O(D)$ variance params per cluster; cannot represent feature correlation"
+            ],
+            [
+              "**GMM · Full** (unconstrained $\\Sigma_k$)",
+              "Soft ($\\gamma_{ik} \\in [0, 1]$)",
+              "Arbitrarily rotated ellipses",
+              "Most flexible; $O(D^2)$ params per cluster + singularity risk"
+            ]
+          ]
+        },
+        {
+          "heading": "Exam Signal → Action Playbook",
+          "headers": [
+            "When the exam mentions…",
+            "Immediate move",
+            "Watch out for"
+          ],
+          "rows": [
+            [
+              "Prove GMM ($\\Sigma = \\sigma^2 I$) $\\to$ K-Means as $\\sigma \\to 0$",
+              "Take ratio $\\gamma_{ik^*} / \\gamma_{ik}$ so $(2\\pi\\sigma^2)^{-D/2}$ cancels; show exponent $\\to +\\infty$ (`F9.5`)",
+              "Invoke $\\sum_k \\gamma_{ik} = 1$ and $\\gamma_{ik} \\ge 0$ to prove $\\gamma_{ik^*} \\to 1$ and $\\gamma_{ik} \\to 0$."
+            ],
+            [
+              "K-Means++ seeding probability on 1D/2D points",
+              "Condition on every uniform choice of $c_1$; weight $c_2$ by **$D(x)^2$** (`F9.2`)",
+              "Never forget to **square** distances ($3^2/(3^2+1^2) = 9/10$, not $3/4$!)."
+            ],
+            [
+              "Degenerate / unbounded EM likelihood in GMM",
+              "Set $\\boldsymbol{\\mu}_k = \\mathbf{x}_i$ with $\\gamma_{ik} > 0$, let $\\det(\\Sigma_k) \\to 0 \\implies -\\log\\det(\\Sigma_k) \\to +\\infty$ (`F9.3`)",
+              "Explain WHY $K \\ge 2$ allows this (other components absorb remaining data)."
+            ],
+            [
+              "Custom latent-variable GMM (e.g. two latents $m_i, v_i$)",
+              "Marginalize by summing over ALL latent states; apply Bayes' rule for joint responsibility (`F9.4`)",
+              "Check denominator sums over both dummy indices $j', k'$ cleanly."
+            ],
+            [
+              "Match 2D cluster plots to $\\Sigma_k$ constraint types",
+              "Rotated ellipse $\\to$ Full; stretched axis-aligned $\\to$ Diagonal; circles of different radii $\\to$ Isotropic (`F9.3`)",
+              "If two clusters are clean equal spheres, prefer K-Means for lower compute cost (Retake 2022 P9)."
+            ],
+            [
+              "Two advantages of GMM over K-Means (2 pts)",
+              "State: **soft probabilistic assignments**, **elliptical/correlated clusters**, and **different cluster sizes/variances**",
+              "Keep each advantage distinct and concrete."
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "r26-p9-gmm-kmeans-limit",
+      "moduleId": "ch09-cluster",
+      "topic": "GMM–K-Means Equivalence Limit",
+      "tier": "past-exam",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Retake 2026 · P9 (6 pts)",
+      "examYear": "2026R",
+      "title": "Proof That Shared-Isotropic GMM (σ → 0) Converges to Hard K-Means Assignments & Updates",
+      "prompt": "Consider a $K$-component Gaussian Mixture Model where every component shares the same isotropic covariance matrix $\\Sigma_k = \\sigma^2 I \\in \\mathbb{R}^{D\\times D}$ (with positive mixing weights $\\pi_k > 0$ and distinct means $\\boldsymbol{\\mu}_1, \\dots, \\boldsymbol{\\mu}_K$). Let $\\gamma_{ik}$ denote the E-step responsibility of component $k$ for data point $\\mathbf{x}_i$.\n\n**(a)** Assume $\\mathbf{x}_i$ has a unique nearest mean $k^* = \\arg\\min_{j} \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_j\\|_2^2$. Prove that in the limit $\\sigma \\to 0^+$, the responsibilities converge to hard assignments: $\\gamma_{ik^*} \\to 1$ and $\\gamma_{ik} \\to 0$ for all $k \\ne k^*$.\n*Hint*: Consider the ratio $\\gamma_{ik^*} / \\gamma_{ik}$ for $k \\ne k^*$.\n**(b)** Show how this limit simplifies the M-step mean update $\\boldsymbol{\\mu}_k^{\\text{new}}$, and explain the exact relationship between GMM-EM and K-Means.",
+      "givens": [
+        "Shared isotropic covariance $\\Sigma_k = \\sigma^2 I \\implies \\mathcal{N}(\\mathbf{x}_i \\mid \\boldsymbol{\\mu}_k, \\sigma^2 I) = (2\\pi\\sigma^2)^{-D/2}\\exp\\!\\left(-\\frac{\\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2}{2\\sigma^2}\\right)$.",
+        "Unique closest mean $k^*$: $\\|\\mathbf{x}_i - \\boldsymbol{\\mu}_{k^*}\\|_2^2 < \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2$ for all $k \\ne k^*$.",
+        "Responsibilities satisfy $\\gamma_{ik} \\ge 0$ and $\\sum_{k=1}^K \\gamma_{ik} = 1$."
+      ],
+      "formulaRefs": [
+        "F9.1",
+        "F9.4",
+        "F9.5"
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Part (a): Ratio of Responsibilities & Limit as σ → 0",
+          "points": "4 pts",
+          "content": "The E-step responsibility is:\n$$\\gamma_{ik} = \\frac{\\pi_k\\,\\mathcal{N}(\\mathbf{x}_i \\mid \\boldsymbol{\\mu}_k, \\sigma^2 I)}{\\sum_{j=1}^K \\pi_j\\,\\mathcal{N}(\\mathbf{x}_i \\mid \\boldsymbol{\\mu}_j, \\sigma^2 I)}$$\nTake the ratio $\\gamma_{ik^*} / \\gamma_{ik}$ for any $k \\ne k^*$; both the denominator sum and the Gaussian prefactor $(2\\pi\\sigma^2)^{-D/2}$ cancel completely:\n$$\\frac{\\gamma_{ik^*}}{\\gamma_{ik}} = \\frac{\\pi_{k^*}}{\\pi_k}\\exp\\!\\left(-\\frac{\\|\\mathbf{x}_i - \\boldsymbol{\\mu}_{k^*}\\|_2^2 - \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2}{2\\sigma^2}\\right) = \\frac{\\pi_{k^*}}{\\pi_k}\\exp\\!\\left(\\frac{\\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2 - \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_{k^*}\\|_2^2}{2\\sigma^2}\\right)$$\nBecause $\\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2 - \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_{k^*}\\|_2^2 > 0$, the positive exponent diverges to $+\\infty$ as $\\sigma \\to 0^+$, so $\\frac{\\gamma_{ik^*}}{\\gamma_{ik}} \\to +\\infty$ for every $k \\ne k^*$.\n\nSince $0 \\le \\gamma_{ik^*} \\le 1$ and $\\sum_{k=1}^K \\gamma_{ik} = 1$, every non-nearest responsibility must vanish ($\\gamma_{ik} \\to 0$ for all $k \\ne k^*$), leaving **$\\gamma_{ik^*} \\to 1$**:\n$$\\lim_{\\sigma \\to 0^+} \\gamma_{ik} = \\begin{cases} 1, & k = \\arg\\min_j \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_j\\|_2^2 \\\\ 0, & \\text{otherwise} \\end{cases}$$"
+        },
+        {
+          "label": "Step 2 — Part (b): Resulting M-Step & Equivalence to K-Means",
+          "points": "2 pts",
+          "content": "In this limit:\n- The **E-step** becomes the exact **hard assignment step** of K-Means ($z_{ik} = 1$ for the nearest centroid $k^*$, $0$ otherwise).\n- The effective count becomes the hard cluster size $N_k = \\sum_{i=1}^N \\gamma_{ik} = n_k$, and the **M-step mean update** simplifies to:\n$$\\boldsymbol{\\mu}_k^{\\text{new}} = \\frac{1}{n_k}\\sum_{i:\\, \\gamma_{ik} = 1} \\mathbf{x}_i$$\nwhich is the exact **K-Means centroid update**! Therefore, K-Means is precisely the zero-variance ($\\sigma \\to 0$) limiting case of EM for a GMM with fixed shared isotropic covariances $\\Sigma_k = \\sigma^2 I$."
+        }
+      ],
+      "traps": [
+        "Watch the minus sign inside the exponential! $-(\\|x-\\mu_{k^*}\\|^2 - \\|x-\\mu_k\\|^2) = +(\\|x-\\mu_k\\|^2 - \\|x-\\mu_{k^*}\\|^2) > 0$. Flipping the sign makes the limit go to $0$ instead of $+\\infty$!",
+        "Forgetting to cite $\\sum_{k=1}^K \\gamma_{ik} = 1$ and $\\gamma_{ik} \\ge 0$ when concluding $\\gamma_{ik^*} \\to 1$ from $\\gamma_{ik^*}/\\gamma_{ik} \\to \\infty$."
+      ]
+    },
+    {
+      "id": "e25-p9-kmeanspp-prob",
+      "moduleId": "ch09-cluster",
+      "topic": "K-Means++ Initialization & EM Local Optima",
+      "tier": "past-exam",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "source": "Exam 2025 · P9 (3 pts)",
+      "examYear": "2025",
+      "title": "Exact K-Means++ Cluster-Separation Probability on D = {0, 1, 3}",
+      "prompt": "Consider the 1-dimensional dataset $D = \\{0, 1, 3\\}$ consisting of two intuitive clusters: $C_1 = \\{0, 1\\}$ and $C_2 = \\{3\\}$. We initialize $K = 2$ centroids using the **K-Means++** algorithm:\n1. Choose the first centroid $c_1$ uniformly at random from $D$.\n2. Choose the second centroid $c_2$ from $D$ with probability proportional to its **squared** Euclidean distance to $c_1$: $P(c_2 = x \\mid c_1) = \\frac{(x - c_1)^2}{\\sum_{x' \\in D} (x' - c_1)^2}$.\n\n**(a)** Compute the conditional probability that $c_1$ and $c_2$ land in **different** clusters ($\\{0,1\\}$ vs $\\{3\\}$) given each of the three initial draws $c_1 = 0$, $c_1 = 1$, and $c_1 = 3$.\n**(b)** Compute the exact **total probability** that K-Means++ initializes one centroid in $\\{0, 1\\}$ and one in $\\{3\\}$, and compare this against plain uniform random sampling without replacement.",
+      "givens": [
+        "Dataset $D = \\{0, 1, 3\\}$, $N = 3$, $K = 2$.",
+        "First draw is uniform: $P(c_1 = 0) = P(c_1 = 1) = P(c_1 = 3) = \\frac{1}{3}$.",
+        "Note $D(c_1)^2 = 0$, so $c_1$ is never picked twice."
+      ],
+      "formulaRefs": [
+        "F9.2"
+      ],
+      "numericChecks": [
+        {
+          "label": "P(different clusters | c₁ = 0) (e.g. 9/10 or 0.9)",
+          "expected": 0.9,
+          "tolerance": 0.005,
+          "displayExpected": "9/10 = 0.9",
+          "placeholder": "e.g. 9/10"
+        },
+        {
+          "label": "P(different clusters | c₁ = 1) (e.g. 4/5 or 0.8)",
+          "expected": 0.8,
+          "tolerance": 0.005,
+          "displayExpected": "4/5 = 0.8",
+          "placeholder": "e.g. 4/5"
+        },
+        {
+          "label": "Total K-Means++ separation probability (e.g. 9/10 or 0.9)",
+          "expected": 0.9,
+          "tolerance": 0.005,
+          "displayExpected": "9/10 = 0.9",
+          "placeholder": "e.g. 9/10"
+        }
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Part (a): Conditional Separation Probabilities",
+          "points": "1.5 pts",
+          "content": "Let $E$ be the event that the two chosen centroids fall in different subsets ($\\{0,1\\}$ and $\\{3\\}$):\n- **Case $c_1 = 3$** (prob $1/3$): Since $D(3)^2 = 0$, the second centroid MUST be chosen from $\\{0, 1\\}$, so $P(E \\mid c_1 = 3) = \\mathbf{1}$.\n- **Case $c_1 = 0$** (prob $1/3$): Squared distances are $D(0)^2 = 0$, $D(1)^2 = 1^2 = 1$, $D(3)^2 = 3^2 = 9$. To separate clusters we must pick $c_2 = 3$:\n$$P(E \\mid c_1 = 0) = \\frac{3^2}{3^2 + 1^2} = \\mathbf{\\frac{9}{10} = 0.9}$$\n- **Case $c_1 = 1$** (prob $1/3$): Squared distances are $D(0)^2 = 1^2 = 1$, $D(1)^2 = 0$, $D(3)^2 = 2^2 = 4$. To separate clusters we must pick $c_2 = 3$:\n$$P(E \\mid c_1 = 1) = \\frac{2^2}{2^2 + 1^2} = \\mathbf{\\frac{4}{5} = 0.8}$$"
+        },
+        {
+          "label": "Step 2 — Part (b): Law of Total Probability & Comparison vs. Uniform",
+          "points": "1.5 pts",
+          "content": "Apply the law of total probability:\n$$P(E) = \\frac{1}{3}\\!\\left(1 + \\frac{9}{10} + \\frac{4}{5}\\right) = \\frac{1}{3}\\cdot\\frac{10 + 9 + 8}{10} = \\frac{27}{30} = \\mathbf{\\frac{9}{10} = 0.9}$$\nBy contrast, uniform random sampling of 2 distinct points out of 3 picks the pair $\\{0, 1\\}$ with prob $1/3$ and separates the clusters with prob only **$2/3 \\approx 0.667$**—K-Means++ jumps from $66.7\\%$ to **$90\\%$**!"
+        }
+      ],
+      "traps": [
+        "Using linear distances $D(x)$ instead of **squared** distances $D(x)^2$ gives $\\frac{1}{3}(1 + \\frac{3}{4} + \\frac{2}{3}) = \\frac{29}{36} \\approx 0.806$ (wrong!).",
+        "Forgetting Case $c_1 = 3$ where $P(E \\mid c_1 = 3) = 1$ automatically!"
+      ]
+    },
+    {
+      "id": "e23-p9-gmm-cov-singularity",
+      "moduleId": "ch09-cluster",
+      "topic": "GMM Covariance Geometry & Singularities",
+      "tier": "past-exam",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Exam 2023 · P9 (4 pts)",
+      "examYear": "2023",
+      "title": "GMM Covariance Constraints (Isotropic / Diagonal / Full) & Unbounded EM Likelihood Proof",
+      "prompt": "**(a)** Suppose you fit a $K = 3$ Gaussian Mixture Model on 2D data under three different covariance parameterizations:\n- **(i)** Isotropic: $\\Sigma_k = \\sigma_k^2 I$ (different radius per cluster)\n- **(ii)** Full: unconstrained symmetric positive-definite $\\Sigma_k \\in \\mathbb{R}^{2\\times 2}$\n- **(iii)** Diagonal: $\\Sigma_k = \\operatorname{diag}(\\sigma_{k,1}^2, \\sigma_{k,2}^2)$\n\nExplain how to distinguish which parameterization produced a given 2D clustering fit when observing: **(A)** three circular clusters of noticeably different diameters, **(B)** two axis-aligned elongated clusters plus one tilted cluster poorly fit by a flat horizontal ellipse, and **(C)** three sharply separated diagonal/correlated ellipses.\n\n**(b)** Prove rigorously that when running EM on a $K \\ge 2$ GMM with unconstrained covariances $\\Sigma_k$, the M-step proxy objective (and hence the data log-likelihood) is **unbounded from above**. Explain why this pathology does *not* happen when fitting a single Gaussian ($K = 1$).",
+      "givens": [
+        "Multivariate Gaussian density: $\\mathcal{N}(\\mathbf{x} \\mid \\boldsymbol{\\mu}, \\Sigma) = (2\\pi)^{-D/2} \\det(\\Sigma)^{-1/2} \\exp\\!\\left(-\\frac{1}{2}(\\mathbf{x}-\\boldsymbol{\\mu})^\\top \\Sigma^{-1}(\\mathbf{x}-\\boldsymbol{\\mu})\\right)$.",
+        "M-step objective in $\\Sigma_k$: $Q(\\Sigma) = \\mathbb{E}_{Z \\sim \\gamma^{(t)}}[\\log p(X, Z \\mid \\boldsymbol{\\pi}, \\boldsymbol{\\mu}, \\Sigma)]$."
+      ],
+      "formulaRefs": [
+        "F9.3",
+        "F9.4"
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Part (a): Matching Covariance Constraints to Cluster Geometry",
+          "points": "2 pts",
+          "content": "- **Plot (A) $\\to$ (i) Isotropic ($\\Sigma_k = \\sigma_k^2 I$)**: Each cluster has equal variance in $x_1$ and $x_2$ (circular contours) with zero correlation, while allowing different scalar variances $\\sigma_k^2$ across clusters.\n- **Plot (B) $\\to$ (iii) Diagonal ($\\Sigma_k$ diagonal)**: Clusters have unequal variances along $x_1$ and $x_2$ (non-circular), so isotropic fails; yet the model is forced to use axis-aligned ellipses (zero off-diagonal entries), causing a tilted/correlated cluster to be poorly approximated by a flat horizontal/vertical Gaussian.\n- **Plot (C) $\\to$ (ii) Full (unconstrained $\\Sigma_k$)**: Non-zero off-diagonal covariances allow arbitrarily rotated ellipses that tightly match diagonal/correlated clusters."
+        },
+        {
+          "label": "Step 2 — Part (b): Proof That EM Objective & Likelihood Are Unbounded Above",
+          "points": "2 pts",
+          "content": "The terms of the EM expected complete-data log-likelihood depending on $\\{\\Sigma_k\\}$ are:\n$$Q(\\Sigma) = -\\frac{1}{2}\\sum_{i=1}^N \\sum_{k=1}^K \\gamma_{ik}\\Bigl((\\mathbf{x}_i - \\boldsymbol{\\mu}_k)^\\top \\Sigma_k^{-1}(\\mathbf{x}_i - \\boldsymbol{\\mu}_k) + \\log\\det(\\Sigma_k)\\Bigr) + \\text{const}$$\nNow choose any component $k$ and set its mean directly on a single data point: **$\\boldsymbol{\\mu}_k = \\mathbf{x}_{i_0}$** (with responsibility $\\gamma_{i_0 k} > 0$, and $\\gamma_{i k} \\to 0$ for $i \\ne i_0$ as the other $K - 1$ components keep finite covariance $\\Sigma_j$ and absorb all remaining data points).\n\nFor $\\mathbf{x}_{i_0}$, the quadratic Mahalanobis term vanishes identically: $(\\mathbf{x}_{i_0} - \\boldsymbol{\\mu}_k)^\\top \\Sigma_k^{-1}(\\mathbf{x}_{i_0} - \\boldsymbol{\\mu}_k) = 0$. Now shrink $\\Sigma_k = \\sigma^2 I$ with $\\sigma \\to 0^+$:\n$$\\det(\\Sigma_k) = \\sigma^{2D} \\to 0^+ \\implies -\\frac{1}{2}\\gamma_{i_0 k}\\log\\det(\\Sigma_k) = -D\\gamma_{i_0 k}\\log\\sigma \\longrightarrow \\mathbf{+\\infty}$$\nEquivalently, $\\mathcal{N}(\\mathbf{x}_{i_0} \\mid \\mathbf{x}_{i_0}, \\sigma^2 I) = (2\\pi\\sigma^2)^{-D/2} \\to +\\infty$, while $\\sum_{j \\ne k} \\pi_j \\mathcal{N}(\\mathbf{x}_i \\mid \\boldsymbol{\\mu}_j, \\Sigma_j) > 0$ remains strictly positive and finite for all $i \\ne i_0$, so $\\log p(X \\mid \\boldsymbol{\\theta}) \\to +\\infty$.\n\n**Why $K = 1$ does NOT blow up**: With only one Gaussian (and $N \\ge 2$ distinct points), shrinking $\\sigma \\to 0$ drives the quadratic exponent $-\\frac{\\|\\mathbf{x}_i - \\boldsymbol{\\mu}\\|^2}{2\\sigma^2} \\to -\\infty$ for all $i \\ne i_0$ much faster than $-D\\log\\sigma$ grows, sending the total log-likelihood to $-\\infty$."
+        }
+      ],
+      "traps": [
+        "Forgetting to explain why the **other** mixture components ($j \\ne k$) are essential for the singularity! Without a second component with finite covariance, the remaining points would pull the log-likelihood to $-\\infty$."
+      ]
+    },
+    {
+      "id": "r23-p9-factored-gmm-em",
+      "moduleId": "ch09-cluster",
+      "topic": "Custom Latent-Variable GMM & EM",
+      "tier": "past-exam",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Retake 2023 · P9 (5 pts)",
+      "examYear": "2023R",
+      "title": "Two-Latent-Variable Factored GMM: Marginal Likelihood & Joint EM Responsibilities",
+      "prompt": "Consider 1D data $X = \\{x_i\\}_{i=1}^N$ ($x_i \\in \\mathbb{R}$) modeled with **two** independent discrete latent variables per sample: $Z = \\{(m_i, v_i)\\}_{i=1}^N$, where $m_i \\in \\{1, \\dots, M\\}$ selects a mean $\\mu_j$ and $v_i \\in \\{1, \\dots, L\\}$ selects a variance $\\sigma_k^2$.\n- Independent categorical priors: $p(m_i = j) = \\pi_j$ and $p(v_i = k) = q_k$ (with $\\sum_{j=1}^M \\pi_j = 1$, $\\sum_{k=1}^L q_k = 1$).\n- Conditional observation model: $p(x_i \\mid m_i = j, v_i = k, \\boldsymbol{\\theta}) = \\mathcal{N}(x_i \\mid \\mu_j, \\sigma_k^2)$,\nwhere $\\boldsymbol{\\theta} = \\{\\mu_1,\\dots,\\mu_M,\\; \\pi_1,\\dots,\\pi_M,\\; \\sigma_1^2,\\dots,\\sigma_L^2,\\; q_1,\\dots,q_L\\}$.\n\n**(a)** Derive the marginal observation likelihood $p(x_i \\mid \\boldsymbol{\\theta})$.\n**(b)** Derive the joint posterior responsibilities $p(m_i = j, v_i = k \\mid x_i, \\boldsymbol{\\theta})$ required for the EM E-step.",
+      "givens": [
+        "Two latent variables $(m_i, v_i)$ are independent a priori: $p(m_i = j, v_i = k) = p(m_i = j)\\,p(v_i = k) = \\pi_j q_k$.",
+        "Total number of (mean, variance) Gaussian combinations is $M \\times L$."
+      ],
+      "formulaRefs": [
+        "F9.3",
+        "F9.4"
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Part (a): Marginalize Over Both Latent Variables mᵢ and vᵢ",
+          "points": "2.5 pts",
+          "content": "Apply the sum rule over all $(j, k) \\in \\{1,\\dots,M\\} \\times \\{1,\\dots,L\\}$ and factor the joint distribution $p(x_i, m_i=j, v_i=k \\mid \\boldsymbol{\\theta}) = p(m_i=j)\\,p(v_i=k)\\,p(x_i \\mid m_i=j, v_i=k, \\boldsymbol{\\theta})$:\n$$p(x_i \\mid \\boldsymbol{\\theta}) = \\sum_{j=1}^M \\sum_{k=1}^L p(m_i=j)\\,p(v_i=k)\\,p(x_i \\mid m_i=j, v_i=k, \\boldsymbol{\\theta}) = \\sum_{j=1}^M \\pi_j \\sum_{k=1}^L q_k\\,\\mathcal{N}(x_i \\mid \\mu_j, \\sigma_k^2)$$"
+        },
+        {
+          "label": "Step 2 — Part (b): Joint E-Step Responsibilities via Bayes' Rule",
+          "points": "2.5 pts",
+          "content": "Apply Bayes' rule to compute the posterior over the pair $(m_i, v_i)$:\n$$p(m_i = j, v_i = k \\mid x_i, \\boldsymbol{\\theta}) = \\frac{p(x_i, m_i = j, v_i = k \\mid \\boldsymbol{\\theta})}{p(x_i \\mid \\boldsymbol{\\theta})} = \\frac{p(m_i=j)\\,p(v_i=k)\\,p(x_i \\mid m_i=j, v_i=k, \\boldsymbol{\\theta})}{p(x_i \\mid \\boldsymbol{\\theta})}$$\nSubstituting part (a) with fresh dummy summation indices $j', k'$ in the denominator:\n$$\\gamma_{i, j, k} = p(m_i = j, v_i = k \\mid x_i, \\boldsymbol{\\theta}) = \\frac{\\pi_j\\, q_k\\, \\mathcal{N}(x_i \\mid \\mu_j, \\sigma_k^2)}{\\sum_{j'=1}^M \\pi_{j'} \\sum_{k'=1}^L q_{k'}\\, \\mathcal{N}(x_i \\mid \\mu_{j'}, \\sigma_{k'}^2)}$$"
+        }
+      ],
+      "traps": [
+        "Re-using the free indices $j, k$ as summation indices in the denominator—always use dummy indices $j', k'$ to avoid ambiguous notation!",
+        "Assuming $m_i$ and $v_i$ remain conditionally independent given $x_i$: they are independent in the **prior**, but observing $x_i$ couples them in the **posterior** (explaining away!), so you MUST compute the joint responsibility $\\gamma_{i,j,k}$."
+      ]
+    },
+    {
+      "id": "tb-bishop-92-em-step",
+      "moduleId": "ch09-cluster",
+      "topic": "EM Algorithm Hand Execution",
+      "tier": "textbook-exercise",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "source": "Bishop PRML · Ch. 9.2 & Murphy MLAPP 11.4",
+      "provenance": "Hands-on E-step and M-step walkthrough reinforcing prior weighting π_k and effective cluster counts N_k.",
+      "title": "Executing One Complete 1D GMM EM Iteration by Hand (E-Step & M-Step)",
+      "prompt": "You are fitting a 2-component 1D GMM to $N = 3$ points: $x_1 = 0$, $x_2 = 2$, $x_3 = 4$. At iteration $t$, the mixing weights are **$\\pi_1 = 0.25$** and **$\\pi_2 = 0.75$**, and the component likelihood densities $p_k(x_i) = \\mathcal{N}(x_i \\mid \\mu_k^{(t)}, \\sigma_k^{2(t)})$ have been pre-evaluated as:\n\n| Sample $x_i$ | Component 1 density $p_1(x_i)$ | Component 2 density $p_2(x_i)$ |\n| :---: | :---: | :---: |\n| $x_1 = 0$ | $0.36$ | $0.04$ |\n| $x_2 = 2$ | $0.24$ | $0.08$ |\n| $x_3 = 4$ | $0.12$ | $0.12$ |\n\n**(a)** Perform the **E-step**: compute all six responsibilities $\\gamma_{i1}, \\gamma_{i2}$ ($i = 1, 2, 3$).\n**(b)** Perform the **M-step**: compute the effective counts $N_1, N_2$, the updated mixing weights $\\pi_1^{\\text{new}}, \\pi_2^{\\text{new}}$, and the updated means $\\mu_1^{\\text{new}}, \\mu_2^{\\text{new}}$.",
+      "givens": [
+        "Current priors: $\\pi_1 = 0.25, \\pi_2 = 0.75$ (unequal! Do NOT omit $\\pi_k$ in the E-step!).",
+        "Data values: $x_1 = 0, x_2 = 2, x_3 = 4$."
+      ],
+      "formulaRefs": [
+        "F9.4"
+      ],
+      "numericChecks": [
+        {
+          "label": "E-step responsibility γ₂,₁ for x₂ = 2",
+          "expected": 0.5,
+          "tolerance": 0.01,
+          "displayExpected": "0.5",
+          "placeholder": "e.g. 0.5"
+        },
+        {
+          "label": "M-step updated mixing weight π₁_new",
+          "expected": 0.5,
+          "tolerance": 0.01,
+          "displayExpected": "0.5",
+          "placeholder": "e.g. 0.5"
+        },
+        {
+          "label": "M-step updated mean μ₁_new (fraction e.g. 4/3)",
+          "expected": 1.3333333333333333,
+          "tolerance": 0.01,
+          "displayExpected": "4/3 ≈ 1.33",
+          "placeholder": "e.g. 4/3"
+        }
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Part (a): E-Step Responsibilities γᵢₖ",
+          "points": "2 pts",
+          "content": "Multiply each density by its mixing prior $\\pi_1 = 0.25$ or $\\pi_2 = 0.75$, then normalize row-wise:\n- **$x_1 = 0$**: $\\pi_1 p_1 = 0.25(0.36) = 0.09$, $\\pi_2 p_2 = 0.75(0.04) = 0.03$, sum $= 0.12$\n  $\\implies \\gamma_{1,1} = \\frac{0.09}{0.12} = \\mathbf{0.75}, \\quad \\gamma_{1,2} = \\mathbf{0.25}$.\n- **$x_2 = 2$**: $\\pi_1 p_1 = 0.25(0.24) = 0.06$, $\\pi_2 p_2 = 0.75(0.08) = 0.06$, sum $= 0.12$\n  $\\implies \\gamma_{2,1} = \\frac{0.06}{0.12} = \\mathbf{0.50}, \\quad \\gamma_{2,2} = \\mathbf{0.50}$.\n- **$x_3 = 4$**: $\\pi_1 p_1 = 0.25(0.12) = 0.03$, $\\pi_2 p_2 = 0.75(0.12) = 0.09$, sum $= 0.12$\n  $\\implies \\gamma_{3,1} = \\frac{0.03}{0.12} = \\mathbf{0.25}, \\quad \\gamma_{3,2} = \\mathbf{0.75}$."
+        },
+        {
+          "label": "Step 2 — Part (b): M-Step Effective Counts, Mixing Weights & Means",
+          "points": "2 pts",
+          "content": "- **Effective counts**:\n  - $N_1 = 0.75 + 0.50 + 0.25 = \\mathbf{1.50}$\n  - $N_2 = 0.25 + 0.50 + 0.75 = \\mathbf{1.50}$ *(check: $N_1 + N_2 = 3 = N$)*.\n- **Mixing weights**:\n  - $\\pi_1^{\\text{new}} = \\frac{1.50}{3} = \\mathbf{0.50}, \\qquad \\pi_2^{\\text{new}} = \\frac{1.50}{3} = \\mathbf{0.50}$.\n- **Updated means**:\n  - $\\mu_1^{\\text{new}} = \\frac{0.75(0) + 0.50(2) + 0.25(4)}{1.50} = \\frac{0 + 1 + 1}{1.50} = \\mathbf{\\frac{4}{3} \\approx 1.33}$\n  - $\\mu_2^{\\text{new}} = \\frac{0.25(0) + 0.50(2) + 0.75(4)}{1.50} = \\frac{0 + 1 + 3}{1.50} = \\mathbf{\\frac{8}{3} \\approx 2.67}$."
+        }
+      ],
+      "traps": [
+        "Forgetting to multiply by $\\pi_1 = 0.25$ and $\\pi_2 = 0.75$ in the E-step! Without $\\pi_k$, you would falsely get $\\gamma_{2,1} = 0.24/0.32 = 0.75$ instead of $0.50$.",
+        "Dividing $\\mu_k^{\\text{new}}$ by $N = 3$ instead of the effective count $N_k = 1.50$!"
+      ]
+    },
+    {
+      "id": "tb-bishop-91-kmeans-scale",
+      "moduleId": "ch09-cluster",
+      "topic": "K-Means Centroids & Feature Scaling",
+      "tier": "textbook-exercise",
+      "kind": "numeric",
+      "difficulty": "easy",
+      "source": "Exam 2022 · P9 (2 pts) · Bishop PRML 9.1",
+      "examYear": "2022",
+      "title": "K-Means Optimal Centroids, Unscaled Axis Distortion & Voronoi Test Inference",
+      "prompt": "Consider four 2D training points forming two tight pairs along widely separated $x_2$-scales:\n- Pair A: $(0, 35)$ and $(1, 45)$\n- Pair B: $(4, 10)$ and $(5, 20)$\n\n**(a)** Compute the globally optimal $K = 2$ K-Means centroids $\\boldsymbol{\\mu}_1, \\boldsymbol{\\mu}_2$ and the optimal objective value $J^* = \\sum_{i=1}^4 \\sum_{k=1}^2 z_{ik}\\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2$.\n**(b)** Without updating the centroids, assign the new test point $\\mathbf{x}_{\\text{new}} = (6, 30)$ to its closest cluster center. Explain why it lands in that cluster despite its $x_1$-coordinate ($6$) sitting right next to Pair B.",
+      "givens": [
+        "Pair A: $(0, 35), (1, 45)$; Pair B: $(4, 10), (5, 20)$.",
+        "K-Means uses raw squared Euclidean distance $\\|\\mathbf{x} - \\boldsymbol{\\mu}_k\\|_2^2$."
+      ],
+      "formulaRefs": [
+        "F9.1"
+      ],
+      "numericChecks": [
+        {
+          "label": "Optimal K-Means objective value J*",
+          "expected": 101,
+          "tolerance": 0.1,
+          "displayExpected": "101",
+          "placeholder": "e.g. 101"
+        },
+        {
+          "label": "Squared distance from x_new = (6, 30) to its assigned centroid",
+          "expected": 130.25,
+          "tolerance": 0.1,
+          "displayExpected": "130.25",
+          "placeholder": "e.g. 130.25"
+        }
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Part (a): Optimal Centroids & Objective J*",
+          "points": "1 pt",
+          "content": "The optimal partition groups the two close pairs together:\n- $\\boldsymbol{\\mu}_1 = \\frac{(0,35) + (1,45)}{2} = \\mathbf{(0.5,\\; 40)}$\n- $\\boldsymbol{\\mu}_2 = \\frac{(4,10) + (5,20)}{2} = \\mathbf{(4.5,\\; 15)}$\n\nCompute squared distances to assigned centroids:\n- Cluster 1: $\\|(0,35)-(0.5,40)\\|_2^2 + \\|(1,45)-(0.5,40)\\|_2^2 = (0.25 + 25) + (0.25 + 25) = 50.5$\n- Cluster 2: $\\|(4,10)-(4.5,15)\\|_2^2 + \\|(5,20)-(4.5,15)\\|_2^2 = (0.25 + 25) + (0.25 + 25) = 50.5$\n- Total distortion: **$J^* = 50.5 + 50.5 = 101$**."
+        },
+        {
+          "label": "Step 2 — Part (b): Voronoi Inference on (6, 30) & Scale Dominance",
+          "points": "1 pt",
+          "content": "Compare squared Euclidean distances from $\\mathbf{x}_{\\text{new}} = (6, 30)$ to both centroids:\n- To $\\boldsymbol{\\mu}_1 = (0.5, 40)$: $(6 - 0.5)^2 + (30 - 40)^2 = 30.25 + 100 = \\mathbf{130.25}$\n- To $\\boldsymbol{\\mu}_2 = (4.5, 15)$: $(6 - 4.5)^2 + (30 - 15)^2 = 2.25 + 225 = \\mathbf{227.25}$\n\nSince $130.25 < 227.25$, $\\mathbf{x}_{\\text{new}}$ is assigned to **Cluster 1 ($\\boldsymbol{\\mu}_1 = (0.5, 40)$)**! Even though $x_1 = 6$ is much closer to $4.5$ than to $0.5$, the $x_2$-axis spans $[10, 45]$ (vastly larger than $x_1 \\in [0, 6]$), so the $x_2$ difference dominates Euclidean distance—demonstrating why K-Means is **scale-sensitive**."
+        }
+      ],
+      "traps": [
+        "Judging distance visually on a plot with non-equal aspect ratios (e.g. $x_1 \\in [0,6]$ stretched to the same width as $x_2 \\in [10,45]$)—always compute $\\|\\mathbf{x} - \\boldsymbol{\\mu}_k\\|_2^2$ numerically!"
+      ]
+    },
+    {
+      "id": "pred-cluster-aon",
+      "moduleId": "ch09-cluster",
+      "topic": "All-or-Nothing Concept Traps",
+      "tier": "prediction",
+      "kind": "all-or-nothing",
+      "difficulty": "hard",
+      "source": "Exam Prediction · Exam 2024 P9 × Retake 2022 P9 × Bishop Ch. 9",
+      "provenance": "Synthesizes Retake 2026's strict all-or-nothing MC format with clustering theory traps across Bishop 9.1–9.3 and past TUM Problem 9 exams.",
+      "title": "Strict All-or-Nothing Challenge: K-Means, K-Means++, GMMs & EM Guarantees",
+      "prompt": "**TUM All-or-Nothing Scoring Rule:** Full credit is awarded **if and only if** you select the exact set of true statements.\n\nSelect **all true statements** about K-Means, GMMs, and the EM algorithm:",
+      "givens": [
+        "Recall convergence guarantees, local vs. global optimality, and covariance geometry."
+      ],
+      "formulaRefs": [
+        "F9.1",
+        "F9.2",
+        "F9.3",
+        "F9.4",
+        "F9.5"
+      ],
+      "options": [
+        {
+          "text": "The standard K-Means algorithm is guaranteed to converge in a finite number of iterations, though the final partition may be only a local minimum of $J(Z, \\boldsymbol{\\mu})$.",
+          "correct": true,
+          "why": "**True** (Bishop 9.1): $J \\ge 0$ is non-increasing at each step and only finitely many hard partitions exist, ensuring finite termination—but non-convexity means initialization can trap K-Means in a suboptimal local minimum."
+        },
+        {
+          "text": "Every complete iteration (E-step followed by M-step) of the EM algorithm is guaranteed not to decrease the observed-data log-likelihood $\\log p(X \\mid \\boldsymbol{\\theta})$.",
+          "correct": true,
+          "why": "**True** (Bishop 9.4 & F9.5): The E-step makes the ELBO tight at $\\boldsymbol{\\theta}^{(t)}$, and the M-step maximizes the ELBO w.r.t. $\\boldsymbol{\\theta}$, guaranteeing $\\log p(X \\mid \\boldsymbol{\\theta}^{(t+1)}) \\ge \\log p(X \\mid \\boldsymbol{\\theta}^{(t)})$."
+        },
+        {
+          "text": "Because EM monotonically increases the GMM log-likelihood, running EM until convergence is guaranteed to find the global maximum of the GMM likelihood regardless of initialization.",
+          "correct": false,
+          "why": "**False** (Exam 2025 P9a & Bishop 9.2): The GMM log-likelihood is highly non-convex (and even unbounded at singularities!), so EM converges only to a **local** stationary point/optimum that depends strongly on initialization."
+        },
+        {
+          "text": "Key advantages of full-covariance GMMs over K-Means include soft probabilistic cluster assignments, the ability to model elliptical/correlated clusters, and handling clusters of different sizes/variances.",
+          "correct": true,
+          "why": "**True** (Exam 2024 P9 & Retake 2022 P9b): K-Means assumes hard Voronoi assignments and equal isotropic spheres, whereas GMMs estimate $\\pi_k$ and $\\Sigma_k$ flexibly."
+        },
+        {
+          "text": "In the GMM E-step, the responsibilities satisfy $\\sum_{i=1}^N \\gamma_{ik} = 1$ for every component $k$ and $\\sum_{k=1}^K \\gamma_{ik} = N_k$ for every data point $i$.",
+          "correct": false,
+          "why": "**False** (F9.4): Swapped! Responsibilities sum to **$1$ across components** for each point ($\\sum_{k=1}^K \\gamma_{ik} = 1$), and sum to the **effective cluster size $N_k$ across data points** ($\\sum_{i=1}^N \\gamma_{ik} = N_k$)."
+        },
+        {
+          "text": "On well-separated, equal-variance spherical Gaussian clusters, K-Means is often preferred over a full-covariance GMM because it achieves comparable clusters at much lower computational cost.",
+          "correct": true,
+          "why": "**True** (Retake 2022 P9b): When clusters are isotropic and equally sized, K-Means avoids inverting $K$ covariance matrices per EM iteration and runs much faster."
+        }
+      ],
+      "steps": [
+        {
+          "label": "Complete Verification of All 6 Statements",
+          "points": "All-or-Nothing",
+          "content": "The exact true set is **Statements 1, 2, 4, and 6**.\n- Statement 3 confuses **monotonic ascent** with **global optimality**.\n- Statement 5 swaps the two fundamental responsibility summation identities ($\\sum_k \\gamma_{ik} = 1$ vs. $\\sum_i \\gamma_{ik} = N_k$)."
+        }
+      ],
+      "traps": [
+        "Always check summation indices in GMM statements: summing over **clusters $k$** gives $1$ (posterior over $z_i$), while summing over **samples $i$** gives $N_k$ (soft cluster size)."
+      ]
+    }
+  ]
+}

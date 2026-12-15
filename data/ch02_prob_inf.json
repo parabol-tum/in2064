@@ -1,0 +1,574 @@
+{
+  "id": "ch02-prob-inf",
+  "number": "02",
+  "code": "Lecture 3",
+  "title": "Probabilistic Inference (MLE, MAP & Bayesian Updating)",
+  "lead": "Turning noisy samples into parameter estimates and uncertainty-aware predictions: **MLE** maximizes data fit, **MAP** injects prior belief, and **Full Bayes** integrates over every plausible parameter.",
+  "examStat": "Problem 2 on 15 / 15 exams",
+  "reading": "Murphy MLAPP 3.1–3.3 · Bishop PRML 2.1–2.3 · Barber 8",
+  "tutorSummary": "Covers Bayes' rule (prior & posterior are valid distributions over parameters; likelihood & evidence are not), i.i.d. MLE via log-likelihood and boundary-support MLEs (shifted exponential min x_i, Uniform(0,b) max x_i), MAP estimation with prior/likelihood trade-offs (Gaussian vs Laplace vs Uniform vs Mixture priors, Beta(alpha,1) case distinctions), Beta-Binomial and Gaussian-Gaussian conjugacy, posterior predictive integration (Laplace smoothing, widened predictive variance), factorized vs saturated models, and LOOCV log-likelihood zero-probability collapse.",
+  "sections": [
+    {
+      "id": "sec-bayes-mle",
+      "navLabel": "Bayes & MLE",
+      "eyebrow": "01 · Bayes' Rule & Maximum Likelihood",
+      "title": "Likelihood vs. Posterior & When Derivatives Fail",
+      "keyIdea": "In probabilistic inference, only the **prior** $p(\\theta)$ and **posterior** $p(\\theta \\mid \\mathcal{D})$ are valid probability distributions over $\\theta$. **MLE** maximizes $\\sum_i \\log p(x_i \\mid \\theta)$, but support-constrained densities peak at the **domain boundary**, not where the derivative equals zero.",
+      "cards": [
+        {
+          "kicker": "Exam Classic · Retake 2023",
+          "title": "Valid Distributions Over θ",
+          "body": "**Prior** $p(\\theta)$ and **Posterior** $p(\\theta \\mid \\mathcal{D})$ integrate to $1$ over $\\theta$. The **Likelihood** $p(\\mathcal{D} \\mid \\theta)$ is a function of $\\theta$ that need NOT integrate to $1$, and the **Evidence** $p(\\mathcal{D})$ is constant in $\\theta$."
+        },
+        {
+          "kicker": "Smooth Interior Optimum",
+          "title": "Log-Likelihood Calculus",
+          "body": "For i.i.d. data, $\\log \\prod_i p(x_i \\mid \\theta) = \\sum_i \\log p(x_i \\mid \\theta)$. Differentiate w.r.t. $\\theta$, set to $0$, and check concavity (e.g., Bernoulli $\\hat{\\theta} = N_1 / N$)."
+        },
+        {
+          "kicker": "Boundary Trap · Retake 2022 & 2026",
+          "title": "Support-Dependent Densities",
+          "body": "When the indicator $\\mathbb{I}(x_i \\ge \\theta)$ or $\\mathbb{I}(x_i \\le b)$ restricts $\\theta$, the likelihood is monotonic on its non-zero domain and peaks at $\\min_i x_i$ (shifted exponential) or $\\max_i x_i$ (Uniform)."
+        }
+      ],
+      "equation": {
+        "title": "Bayes' Theorem & i.i.d. Log-Likelihood",
+        "formulaBadge": "F2.1 · F2.2",
+        "latex": "p(\\theta \\mid \\mathcal{D}) = \\frac{p(\\mathcal{D} \\mid \\theta)\\, p(\\theta)}{p(\\mathcal{D})}, \\qquad \\hat{\\theta}_{\\text{MLE}} = \\arg\\max_{\\theta} \\sum_{i=1}^N \\log p(x_i \\mid \\theta)",
+        "legend": [
+          "**Proportionality:** $p(\\theta \\mid \\mathcal{D}) \\propto p(\\mathcal{D} \\mid \\theta)\\, p(\\theta)$ drops the normalizing constant $p(\\mathcal{D})$.",
+          "**Boundary check:** Always write indicator functions $\\mathbb{I}(\\cdot)$ explicitly before optimizing!"
+        ]
+      },
+      "labId": "prob-bayes-lab",
+      "callout": {
+        "tone": "neutral",
+        "title": "Guided Exploration",
+        "body": "Use the **Bayesian Updating Lab** above to watch how a $\\operatorname{Beta}(\\alpha, \\beta)$ prior shifts under coin flips: compare the **MLE** ($N_1/N$), the **MAP mode** ($\\frac{\\alpha+N_1-1}{\\alpha+\\beta+N-2}$), and the **Posterior Mean / Predictive** ($\\frac{\\alpha+N_1}{\\alpha+\\beta+N}$) as sample size $N$ grows."
+      }
+    },
+    {
+      "id": "sec-map-priors",
+      "navLabel": "MAP & Priors",
+      "eyebrow": "02 · MAP Estimation & Prior Geometry",
+      "title": "How Priors Shape Posteriors: Gaussian, Laplace, Uniform & MoG",
+      "keyIdea": "**MAP** adds $\\log p(\\theta)$ to the log-likelihood, pulling the estimate toward the prior when $N$ is small. The **tail heaviness** and **support** of the prior control how strongly the posterior resists distant data.",
+      "cards": [
+        {
+          "kicker": "Exam 2023 P2 · Heavy vs. Light Tails",
+          "title": "Gaussian vs. Laplace Prior",
+          "body": "Under the same Gaussian likelihood, a **Gaussian prior** penalizes distance quadratically (pulling the posterior mode closer to the prior mean), whereas a heavier-tailed **Laplace prior** penalizes linearly (leaving the mode closer to the MLE)."
+        },
+        {
+          "kicker": "Hard Support Constraints",
+          "title": "Uniform & Multimodal Priors",
+          "body": "A **Uniform prior** on $[a, b]$ truncates the likelihood cleanly to $[a, b]$ (zero outside). A **Mixture of Gaussians** prior can produce a **multimodal** posterior even with a unimodal Gaussian likelihood."
+        },
+        {
+          "kicker": "Small-N Overfitting · Exam 2025 P2",
+          "title": "Zero-Count Collapse & LOOCV",
+          "body": "Over-parameterized MLE models assign $0$ probability to any unseen cell, making held-out log-likelihood $\\log 0 = -\\infty$. Priors (smoothing) or factorized models prevent catastrophic zero-probability collapse."
+        }
+      ],
+      "equation": {
+        "title": "MAP Objective & Beta-Binomial Posterior",
+        "formulaBadge": "F2.3 · F2.4",
+        "latex": "\\hat{\\theta}_{\\text{MAP}} = \\arg\\max_{\\theta} \\Big[\\log p(\\mathcal{D} \\mid \\theta) + \\log p(\\theta)\\Big], \\qquad \\theta \\mid \\mathcal{D} \\sim \\operatorname{Beta}(\\alpha + N_1,\\; \\beta + N_0)",
+        "legend": [
+          "**MAP mode (Beta):** $\\frac{\\alpha + N_1 - 1}{\\alpha + \\beta + N - 2}$ (requires $\\alpha+N_1>1,\\, \\beta+N_0>1$).",
+          "**Laplace smoothing:** $\\operatorname{Beta}(1, 1)$ prior gives posterior predictive $\\frac{N_1 + 1}{N + 2}$."
+        ]
+      }
+    },
+    {
+      "id": "sec-conjugacy-predictive",
+      "navLabel": "Full Bayes",
+      "eyebrow": "03 · Conjugacy & Posterior Predictive",
+      "title": "Point Estimates vs. Integrating Out Parameter Uncertainty",
+      "keyIdea": "A **conjugate prior** keeps the posterior in the same parametric family as the prior, yielding closed-form updates. Unlike plug-in MLE or MAP, the **posterior predictive** integrates over all $\\theta$, hedging against finite-sample uncertainty.",
+      "cards": [
+        {
+          "kicker": "Beta-Binomial",
+          "title": "Pseudo-Count Updating",
+          "body": "Starting from $\\operatorname{Beta}(\\alpha, \\beta)$, observing $N_1$ heads and $N_0$ tails simply adds counts: $\\alpha' = \\alpha + N_1$, $\\beta' = \\beta + N_0$. The predictive probability of a new head equals the posterior **mean** $\\frac{\\alpha'}{\\alpha'+\\beta'}$."
+        },
+        {
+          "kicker": "Gaussian-Gaussian",
+          "title": "Precisions Add",
+          "body": "With known variance $\\sigma^2$ and prior $\\mathcal{N}(\\mu_0, \\sigma_0^2)$, posterior precision is $\\frac{1}{\\sigma_N^2} = \\frac{1}{\\sigma_0^2} + \\frac{N}{\\sigma^2}$. Posterior predictive variance widens to $\\sigma^2 + \\sigma_N^2$."
+        }
+      ],
+      "equation": {
+        "title": "Posterior Predictive Integral & Gaussian Update",
+        "formulaBadge": "F2.5",
+        "latex": "p(\\tilde{x} \\mid \\mathcal{D}) = \\int p(\\tilde{x} \\mid \\theta)\\, p(\\theta \\mid \\mathcal{D})\\, d\\theta = \\mathcal{N}\\!\\left(\\tilde{x} \\;\\Big|\\; \\mu_N,\\; \\sigma^2 + \\sigma_N^2\\right)",
+        "legend": [
+          "**Plug-in MLE/MAP** replaces the integral with $p(\\tilde{x} \\mid \\hat{\\theta})$ (overconfident when $N$ is small).",
+          "**Asymptotic collapse:** As $N \\to \\infty$, $\\sigma_N^2 \\to 0$ and Full Bayes, MAP, and MLE all agree."
+        ]
+      },
+      "callout": {
+        "tone": "rose",
+        "title": "Why TUM Loves Boundary-Support & Factorization Problems",
+        "body": "Between 2022 and 2026, Problem 2 tested boundary MLEs twice (Uniform $U(0, b)$ in Retake 2022; Shifted Exponential in Retake 2026) and factorized discrete MLEs twice (Phone Markov chain in Retake 2023; Biased coin + noisy sensor in Exam 2025). Always check the **indicator support** first and **factorize joint counts** cleanly!"
+      }
+    },
+    {
+      "id": "sec-playbook",
+      "navLabel": "Playbook",
+      "eyebrow": "04 · Comparison & Exam Playbook",
+      "title": "MLE vs. MAP vs. Full Bayes & Exam Signal Matrix",
+      "tables": [
+        {
+          "heading": "Three Inference Paradigms at a Glance",
+          "headers": [
+            "Property",
+            "MLE",
+            "MAP",
+            "Full Bayesian"
+          ],
+          "rows": [
+            [
+              "**Output**",
+              "Point estimate $\\hat{\\theta}_{\\text{MLE}}$",
+              "Posterior mode $\\hat{\\theta}_{\\text{MAP}}$",
+              "Full distribution $p(\\theta \\mid \\mathcal{D})$"
+            ],
+            [
+              "**Uses Prior $p(\\theta)$?**",
+              "No (or flat improper prior)",
+              "Yes (acts as regularizer)",
+              "Yes (updated via Bayes' rule)"
+            ],
+            [
+              "**Needs Evidence $p(\\mathcal{D})$?**",
+              "No",
+              "No (constant in $\\theta$)",
+              "Yes (required for normalization)"
+            ],
+            [
+              "**Predictive $p(\\tilde{x} \\mid \\mathcal{D})$**",
+              "Plug-in $p(\\tilde{x} \\mid \\hat{\\theta}_{\\text{MLE}})$",
+              "Plug-in $p(\\tilde{x} \\mid \\hat{\\theta}_{\\text{MAP}})$",
+              "Marginalized $\\int p(\\tilde{x}\\mid\\theta)p(\\theta\\mid\\mathcal{D})d\\theta$"
+            ],
+            [
+              "**Small-$N$ Behavior**",
+              "Overfits; zero-count $\\log 0 = -\\infty$",
+              "Regularized toward prior mode",
+              "Smoothed & captures uncertainty"
+            ]
+          ]
+        },
+        {
+          "heading": "Exam Signal → Action Playbook",
+          "headers": [
+            "When the exam mentions…",
+            "Immediate move",
+            "Watch out for"
+          ],
+          "rows": [
+            [
+              "\"Which are valid distributions over $\\omega$?\"",
+              "Select **prior** & **posterior** only (`F2.1`)",
+              "Likelihood $p(\\mathcal{D}\\mid\\omega)$ does NOT integrate to $1$ over $\\omega$."
+            ],
+            [
+              "Piecewise density ($x \\ge \\theta$ or $0 \\le x \\le b$)",
+              "Multiply indicators first $\\to$ check monotonicity (`F2.2`)",
+              "Never differentiate blindly; optimum sits at $\\min_i x_i$ or $\\max_i x_i$."
+            ],
+            [
+              "Beta($\\alpha, 1$) prior + Uniform($0, b$) likelihood",
+              "Combine exponent $b^{\\alpha - 1 - N}$ $\\to$ 3-way case split (`F2.3`)",
+              "Don't forget the boundary tie case $N = \\alpha - 1$ (any $b \\in [\\max x_i, 1]$)."
+            ],
+            [
+              "Matching priors to plotted posteriors",
+              "Uniform $\\to$ truncated; MoG $\\to$ multimodal; Laplace closer to MLE than Gaussian",
+              "Compute sample mean $\\bar{x}$ first to locate the likelihood peak!"
+            ],
+            [
+              "LOOCV log-likelihood comparing 2 models",
+              "Check if any singleton event gets count $0$ when held out",
+              "A single $p = 0$ drives the entire LOOCV sum to $-\\infty$."
+            ],
+            [
+              "Beta-Binomial predictive vs. MAP",
+              "Predictive = posterior **mean**; MAP = posterior **mode** (`F2.4`)",
+              "Off-by-one errors between $\\frac{\\alpha+N_1}{\\alpha+\\beta+N}$ and $\\frac{\\alpha+N_1-1}{\\alpha+\\beta+N-2}$."
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "r26-p2-shifted-exp",
+      "moduleId": "ch02-prob-inf",
+      "topic": "Boundary MLE & Support Constraints",
+      "tier": "past-exam",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Retake 2026 · P2 (4 pts)",
+      "examYear": "2026R",
+      "title": "MLE of a Shifted Exponential Location Parameter $\\theta$",
+      "prompt": "Suppose we observe i.i.d. data $\\mathcal{D} = \\{x_1, \\dots, x_N\\}$ with $x_i \\in \\mathbb{R}$, sampled from a shifted exponential distribution with unknown location parameter $\\theta \\in \\mathbb{R}$:\n$$p(x \\mid \\theta) = \\begin{cases} \\lambda \\exp(-\\lambda(x - \\theta)) & \\text{if } x \\ge \\theta \\\\ 0 & \\text{otherwise,} \\end{cases}$$\nwhere $\\lambda > 0$ is known.\n\n**(a)** For which values of $\\theta$ is the data likelihood $p(\\mathcal{D} \\mid \\theta) = \\prod_{i=1}^N p(x_i \\mid \\theta)$ zero, and for which values is it non-zero? Show your work.\n**(b)** Justify that $p(\\mathcal{D} \\mid \\theta)$ is monotonically increasing in $\\theta$ on the region where it is non-zero.\n**(c)** Derive the maximum likelihood estimate $\\theta_{\\text{MLE}} = \\arg\\max_\\theta p(\\mathcal{D} \\mid \\theta)$.",
+      "givens": [
+        "i.i.d. samples $x_1, \\dots, x_N \\in \\mathbb{R}$ and known rate $\\lambda > 0$.",
+        "Indicator representation: $p(x_i \\mid \\theta) = \\lambda \\exp(-\\lambda(x_i - \\theta))\\,\\mathbb{I}(x_i \\ge \\theta)$.",
+        "Define $m := \\min\\{x_1, \\dots, x_N\\}$."
+      ],
+      "formulaRefs": [
+        "F2.2"
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Part (a): Factor the i.i.d. Likelihood & Collapse Indicators",
+          "points": "1.5 pts",
+          "content": "Using the indicator function $\\mathbb{I}(A) \\in \\{0, 1\\}$, the joint likelihood is:\n$$p(\\mathcal{D} \\mid \\theta) = \\prod_{i=1}^N \\left[\\lambda \\exp(-\\lambda(x_i - \\theta))\\,\\mathbb{I}(x_i \\ge \\theta)\\right]$$\nA product of indicators equals $1$ if and only if **every** sample satisfies $x_i \\ge \\theta$, which holds iff $\\theta \\le m := \\min\\{x_1, \\dots, x_N\\}$. Thus:\n$$p(\\mathcal{D} \\mid \\theta) = \\lambda^N \\exp\\!\\left(-\\lambda \\sum_{i=1}^N x_i + N\\lambda \\theta\\right)\\mathbb{I}(\\theta \\le m)$$\nSince $\\lambda^N > 0$ and $\\exp(\\cdot) > 0$, we conclude:\n- $p(\\mathcal{D} \\mid \\theta) = 0$ for $\\theta > m$,\n- $p(\\mathcal{D} \\mid \\theta) > 0$ for $\\theta \\le m$."
+        },
+        {
+          "label": "Step 2 — Part (b): Prove Strict Monotonicity on (-∞, m]",
+          "points": "1.5 pts",
+          "content": "On the non-zero region $\\theta \\le m$, we have $p(\\mathcal{D} \\mid \\theta) = \\lambda^N \\exp(-\\lambda \\sum_{i=1}^N x_i + N\\lambda \\theta)$:\n1. Since $N \\ge 1$ and $\\lambda > 0$, the linear term $N\\lambda\\theta$ is strictly increasing in $\\theta$.\n2. Adding the $\\theta$-constant $-\\lambda \\sum_{i=1}^N x_i$ preserves monotonicity.\n3. Because $\\exp(\\cdot)$ is strictly increasing and $\\lambda^N > 0$, the entire likelihood $p(\\mathcal{D} \\mid \\theta)$ is **strictly monotonically increasing** in $\\theta$ for all $\\theta \\le m$."
+        },
+        {
+          "label": "Step 3 — Part (c): Boundary Maximum Gives θ_MLE",
+          "points": "1 pt",
+          "content": "Because $p(\\mathcal{D} \\mid \\theta)$ is positive and strictly increasing on $(-\\infty, m]$ and drops abruptly to $0$ for $\\theta > m$, its global maximum is achieved at the right boundary of the non-zero region:\n$$\\theta_{\\text{MLE}} = m = \\min\\{x_1, \\dots, x_N\\}$$"
+        }
+      ],
+      "traps": [
+        "Differentiating $\\log p(\\mathcal{D}\\mid\\theta)$ gives $\\frac{\\partial}{\\partial\\theta}(N\\lambda\\theta) = N\\lambda > 0$, which NEVER equals zero! Students who blindly set the derivative to 0 get stuck or conclude $\\theta \\to \\infty$.",
+        "Confusing $\\min_i x_i$ (lower-bounded support $x \\ge \\theta$) with $\\max_i x_i$ (upper-bounded support $x \\le b$ in Uniform $U(0, b)$)."
+      ]
+    },
+    {
+      "id": "e25-p2-coin-sensor",
+      "moduleId": "ch02-prob-inf",
+      "topic": "Factorized MLE & LOOCV Model Selection",
+      "tier": "past-exam",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "source": "Exam 2025 · P2 (6 pts)",
+      "examYear": "2025",
+      "title": "Biased Coin + Noisy Sensor: Joint MLE & LOOCV Zero-Probability Collapse",
+      "prompt": "Let $X \\in \\{0, 1\\}$ be the outcome of a biased coin flip with $p(X = 1 \\mid \\theta_1) = \\theta_1$. A noisy sensor observes $X$ and reports $Y \\in \\{0, 1\\}$ correctly with probability $\\theta_2$ (independent of $\\theta_1$):\n$$p(y \\mid x, \\theta_2) = \\begin{cases} \\theta_2 & \\text{if } y = x \\\\ 1 - \\theta_2 & \\text{otherwise.} \\end{cases}$$\n\n**(a)** Write the joint distribution $p(x, y \\mid \\boldsymbol{\\theta})$ for all four pairs $(x, y) \\in \\{0,1\\}^2$.\n**(b)** Given the dataset $\\mathcal{D} = \\{(1,1), (1,0), (0,0), (0,1), (1,1), (0,0), (0,1)\\}$ of $N=7$ i.i.d. pairs, derive the MLEs $\\hat{\\theta}_1$ and $\\hat{\\theta}_2$.\n**(c)** Now consider a saturated 4-parameter model $p(x, y \\mid \\boldsymbol{\\theta}) = \\theta_{x,y}$ with $\\sum_{x,y} \\theta_{x,y} = 1$. Write its likelihood $p(\\mathcal{D} \\mid \\boldsymbol{\\theta})$.\n**(d)** Compare both models via leave-one-out cross-validated (LOOCV) log-likelihood $L(m) = \\sum_{i=1}^N \\log p(x_i, y_i \\mid m, \\hat{\\boldsymbol{\\theta}}(\\mathcal{D}_{-i}))$. Which model is preferred and why?",
+      "givens": [
+        "Factorization: $p(x, y \\mid \\theta_1, \\theta_2) = p(x \\mid \\theta_1)\\, p(y \\mid x, \\theta_2)$.",
+        "Dataset counts ($N = 7$): $(0,0): 2$, $(0,1): 2$, $(1,0): 1$, $(1,1): 2$.",
+        "For the 4-parameter model, the MLE is the empirical frequency $\\hat{\\theta}_{x,y} = N_{(x,y)} / N$."
+      ],
+      "formulaRefs": [
+        "F2.2"
+      ],
+      "numericChecks": [
+        {
+          "label": "MLE θ̂₁ (probability of heads, e.g. 3/7)",
+          "expected": 0.42857142857142855,
+          "tolerance": 0.005,
+          "displayExpected": "3/7 ≈ 0.429",
+          "placeholder": "e.g. 3/7"
+        },
+        {
+          "label": "MLE θ̂₂ (sensor accuracy, e.g. 4/7)",
+          "expected": 0.5714285714285714,
+          "tolerance": 0.005,
+          "displayExpected": "4/7 ≈ 0.571",
+          "placeholder": "e.g. 4/7"
+        }
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Part (a): Factorized 2×2 Joint Table",
+          "points": "1 pt",
+          "content": "Using the product rule $p(x, y \\mid \\boldsymbol{\\theta}) = p(x \\mid \\theta_1)\\,p(y \\mid x, \\theta_2)$:\n- $p(0, 0 \\mid \\boldsymbol{\\theta}) = (1 - \\theta_1)\\theta_2$\n- $p(0, 1 \\mid \\boldsymbol{\\theta}) = (1 - \\theta_1)(1 - \\theta_2)$\n- $p(1, 0 \\mid \\boldsymbol{\\theta}) = \\theta_1(1 - \\theta_2)$\n- $p(1, 1 \\mid \\boldsymbol{\\theta}) = \\theta_1\\theta_2$"
+        },
+        {
+          "label": "Step 2 — Part (b): Derive MLEs θ̂₁ and θ̂₂",
+          "points": "2 pts",
+          "content": "Count occurrences in $\\mathcal{D}$: $N_{0,0}=2, N_{0,1}=2, N_{1,0}=1, N_{1,1}=2$. Multiply the 7 terms:\n$$p(\\mathcal{D} \\mid \\boldsymbol{\\theta}) = \\theta_1^{1+2}(1-\\theta_1)^{2+2}\\theta_2^{2+2}(1-\\theta_2)^{2+1} = \\theta_1^3 (1-\\theta_1)^4 \\theta_2^4 (1-\\theta_2)^3$$\nTaking logs splits cleanly into two independent Bernoulli log-likelihoods:\n$$\\log p(\\mathcal{D} \\mid \\boldsymbol{\\theta}) = 3\\log\\theta_1 + 4\\log(1-\\theta_1) + 4\\log\\theta_2 + 3\\log(1-\\theta_2)$$\nSetting partial derivatives to $0$:\n$$\\frac{\\partial \\ell}{\\partial \\theta_1} = \\frac{3}{\\theta_1} - \\frac{4}{1-\\theta_1} = 0 \\implies \\hat{\\theta}_1 = \\mathbf{\\frac{3}{7}}, \\qquad \\frac{\\partial \\ell}{\\partial \\theta_2} = \\frac{4}{\\theta_2} - \\frac{3}{1-\\theta_2} = 0 \\implies \\hat{\\theta}_2 = \\mathbf{\\frac{4}{7}}$$"
+        },
+        {
+          "label": "Step 3 — Part (c): Saturated 4-Parameter Likelihood",
+          "points": "1 pt",
+          "content": "Directly multiplying the four cell probabilities raised to their counts gives:\n$$p(\\mathcal{D} \\mid \\boldsymbol{\\theta}) = \\theta_{0,0}^2\\, \\theta_{0,1}^2\\, \\theta_{1,0}^1\\, \\theta_{1,1}^2$$"
+        },
+        {
+          "label": "Step 4 — Part (d): LOOCV Comparison (Singleton Zero-Count Trap)",
+          "points": "2 pts",
+          "content": "Inspect the single observation $(x_2, y_2) = (1, 0)$ ($N_{1,0} = 1$). When we hold out $i = 2$, the remaining 6-point dataset $\\mathcal{D}_{-2}$ has **zero** occurrences of $(1, 0)$:\n- **4-parameter model ($m_4$)**: $\\hat{\\theta}_{1,0}(\\mathcal{D}_{-2}) = \\frac{0}{6} = 0 \\implies \\log p(1, 0 \\mid m_4, \\hat{\\boldsymbol{\\theta}}(\\mathcal{D}_{-2})) = \\log 0 = -\\infty$, so $L(m_4) = -\\infty$.\n- **2-parameter model ($m_2$)**: On $\\mathcal{D}_{-2}$, $X=1$ still occurs twice and $Y \\ne X$ still occurs twice, so $\\hat{\\theta}_1 = \\frac{2}{6} = \\frac{1}{3}$ and $\\hat{\\theta}_2 = \\frac{4}{6} = \\frac{2}{3}$, giving $p(1, 0 \\mid m_2, \\hat{\\boldsymbol{\\theta}}(\\mathcal{D}_{-2})) = \\frac{1}{3}\\cdot\\frac{1}{3} = \\frac{1}{9} > 0$. Every other held-out fold is also strictly positive, so $L(m_2) > -\\infty$.\n\nTherefore, the **2-parameter factorized model is strictly preferred**."
+        }
+      ],
+      "traps": [
+        "Wasting 10 minutes computing all 7 LOOCV folds numerically for both models! Spotting the singleton $(1,0)$ immediately proves $L(m_4) = -\\infty$ in two lines.",
+        "Confusing $p(y=1 \\mid x)$ with $p(y = x \\mid x)$: here $\\theta_2$ is the probability of **agreement** ($y = x$), so count $(0,0)$ and $(1,1)$ together!"
+      ]
+    },
+    {
+      "id": "r23-p2-phone-markov",
+      "moduleId": "ch02-prob-inf",
+      "topic": "Bayes Terminology & Discrete MLE",
+      "tier": "past-exam",
+      "kind": "derivation",
+      "difficulty": "easy",
+      "source": "Retake 2023 · P2 (5 pts)",
+      "examYear": "2023R",
+      "title": "Valid Parameter Distributions & 2-State Phone Markov Transition MLE",
+      "prompt": "**(a)** In the probabilistic inference setting, which of the following are valid probability distributions over the parameter $\\omega$: **posterior**, **likelihood**, **prior**, and **evidence**?\n**(b)** A phone is observed in discrete time in one of two states: \"on\" ($=1$) or \"off\" ($=2$). Assume state transitions depend only on the current state, with transition probabilities $p_{i,j} = \\Pr(i \\to j)$ for $i, j \\in \\{1, 2\\}$. Explain how to model these transitions using **two random variables** and parameterize their distributions.\n**(c)** You observe the sequence of 9 transitions:\n$$1 \\to 1,\\; 1 \\to 2,\\; 2 \\to 2,\\; 2 \\to 2,\\; 2 \\to 1,\\; 1 \\to 1,\\; 1 \\to 2,\\; 2 \\to 2,\\; 2 \\to 2$$\nDerive the MLEs for $p_{1,1}, p_{1,2}, p_{2,1}, p_{2,2}$ and write the transition matrix $\\mathbf{P}_{\\text{MLE}}$.",
+      "givens": [
+        "Markov property: next state depends only on the current state $i \\in \\{1, 2\\}$.",
+        "Row-stochastic constraints: $p_{1,1} + p_{1,2} = 1$ and $p_{2,1} + p_{2,2} = 1$.",
+        "Transition counts from the 9 observations: $n_{1,1}=2,\\; n_{1,2}=2,\\; n_{2,1}=1,\\; n_{2,2}=4$."
+      ],
+      "formulaRefs": [
+        "F2.1",
+        "F2.2"
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Part (a): Valid Distributions Over Parameter ω",
+          "points": "1 pt",
+          "content": "Only the **prior** $p(\\omega)$ and **posterior** $p(\\omega \\mid \\mathcal{D})$ are valid probability distributions over $\\omega$ (both are non-negative and integrate to $1$ with respect to $\\omega$).\n- The **likelihood** $p(\\mathcal{D} \\mid \\omega)$ is normalized over $\\mathcal{D}$, not $\\omega$.\n- The **evidence** $p(\\mathcal{D})$ does not depend on $\\omega$."
+        },
+        {
+          "label": "Step 2 — Part (b): Two Independent Bernoulli Models",
+          "points": "2 pts",
+          "content": "Because transitions depend only on the current state, condition on the starting state ($1$ or $2$) and model the next state using **two independent Bernoulli random variables**:\n- Starting from state $1$: $Z_1 \\sim \\operatorname{Bern}(p_{1,2})$, with $p_{1,1} = 1 - p_{1,2}$.\n- Starting from state $2$: $Z_2 \\sim \\operatorname{Bern}(p_{2,1})$, with $p_{2,2} = 1 - p_{2,1}$.\nThis eliminates redundant parameters and automatically enforces that each row sums to $1$."
+        },
+        {
+          "label": "Step 3 — Part (c): Derive Log-Likelihood & Transition Matrix MLE",
+          "points": "2 pts",
+          "content": "With count matrix $\\mathbf{N} = \\begin{pmatrix} 2 & 2 \\\\ 1 & 4 \\end{pmatrix}$, the likelihood of the independent transitions is:\n$$L = p_{1,2}^{n_{1,2}}(1 - p_{1,2})^{n_{1,1}}\\, p_{2,1}^{n_{2,1}}(1 - p_{2,1})^{n_{2,2}}$$\nTaking logs:\n$$\\log L = n_{1,2}\\log p_{1,2} + n_{1,1}\\log(1-p_{1,2}) + n_{2,1}\\log p_{2,1} + n_{2,2}\\log(1-p_{2,1})$$\nSetting $\\frac{\\partial \\log L}{\\partial p_{i,j}} = \\frac{n_{i,j}}{p_{i,j}} - \\frac{n_{i,i}}{1 - p_{i,j}} = 0$ yields $p_{i,j} = \\frac{n_{i,j}}{n_{i,j} + n_{i,i}}$ (row-normalized empirical frequencies):\n$$\\mathbf{P}_{\\text{MLE}} = \\begin{pmatrix} \\hat{p}_{1,1} & \\hat{p}_{1,2} \\\\ \\hat{p}_{2,1} & \\hat{p}_{2,2} \\end{pmatrix} = \\begin{pmatrix} 2/4 & 2/4 \\\\ 1/5 & 4/5 \\end{pmatrix} = \\begin{pmatrix} 1/2 & 1/2 \\\\ 1/5 & 4/5 \\end{pmatrix}$$"
+        }
+      ],
+      "traps": [
+        "In Part (a), selecting 'likelihood' incurs a $-0.5$ pt penalty on TUM exams! Remember: likelihood is a function of $\\omega$, NOT a probability distribution over $\\omega$.",
+        "In Part (c), forgetting the constraint $p_{i,1} + p_{i,2} = 1$ (treating all four $p_{i,j}$ as unconstrained causes $\\partial \\log L / \\partial p_{i,j} = n_{i,j}/p_{i,j} = 0$, which has no solution!)."
+      ]
+    },
+    {
+      "id": "r22-p2-uniform-beta-map",
+      "moduleId": "ch02-prob-inf",
+      "topic": "Boundary MLE & MAP Case Distinction",
+      "tier": "past-exam",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Retake 2022 · P2 (6 pts)",
+      "examYear": "2022R",
+      "title": "Uniform $U(0, b)$ MLE & $\\operatorname{Beta}(\\alpha, 1)$ Prior MAP Case Distinction",
+      "prompt": "**(a)** You observe $N$ i.i.d. samples $x_1, \\dots, x_N$ drawn from $U(0, b)$ with unknown $b \\in [0, 1]$ and density $p(x \\mid b) = \\frac{1}{b}\\,\\mathbb{I}(0 \\le x \\le b)$. Derive the maximum likelihood estimate $b_{\\text{MLE}} = \\arg\\max_{b \\in [0, 1]} \\prod_{n=1}^N p(x_n \\mid b)$.\n**(b)** Now place a prior $b \\sim \\operatorname{Beta}(\\alpha, 1)$ on $b$, i.e.,\n$$p(b) = \\frac{1}{c} b^{\\alpha - 1}\\,\\mathbb{I}(0 \\le b \\le 1), \\qquad \\alpha > 0, \\; c > 0.$$\nDerive the MAP estimate $b_{\\text{MAP}} = \\arg\\max_{b \\in [0, 1]} p(b \\mid x_1, \\dots, x_N)$. Make a complete case distinction based on $\\alpha$ and $N$.",
+      "givens": [
+        "All observations satisfy $0 \\le x_i \\le 1$; let $M := \\max_{i=1,\\dots,N} x_i$.",
+        "Likelihood: $p(\\mathcal{D} \\mid b) = b^{-N}\\,\\mathbb{I}(M \\le b \\le 1)$.",
+        "Prior: $p(b) \\propto b^{\\alpha - 1}\\,\\mathbb{I}(0 \\le b \\le 1)$ with $\\alpha > 0$."
+      ],
+      "formulaRefs": [
+        "F2.2",
+        "F2.3"
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Part (a): Uniform Likelihood & Boundary MLE",
+          "points": "2 pts",
+          "content": "Every sample requires $x_i \\le b$, so the joint likelihood is non-zero iff $b \\ge M := \\max_i x_i$:\n$$p(\\mathcal{D} \\mid b) = \\begin{cases} \\frac{1}{b^N} & \\text{if } M \\le b \\le 1 \\\\ 0 & \\text{otherwise.} \\end{cases}$$\nBecause $b^{-N}$ is strictly **monotonically decreasing** on $[M, 1]$ (for $N \\ge 1$), its maximum is attained at the left boundary:\n$$b_{\\text{MLE}} = \\max_{i=1,\\dots,N} x_i$$"
+        },
+        {
+          "label": "Step 2 — Part (b): Unnormalized Posterior & Exponent Sign Analysis",
+          "points": "2 pts",
+          "content": "By Bayes' rule, $p(b \\mid \\mathcal{D}) \\propto p(\\mathcal{D} \\mid b)\\, p(b)$. Multiplying the two expressions on $b \\in [0, 1]$ yields:\n$$p(b \\mid \\mathcal{D}) \\propto \\begin{cases} b^{\\alpha - 1 - N} & \\text{if } M \\le b \\le 1 \\\\ 0 & \\text{otherwise.} \\end{cases}$$\nOn the feasible interval $[M, 1]$, the monotonicity of $b^{\\alpha - 1 - N}$ is governed entirely by the sign of the exponent $k = \\alpha - 1 - N$."
+        },
+        {
+          "label": "Step 3 — Complete 3-Way Case Distinction for b_MAP",
+          "points": "2 pts",
+          "content": "Evaluating all three signs of $\\alpha - 1 - N$:\n- **Case 1 ($N < \\alpha - 1$, i.e., $\\alpha - 1 - N > 0$)**: $b^{\\alpha - 1 - N}$ is strictly increasing on $[M, 1]$ $\\implies \\mathbf{b_{\\text{MAP}} = 1}$.\n- **Case 2 ($N = \\alpha - 1$, i.e., $\\alpha - 1 - N = 0$)**: $b^0 = 1$ is constant on $[M, 1]$ $\\implies \\mathbf{b_{\\text{MAP}} \\in [\\max_i x_i,\\, 1]}$ (every point in the interval is a maximizer).\n- **Case 3 ($N > \\alpha - 1$, i.e., $\\alpha - 1 - N < 0$)**: $b^{\\alpha - 1 - N}$ is strictly decreasing on $[M, 1]$ $\\implies \\mathbf{b_{\\text{MAP}} = \\max_i x_i}$."
+        }
+      ],
+      "traps": [
+        "Forgetting Case 2 ($N = \\alpha - 1$), where the posterior is flat on $[\\max_i x_i, 1]$ and the MAP estimate is NOT unique!",
+        "Ignoring the upper domain constraint $b \\in [0, 1]$ and claiming $b_{\\text{MAP}} = \\infty$ when $\\alpha - 1 > N$."
+      ]
+    },
+    {
+      "id": "tb-murphy-beta-binomial",
+      "moduleId": "ch02-prob-inf",
+      "topic": "Conjugate Priors & Posterior Predictive",
+      "tier": "textbook-exercise",
+      "kind": "numeric",
+      "difficulty": "easy",
+      "source": "Murphy MLAPP · §3.3 (Beta-Binomial Model)",
+      "provenance": "Core textbook calculation comparing MLE, MAP, and Full Bayesian posterior predictive under a conjugate Beta prior.",
+      "title": "Beta-Binomial Updating: Comparing MLE, MAP Mode & Posterior Predictive",
+      "prompt": "You flip a potentially biased coin $N = 10$ times and observe **$N_1 = 8$ heads** and **$N_0 = 2$ tails**. Before flipping, you encode a belief that the coin is probably close to fair via a conjugate prior $\\theta \\sim \\operatorname{Beta}(\\alpha = 3, \\beta = 3)$:\n$$p(\\theta) \\propto \\theta^{\\alpha - 1}(1 - \\theta)^{\\beta - 1}.$$\n\n**(a)** Derive the exact posterior distribution $p(\\theta \\mid \\mathcal{D})$.\n**(b)** Compute the **MLE** $\\hat{\\theta}_{\\text{MLE}}$, the **MAP estimate** $\\hat{\\theta}_{\\text{MAP}}$, and the **Bayesian posterior predictive probability** $p(\\tilde{x} = 1 \\mid \\mathcal{D})$ that the next flip is heads.\n**(c)** Explain intuitively why $\\hat{\\theta}_{\\text{MLE}} > \\hat{\\theta}_{\\text{MAP}} > p(\\tilde{x} = 1 \\mid \\mathcal{D})$ here.",
+      "givens": [
+        "Prior: $\\operatorname{Beta}(3, 3)$ (equivalent to $2$ pseudo-heads and $2$ pseudo-tails for MAP, or total strength $\\alpha+\\beta=6$ for the mean).",
+        "Likelihood: $p(\\mathcal{D} \\mid \\theta) \\propto \\theta^8 (1 - \\theta)^2$.",
+        "Beta moments for $\\operatorname{Beta}(a, b)$: $\\text{Mean} = \\frac{a}{a+b}$, $\\text{Mode} = \\frac{a-1}{a+b-2}$ (for $a,b > 1$)."
+      ],
+      "formulaRefs": [
+        "F2.3",
+        "F2.4"
+      ],
+      "numericChecks": [
+        {
+          "label": "MAP estimate θ̂_MAP (enter fraction e.g. 5/7 or decimal)",
+          "expected": 0.7142857142857143,
+          "tolerance": 0.003,
+          "displayExpected": "5/7 ≈ 0.714",
+          "placeholder": "e.g. 5/7"
+        },
+        {
+          "label": "Posterior predictive p(x̃ = 1 | D) (enter fraction e.g. 11/16 or decimal)",
+          "expected": 0.6875,
+          "tolerance": 0.002,
+          "displayExpected": "11/16 = 0.6875",
+          "placeholder": "e.g. 11/16"
+        }
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Part (a): Conjugate Beta Posterior",
+          "points": "1 pt",
+          "content": "Multiply likelihood and prior:\n$$p(\\theta \\mid \\mathcal{D}) \\propto \\left[\\theta^8(1-\\theta)^2\\right]\\left[\\theta^{3-1}(1-\\theta)^{3-1}\\right] = \\theta^{11-1}(1-\\theta)^{5-1}$$\nRecognizing the unnormalized Beta kernel gives **$p(\\theta \\mid \\mathcal{D}) = \\operatorname{Beta}(11, 5)$**."
+        },
+        {
+          "label": "Step 2 — Part (b): Compute MLE, MAP, and Posterior Predictive",
+          "points": "2 pts",
+          "content": "- **MLE**: $\\hat{\\theta}_{\\text{MLE}} = \\frac{N_1}{N} = \\frac{8}{10} = \\mathbf{0.8}$.\n- **MAP (mode of $\\operatorname{Beta}(11, 5)$)**: Set $\\frac{d}{d\\theta}[10\\ln\\theta + 4\\ln(1-\\theta)] = 0 \\implies \\frac{10}{\\theta} = \\frac{4}{1-\\theta} \\implies \\hat{\\theta}_{\\text{MAP}} = \\frac{10}{14} = \\mathbf{\\frac{5}{7} \\approx 0.714}$.\n- **Posterior Predictive**:\n$$p(\\tilde{x} = 1 \\mid \\mathcal{D}) = \\int_0^1 \\theta\\, p(\\theta \\mid \\mathcal{D})\\, d\\theta = \\mathbb{E}[\\theta \\mid \\mathcal{D}] = \\frac{11}{11 + 5} = \\mathbf{\\frac{11}{16} = 0.6875}$$"
+        },
+        {
+          "label": "Step 3 — Part (c): Shrinkage & Skewness Intuition",
+          "points": "1 pt",
+          "content": "1. **MLE ($0.80$) $>$ MAP ($0.714$)**: The symmetric prior centered at $0.5$ shrinks the extreme empirical ratio $8/10$ toward $0.5$.\n2. **MAP ($0.714$) $>$ Posterior Mean ($0.6875$)**: Because $\\operatorname{Beta}(11, 5)$ is left-skewed (longer tail toward $0$), integrating over the entire posterior pulls the mean slightly further toward $0.5$ than the peak (mode)."
+        }
+      ],
+      "traps": [
+        "Swapping the formulas for Beta mode $\\frac{a-1}{a+b-2}$ and Beta mean $\\frac{a}{a+b}$—remember you can always re-derive the MAP mode in 5 seconds by differentiating $(a-1)\\ln\\theta + (b-1)\\ln(1-\\theta)$!"
+      ]
+    },
+    {
+      "id": "pred-prob-aon",
+      "moduleId": "ch02-prob-inf",
+      "topic": "All-or-Nothing Concept Traps",
+      "tier": "prediction",
+      "kind": "all-or-nothing",
+      "difficulty": "hard",
+      "source": "Exam Prediction · All-or-Nothing MC",
+      "provenance": "Synthesizes Retake 2023 P2(a), Exam 2023 P2 (Gaussian/Laplace/Uniform/MoG priors), Retake 2026 P2, and Murphy §3.1–3.3 into TUM's strict all-or-nothing format.",
+      "title": "Strict All-or-Nothing Challenge: Priors, Posteriors, MLE & Predictive Inference",
+      "prompt": "**TUM All-or-Nothing Scoring Rule:** Full credit is awarded **if and only if** you select the exact set of true statements.\n\nSelect **all true statements** about probabilistic inference:",
+      "givens": [
+        "Assume standard probabilistic models $p(\\mathcal{D} \\mid \\theta)$, prior $p(\\theta)$, posterior $p(\\theta \\mid \\mathcal{D})$, and evidence $p(\\mathcal{D})$."
+      ],
+      "formulaRefs": [
+        "F2.1",
+        "F2.2",
+        "F2.3",
+        "F2.4",
+        "F2.5"
+      ],
+      "options": [
+        {
+          "text": "The likelihood function $p(\\mathcal{D} \\mid \\theta)$, viewed as a function of $\\theta$, always integrates to $1$ over the parameter space.",
+          "correct": false,
+          "why": "**False** (Retake 2023 P2a): $p(\\mathcal{D} \\mid \\theta)$ integrates to $1$ over $\\mathcal{D}$, NOT over $\\theta$. Only the prior and posterior are valid distributions over $\\theta$."
+        },
+        {
+          "text": "Combining a Gaussian likelihood $p(x \\mid \\theta) = \\mathcal{N}(x \\mid \\theta, 1)$ with a Uniform prior $U(a, b)$ produces a truncated Gaussian posterior supported strictly on $[a, b]$.",
+          "correct": true,
+          "why": "**True** (Exam 2023 P2b): Multiplying the Gaussian likelihood by $\\frac{1}{b-a}\\mathbb{I}(a \\le \\theta \\le b)$ zeroes out all mass outside $[a, b]$ and leaves the Gaussian shape inside."
+        },
+        {
+          "text": "Under the same Gaussian likelihood centered at $\\bar{x} = 6$, a Laplace prior centered at $-5$ pulls the posterior mode closer to $-5$ than a Gaussian prior centered at $-5$ with unit variance.",
+          "correct": false,
+          "why": "**False** (Exam 2023 P2a/c): The **Gaussian** prior penalizes large deviations quadratically ($\\frac{1}{2}(\\theta+5)^2$), pulling the mode much closer to $-5$ than the heavier-tailed **Laplace** prior ($|\\theta+5|$), whose posterior stays closer to the MLE $\\bar{x}=6$!"
+        },
+        {
+          "text": "Computing the MAP estimate $\\hat{\\theta}_{\\text{MAP}}$ does not require evaluating the marginal likelihood (evidence) $p(\\mathcal{D})$.",
+          "correct": true,
+          "why": "**True** (F2.3): $p(\\mathcal{D})$ is a positive constant independent of $\\theta$, so $\\arg\\max_\\theta p(\\theta \\mid \\mathcal{D}) = \\arg\\max_\\theta p(\\mathcal{D} \\mid \\theta)p(\\theta)$."
+        },
+        {
+          "text": "For any continuous density $p(x \\mid \\theta)$, the MLE $\\hat{\\theta}_{\\text{MLE}}$ must satisfy the first-order stationary condition $\\nabla_\\theta \\log p(\\mathcal{D} \\mid \\theta) = \\mathbf{0}$.",
+          "correct": false,
+          "why": "**False** (Retake 2022 P2 & Retake 2026 P2): When the support depends on $\\theta$ (e.g., $U(0, b)$ or shifted exponential $x \\ge \\theta$), the MLE lies on the boundary where the derivative is non-zero!"
+        },
+        {
+          "text": "In a Gaussian-Gaussian conjugate model with known noise variance $\\sigma^2$, the full Bayesian posterior predictive variance $\\sigma^2 + \\sigma_N^2$ is strictly larger than the plug-in MLE predictive variance $\\sigma^2$ for any finite $N$.",
+          "correct": true,
+          "why": "**True** (F2.5): Because $\\sigma_N^2 = (\\sigma_0^{-2} + N\\sigma^{-2})^{-1} > 0$ for all finite $N$, integrating over parameter uncertainty always widens the predictive variance."
+        }
+      ],
+      "steps": [
+        {
+          "label": "Complete Verification of All 6 Statements",
+          "points": "All-or-Nothing",
+          "content": "The exact true set is **Statements 2, 4, and 6**.\n- Statement 1 fails because the likelihood is normalized over $\\mathcal{D}$, not $\\theta$.\n- Statement 3 reverses the Gaussian vs. Laplace tail-penalty behavior tested in Exam 2023 P2.\n- Statement 5 ignores boundary-support MLEs tested in Retake 2022 P2 and Retake 2026 P2."
+        }
+      ],
+      "traps": [
+        "Pause on Statement 3: Laplace has **heavier tails** than Gaussian, which means it is *less* punitive toward outliers far from its center, keeping the posterior mode closer to the data MLE!"
+      ]
+    },
+    {
+      "id": "pred-gaussian-conjugate-numeric",
+      "moduleId": "ch02-prob-inf",
+      "topic": "Gaussian-Gaussian Conjugacy",
+      "tier": "prediction",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "source": "Exam Prediction · Murphy §3.2 × Exam 2023 P2",
+      "provenance": "Turns Exam 2023 P2's exact observations {10, 3, 5} with Gaussian likelihood N(θ, 1) into a closed-form conjugate posterior & predictive calculation.",
+      "title": "Exact Gaussian-Gaussian Posterior Mean, Variance & Predictive Variance",
+      "prompt": "Consider the Gaussian observation model from Exam 2023 P2: $p(x \\mid \\theta) = \\mathcal{N}(x \\mid \\theta, \\sigma^2 = 1)$ with $N = 3$ i.i.d. observations $\\mathcal{D} = \\{10, 3, 5\\}$. Suppose we place a conjugate Gaussian prior $\\theta \\sim \\mathcal{N}(\\mu_0 = -2,\\; \\sigma_0^2 = 1)$.\n\n**(a)** Compute the posterior variance $\\sigma_N^2$ and posterior mean $\\mu_N$ (which also equals $\\hat{\\theta}_{\\text{MAP}}$).\n**(b)** Compute the full Bayesian **posterior predictive variance** $\\operatorname{Var}(\\tilde{x} \\mid \\mathcal{D})$ for a new unseen observation $\\tilde{x}$.",
+      "givens": [
+        "Observations $\\{10, 3, 5\\}$: $N = 3$, sample mean $\\bar{x} = \\frac{10 + 3 + 5}{3} = 6$.",
+        "Likelihood variance $\\sigma^2 = 1$; prior mean $\\mu_0 = -2$ and prior variance $\\sigma_0^2 = 1$."
+      ],
+      "formulaRefs": [
+        "F2.5"
+      ],
+      "numericChecks": [
+        {
+          "label": "Posterior mean μ_N (= MAP estimate)",
+          "expected": 4,
+          "tolerance": 0.01,
+          "displayExpected": "4",
+          "placeholder": "e.g. 4"
+        },
+        {
+          "label": "Posterior variance σ_N²",
+          "expected": 0.25,
+          "tolerance": 0.005,
+          "displayExpected": "1/4 = 0.25",
+          "placeholder": "e.g. 0.25"
+        },
+        {
+          "label": "Posterior predictive variance Var(x̃ | D)",
+          "expected": 1.25,
+          "tolerance": 0.005,
+          "displayExpected": "5/4 = 1.25",
+          "placeholder": "e.g. 1.25"
+        }
+      ],
+      "steps": [
+        {
+          "label": "Step 1 — Part (a): Add Precisions to Get σ_N² and μ_N",
+          "points": "2 pts",
+          "content": "First compute the sample mean $\\bar{x} = \\frac{10 + 3 + 5}{3} = 6$. Using precision addition (`F2.5`):\n$$\\frac{1}{\\sigma_N^2} = \\frac{1}{\\sigma_0^2} + \\frac{N}{\\sigma^2} = \\frac{1}{1} + \\frac{3}{1} = 4 \\implies \\sigma_N^2 = \\mathbf{\\frac{1}{4} = 0.25}$$\nNow compute the precision-weighted posterior mean:\n$$\\mu_N = \\sigma_N^2 \\!\\left(\\frac{\\mu_0}{\\sigma_0^2} + \\frac{N\\bar{x}}{\\sigma^2}\\right) = \\frac{1}{4}\\left(\\frac{-2}{1} + \\frac{3 \\cdot 6}{1}\\right) = \\frac{16}{4} = \\mathbf{4}$$\nNotice the intuition: the prior has weight $1$ (at $-2$) and the 3 data points have weight $3$ (at $\\bar{x}=6$), so $\\mu_N = \\frac{1}{4}(-2) + \\frac{3}{4}(6) = 4$."
+        },
+        {
+          "label": "Step 2 — Part (b): Posterior Predictive Distribution",
+          "points": "1 pt",
+          "content": "Since $\\tilde{x} = \\theta + \\epsilon$ with independent $\\theta \\mid \\mathcal{D} \\sim \\mathcal{N}(4, 0.25)$ and $\\epsilon \\sim \\mathcal{N}(0, 1)$, the posterior predictive is $\\mathcal{N}(4,\\; \\sigma^2 + \\sigma_N^2)$, giving:\n$$\\operatorname{Var}(\\tilde{x} \\mid \\mathcal{D}) = \\sigma^2 + \\sigma_N^2 = 1 + 0.25 = \\mathbf{1.25}$$"
+        }
+      ],
+      "traps": [
+        "Forgetting to multiply $\\bar{x}$ by $N$ (writing $\\frac{\\bar{x}}{\\sigma^2}$ instead of $\\frac{N\\bar{x}}{\\sigma^2}$)—always verify that the weights on $\\mu_0$ and $\\bar{x}$ sum to $1$!",
+        "Reporting $\\sigma_N^2 = 0.25$ as the predictive variance instead of $\\sigma^2 + \\sigma_N^2 = 1.25$."
+      ]
+    }
+  ]
+}
