@@ -27,7 +27,8 @@ const loadScript = (src: string): Promise<void> =>
     document.head.appendChild(s);
   });
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const esc = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
 let db: any = null;
 let uid: string | null = null;

@@ -1,7 +1,11 @@
 [
   {
     "date": "2026-12-15",
-    "text": "Complete TUM IN2064 syllabus rollout: all 9 exam modules are now LIVE (71 past-exam, textbook & prediction problems across 2018–2026 papers, 50 numbered formulas F1.1–F9.5, and 11 interactive visual labs), plus site-wide instant search (/ or Ctrl+K), a dedicated Past Exams browser (/exams), Review/Test toggle, homepage progress tracker, and inline TUM logo + chapter CSS fixes."
+    "text": "Astro 6.3 full-site audit & UX polish: disabled the Astro dev toolbar, removed redundant LIVE badges, renamed SM-2 jargon to Flashcards & Review, fixed Flashcards deck index skipping when rating Due/Wrong cards, made AI Tutor skills dynamic across all 9 modules, fixed HTML-entity corruption in site search highlighting, added 1-tap Open links on Roadmap cards, and added sticky-header scroll offsets for deep-linked questions & formulas."
+  },
+  {
+    "date": "2026-12-15",
+    "text": "Complete TUM IN2064 syllabus rollout: all 9 exam modules are now complete (71 past-exam, textbook & prediction problems across 2018–2026 papers, 50 numbered formulas F1.1–F9.5, and 11 interactive visual labs), plus site-wide instant search (/ or Ctrl+K), a dedicated Past Exams browser (/exams), Review/Test toggle, homepage progress tracker, and inline TUM logo + chapter CSS fixes."
   },
   {
     "date": "2026-12-15",
@@ -17,6 +21,6 @@
   },
   {
     "date": "2026-12-14",
-    "text": "Initial launch of ML Exam Mastery (TUM IN2064) on Astro 6 + Vue 3 + build-time KaTeX: 10-module Roadmap, Formula Cheat Sheet Hub, SM-2 Flashcard Review, and Module 01 (k-NN & Decision Trees) with 3 interactive visual labs."
+    "text": "Initial launch of ML Exam Mastery (TUM IN2064) on Astro 6 + Vue 3 + build-time KaTeX: 10-module Roadmap, Formula Cheat Sheet Hub, Anki-style Flashcards & Review, and Module 01 (k-NN & Decision Trees) with 3 interactive visual labs."
   }
 ]

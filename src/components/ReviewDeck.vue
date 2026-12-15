@@ -3,7 +3,7 @@
     <!-- Summary Stats -->
     <div class="stats-grid">
       <div class="stat-box surface-card">
-        <span class="s-lbl">Due Today (SM-2)</span>
+        <span class="s-lbl">Due Today</span>
         <strong class="s-val">{{ dueDeck.length }}</strong>
       </div>
       <div class="stat-box surface-card">
@@ -93,7 +93,7 @@
 
     <div v-else class="empty-card surface-card">
       <h3>🎉 All caught up in this deck!</h3>
-      <p>Switch to <strong>Full Deck</strong> to practice any problem, or jump back to the interactive labs in Module 01.</p>
+      <p>Switch to <strong>Full Deck</strong> to practice any problem, or jump back to any module on the Roadmap.</p>
     </div>
   </div>
 </template>
@@ -182,8 +182,18 @@ function rateAndNext(rating: Rating) {
   else if (rating >= 3) delete store.value.wrongBook[card.id];
   saveStore(store.value);
   flipped.value = false;
-  if (idx.value + 1 < activeDeck.value.length) idx.value += 1;
-  else idx.value = 0;
+
+  const remaining = activeDeck.value;
+  if (remaining.length === 0) {
+    idx.value = 0;
+    return;
+  }
+  const stillAtCurrentSlot = remaining[idx.value]?.id === card.id;
+  if (stillAtCurrentSlot) {
+    idx.value = idx.value + 1 < remaining.length ? idx.value + 1 : 0;
+  } else if (idx.value >= remaining.length) {
+    idx.value = 0;
+  }
 }
 
 function downloadBackup() {
@@ -196,7 +206,7 @@ function downloadBackup() {
 }
 
 function resetProgress() {
-  if (!window.confirm("Reset all local reviewed progress, Wrong Book, SM-2 schedules, and personal notes? Export a JSON backup first if you want to keep a copy.")) {
+  if (!window.confirm("Reset all local reviewed progress, Wrong Book, flashcard review schedules, and personal notes? Export a JSON backup first if you want to keep a copy.")) {
     return;
   }
   store.value = emptyStore();

@@ -262,28 +262,28 @@ const activeProviderLabel = computed(() => {
   return `${p?.name ?? "Custom"} · ${cfg.model}`;
 });
 
-const skills = [
+const skills = computed(() => [
   {
     title: "Intuitive Walkthrough",
-    desc: "Explain the core geometry of this chapter in plain English before equations.",
-    prompt: "Give me a crisp, intuitive geometric walkthrough of this chapter's core ideas before diving into formulas. Keep it scannable and exam-focused.",
+    desc: "Explain the core geometry of this module in plain English before equations.",
+    prompt: `Give me a crisp, intuitive geometric walkthrough of "${props.context.pageTitle}" before diving into formulas. Keep it scannable and exam-focused.`,
   },
   {
     title: "Plan Next Study Step",
     desc: "Reads your local reviewed progress & Wrong Book to prioritize what to drill next.",
-    prompt: "Look at my current review progress and Wrong Book items, then recommend the exact next 3 problems I should solve and why.",
+    prompt: "Look at my current review progress and Wrong Book items for this module, then recommend the exact next 3 problems I should solve and why.",
   },
   {
     title: "Visual Diagram Breakdown",
-    desc: "Explain a tricky concept (like Bishop Ex 14.11 or L1 vs L∞) with a clean ASCII diagram.",
-    prompt: "Use a clean step-by-step visual/ASCII breakdown to explain why Misclassification Error fails on Bishop Ex 14.11 while Gini and Entropy pick the pure leaf.",
+    desc: "Break down the trickiest concept in this module with a clean step-by-step ASCII diagram.",
+    prompt: `Pick the single most frequently missed exam concept in "${props.context.pageTitle}" and explain it with a clean step-by-step visual/ASCII diagram and concrete numbers.`,
   },
   {
     title: "Distill Exam Cheat Sheet",
-    desc: "Turn this chapter's formulas and my notes into a compact exam-room checklist.",
-    prompt: "Distill the highest-yield formulas (citing F1.x IDs), exam signals, and top 5 traps from this chapter into a compact Cheat Sheet checklist.",
+    desc: "Turn this module's formulas and your notes into a compact exam-room checklist.",
+    prompt: `Distill the highest-yield formulas (citing their exact formula IDs from this module), exam signals, and top 5 traps in "${props.context.pageTitle}" into a compact Cheat Sheet checklist.`,
   },
-];
+]);
 
 function selectPreset(id: string) {
   cfg.provider = id;
@@ -346,6 +346,12 @@ function askAboutSelection() {
   }
 }
 
+function onKeyDown(e: KeyboardEvent) {
+  if (e.key === "Escape" && open.value) {
+    open.value = false;
+  }
+}
+
 onMounted(() => {
   try {
     const saved = window.localStorage.getItem(CFG_KEY);
@@ -354,10 +360,12 @@ onMounted(() => {
     // ignore
   }
   document.addEventListener("mouseup", onSelectionChange);
+  window.addEventListener("keydown", onKeyDown);
 });
 
 onUnmounted(() => {
   document.removeEventListener("mouseup", onSelectionChange);
+  window.removeEventListener("keydown", onKeyDown);
   stopStream();
 });
 
@@ -376,7 +384,7 @@ function buildSystemPrompt(): string {
 
   return [
     `You are an expert Machine Learning Tutor for TUM IN2064 (Prof. Dr. Stephan Günnemann).`,
-    `Style rules: Be crisp, intuition-first, and structured. Use short paragraphs, bullet points, and LaTeX math ($...$ inline, $$...$$ display). Cite formula IDs like F1.1–F1.10 and exact exam sources whenever relevant.`,
+    `Style rules: Be crisp, intuition-first, and structured. Use short paragraphs, bullet points, and LaTeX math ($...$ inline, $$...$$ display). Cite the page's numbered formula IDs (e.g. F1.1–F9.5) and exact exam sources whenever relevant.`,
     cfg.bilingual
       ? `Language: Respond primarily in clear academic English, adding brief Chinese intuition cues (中文点拨) for tricky concepts.`
       : `Language: Respond in clear, idiomatic academic English to build the student's English ML fluency.`,

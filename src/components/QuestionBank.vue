@@ -26,7 +26,7 @@
           v-model="search"
           type="search"
           class="search-input"
-          placeholder="Search problems, norms, Gini, pruning…"
+          placeholder="Search problems, formulas, or exam years…"
         />
         <div class="seg-group mode-switch" role="group" aria-label="Study mode">
           <button type="button" class="seg-btn" :class="{ active: studyMode === 'test' }" @click="setStudyMode('test')">
@@ -266,9 +266,9 @@
             </div>
           </div>
 
-          <!-- Quick SM-2 Rating Footer -->
+          <!-- Quick Spaced-Repetition Rating Footer -->
           <div class="srs-row">
-            <span class="srs-lbl">Schedule SM-2 Review:</span>
+            <span class="srs-lbl">Schedule next review:</span>
             <button type="button" class="srs-btn r1" @click="rateCard(q.id, 1)">Again</button>
             <button type="button" class="srs-btn r2" @click="rateCard(q.id, 2)">Hard</button>
             <button type="button" class="srs-btn r3" @click="rateCard(q.id, 3)">Good</button>
@@ -571,6 +571,7 @@ function rateCard(qid: string, rating: Rating) {
   flex-direction: column;
   gap: 0.9rem;
   border-left: 4px solid var(--border-strong);
+  scroll-margin-top: 76px;
   transition: border-color 180ms var(--ease-out);
 }
 .q-card.reviewed {

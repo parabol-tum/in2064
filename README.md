@@ -32,7 +32,7 @@ Built with **Astro 6 + Vue 3 Islands + Build-time KaTeX**, featuring **100% deco
 - **Step-by-Step Exam Scaffolding & Review/Test Mode**: Toggle **Test Mode** (active recall) vs **Review All**, check numeric fractions/decimals and strict TUM **All-or-Nothing** multiple choice, and unlock `1. Givens → 2. Linked Formula Hints → 3. Step-by-Step Solution → 4. Exam Traps`.
 - **Live Online Presence & Cloud Sync (Firebase)**:
   - Live `"students studying right now"` strip powered by Firebase Realtime Database (`/presence`).
-  - Optional **Google Sign-In** syncs reviewed problems, Wrong Book, SM-2 schedules, and personal notes across phone & desktop under an isolated `users/{uid}.mlProgress` field (safe to coexist with `i2dl-exam-qa` on the same Firebase project).
+  - Optional **Google Sign-In** syncs reviewed problems, Wrong Book, flashcard review schedules, and personal notes across phone & desktop under an isolated `users/{uid}.mlProgress` field (safe to coexist with `i2dl-exam-qa` on the same Firebase project).
   - Portable JSON export/import backup + guarded Reset Progress on the Review page.
 - **Open-Model AI Tutor Agent (DeepSeek / Qwen / OpenRouter / Ollama)**:
   - Highlight any sentence or formula to float a context-aware **Ask AI** pill.
@@ -42,11 +42,12 @@ Built with **Astro 6 + Vue 3 Islands + Build-time KaTeX**, featuring **100% deco
 ---
 
 ## Recent updates
-- **2026-12-15** — 🎓 **Full TUM IN2064 syllabus live (Modules 01–09)**: authored Modules 02–09 from 2022–2026 real TUM past exams & official textbooks (71 problems total, 50 numbered formulas `F1.1–F9.5`, 11 interactive visual labs); added site-wide instant search (`/` or `Ctrl+K`), Past Exams browser (`/exams`), Review/Test toggle, homepage progress tracker, and fixed inline TUM SVG logo + external `chapter.css`.
+- **2026-12-15** — 🔍 **Astro 6.3 full-site audit & UX polish**: disabled Astro dev toolbar, removed redundant LIVE badges, renamed SM-2 jargon to *Flashcards & Review*, fixed a flashcard deck index-skip bug when rating Due/Wrong cards, made AI Tutor skills dynamic across Modules 01–09, fixed search highlight entity escaping, added 1-tap `Open →` Roadmap links, and added `scroll-margin-top` for deep-linked questions & formulas.
+- **2026-12-15** — 🎓 **Full TUM IN2064 syllabus complete (Modules 01–09)**: authored Modules 02–09 from 2022–2026 real TUM past exams & official textbooks (71 problems total, 50 numbered formulas `F1.1–F9.5`, 11 interactive visual labs); added site-wide instant search (`/` or `Ctrl+K`), Past Exams browser (`/exams`), Review/Test toggle, homepage progress tracker, and fixed inline TUM SVG logo + external `chapter.css`.
 - **2026-12-15** — 🧱 **Content decoupling, Firebase live presence & TUM mobile UX**: moved all chapter lectures, formulas, roadmap modules, and exam questions into Zod-validated JSON under `data/` (`src/pages/chapters/[id].astro` renders dynamically); wired Firebase RTDB live presence and Google cloud sync (`users/{uid}.mlProgress`); added official TUM branding and a thumb-friendly mobile bottom dock.
 - **2026-12-15** — 🤖 **Open-model AI Tutor Agent**: added a slide-over AI Tutor supporting DeepSeek, Qwen (DashScope), OpenRouter free models, and keyless local Ollama, complete with highlight-to-ask selection pills, live KaTeX streaming, and progress-aware study skills.
 - **2026-12-15** — ✨ **Calm editorial redesign & inline KaTeX fix**: split chapters into focused *Learn & Labs / Practice / Formulas* views, eliminated inline math line-break bugs across all pages, and added 5-second *Key Idea* anchors.
-- **2026-12-14** — 🚀 **Initial launch**: scaffolded Astro 6 + Vue 3 + build-time KaTeX architecture with the 10-module Roadmap, Formula Cheat Sheet Hub, SM-2 Flashcard Review, and Module 01 (*k-NN & Decision Trees*).
+- **2026-12-14** — 🚀 **Initial launch**: scaffolded Astro 6 + Vue 3 + build-time KaTeX architecture with the 10-module Roadmap, Formula Cheat Sheet Hub, Anki-style Flashcards & Review, and Module 01 (*k-NN & Decision Trees*).
 
 ---
 

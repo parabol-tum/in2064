@@ -208,6 +208,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
+  scroll-margin-top: 76px;
 }
 
 .f-card-top {

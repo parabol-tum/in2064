@@ -16,8 +16,7 @@
         </button>
       </div>
       <div class="rm-legend">
-        <span><i class="dot dot-live"></i> Interactive Live</span>
-        <span><i class="dot dot-soon"></i> Planned Syllabus</span>
+        <span>9 exam modules ready</span>
       </div>
     </div>
 
@@ -27,6 +26,8 @@
         <div
           v-for="mod in filteredModules"
           :key="mod.id"
+          role="button"
+          tabindex="0"
           class="rm-node"
           :class="{
             selected: selected.id === mod.id,
@@ -34,13 +35,14 @@
             upcoming: mod.status === 'upcoming',
           }"
           @click="selectedId = mod.id"
+          @keydown.enter.prevent="selectedId = mod.id"
+          @keydown.space.prevent="selectedId = mod.id"
         >
           <div class="rm-node-num">{{ mod.number }}</div>
           <div class="rm-node-main">
             <div class="rm-node-top">
               <span class="rm-code">{{ mod.code }}</span>
               <span class="rm-diff" :class="`diff-${mod.difficulty}`">{{ mod.difficulty }}</span>
-              <span v-if="mod.status === 'ready'" class="rm-live-tag">● LIVE</span>
             </div>
             <h3 class="rm-node-title">{{ mod.title }}</h3>
             <div class="rm-node-meta">
@@ -55,7 +57,16 @@
               </span>
             </div>
           </div>
-          <div class="rm-arrow">→</div>
+          <a
+            v-if="mod.status === 'ready' && moduleHref(mod)"
+            :href="moduleHref(mod)"
+            class="rm-go-link"
+            :aria-label="`Open Module ${mod.number}: ${mod.title}`"
+            @click.stop
+          >
+            Open →
+          </a>
+          <span v-else class="rm-arrow" aria-hidden="true">→</span>
         </div>
       </div>
 
@@ -125,7 +136,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from "vue";
+import { ref, computed, watch, onMounted, onUnmounted } from "vue";
 import type { RoadmapModule } from "../lib/types";
 import { loadStore, type StudyStoreData } from "../lib/sm2";
 
@@ -167,8 +178,14 @@ const filteredModules = computed(() =>
     : props.modules.filter((m) => m.difficulty === filter.value)
 );
 
+watch(filteredModules, (list) => {
+  if (list.length > 0 && !list.some((m) => m.id === selectedId.value)) {
+    selectedId.value = list[0].id;
+  }
+});
+
 const selected = computed(
-  () => props.modules.find((m) => m.id === selectedId.value) ?? props.modules[1]
+  () => props.modules.find((m) => m.id === selectedId.value) ?? props.modules[0]
 );
 
 function moduleNameById(id: string) {
@@ -227,19 +244,6 @@ function reviewedCount(modId: string) {
   font-size: 0.78rem;
   color: var(--ink-muted);
 }
-.dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  margin-right: 0.3rem;
-}
-.dot-live {
-  background: #059669;
-}
-.dot-soon {
-  background: #cbd5e1;
-}
 
 .rm-layout {
   display: grid;
@@ -262,7 +266,7 @@ function reviewedCount(modId: string) {
 
 .rm-node {
   display: grid;
-  grid-template-columns: 42px 1fr 22px;
+  grid-template-columns: 42px 1fr auto;
   align-items: center;
   gap: 0.85rem;
   padding: 0.9rem 1rem;
@@ -283,13 +287,14 @@ function reviewedCount(modId: string) {
   border-color: var(--border-strong);
 }
 .rm-node.selected {
-  border-color: var(--ink-primary);
+  border-color: var(--tum-blue);
   background: var(--bg-surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 0 0 3px var(--tum-blue-ring);
 }
 @media (hover: hover) and (pointer: fine) {
-  .rm-node:hover {
-    border-color: var(--ink-primary);
+  .rm-node:hover:not(.selected) {
+    border-color: var(--ink-muted);
+    box-shadow: var(--shadow-xs);
   }
 }
 
@@ -344,11 +349,28 @@ function reviewedCount(modId: string) {
   background: var(--accent-violet-soft);
   color: var(--accent-violet);
 }
-.rm-live-tag {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: #047857;
+.rm-prog-tag {
+  color: var(--accent-emerald);
+  font-weight: 600;
+}
+
+.rm-go-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.32rem 0.68rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--tum-blue-dark);
+  background: var(--tum-blue-soft);
+  white-space: nowrap;
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rm-go-link:hover {
+    background: var(--tum-blue);
+    color: #ffffff;
+  }
 }
 
 .rm-node-title {

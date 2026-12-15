@@ -88,10 +88,19 @@ function highlight(text: string): string {
     .split(/\s+/)
     .filter((t) => t.length >= 2)
     .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  const safe = escapeHtml(text);
-  if (!tokens.length) return safe;
+  if (!tokens.length) return escapeHtml(text);
   const rx = new RegExp(`(${tokens.join("|")})`, "gi");
-  return safe.replace(rx, '<mark class="gs-hit">$1</mark>');
+  let out = "";
+  let last = 0;
+  for (const m of text.matchAll(rx)) {
+    const start = m.index ?? 0;
+    const match = m[0];
+    if (start > last) out += escapeHtml(text.slice(last, start));
+    out += `<mark class="gs-hit">${escapeHtml(match)}</mark>`;
+    last = start + match.length;
+  }
+  if (last < text.length) out += escapeHtml(text.slice(last));
+  return out;
 }
 
 function onKey(e: KeyboardEvent) {
