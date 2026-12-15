@@ -1,0 +1,318 @@
+/* responsive.css — TUM branding primitives, Firebase live presence bar,
+   cloud sync controls, and mobile-first study ergonomics. Loaded LAST. */
+
+/* ---- Official TUM Blue Branding Refinements ---- */
+:root {
+  --tum-blue: #3070b3;
+  --tum-blue-dark: #1d4e89;
+  --tum-blue-soft: rgba(48, 112, 179, 0.085);
+  --tum-blue-ring: rgba(48, 112, 179, 0.25);
+}
+
+.tum-logo {
+  display: inline-block;
+  width: auto;
+  flex-shrink: 0;
+}
+
+.brand-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--border-strong);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink-secondary);
+  font-weight: 500;
+}
+
+/* ---- Live Firebase Presence Bar (calm TUM / emerald tone) ---- */
+.presence-bar {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48rem;
+  padding: 0.36rem 1rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--tum-blue-dark);
+  background: #edf4fb;
+  border-bottom: 1px solid rgba(48, 112, 179, 0.16);
+}
+
+.presence-bar.show {
+  display: flex;
+}
+
+.presence-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+}
+
+/* ---- Cloud Sync Auth Slot ---- */
+.auth-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.auth-btn {
+  padding: 0.34rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid rgba(48, 112, 179, 0.34);
+  background: var(--tum-blue-soft);
+  color: var(--tum-blue-dark);
+  font-size: 0.76rem;
+  font-weight: 600;
+  transition:
+    background-color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+.auth-btn:active {
+  transform: scale(0.96);
+}
+@media (hover: hover) and (pointer: fine) {
+  .auth-btn:hover {
+    background: var(--tum-blue);
+    border-color: var(--tum-blue);
+    color: #ffffff;
+  }
+}
+
+.auth-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent-emerald);
+  background: var(--accent-emerald-soft);
+  padding: 0.24rem 0.6rem;
+  border-radius: 999px;
+}
+
+.auth-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+}
+
+.auth-link {
+  border: none;
+  background: none;
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.2rem 0.3rem;
+}
+
+/* ---- Mobile Floating Bottom Chapter Dock (hidden on desktop) ---- */
+.mobile-dock {
+  display: none;
+}
+
+/* ---- Safety against any horizontal overflow on small phones ---- */
+html,
+body {
+  overflow-x: clip;
+}
+
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.2rem 0;
+  max-width: 100%;
+}
+
+/* ---- Tablet Breakpoint (<= 860px) ---- */
+@media (max-width: 860px) {
+  .container,
+  .container-reading {
+    padding: 0 1.1rem;
+  }
+
+  .topbar-inner {
+    padding: 0.65rem 1.1rem;
+    gap: 0.6rem;
+  }
+
+  .topbar-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .topnav {
+    gap: 0.1rem;
+  }
+
+  .topnav a {
+    padding: 0.38rem 0.62rem;
+    font-size: 0.82rem;
+  }
+}
+
+/* ---- Phone-First Study Ergonomics (<= 640px) ---- */
+@media (max-width: 640px) {
+  body {
+    padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .container,
+  .container-reading {
+    padding: 0 0.95rem;
+  }
+
+  .brand-meta {
+    display: none;
+  }
+
+  .brand-title {
+    font-size: 0.88rem;
+  }
+
+  .hero {
+    padding: 2.75rem 0 2.2rem !important;
+  }
+
+  .ch-hero {
+    padding: 1.8rem 0 1.35rem !important;
+  }
+
+  .lec-section {
+    padding: 2.1rem 0 !important;
+  }
+
+  /* Stop iOS Safari zoom on input focus */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Larger 44px+ tap targets for mobile quizzing */
+  .btn,
+  .scaf-btn,
+  .t-tab,
+  .srs-btn,
+  .icon-btn,
+  .seg-btn {
+    min-height: 40px;
+  }
+
+  .aon-opt {
+    padding: 0.8rem 0.85rem !important;
+    min-height: 48px;
+  }
+
+  .aon-opt input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .q-card {
+    padding: 1.05rem 1rem !important;
+  }
+
+  .q-head {
+    gap: 0.45rem !important;
+  }
+
+  .q-quick-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .scaffold-bar {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem !important;
+  }
+
+  .scaffold-bar .scaf-btn.primary {
+    grid-column: 1 / -1;
+  }
+
+  .num-input-row {
+    width: 100%;
+  }
+
+  .num-input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* Hide redundant desktop sub-jump on phones; show sticky bottom dock */
+  .sub-jump {
+    display: none !important;
+  }
+
+  .mobile-dock {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 75;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-md);
+  }
+
+  .dock-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    min-height: 40px;
+    border-radius: 999px;
+    transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+  }
+
+  .dock-btn.active {
+    background: var(--tum-blue);
+    color: #ffffff;
+  }
+
+  /* Lift AI Tutor FAB cleanly above mobile bottom dock */
+  .ai-fab {
+    right: 14px !important;
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 0.55rem 0.9rem !important;
+    font-size: 0.8rem !important;
+  }
+
+  .ai-drawer {
+    width: 100vw !important;
+  }
+
+  .lab-body {
+    padding: 0.95rem !important;
+  }
+
+  .lab-header {
+    padding: 0.85rem 0.95rem !important;
+  }
+}

@@ -1,0 +1,346 @@
+[
+  {
+    "id": "m00-math",
+    "number": "00",
+    "code": "Refresher",
+    "title": "Linear Algebra, Matrix Calculus & Probability",
+    "shortTitle": "Math Refresher",
+    "status": "upcoming",
+    "difficulty": "foundation",
+    "examSlot": "Used across P2–P9",
+    "examFrequency": "Every exam",
+    "prerequisites": [],
+    "summary": "Matrix derivatives, symmetric PSD matrices, spectral theorem, discrete & continuous distributions, and conditioning rules that power every derivation in IN2064.",
+    "visualLabs": [
+      "Quadratic Form & PSD Eigenvalue Explorer"
+    ],
+    "readingMaterials": [
+      {
+        "book": "Stanford CS229 Linear Algebra & Prob Notes",
+        "chapters": "Full refresher",
+        "role": "Main"
+      },
+      {
+        "book": "The Matrix Cookbook",
+        "chapters": "Ch. 2 Derivatives",
+        "role": "Extra"
+      }
+    ],
+    "keyPatterns": [
+      "Gradient of quadratic form x^T A x and log-determinant",
+      "Bayes rule, marginalization & i.i.d. log-likelihood factorization"
+    ]
+  },
+  {
+    "id": "ch01-knn-dt",
+    "number": "01",
+    "code": "Lecture 2",
+    "title": "k-Nearest Neighbors & Decision Trees",
+    "shortTitle": "kNN & Decision Trees",
+    "status": "ready",
+    "difficulty": "foundation",
+    "examSlot": "Problem 1 (3–6 pts)",
+    "examFrequency": "15 / 15 exams",
+    "prerequisites": [
+      "m00-math"
+    ],
+    "summary": "Non-parametric geometry meets greedy axis-aligned space partitioning. Master Lp norm balls, weighted/tie-enlarged kNN, LOOCV, Gini/Entropy/Misclassification impurity, regression trees, and reduced-error pruning.",
+    "visualLabs": [
+      "kNN Decision Boundary & Scaling Playground",
+      "Lp Norm Unit Balls & Curse of Dimensionality",
+      "Decision Tree Split, Impurity & Pruning Lab"
+    ],
+    "readingMaterials": [
+      {
+        "book": "Murphy — MLAPP",
+        "chapters": "Ch. 1.4.1–1.4.3 (kNN), Ch. 16.2 (DT)",
+        "role": "Main"
+      },
+      {
+        "book": "Bishop — PRML",
+        "chapters": "Ch. 2.5.2 (kNN), Ch. 14.4 (Tree-based Models)",
+        "role": "Extra"
+      },
+      {
+        "book": "Barber — BRML",
+        "chapters": "Ch. 14 (Nearest Neighbors)",
+        "role": "Extra"
+      }
+    ],
+    "keyPatterns": [
+      "L1 vs L2 vs L∞ distance orderings & unit-ball nesting (B1 ⊂ B2 ⊂ B∞)",
+      "Weighted kNN tie-enlargement & adversarial proximity sensitivity",
+      "Why misclassification error stalls (ΔiE = 0) while Gini/Entropy split",
+      "Axis-aligned depth bounds, regression tree squared-error gain & pruning"
+    ],
+    "route": "/chapters/ch01-knn-dt"
+  },
+  {
+    "id": "ch02-prob-inf",
+    "number": "02",
+    "code": "Lecture 3",
+    "title": "Probabilistic Inference (MLE, MAP & Bayesian)",
+    "shortTitle": "Probabilistic Inference",
+    "status": "upcoming",
+    "difficulty": "core",
+    "examSlot": "Problem 2 (4–6 pts)",
+    "examFrequency": "15 / 15 exams",
+    "prerequisites": [
+      "m00-math"
+    ],
+    "summary": "Deriving MLE, MAP, and full posterior predictive distributions under arbitrary non-Gaussian likelihoods (Uniform, Shifted Exponential, Laplace, Pareto, Beta-Binomial).",
+    "visualLabs": [
+      "Prior → Likelihood → Posterior Live Updater"
+    ],
+    "readingMaterials": [
+      {
+        "book": "Murphy — MLAPP",
+        "chapters": "Ch. 3.1–3.3",
+        "role": "Main"
+      }
+    ],
+    "keyPatterns": [
+      "Bounded-support MLE (never blindly differentiate — check monotonicity!)",
+      "Recognizing conjugate posteriors by kernel matching"
+    ]
+  },
+  {
+    "id": "ch03-linreg",
+    "number": "03",
+    "code": "Lecture 4",
+    "title": "Linear Regression, Regularization & Bias-Variance",
+    "shortTitle": "Linear Regression",
+    "status": "upcoming",
+    "difficulty": "core",
+    "examSlot": "Problem 3 (3–6 pts)",
+    "examFrequency": "14 / 15 exams",
+    "prerequisites": [
+      "ch02-prob-inf"
+    ],
+    "summary": "OLS closed form, probabilistic MLE = MSE equivalence, Ridge as Gaussian MAP, Bayesian linear regression predictive distribution, and generalized linear models (e.g., Poisson regression).",
+    "visualLabs": [
+      "Basis Functions, Ridge λ & Bias-Variance Tradeoff"
+    ],
+    "readingMaterials": [
+      {
+        "book": "Bishop — PRML",
+        "chapters": "Ch. 1.1, 3.1, 3.2, 3.3.1–3.3.2, 3.6",
+        "role": "Main"
+      },
+      {
+        "book": "Murphy — MLAPP",
+        "chapters": "Ch. 7.2–7.3, 7.5.1, 7.6.1–7.6.2",
+        "role": "Extra"
+      }
+    ],
+    "keyPatterns": [
+      "Closed-form normal equations & invertibility with Ridge λI",
+      "GLM log-likelihood derivation for non-Gaussian count/positive targets"
+    ]
+  },
+  {
+    "id": "ch04-linclf",
+    "number": "04",
+    "code": "Lecture 5",
+    "title": "Linear Classification (Generative & Discriminative)",
+    "shortTitle": "Linear Classification",
+    "status": "upcoming",
+    "difficulty": "core",
+    "examSlot": "Problem 4 (4–6 pts)",
+    "examFrequency": "14 / 15 exams",
+    "prerequisites": [
+      "ch02-prob-inf",
+      "ch03-linreg"
+    ],
+    "summary": "Least-squares pitfalls, Logistic & Softmax regression gradients/Hessians, and generative classifiers (Gaussian LDA/QDA, Laplacian, discrete Naive Bayes) deriving log-odds decision boundaries.",
+    "visualLabs": [
+      "Generative Contours vs Logistic Sigmoid Boundary"
+    ],
+    "readingMaterials": [
+      {
+        "book": "Bishop — PRML",
+        "chapters": "Ch. 4.1.1–4.1.2, 4.1.7, 4.2, 4.3.0–4.3.4",
+        "role": "Main"
+      }
+    ],
+    "keyPatterns": [
+      "Deriving log-odds ratio log(p(y=1|x)/p(y=0|x)) for custom class-conditionals",
+      "When shared covariance yields linear vs quadratic decision boundaries"
+    ]
+  },
+  {
+    "id": "ch05-opt",
+    "number": "05",
+    "code": "Lecture 6",
+    "title": "Convex Optimization & Gradient Methods",
+    "shortTitle": "Optimization",
+    "status": "upcoming",
+    "difficulty": "core",
+    "examSlot": "Problem 5 (5–6 pts)",
+    "examFrequency": "13 / 15 exams",
+    "prerequisites": [
+      "m00-math",
+      "ch03-linreg"
+    ],
+    "summary": "Convex sets & functions, 1st/2nd-order convexity & strong convexity proofs via Hessian PSD checks, gradient descent step-size bounds, Newton's method, and Lagrangian duality.",
+    "visualLabs": [
+      "Convexity, Conditioning & GD vs Momentum Trajectory"
+    ],
+    "readingMaterials": [
+      {
+        "book": "Boyd — Convex Optimization",
+        "chapters": "Ch. 2.1–2.3, 3.1–3.2, 4.1–4.2, 9",
+        "role": "Main"
+      },
+      {
+        "book": "Ruder — GD Optimizers Overview",
+        "chapters": "arXiv:1609.04747",
+        "role": "Extra"
+      }
+    ],
+    "keyPatterns": [
+      "Proving convexity / μ-strong convexity via H(x) ≽ μI",
+      "Preservation of convexity under composition, affine maps & pointwise max"
+    ]
+  },
+  {
+    "id": "ch06-dl",
+    "number": "06",
+    "code": "Lectures 7–8",
+    "title": "Deep Learning I & II (Backprop, CNNs & Training)",
+    "shortTitle": "Deep Learning",
+    "status": "upcoming",
+    "difficulty": "core",
+    "examSlot": "Problem 6 (6 pts)",
+    "examFrequency": "15 / 15 exams",
+    "prerequisites": [
+      "ch04-linclf",
+      "ch05-opt"
+    ],
+    "summary": "Exact vector/matrix backpropagation through custom computational graphs (ReLU, residual skips, Hadamard products), CNN dimensions & parameter counts, BatchNorm, Dropout, and initialization.",
+    "visualLabs": [
+      "Interactive Computation Graph Forward & Backward Pass"
+    ],
+    "readingMaterials": [
+      {
+        "book": "Goodfellow — Deep Learning",
+        "chapters": "Ch. 6, 7, 8, 9, 11",
+        "role": "Main"
+      },
+      {
+        "book": "Karpathy — A Recipe for Training NNs",
+        "chapters": "Blog guide",
+        "role": "Extra"
+      }
+    ],
+    "keyPatterns": [
+      "Matrix chain rule with shape-matching verification on custom layers",
+      "Piecewise-linear regions of 1-hidden-layer ReLU networks"
+    ]
+  },
+  {
+    "id": "ch07-svm",
+    "number": "07",
+    "code": "Lecture 9",
+    "title": "Support Vector Machines & Kernel Methods",
+    "shortTitle": "SVM & Kernels",
+    "status": "upcoming",
+    "difficulty": "advanced",
+    "examSlot": "Problem 7 (3–7 pts)",
+    "examFrequency": "15 / 15 exams",
+    "prerequisites": [
+      "ch04-linclf",
+      "ch05-opt"
+    ],
+    "summary": "Maximum-margin geometry, hard & soft-margin primal/dual formulations, KKT complementary slackness for support vectors, and valid Mercer kernel proofs.",
+    "visualLabs": [
+      "Margin, Support Vectors & Soft-Margin C Slider"
+    ],
+    "readingMaterials": [
+      {
+        "book": "Bishop — PRML",
+        "chapters": "Ch. 7.1.0–7.1.2",
+        "role": "Main"
+      }
+    ],
+    "keyPatterns": [
+      "Reading support vectors, margin violations & b from α_i and ξ_i via KKT",
+      "Proving or disproving valid kernels via Gram matrix PSD & closure rules"
+    ]
+  },
+  {
+    "id": "ch08-dr",
+    "number": "08",
+    "code": "Lectures 10–11",
+    "title": "Dimensionality Reduction, PCA & SVD",
+    "shortTitle": "Dim Reduction & SVD",
+    "status": "upcoming",
+    "difficulty": "advanced",
+    "examSlot": "Problem 8 (4–5 pts)",
+    "examFrequency": "14 / 15 exams",
+    "prerequisites": [
+      "m00-math",
+      "ch05-opt"
+    ],
+    "summary": "Maximum variance vs minimum reconstruction error PCA derivations, total variance invariance under orthonormal bases, hand-computed SVD, rank-k Eckart-Young approximation, and autoencoders.",
+    "visualLabs": [
+      "2D PCA Projection Variance vs Reconstruction Error"
+    ],
+    "readingMaterials": [
+      {
+        "book": "Bishop — PRML",
+        "chapters": "Ch. 12.1, 12.2.1",
+        "role": "Main"
+      },
+      {
+        "book": "Leskovec et al. — MMDS",
+        "chapters": "Ch. 11 (SVD)",
+        "role": "Main"
+      },
+      {
+        "book": "Goodfellow — Deep Learning",
+        "chapters": "Ch. 14 (Autoencoders)",
+        "role": "Extra"
+      }
+    ],
+    "keyPatterns": [
+      "Computing SVD / PCA by hand from U, Σ, V^T and Frobenius approximation error",
+      "Explained variance ratio & total variance Tr(Σ) under orthogonal transforms"
+    ]
+  },
+  {
+    "id": "ch09-cluster",
+    "number": "09",
+    "code": "Lecture 12",
+    "title": "Clustering, Gaussian Mixtures & EM Algorithm",
+    "shortTitle": "Clustering & EM",
+    "status": "upcoming",
+    "difficulty": "advanced",
+    "examSlot": "Problem 9 (3–6 pts)",
+    "examFrequency": "15 / 15 exams",
+    "prerequisites": [
+      "ch02-prob-inf",
+      "ch05-opt"
+    ],
+    "summary": "K-Means coordinate descent & Voronoi partitions, GMM latent variable formulation, E-step responsibilities & M-step closed-form updates, ELBO/Jensen proof, and the σ → 0 limit recovering K-Means.",
+    "visualLabs": [
+      "K-Means vs GMM EM Step-by-Step Animator"
+    ],
+    "readingMaterials": [
+      {
+        "book": "Bishop — PRML",
+        "chapters": "Ch. 9.1, 9.2, 9.3.0–9.3.1",
+        "role": "Main"
+      },
+      {
+        "book": "Murphy — MLAPP",
+        "chapters": "Ch. 11.4.1–11.4.2, 11.4.7",
+        "role": "Extra"
+      }
+    ],
+    "keyPatterns": [
+      "Proving GMM responsibilities collapse to hard 0/1 K-Means assignments as σ → 0",
+      "Deriving E-step and M-step updates for custom mixture distributions"
+    ]
+  }
+]

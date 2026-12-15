@@ -19,6 +19,12 @@ export interface StudyStoreData {
 const STORAGE_KEY = "tum-in2064-ml-study-v1";
 const DAY_MS = 86_400_000;
 
+let onDirtyCloud: (() => void) | null = null;
+
+export function setCloudDirtyHook(fn: () => void): void {
+  onDirtyCloud = fn;
+}
+
 export function emptyStore(): StudyStoreData {
   return {
     version: 1,
@@ -47,14 +53,25 @@ export function loadStore(): StudyStoreData {
   }
 }
 
-export function saveStore(data: StudyStoreData): void {
+export function saveStore(data: StudyStoreData, notifyCloud = true): void {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     window.dispatchEvent(new CustomEvent("ml-study-updated"));
+    if (notifyCloud && onDirtyCloud) onDirtyCloud();
   } catch {
     // ignore quota error
   }
+}
+
+export function mergeStores(local: StudyStoreData, cloud: Partial<StudyStoreData>): StudyStoreData {
+  return {
+    version: 1,
+    reviewed: { ...(cloud.reviewed ?? {}), ...local.reviewed },
+    wrongBook: { ...(cloud.wrongBook ?? {}), ...local.wrongBook },
+    notes: { ...(cloud.notes ?? {}), ...local.notes },
+    srs: { ...(cloud.srs ?? {}), ...local.srs },
+  };
 }
 
 export function applySm2(prev: Sm2CardState | undefined, rating: Rating, now = Date.now()): Sm2CardState {
@@ -92,7 +109,6 @@ export function applySm2(prev: Sm2CardState | undefined, rating: Rating, now = D
 export function parseNumericInput(raw: string): number | null {
   const s = raw.trim().replace(/,/g, ".").replace(/\s+/g, "");
   if (!s) return null;
-  // Support fractions like 128/600 or -5/3
   const frac = s.match(/^([+-]?\d+(?:\.\d+)?)\/([+-]?\d+(?:\.\d+)?)$/);
   if (frac) {
     const num = Number(frac[1]);
@@ -117,6 +133,6 @@ export function importBackupJson(raw: string): StudyStoreData {
     notes: parsed.notes ?? {},
     srs: parsed.srs ?? {},
   };
-  saveStore(next);
+  saveStore(next, true);
   return next;
 }

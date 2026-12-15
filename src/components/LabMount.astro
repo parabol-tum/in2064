@@ -1,0 +1,15 @@
+---
+import KnnPlayground from "./labs/KnnPlayground.vue";
+import LpNormExplorer from "./labs/LpNormExplorer.vue";
+import DecisionTreeLab from "./labs/DecisionTreeLab.vue";
+
+interface Props {
+  labId: "knn-playground" | "lp-norm-explorer" | "decision-tree-lab";
+}
+
+const { labId } = Astro.props;
+---
+
+{labId === "knn-playground" && <KnnPlayground client:load />}
+{labId === "lp-norm-explorer" && <LpNormExplorer client:visible />}
+{labId === "decision-tree-lab" && <DecisionTreeLab client:visible />}

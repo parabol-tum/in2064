@@ -1,24 +1,37 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import TumLogo from "../components/TumLogo.astro";
 import RoadmapHub from "../components/RoadmapHub.vue";
-import { ROADMAP_MODULES } from "../data/roadmap";
-import { CH01_QUESTIONS } from "../data/ch01-knn-dt-questions";
-import { FORMULAS } from "../data/formulas";
+import {
+  FORMULAS,
+  ROADMAP_MODULES,
+  UPDATES,
+  getAllChapters,
+} from "../lib/content";
 import { url } from "../lib/paths";
+
+const chapters = await getAllChapters();
+const ch01 = chapters.find((c) => c.data.id === "ch01-knn-dt");
+const ch01QuestionsCount = ch01?.data.questions.length ?? 0;
+const recentUpdates = UPDATES.slice(0, 4);
 ---
 
 <BaseLayout title="ML Exam Mastery · TUM IN2064" activeNav="roadmap">
   <section class="hero">
     <div class="container">
-      <div class="hero-eyebrow">Technische Universität München · IN2064 Machine Learning</div>
+      <div class="hero-tum-row">
+        <TumLogo height={22} />
+        <span class="hero-eyebrow">Technische Universität München · IN2064 Machine Learning</span>
+      </div>
+
       <h1 class="hero-title">
         Understand the geometry.<br />
         Master the exam.
       </h1>
       <p class="hero-sub">
-        Intuition-first visual labs, numbered cheat-sheet formulas, and grounded past-exam
-        predictions from 2018–2026 TUM exams and official textbooks — paired with a bring-your-own
-        DeepSeek / Qwen AI Tutor.
+        Intuition-first visual labs, numbered cheat-sheet formulas, and grounded predictions from
+        2018–2026 TUM exams &amp; official textbooks — with optional Google cloud sync and a
+        bring-your-own DeepSeek / Qwen AI Tutor.
       </p>
 
       <div class="hero-actions">
@@ -32,6 +45,12 @@ import { url } from "../lib/paths";
           SM-2 Review
         </a>
       </div>
+
+      <p class="hero-sync-note">
+        Free for every TUM student. Your progress stays local by default, exports to JSON anytime,
+        or syncs across phone &amp; desktop via Google sign-in (cloud progress retained for 180 days
+        after your last sync).
+      </p>
     </div>
   </section>
 
@@ -51,32 +70,56 @@ import { url } from "../lib/paths";
         client:load
         modules={ROADMAP_MODULES}
         ch01Href={url("/chapters/ch01-knn-dt")}
-        ch01Stats={{ questions: CH01_QUESTIONS.length, labs: 3, formulas: FORMULAS.length }}
+        ch01Stats={{ questions: ch01QuestionsCount, labs: 3, formulas: FORMULAS.length }}
       />
+
+      {recentUpdates.length > 0 && (
+        <details class="updates-panel surface-card" open>
+          <summary class="updates-head">
+            <span>Recent updates</span>
+            <span class="updates-meta">{recentUpdates[0].date}</span>
+          </summary>
+          <ul class="updates-list">
+            {recentUpdates.map((u) => (
+              <li>
+                <span class="u-date">{u.date}</span>
+                <span class="u-text">{u.text}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </div>
   </section>
 </BaseLayout>
 
 <style>
   .hero {
-    padding: 4.5rem 0 3.75rem;
+    padding: 4rem 0 3.25rem;
     border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .hero-tum-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.2rem;
   }
 
   .hero-eyebrow {
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.06em;
+    font-weight: 600;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
-    color: var(--ink-muted);
-    margin-bottom: 1.15rem;
+    color: var(--tum-blue);
   }
 
   .hero-title {
     margin: 0;
     font-family: var(--font-serif);
-    font-size: clamp(2.5rem, 5.2vw, 3.85rem);
+    font-size: clamp(2.35rem, 5vw, 3.75rem);
     font-weight: 500;
     line-height: 1.08;
     letter-spacing: -0.025em;
@@ -85,15 +128,15 @@ import { url } from "../lib/paths";
   }
 
   .hero-sub {
-    margin: 1.35rem 0 0;
-    max-width: 610px;
-    font-size: 1.05rem;
+    margin: 1.25rem 0 0;
+    max-width: 620px;
+    font-size: 1.03rem;
     color: var(--ink-secondary);
     line-height: 1.65;
   }
 
   .hero-actions {
-    margin-top: 2rem;
+    margin-top: 1.85rem;
     display: flex;
     gap: 0.65rem;
     flex-wrap: wrap;
@@ -103,10 +146,27 @@ import { url } from "../lib/paths";
   .hero-cta-btn {
     padding: 0.72rem 1.35rem;
     font-size: 0.92rem;
+    background: var(--tum-blue);
+    border-color: var(--tum-blue);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hero-cta-btn:hover {
+      background: var(--tum-blue-dark);
+      border-color: var(--tum-blue-dark);
+    }
+  }
+
+  .hero-sync-note {
+    margin: 1.25rem 0 0;
+    max-width: 620px;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    line-height: 1.55;
   }
 
   .roadmap-section {
-    padding: 3.75rem 0 1.5rem;
+    padding: 3.4rem 0 1.5rem;
   }
 
   .sec-head {
@@ -115,22 +175,22 @@ import { url } from "../lib/paths";
     align-items: flex-end;
     gap: 1.25rem;
     flex-wrap: wrap;
-    margin-bottom: 2rem;
+    margin-bottom: 1.85rem;
   }
 
   .sec-eyebrow {
     font-family: var(--font-mono);
     font-size: 0.72rem;
-    font-weight: 500;
+    font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--ink-muted);
+    color: var(--tum-blue);
   }
 
   .sec-title {
     margin: 0.3rem 0 0;
     font-family: var(--font-serif);
-    font-size: 2rem;
+    font-size: 1.95rem;
     font-weight: 500;
     line-height: 1.15;
     letter-spacing: -0.015em;
@@ -141,5 +201,61 @@ import { url } from "../lib/paths";
     max-width: 400px;
     font-size: 0.9rem;
     color: var(--ink-muted);
+  }
+
+  .updates-panel {
+    margin-top: 2.8rem;
+    padding: 1.15rem 1.4rem;
+  }
+
+  .updates-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink-primary);
+    list-style: none;
+  }
+  .updates-head::-webkit-details-marker {
+    display: none;
+  }
+  .updates-meta {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+
+  .updates-list {
+    margin: 0.9rem 0 0;
+    padding: 0.9rem 0 0;
+    border-top: 1px solid var(--border-subtle);
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .updates-list li {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 0.75rem;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: var(--ink-secondary);
+  }
+  @media (max-width: 600px) {
+    .updates-list li {
+      grid-template-columns: 1fr;
+      gap: 0.2rem;
+    }
+  }
+  .u-date {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--tum-blue);
+    font-weight: 600;
   }
 </style>

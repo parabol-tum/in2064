@@ -300,7 +300,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted } from "vue";
+import { ref, reactive, computed, onMounted, onUnmounted } from "vue";
 import type { RenderedQuestion, RenderedFormula, NumericCheck, QuestionTier } from "../lib/types";
 import { loadStore, saveStore, applySm2, parseNumericInput, type Rating, type StudyStoreData } from "../lib/sm2";
 
@@ -329,8 +329,17 @@ const aonChecked = reactive<Record<string, boolean>>({});
 const numInputs = reactive<Record<string, string>>({});
 const numVerdicts = reactive<Record<string, { ok: boolean; msg: string }>>({});
 
-onMounted(() => {
+const syncLocalStore = () => {
   store.value = loadStore();
+};
+
+onMounted(() => {
+  syncLocalStore();
+  window.addEventListener("ml-study-updated", syncLocalStore);
+});
+
+onUnmounted(() => {
+  window.removeEventListener("ml-study-updated", syncLocalStore);
 });
 
 const topics = computed(() => [...new Set(props.questions.map((q) => q.topic))]);

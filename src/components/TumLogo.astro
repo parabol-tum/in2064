@@ -1,0 +1,19 @@
+---
+import { url } from "../lib/paths";
+
+interface Props {
+  height?: number;
+  class?: string;
+}
+
+const { height = 18, class: cls = "" } = Astro.props;
+---
+
+<img
+  src={url("/assets/tum.svg")}
+  alt="TUM"
+  height={height}
+  class={`tum-logo ${cls}`}
+  loading="eager"
+  decoding="async"
+/>

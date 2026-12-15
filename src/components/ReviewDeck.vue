@@ -96,7 +96,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, onMounted, onUnmounted } from "vue";
 import type { RenderedQuestion } from "../lib/types";
 import {
   loadStore,
@@ -125,9 +125,18 @@ const deckMode = ref<"due" | "wrong" | "all">("all");
 const idx = ref(0);
 const flipped = ref(false);
 
-onMounted(() => {
+const syncLocalStore = () => {
   store.value = loadStore();
+};
+
+onMounted(() => {
+  syncLocalStore();
   if (dueDeck.value.length > 0) deckMode.value = "due";
+  window.addEventListener("ml-study-updated", syncLocalStore);
+});
+
+onUnmounted(() => {
+  window.removeEventListener("ml-study-updated", syncLocalStore);
 });
 
 const dueDeck = computed(() => {

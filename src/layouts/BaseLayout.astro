@@ -1,6 +1,8 @@
 ---
 import "katex/dist/katex.min.css";
 import "../styles/global.css";
+import "../styles/responsive.css";
+import TumLogo from "../components/TumLogo.astro";
 import AiTutor, { type TutorContext } from "../components/AiTutor.vue";
 import { url } from "../lib/paths";
 
@@ -27,7 +29,8 @@ const {
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#3070b3" />
     <meta name="description" content={description} />
     <title>{title}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -38,25 +41,33 @@ const {
     />
   </head>
   <body>
+    <!-- Live Firebase Online Presence Strip (auto-hides until connected) -->
+    <div id="presence-bar" class="presence-bar no-print" aria-live="polite"></div>
+
     <header class="topbar">
       <div class="topbar-inner">
         <a class="brand" href={url("/")}>
-          <span class="brand-dot" aria-hidden="true"></span>
-          <span>ML Exam Mastery</span>
-          <span class="brand-meta">TUM IN2064</span>
+          <TumLogo height={18} />
+          <span class="brand-sep" aria-hidden="true"></span>
+          <span class="brand-title">ML Exam Mastery</span>
+          <span class="brand-meta">IN2064</span>
         </a>
-        <nav class="topnav" aria-label="Primary navigation">
-          <a href={url("/")} class={activeNav === "roadmap" ? "active" : ""}>Roadmap</a>
-          <a href={url("/chapters/ch01-knn-dt")} class={activeNav === "ch01" ? "active" : ""}>
-            01 · kNN &amp; DT
-          </a>
-          <a href={url("/cheatsheet")} class={activeNav === "cheatsheet" ? "active" : ""}>
-            Cheat Sheet
-          </a>
-          <a href={url("/review")} class={activeNav === "review" ? "active" : ""}>
-            Review
-          </a>
-        </nav>
+
+        <div class="topbar-right">
+          <nav class="topnav" aria-label="Primary navigation">
+            <a href={url("/")} class={activeNav === "roadmap" ? "active" : ""}>Roadmap</a>
+            <a href={url("/chapters/ch01-knn-dt")} class={activeNav === "ch01" ? "active" : ""}>
+              01 · kNN &amp; DT
+            </a>
+            <a href={url("/cheatsheet")} class={activeNav === "cheatsheet" ? "active" : ""}>
+              Cheat Sheet
+            </a>
+            <a href={url("/review")} class={activeNav === "review" ? "active" : ""}>
+              Review
+            </a>
+          </nav>
+          <div class="auth-slot no-print" data-auth-slot></div>
+        </div>
       </div>
     </header>
 
@@ -64,11 +75,19 @@ const {
 
     <footer class="site-footer">
       <div class="container footer-inner">
-        <span>ML Exam Mastery · TUM IN2064</span>
-        <span>Astro 6 · Vue 3 · KaTeX · Open-model AI Tutor (DeepSeek / Qwen / Ollama)</span>
+        <div class="footer-brand">
+          <TumLogo height={15} />
+          <span>ML Exam Mastery · TUM IN2064</span>
+        </div>
+        <span>Built with Astro 6 · Vue 3 · KaTeX · Cloud Sync &amp; Open-Model AI Tutor</span>
       </div>
     </footer>
 
     <AiTutor client:idle context={tutorContext} />
+
+    <script>
+      import { bootCloudAndPresence } from "../lib/client/cloud";
+      bootCloudAndPresence();
+    </script>
   </body>
 </html>
