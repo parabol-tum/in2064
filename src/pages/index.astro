@@ -7,7 +7,6 @@ import RoadmapHub, { type ModuleStat } from "../components/RoadmapHub.vue";
 import {
   FORMULAS,
   ROADMAP_MODULES,
-  UPDATES,
   getAllChapters,
 } from "../lib/content";
 import { url } from "../lib/paths";
@@ -65,7 +64,6 @@ for (const f of FORMULAS) {
   });
 }
 
-const recentUpdates = UPDATES.slice(0, 5);
 const allQIdsJson = JSON.stringify(chapters.flatMap((c) => c.data.questions.map((q) => q.id)));
 ---
 
@@ -146,23 +144,6 @@ const allQIdsJson = JSON.stringify(chapters.flatMap((c) => c.data.questions.map(
         modules={ROADMAP_MODULES}
         statsByModule={statsByModule}
       />
-
-      {recentUpdates.length > 0 && (
-        <details class="updates-panel surface-card" open>
-          <summary class="updates-head">
-            <span>Recent updates</span>
-            <span class="updates-meta">{recentUpdates[0].date}</span>
-          </summary>
-          <ul class="updates-list">
-            {recentUpdates.map((u) => (
-              <li>
-                <span class="u-date">{u.date}</span>
-                <span class="u-text">{u.text}</span>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
     </div>
   </section>
 </BaseLayout>
@@ -346,61 +327,5 @@ const allQIdsJson = JSON.stringify(chapters.flatMap((c) => c.data.questions.map(
     max-width: 400px;
     font-size: 0.9rem;
     color: var(--ink-muted);
-  }
-
-  .updates-panel {
-    margin-top: 2.8rem;
-    padding: 1.15rem 1.4rem;
-  }
-
-  .updates-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    cursor: pointer;
-    font-size: 0.88rem;
-    font-weight: 600;
-    color: var(--ink-primary);
-    list-style: none;
-  }
-  .updates-head::-webkit-details-marker {
-    display: none;
-  }
-  .updates-meta {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    color: var(--ink-muted);
-    font-weight: 500;
-  }
-
-  .updates-list {
-    margin: 0.9rem 0 0;
-    padding: 0.9rem 0 0;
-    border-top: 1px solid var(--border-subtle);
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
-  }
-
-  .updates-list li {
-    display: grid;
-    grid-template-columns: 92px 1fr;
-    gap: 0.75rem;
-    font-size: 0.84rem;
-    line-height: 1.55;
-    color: var(--ink-secondary);
-  }
-  @media (max-width: 600px) {
-    .updates-list li {
-      grid-template-columns: 1fr;
-      gap: 0.2rem;
-    }
-  }
-  .u-date {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--tum-blue);
-    font-weight: 600;
   }
 </style>
