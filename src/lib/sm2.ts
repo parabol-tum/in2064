@@ -23,6 +23,16 @@ const LEGACY_PINS = "parabol-in2064-a4-pins-v1";
 const STORAGE_KEY = "tum-in2064-ml-study-v1";
 const DAY_MS = 86_400_000;
 
+if (typeof window !== "undefined") {
+  const target = window as Window & { mlStudyListenerInstalled?: boolean };
+  if (!target.mlStudyListenerInstalled) {
+    target.addEventListener("storage", (event) => {
+      if (event.key === STORAGE_KEY) notifyUpdate(false);
+    });
+    target.mlStudyListenerInstalled = true;
+  }
+}
+
 let onDirtyCloud: (() => void) | null = null;
 
 export function setCloudDirtyHook(fn: () => void): void {
@@ -92,19 +102,26 @@ export function toggleSavedId(id: string): boolean {
   return saved;
 }
 
-export function saveStore(data: StudyStoreData, notifyCloud = true): void {
+export function saveStore(
+  data: StudyStoreData,
+  notifyCloud = true,
+  options?: { replace?: boolean },
+): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    // A later save in another tab may still be waiting for its storage event.
+    // Only reconcile A4 saves so deleted notes and progress stay deleted.
+    const next = options?.replace ? data : { ...data, ...mergeSaved(data, loadStore()) };
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     notifyUpdate(notifyCloud);
   } catch {
     // ignore quota error
   }
 }
 
-export function mergeStores(local: StudyStoreData, cloud: Partial<StudyStoreData>): StudyStoreData {
-  const savedIds = { ...cloud.savedIds, ...local.savedIds };
-  const savedChanges = { ...cloud.savedChanges };
+function mergeSaved(local: StudyStoreData, other: Partial<StudyStoreData>) {
+  const savedIds = { ...other.savedIds, ...local.savedIds };
+  const savedChanges = { ...other.savedChanges };
   for (const [id, change] of Object.entries(local.savedChanges ?? {})) {
     if (change.at >= (savedChanges[id]?.at ?? 0)) savedChanges[id] = change;
   }
@@ -112,10 +129,13 @@ export function mergeStores(local: StudyStoreData, cloud: Partial<StudyStoreData
     if (change.saved) savedIds[id] = true;
     else delete savedIds[id];
   }
+  return { savedIds, savedChanges };
+}
+
+export function mergeStores(local: StudyStoreData, cloud: Partial<StudyStoreData>): StudyStoreData {
   return {
     version: 1,
-    savedIds,
-    savedChanges,
+    ...mergeSaved(local, cloud),
     reviewed: { ...(cloud.reviewed ?? {}), ...local.reviewed },
     wrongBook: { ...(cloud.wrongBook ?? {}), ...local.wrongBook },
     notes: { ...(cloud.notes ?? {}), ...local.notes },
@@ -181,6 +201,6 @@ export function importBackupJson(raw: string): StudyStoreData {
     const { savedIds, savedChanges } = loadStore();
     Object.assign(next, { savedIds, savedChanges });
   }
-  saveStore(next, true);
+  saveStore(next, true, { replace: true });
   return next;
 }

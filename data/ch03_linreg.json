@@ -477,21 +477,21 @@
       ],
       "numericChecks": [
         {
-          "label": "Optimal weight w₁* (enter fraction e.g. 9/8 or decimal 1.125)",
+          "label": "Optimal weight w₁*",
           "expected": 1.125,
           "tolerance": 0.005,
           "displayExpected": "9/8 = 1.125",
           "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Optimal weight w₂* (enter fraction e.g. 3/4 or decimal 0.75)",
+          "label": "Optimal weight w₂*",
           "expected": 0.75,
           "tolerance": 0.005,
           "displayExpected": "3/4 = 0.75",
           "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Optimal weight w₃* (enter fraction e.g. -3/8 or decimal -0.375)",
+          "label": "Optimal weight w₃*",
           "expected": -0.375,
           "tolerance": 0.005,
           "displayExpected": "-3/8 = -0.375",

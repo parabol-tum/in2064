@@ -252,7 +252,7 @@
       ],
       "numericChecks": [
         {
-          "label": "Predicted class ŷ for x = 2 (enter 0 or 1)",
+          "label": "Predicted class ŷ for x = 2",
           "expected": 0,
           "tolerance": 0.001,
           "displayExpected": "0 (Class 0)",

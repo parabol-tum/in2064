@@ -240,7 +240,7 @@ function resetProgress() {
   }
   const { savedIds, savedChanges } = loadStore();
   store.value = { ...emptyStore(), savedIds, savedChanges };
-  saveStore(store.value, true);
+  saveStore(store.value, true, { replace: true });
   idx.value = 0;
   flipped.value = false;
 }

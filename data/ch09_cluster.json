@@ -262,21 +262,21 @@
       ],
       "numericChecks": [
         {
-          "label": "P(different clusters | c₁ = 0) (e.g. 9/10 or 0.9)",
+          "label": "P(different clusters | c₁ = 0)",
           "expected": 0.9,
           "tolerance": 0.005,
           "displayExpected": "9/10 = 0.9",
           "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "P(different clusters | c₁ = 1) (e.g. 4/5 or 0.8)",
+          "label": "P(different clusters | c₁ = 1)",
           "expected": 0.8,
           "tolerance": 0.005,
           "displayExpected": "4/5 = 0.8",
           "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Total K-Means++ separation probability (e.g. 9/10 or 0.9)",
+          "label": "Total K-Means++ separation probability",
           "expected": 0.9,
           "tolerance": 0.005,
           "displayExpected": "9/10 = 0.9",
@@ -408,7 +408,7 @@
           "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "M-step updated mean μ₁_new (fraction e.g. 4/3)",
+          "label": "M-step updated mean μ₁_new",
           "expected": 1.3333333333333333,
           "tolerance": 0.01,
           "displayExpected": "4/3 ≈ 1.33",

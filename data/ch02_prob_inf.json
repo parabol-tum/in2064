@@ -268,14 +268,14 @@
       ],
       "numericChecks": [
         {
-          "label": "MLE θ̂₁ (probability of heads, e.g. 3/7)",
+          "label": "MLE θ̂₁ (probability of heads)",
           "expected": 0.42857142857142855,
           "tolerance": 0.005,
           "displayExpected": "3/7 ≈ 0.429",
           "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "MLE θ̂₂ (sensor accuracy, e.g. 4/7)",
+          "label": "MLE θ̂₂ (sensor accuracy)",
           "expected": 0.5714285714285714,
           "tolerance": 0.005,
           "displayExpected": "4/7 ≈ 0.571",
@@ -417,14 +417,14 @@
       ],
       "numericChecks": [
         {
-          "label": "MAP estimate θ̂_MAP (enter fraction e.g. 5/7 or decimal)",
+          "label": "MAP estimate θ̂_MAP",
           "expected": 0.7142857142857143,
           "tolerance": 0.003,
           "displayExpected": "5/7 ≈ 0.714",
           "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Posterior predictive p(x̃ = 1 | D) (enter fraction e.g. 11/16 or decimal)",
+          "label": "Posterior predictive p(x̃ = 1 | D)",
           "expected": 0.6875,
           "tolerance": 0.002,
           "displayExpected": "11/16 = 0.6875",
