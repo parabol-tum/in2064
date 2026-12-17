@@ -361,6 +361,9 @@ const tutorContext = {
     while (index + 1 < items.length && items[index + 1].getBoundingClientRect().top <= stickyOffset + 60) {
       index++;
     }
+    if (percent >= 99.5 || window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4) {
+      index = items.length - 1;
+    }
     if (current === index) return;
     list.children[current]?.removeAttribute("aria-current");
     current = index;
