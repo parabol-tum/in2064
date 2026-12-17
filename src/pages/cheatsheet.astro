@@ -1,9 +1,15 @@
 ---
+import AtomDeck from "../components/AtomDeck.vue";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import CheatSheetControls from "../components/CheatSheetControls.vue";
-import { ROADMAP_MODULES, getAllChapters, renderFormulas } from "../lib/content";
+import { ROADMAP_MODULES, getAllChapters, renderAtoms, renderFormulas } from "../lib/content";
 import { url } from "../lib/paths";
 
+const atoms = renderAtoms();
+const decks = [
+  { id: "math", heading: "Math Theorems M1–M14", cards: atoms.filter((a) => a.kind === "theorem") },
+  { id: "moves", heading: "Prompt Proof Moves S1–S10", cards: atoms.filter((a) => a.kind === "move") },
+];
 const formulas = renderFormulas();
 const chapters = await getAllChapters();
 const allQuestions = chapters.flatMap((ch) =>
@@ -11,12 +17,11 @@ const allQuestions = chapters.flatMap((ch) =>
 );
 
 function linkedQuestions(fid: string) {
-  return allQuestions.filter((q) => q.formulaRefs.includes(fid));
+  return allQuestions.filter((q) => q.formulaRefs.includes(fid) || q.atomRefs?.includes(fid));
 }
 
-const formulaMetas = formulas.map((f) => ({
+const formulaMetas = [...formulas, ...atoms].map((f) => ({
   id: f.id,
-  essential: f.cheatSheet === "essential",
   linkedQuestionIds: linkedQuestions(f.id).map((q) => q.id),
 }));
 
@@ -32,11 +37,10 @@ const grouped = ROADMAP_MODULES.map((m) => ({
       <div class="cs-top-row">
         <div>
           <span class="pill pill-blue">A4 Crib Sheet Builder · TUM IN2064</span>
-          <h1 class="cs-title">Numbered Formula Cheat Sheet Hub</h1>
+          <h1 class="cs-title">Build your A4 cheat sheet</h1>
           <p class="cs-sub">
-            All <strong>{formulas.length} exam formulas</strong> across {grouped.length} modules —
-            indexed (<code>F1.1</code>–<code>F9.5</code>), auto-filterable by your Wrong Book, and
-            formatted for compact A4 exam printing.
+            Choose from {formulas.length} course formulas, 14 math theorems and 10 proof moves.
+            Print your saved cards or focus on questions in your Wrong Book.
           </p>
         </div>
       </div>
@@ -49,6 +53,7 @@ const grouped = ROADMAP_MODULES.map((m) => ({
             {g.module.number} · {g.module.shortTitle} ({g.formulas.length})
           </a>
         ))}
+        {decks.map((deck) => <a href={`#${deck.id}`} class="cs-jump-pill">{deck.heading}</a>)}
       </nav>
     </div>
   </section>
@@ -110,10 +115,20 @@ const grouped = ROADMAP_MODULES.map((m) => ({
         </div>
       </section>
     ))}
+    {decks.map((deck) => (
+      <section class="cs-mod-sec" id={deck.id}>
+        <div class="mod-head-row">
+          <h2 class="mod-heading">{deck.heading}</h2>
+          <a class="mod-link no-print" href={url("/chapters/ch00-math-refresher")}>Open Module 00 →</a>
+        </div>
+        <AtomDeck sheet atoms={deck.cards} />
+      </section>
+    ))}
   </main>
 </BaseLayout>
 
 <style>
+  .cs-main :global([hidden]), .cs-jump [hidden] { display: none !important; }
   .cs-hero {
     padding: 2.6rem 0 1.8rem;
     border-bottom: 1px solid var(--border-subtle);
@@ -302,7 +317,7 @@ const grouped = ROADMAP_MODULES.map((m) => ({
       padding: 0.3rem 0 !important;
     }
     .cs-grid {
-      grid-template-columns: repeat(2, 1fr) !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       gap: 0.55rem !important;
     }
     .cs-card {

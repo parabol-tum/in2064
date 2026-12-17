@@ -1,9 +1,12 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import LabMount from "../../components/LabMount.astro";
+import AtomDeck from "../../components/AtomDeck.vue";
 import QuestionBank from "../../components/QuestionBank.vue";
 import {
   FORMULAS,
+  ATOMS,
+  renderAtomMap,
   getAllChapters,
   renderFormulaMap,
   renderFormulas,
@@ -11,7 +14,7 @@ import {
   type ChapterEntry,
 } from "../../lib/content";
 import { EXAM_FIGURES } from "../../data/figures";
-import { renderInlineMarkdown, renderLatex } from "../../lib/math";
+import { renderInlineMarkdown, renderLatex, renderRichText } from "../../lib/math";
 import { url } from "../../lib/paths";
 import type { QuestionItem } from "../../lib/types";
 
@@ -34,6 +37,10 @@ const moduleFormulasRaw = FORMULAS.filter((f) => f.moduleId === data.id);
 const formulas = renderFormulas(moduleFormulasRaw);
 const formulaMap = renderFormulaMap(FORMULAS);
 const questions = renderQuestions(data.questions as QuestionItem[]);
+
+const isRefresher = data.id === "ch00-math-refresher";
+const refs = new Set([...data.sections, ...data.questions].flatMap((item) => item.atomRefs ?? []));
+const atomMap = renderAtomMap(ATOMS.filter((atom) => refs.has(atom.id)));
 
 const mi = (s: string) => renderInlineMarkdown(s);
 const eq = (tex: string) => renderLatex(tex, true);
@@ -90,14 +97,15 @@ const tutorContext = {
       <div class="view-switcher-row">
         <div class="seg-group ch-tabs" role="tablist" aria-label="Chapter mode">
           <button type="button" class="seg-btn active" data-tab="learn" role="tab" aria-selected="true">
-            Learn &amp; Labs
+            {isRefresher ? "Learn" : "Learn & Labs"}
           </button>
           <button type="button" class="seg-btn" data-tab="practice" role="tab" aria-selected="false">
             Practice ({questions.length})
           </button>
+          {isRefresher ? <a class="seg-btn" href={url("/cheatsheet")}>A4 Toolkit</a> :
           <button type="button" class="seg-btn" data-tab="formulas" role="tab" aria-selected="false">
             Formulas ({formulas.length})
-          </button>
+          </button>}
         </div>
 
         <nav class="sub-jump" id="learn-jump" aria-label="Lecture sections">
@@ -117,6 +125,8 @@ const tutorContext = {
       <section id={sec.id} class="lec-section">
         <div class="sec-num">{sec.eyebrow}</div>
         <h2 set:html={mi(sec.title)} />
+
+        {sec.prose && <div class="lec-prose" set:html={renderRichText(sec.prose)} />}
 
         {sec.keyIdea && (
           <div class="key-takeaway">
@@ -201,12 +211,16 @@ const tutorContext = {
           </>
         ))}
 
+        {sec.atomRefs?.length && (
+          <AtomDeck client:load atoms={sec.atomRefs.map((id) => atomMap[id])} heading="Save to your A4 toolkit" />
+        )}
+
         {idx === data.sections.length - 1 && (
           <div class="next-cta">
             <div>
               <div class="sec-num">Ready to test yourself?</div>
               <p class="next-cta-text">
-                Move to the dedicated Practice workspace with {questions.length} past-exam, textbook, and prediction problems.
+                Try {questions.length} practice problems with step-by-step hints.
               </p>
             </div>
             <button type="button" class="btn btn-primary" data-jump-tab="practice">
@@ -224,7 +238,7 @@ const tutorContext = {
   <main class="container-reading tab-panel" data-panel="practice" hidden>
     <section id="sec-practice" class="lec-section" style="border-bottom: none; padding-top: 2rem;">
       <div class="sec-num">Practice Workspace · {questions.length} Problems</div>
-      <h2>Past Exams, Textbook Sources &amp; Predictions</h2>
+      <h2>{isRefresher ? "Warm-Up Problems" : "Past Exams, Textbook Sources & Predictions"}</h2>
       <p class="lead-p">
         Attempt each problem before revealing. Unlock <strong>Givens → Formula Hints → Step-by-Step Solution → Exam Traps</strong> progressively, or highlight any line and tap <strong>Ask AI</strong>.
       </p>
@@ -233,6 +247,7 @@ const tutorContext = {
         client:load
         questions={questions}
         formulas={formulaMap}
+        atoms={atomMap}
         figures={EXAM_FIGURES}
       />
     </section>
@@ -241,7 +256,7 @@ const tutorContext = {
   <!-- ===================================================================== -->
   <!-- PANEL 3: NUMBERED FORMULA REFERENCE                                   -->
   <!-- ===================================================================== -->
-  <main class="container-reading tab-panel" data-panel="formulas" hidden>
+  {!isRefresher && <main class="container-reading tab-panel" data-panel="formulas" hidden>
     <section id="sec-formulas" class="lec-section" style="border-bottom: none; padding-top: 2rem;">
       <div class="formula-head-row">
         <div>
@@ -268,13 +283,14 @@ const tutorContext = {
         ))}
       </div>
     </section>
-  </main>
+  </main>}
 
   <!-- Mobile Thumb-Friendly Floating Bottom Mode Bar (<= 640px only) -->
   <nav class="mobile-dock no-print" aria-label="Mobile study switcher">
     <button type="button" class="dock-btn active" data-tab="learn">Learn</button>
     <button type="button" class="dock-btn" data-tab="practice">Practice ({questions.length})</button>
-    <button type="button" class="dock-btn" data-tab="formulas">Formulas</button>
+    {isRefresher ? <a class="dock-btn" href={url("/cheatsheet")}>A4 Toolkit</a> :
+      <button type="button" class="dock-btn" data-tab="formulas">Formulas</button>}
   </nav>
 </BaseLayout>
 

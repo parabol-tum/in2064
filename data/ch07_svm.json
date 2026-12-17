@@ -289,6 +289,7 @@
         "Soft-margin penalty $C > 0$, labels $y_i \\in \\{-1, +1\\}$.",
         "In part (c), denote $\\mathbf{x}_1 = (x_{11}, x_{12})^\\top$ and $\\mathbf{x}_2 = (x_{21}, x_{22})^\\top$."
       ],
+      "atomRefs": ["S10", "M8"],
       "formulaRefs": [
         "F7.2",
         "F7.3",
@@ -411,6 +412,7 @@
         "Standard hard-margin SVM minimizes $\\frac{1}{2}\\|\\mathbf{w}\\|_2^2$ (independent of $b$).",
         "Lagrangian $\\mathcal{L}(\\tilde{\\mathbf{w}}, \\boldsymbol{\\alpha})$ is strictly convex in $\\tilde{\\mathbf{w}}$."
       ],
+      "atomRefs": ["S10", "M8"],
       "formulaRefs": [
         "F7.1",
         "F7.3"
@@ -446,6 +448,7 @@
         "All 3 points are support vectors (two $+1$ points symmetric across $x_1 = x_2$, one $-1$ point at the origin).",
         "Primal objective: $\\frac{1}{2}\\|\\mathbf{w}^*\\|_2^2$; Dual objective: $\\sum_i \\alpha_i^* - \\frac{1}{2}\\|\\mathbf{w}^*\\|_2^2$."
       ],
+      "atomRefs": ["S10", "M8"],
       "formulaRefs": [
         "F7.1",
         "F7.3",
@@ -457,21 +460,21 @@
           "expected": -1,
           "tolerance": 0.01,
           "displayExpected": "-1",
-          "placeholder": "e.g. -1"
+          "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "Total geometric margin width 2 / ||w*||₂ (decimal to 2+ places)",
           "expected": 1.41421356,
           "tolerance": 0.01,
           "displayExpected": "√2 ≈ 1.414",
-          "placeholder": "e.g. 1.414"
+          "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "Dual multiplier α₁* for x₁ = (0,0)",
           "expected": 1,
           "tolerance": 0.01,
           "displayExpected": "1",
-          "placeholder": "e.g. 1"
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
@@ -506,6 +509,7 @@
         "Points: $\\mathbf{x}_1 = (1, 0)^\\top$, $\\mathbf{x}_2 = (1, 2)^\\top$; kernel $k(\\mathbf{x}, \\mathbf{z}) = (\\mathbf{x}^\\top \\mathbf{z} + 1)^2$.",
         "Kernel-trick squared distance identity: $\\|\\phi(\\mathbf{x}_1) - \\phi(\\mathbf{x}_2)\\|_2^2 = k(\\mathbf{x}_1, \\mathbf{x}_1) - 2k(\\mathbf{x}_1, \\mathbf{x}_2) + k(\\mathbf{x}_2, \\mathbf{x}_2)$."
       ],
+      "atomRefs": ["S5", "M5", "M2"],
       "formulaRefs": [
         "F7.5"
       ],
@@ -515,14 +519,14 @@
           "expected": 128,
           "tolerance": 0.1,
           "displayExpected": "128",
-          "placeholder": "e.g. 128"
+          "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "Squared feature-space distance ||φ(x₁) - φ(x₂)||₂²",
           "expected": 32,
           "tolerance": 0.1,
           "displayExpected": "32",
-          "placeholder": "e.g. 32"
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [

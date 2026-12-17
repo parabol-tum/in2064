@@ -206,6 +206,7 @@
         "For $f(x, y) = x^2 - 2xy + y^2 + x$: $\\nabla^2 f(x, y) = \\begin{pmatrix} 2 & -2 \\\\ -2 & 2 \\end{pmatrix}$.",
         "For $h(x, y) = e^{x+y}$: $\\nabla^2 h(x, y) = e^{x+y}\\begin{pmatrix} 1 & 1 \\\\ 1 & 1 \\end{pmatrix}$."
       ],
+      "atomRefs": ["S5", "M2", "M5"],
       "formulaRefs": [
         "F5.1",
         "F5.2",
@@ -270,6 +271,7 @@
         "Convexity of $E$: for all $\\mathbf{x}, \\mathbf{y} \\in \\mathbb{R}^d$, $E(\\mathbf{y}) - E(\\mathbf{x}) \\ge (\\mathbf{y} - \\mathbf{x})^\\top \\nabla E(\\mathbf{x})$.",
         "Gradient of quadratic penalty: $\\nabla_{\\mathbf{x}}\\!\\left(\\frac{\\lambda}{2}\\|\\mathbf{x}\\|_2^2\\right) = \\lambda \\mathbf{x}$."
       ],
+      "atomRefs": ["S5", "M5", "M8"],
       "formulaRefs": [
         "F5.1",
         "F5.2"
@@ -390,6 +392,7 @@
         "Part (a): Show $\\mathbf{z}^\\top \\nabla^2 f(x, y)\\mathbf{z} \\ge 0$ for every $\\mathbf{z} = (z_1, z_2)^\\top \\in \\mathbb{R}^2$ and every $(x, y)$ with $y > 0$.",
         "Part (b): Use $\\max\\{a + b, c + d\\} \\le \\max\\{a, c\\} + \\max\\{b, d\\}$ and $\\lambda \\ge 0, 1 - \\lambda \\ge 0$."
       ],
+      "atomRefs": ["S5", "M5"],
       "formulaRefs": [
         "F5.1",
         "F5.3"
@@ -430,6 +433,7 @@
         "Eigenvalues of diagonal $\\mathbf{H}$ are simply its diagonal entries ($\\lambda_{\\max} = \\max_k H_{kk}$).",
         "Multivariate quadratic GD stability bound: $0 < \\tau < \\frac{2}{\\lambda_{\\max}(\\mathbf{H})}$."
       ],
+      "atomRefs": ["S2", "M2", "M8"],
       "formulaRefs": [
         "F5.4",
         "F5.5"
@@ -440,21 +444,21 @@
           "expected": 0.5,
           "tolerance": 0.005,
           "displayExpected": "0.5",
-          "placeholder": "e.g. 0.5"
+          "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "Newton update coordinate x₁⁽¹⁾",
           "expected": 1,
           "tolerance": 0.01,
           "displayExpected": "1",
-          "placeholder": "e.g. 1"
+          "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "Newton update coordinate x₂⁽¹⁾",
           "expected": 2,
           "tolerance": 0.01,
           "displayExpected": "2",
-          "placeholder": "e.g. 2"
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [

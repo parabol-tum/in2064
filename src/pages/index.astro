@@ -5,6 +5,7 @@ import TumLogo from "../components/TumLogo.astro";
 import GlobalSearch, { type SearchEntry } from "../components/GlobalSearch.vue";
 import RoadmapHub, { type ModuleStat } from "../components/RoadmapHub.vue";
 import {
+  ATOMS,
   FORMULAS,
   ROADMAP_MODULES,
   getAllChapters,
@@ -16,6 +17,18 @@ const chapters = await getAllChapters();
 const statsByModule: Record<string, ModuleStat> = {};
 const searchItems: SearchEntry[] = [];
 let totalQuestions = 0;
+
+for (const a of ATOMS) {
+  searchItems.push({
+    id: a.id,
+    kind: a.kind,
+    badge: a.id,
+    title: a.title,
+    meta: a.category,
+    searchText: [a.trigger, a.plainEnglish, a.latex].join(" "),
+    href: `${url("/cheatsheet")}#${a.id}`,
+  });
+}
 
 for (const ch of chapters) {
   const d = ch.data;
@@ -83,7 +96,7 @@ const allQIdsJson = JSON.stringify(chapters.flatMap((c) => c.data.questions.map(
         Master the exam.
       </h1>
       <p class="hero-sub">
-        All <strong>{chapters.length} exam modules</strong>, <strong>{totalQuestions} past-exam &amp; textbook problems</strong>,
+        All <strong>{chapters.length} modules</strong>, <strong>{totalQuestions} practice problems</strong>,
         <strong>{FORMULAS.length} numbered formulas</strong>, and interactive visual labs — paired
         with live presence, Google cloud sync, and a bring-your-own DeepSeek / Qwen AI Tutor.
       </p>

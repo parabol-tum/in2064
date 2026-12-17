@@ -1,0 +1,351 @@
+[
+  {
+    "id": "M1",
+    "kind": "theorem",
+    "category": "Linear Algebra",
+    "title": "Inverse, transpose and invertibility",
+    "plainEnglish": "Both operations reverse the order of factors, and the inverse rule requires both inverses to exist. An $n\\times n$ matrix is invertible exactly when it sends no nonzero vector to zero.",
+    "microExample": "$\\operatorname{diag}(2,0)$ sends $(0,1)^\\top$ to zero.",
+    "usedIn": [
+      "Module 03",
+      "Module 05",
+      "Module 08"
+    ],
+    "latex": "\\begin{gathered}(AB)^{-1}=B^{-1}A^{-1}\\\\(AB)^\\top=B^\\top A^\\top\\\\ A\\text{ invertible}\\iff\\det A\\ne0\\\\ \\iff\\operatorname{rank}A=n\\iff\\forall i,\\ \\lambda_i\\ne0\\end{gathered}"
+  },
+  {
+    "id": "M2",
+    "kind": "theorem",
+    "category": "Linear Algebra",
+    "title": "Eigenvalues, trace and determinant",
+    "plainEnglish": "An eigenvector stays on its line under the transformation. Check the roots of the characteristic polynomial against the diagonal sum and determinant, counting repeated roots.",
+    "microExample": "$\\operatorname{diag}(2,3)$ has trace $5$ and determinant $6$.",
+    "usedIn": [
+      "Module 03",
+      "Module 05",
+      "Module 08",
+      "Module 09"
+    ],
+    "latex": "\\begin{gathered}Av=\\lambda v,\\quad v\\ne0\\\\\\det(A-\\lambda I)=0\\\\\\operatorname{tr}A=\\sum_i\\lambda_i,\\quad\\det A=\\prod_i\\lambda_i\\end{gathered}"
+  },
+  {
+    "id": "M3",
+    "kind": "theorem",
+    "category": "Linear Algebra",
+    "title": "Spectral theorem for real symmetric matrices",
+    "plainEnglish": "Choose perpendicular unit eigenvectors as the columns of $Q$. In those coordinates the matrix simply scales each axis.",
+    "microExample": "$\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$ has unit eigenvectors $(1,\\pm1)^\\top/\\sqrt2$.",
+    "usedIn": [
+      "Module 05",
+      "Module 07",
+      "Module 08"
+    ],
+    "latex": "\\begin{gathered}A^\\top=A\\implies A=Q\\Lambda Q^\\top\\\\Q^\\top Q=I,\\quad\\Lambda=\\operatorname{diag}(\\lambda_i),\\ \\lambda_i\\in\\mathbb R\\end{gathered}"
+  },
+  {
+    "id": "M4",
+    "kind": "theorem",
+    "category": "Linear Algebra",
+    "title": "Orthogonal matrices preserve lengths and angles",
+    "plainEnglish": "Expand the dot product and cancel the middle pair. Rotations and reflections both pass this test.",
+    "microExample": "A quarter turn takes $(3,4)$ to $(-4,3)$, both of length $5$.",
+    "usedIn": [
+      "Module 01",
+      "Module 08"
+    ],
+    "latex": "\\begin{gathered}Q^\\top Q=QQ^\\top=I\\\\\\|Qx\\|_2=\\|x\\|_2\\\\(Qx)^\\top(Qy)=x^\\top y\\end{gathered}"
+  },
+  {
+    "id": "M5",
+    "kind": "theorem",
+    "category": "Linear Algebra",
+    "title": "Positive semidefinite matrices and squared lengths",
+    "plainEnglish": "For real symmetric $H$, test all directions or check its eigenvalues. Any real matrix $A$, even a rectangular one, gives a positive semidefinite (PSD) matrix $A^\\top A$.",
+    "microExample": "For $A=(1,-1)$, the test gives $(v_1-v_2)^2$.",
+    "usedIn": [
+      "Module 03",
+      "Module 05",
+      "Module 07",
+      "Module 08",
+      "Module 09"
+    ],
+    "latex": "\\begin{gathered}H\\succeq0\\iff\\forall v,\\ v^\\top Hv\\ge0\\\\\\iff\\forall i,\\ \\lambda_i(H)\\ge0\\\\v^\\top A^\\top Av=\\|Av\\|_2^2\\ge0\\end{gathered}"
+  },
+  {
+    "id": "M6",
+    "kind": "theorem",
+    "category": "Linear Algebra",
+    "title": "Rank of products and sums",
+    "plainEnglish": "Rank counts independent output directions. A product cannot recover a lost direction, and $A^\\top A$ loses exactly the directions that $A$ loses.",
+    "microExample": "For $A=(1,2)$, both $A$ and $A^\\top A$ have rank $1$.",
+    "usedIn": [
+      "Module 03",
+      "Module 08"
+    ],
+    "latex": "\\begin{gathered}\\operatorname{rank}(AB)\\le\\min(\\operatorname{rank}A,\\operatorname{rank}B)\\\\\\operatorname{rank}(A^\\top A)=\\operatorname{rank}A\\\\\\operatorname{rank}(A+B)\\le\\operatorname{rank}A+\\operatorname{rank}B\\end{gathered}"
+  },
+  {
+    "id": "M7",
+    "kind": "theorem",
+    "category": "Linear Algebra",
+    "title": "Cyclic trace and scalar products",
+    "plainEnglish": "The trace adds the diagonal entries. Write a scalar as its own trace, then move the last factor to the front while keeping the others in order.",
+    "microExample": "For $A=(1,2)$ and $B=A^\\top$, both traces equal $5$.",
+    "usedIn": [
+      "Module 03",
+      "Module 08"
+    ],
+    "latex": "\\begin{gathered}\\operatorname{tr}(AB)=\\operatorname{tr}(BA)\\\\x^\\top Ax=\\operatorname{tr}(x^\\top Ax)\\\\=\\operatorname{tr}(Axx^\\top)\\end{gathered}"
+  },
+  {
+    "id": "M8",
+    "kind": "theorem",
+    "category": "Matrix Calculus",
+    "title": "Linear and quadratic gradients",
+    "plainEnglish": "Each copy of $x$ contributes once to the derivative. Combine the terms only after checking symmetry.",
+    "microExample": "For $A=\\operatorname{diag}(2,3)$ and $x=(1,1)^\\top$, the quadratic gradient is $(4,6)^\\top$.",
+    "usedIn": [
+      "Module 03",
+      "Module 04",
+      "Module 05",
+      "Module 07",
+      "Module 09"
+    ],
+    "latex": "\\begin{gathered}\\nabla_x(a^\\top x)=a,\\quad\\nabla_x\\|x\\|_2^2=2x\\\\\\nabla_x(x^\\top Ax)=(A+A^\\top)x\\\\=2Ax\\quad\\text{if } A=A^\\top\\end{gathered}"
+  },
+  {
+    "id": "M9",
+    "kind": "theorem",
+    "category": "Matrix Calculus",
+    "title": "Least squares and the gradient shape",
+    "plainEnglish": "Each residual contributes in proportion to its input features. For $X$ with $n$ rows and $d$ columns, $X^\\top$ turns $n$ residuals into $d$ weight derivatives.",
+    "microExample": "If $X=(1,2)^\\top$ and the residuals are $(3,-1)^\\top$, the gradient is $2$.",
+    "usedIn": [
+      "Module 03",
+      "Module 05",
+      "Module 08"
+    ],
+    "latex": "\\nabla_w\\|Xw-y\\|_2^2=2X^\\top(Xw-y)"
+  },
+  {
+    "id": "M10",
+    "kind": "theorem",
+    "category": "Matrix Calculus",
+    "title": "Jacobians and backpropagation",
+    "plainEnglish": "For elementwise $f$, each output depends only on its own input. Multiply each output derivative by every input to get the weight gradient, using prediction minus target at the logits for one softmax cross-entropy example with normalized labels.",
+    "microExample": "$\\delta=(1,-1)^\\top,\\ x=(2,3)^\\top$ give $\\partial J/\\partial W_{21}=-2$.",
+    "usedIn": [
+      "Module 04",
+      "Module 06"
+    ],
+    "latex": "\\begin{gathered}D_x(Wx)=W,\\quad D_x f(x)=\\operatorname{diag}(f^\\prime(x))\\\\z=Wx,\\quad\\delta=\\nabla_z J\\\\\\nabla_W J=\\delta x^\\top\\\\\\nabla_\\theta J_{\\rm CE}=\\hat y-y,\\quad\\hat y=\\operatorname{softmax}(\\theta)\\end{gathered}"
+  },
+  {
+    "id": "M11",
+    "kind": "theorem",
+    "category": "Matrix Calculus",
+    "title": "Differentiate one entry at a time",
+    "plainEnglish": "Expand one product into sums. When differentiating with respect to $x_k$, keep terms with $i=k$ or $j=k$ and count both contributions when both match.",
+    "microExample": "$\\partial(3x_1x_2)/\\partial x_2=3x_1$.",
+    "usedIn": [
+      "Module 03",
+      "Module 05",
+      "Module 06"
+    ],
+    "latex": "\\begin{gathered}x^\\top Ax=\\sum_{i,j}A_{ij}x_ix_j\\\\(AB)_{ij}=\\sum_k A_{ik}B_{kj}\\end{gathered}"
+  },
+  {
+    "id": "M12",
+    "kind": "theorem",
+    "category": "Probability",
+    "title": "Log products, marginalization and Bayes’ rule",
+    "plainEnglish": "Add over unseen discrete cases to get the total probability, then divide the joint probability by that positive total to condition on the observation. Logs turn products of positive factors into sums.",
+    "microExample": "If $p(a,b)=0.12$ and $p(b)=0.3$, then $p(a\\mid b)=0.4$.",
+    "usedIn": [
+      "Module 02",
+      "Module 03",
+      "Module 04",
+      "Module 09"
+    ],
+    "latex": "\\begin{gathered}\\log\\prod_i p_i=\\sum_i\\log p_i\\\\p(x)=\\sum_z p(x,z)\\\\p(a\\mid b)=\\frac{p(b\\mid a)p(a)}{p(b)}\\end{gathered}"
+  },
+  {
+    "id": "M13",
+    "kind": "theorem",
+    "category": "Probability",
+    "title": "Expectation, variance and empirical covariance",
+    "plainEnglish": "The discrete mean weights each value by its probability, and variance averages squared deviations. Center each feature column of the $N$ observations before computing covariance with the empirical $1/N$ convention.",
+    "microExample": "Equally likely values $1,2,3$ have mean $2$ and variance $2/3$.",
+    "usedIn": [
+      "Module 02",
+      "Module 03",
+      "Module 06",
+      "Module 08",
+      "Module 09"
+    ],
+    "latex": "\\begin{gathered}\\mu=\\mathbb E[X]=\\sum_x x\\,p(x)\\\\\\operatorname{Var}(X)=\\mathbb E[X^2]-\\mu^2\\\\\\Sigma=\\tfrac1N X_c^\\top X_c\\succeq0\\end{gathered}"
+  },
+  {
+    "id": "M14",
+    "kind": "theorem",
+    "category": "Probability",
+    "title": "Jensen’s inequality for the logarithm",
+    "plainEnglish": "For positive values with finite expectations, the concave log curve lies above its chords. This gives EM a lower bound and the same reasoning applies to concave measures of node impurity.",
+    "microExample": "For equally likely $1,9$, compare $\\log 5$ with $\\log 3$.",
+    "usedIn": [
+      "Module 01",
+      "Module 09"
+    ],
+    "latex": "\\log\\mathbb E[X]\\ge\\mathbb E[\\log X]"
+  },
+  {
+    "id": "S1",
+    "kind": "move",
+    "category": "Proof Signals",
+    "title": "Prove both implications",
+    "plainEnglish": "Assume the left side and derive the right, then start again from the right. One implication alone leaves half the claim unproved.",
+    "microExample": "For $x=(a,b)$, prove $\\|x\\|^2=0\\iff a=b=0$ in both directions.",
+    "usedIn": [
+      "Module 00",
+      "Module 03",
+      "Module 05",
+      "Module 08"
+    ],
+    "latex": "(P\\Rightarrow Q)\\quad\\text{and}\\quad(Q\\Rightarrow P)",
+    "trigger": "“if and only if” (⟺)"
+  },
+  {
+    "id": "S2",
+    "kind": "move",
+    "category": "Proof Signals",
+    "title": "Substitute the eigenvalue equation",
+    "plainEnglish": "Write the equation for a nonzero real eigenvector. If the eigenvalues are unknown, solve $\\det(A-\\lambda I)=0$.",
+    "microExample": "For $v=(2,0)^\\top$ and $\\lambda=3$, the quadratic form is $12$.",
+    "usedIn": [
+      "Module 00",
+      "Module 05",
+      "Module 08"
+    ],
+    "latex": "Av=\\lambda v\\implies v^\\top Av=\\lambda\\|v\\|_2^2",
+    "trigger": "“eigenvalue” or “eigenvector”"
+  },
+  {
+    "id": "S3",
+    "kind": "move",
+    "category": "Proof Signals",
+    "title": "Use an orthonormal eigenbasis",
+    "plainEnglish": "For a real symmetric matrix the spectral theorem gives real eigenvalues and perpendicular unit eigenvectors. Set $u=Q^\\top v$ to work one coordinate at a time.",
+    "microExample": "For $\\Lambda=\\operatorname{diag}(1,4)$, the form becomes $u_1^2+4u_2^2$.",
+    "usedIn": [
+      "Module 00",
+      "Module 05",
+      "Module 08"
+    ],
+    "latex": "A=Q\\Lambda Q^\\top,\\qquad Q^\\top Q=I",
+    "trigger": "“symmetric matrix”"
+  },
+  {
+    "id": "S4",
+    "kind": "move",
+    "category": "Proof Signals",
+    "title": "Cancel the rotation",
+    "plainEnglish": "Expand the squared length and replace the adjacent pair by the identity. Apply the same argument to the difference of two points for distances.",
+    "microExample": "$(1,2)$ and its rotation $(-2,1)$ both have squared length $5$.",
+    "usedIn": [
+      "Module 00",
+      "Module 01",
+      "Module 08"
+    ],
+    "latex": "\\|Qx\\|_2^2=x^\\top Q^\\top Qx=\\|x\\|_2^2",
+    "trigger": "“orthogonal matrix” or “rotation matrix Q”"
+  },
+  {
+    "id": "S5",
+    "kind": "move",
+    "category": "Proof Signals",
+    "title": "Test every direction",
+    "plainEnglish": "Try a squared length or check all eigenvalues of the symmetric matrix. For convexity on a convex domain, test the Hessian everywhere or use nonnegative sums and affine compositions of convex functions.",
+    "microExample": "$(x-y)^2$ is convex because it squares an affine function.",
+    "usedIn": [
+      "Module 00",
+      "Module 03",
+      "Module 05",
+      "Module 07"
+    ],
+    "latex": "v^\\top A^\\top Av=\\|Av\\|_2^2\\ge0",
+    "trigger": "“show PSD” or “show convexity”"
+  },
+  {
+    "id": "S6",
+    "kind": "move",
+    "category": "Proof Signals",
+    "title": "Rule out a nonzero null vector",
+    "plainEnglish": "For a square system, this proves invertibility and a unique solution for every right-hand side. A nonzero determinant or the absence of a zero eigenvalue gives the same result.",
+    "microExample": "$\\operatorname{diag}(1,0)$ fails for $v=(0,1)^\\top$.",
+    "usedIn": [
+      "Module 00",
+      "Module 03",
+      "Module 08"
+    ],
+    "latex": "Av=0\\implies v=0",
+    "trigger": "“invertible”, “full rank” or “unique solution”"
+  },
+  {
+    "id": "S7",
+    "kind": "move",
+    "category": "Proof Signals",
+    "title": "Find the feasible interval first",
+    "plainEnglish": "Write every indicator as a constraint on the parameter before differentiating. For a monotone likelihood check the sample minimum or maximum and whether the endpoint is allowed.",
+    "microExample": "For $U[0,b]$ and data $2,5,3$, feasibility requires $b\\ge5$.",
+    "usedIn": [
+      "Module 02",
+      "Module 04"
+    ],
+    "trigger": "“indicator I(·)”, “Uniform” or “bounded support”"
+  },
+  {
+    "id": "S8",
+    "kind": "move",
+    "category": "Proof Signals",
+    "title": "Take the log on the feasible set",
+    "plainEnglish": "Independence gives a product, so add the log terms and drop only constants independent of the parameter. Compare interior candidates with allowed boundaries.",
+    "microExample": "Two heads and one tail give $2\\log p+\\log(1-p)$.",
+    "usedIn": [
+      "Module 00",
+      "Module 02",
+      "Module 03"
+    ],
+    "latex": "\\ell(\\theta)=\\sum_i\\log p(x_i\\mid\\theta)",
+    "trigger": "“i.i.d. maximum likelihood (MLE)”"
+  },
+  {
+    "id": "S9",
+    "kind": "move",
+    "category": "Proof Signals",
+    "title": "Check the shape and one entry",
+    "plainEnglish": "The gradient of a scalar has the shape of the variable. Expand one entry with index sums to check signs and transposes.",
+    "microExample": "If $J=2W_{12}-W_{21}$, entry $(2,1)$ must be $-1$.",
+    "usedIn": [
+      "Module 00",
+      "Module 03",
+      "Module 04",
+      "Module 06"
+    ],
+    "latex": "(\\nabla_W J)_{ij}=\\frac{\\partial J}{\\partial W_{ij}}",
+    "trigger": "“matrix gradient” or an uncertain sign or transpose"
+  },
+  {
+    "id": "S10",
+    "kind": "move",
+    "category": "Proof Signals",
+    "title": "Write the Lagrangian and check KKT",
+    "plainEnglish": "Under the usual constraint qualifications, check stationarity, the original constraints, multiplier signs and complementary slackness. Equality multipliers may have either sign.",
+    "microExample": "Minimizing $x^2$ with $1-x\\le0$ gives $x=1,\\ \\lambda=2$.",
+    "usedIn": [
+      "Module 05",
+      "Module 07"
+    ],
+    "latex": "\\begin{gathered}\\mathcal L=f+\\lambda^\\top g+\\nu^\\top h\\\\\\nabla_x\\mathcal L=0,\\quad g\\le0,\\quad h=0\\\\\\lambda_i\\ge0,\\quad\\lambda_i g_i=0\\end{gathered}",
+    "trigger": "“minimize subject to g(x) ≤ 0 or h(x) = 0”"
+  }
+]

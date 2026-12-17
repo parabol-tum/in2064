@@ -29,6 +29,8 @@ const calloutBlock = z.object({
 
 const lectureSection = z.object({
   id: z.string(),
+  prose: z.string().optional(),
+  atomRefs: z.array(z.string()).optional(),
   navLabel: z.string(),
   eyebrow: z.string(),
   title: z.string(),
@@ -90,6 +92,7 @@ const question = z
     prompt: z.string().min(1),
     figureId: z.string().optional(),
     givens: z.array(z.string()),
+    atomRefs: z.array(z.string()).min(2).max(4).optional(),
     formulaRefs: z.array(z.string()),
     options: z.array(questionOption).optional(),
     numericChecks: z.array(numericCheck).optional(),

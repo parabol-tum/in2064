@@ -247,3 +247,20 @@
   color: var(--ink-secondary);
   line-height: 1.6;
 }
+
+.lec-prose {
+  max-width: 72ch;
+  line-height: 1.72;
+  color: var(--ink-secondary);
+  overflow-wrap: anywhere;
+}
+.lec-prose h3, .lec-prose h4 {
+  color: var(--ink-primary);
+  line-height: 1.35;
+  margin: 1.6rem 0 .6rem;
+}
+.lec-prose h3 { font-size: 1.18rem; }
+.lec-prose h4 { font-size: 1rem; }
+.lec-prose ul, .lec-prose ol { padding-left: 1.4rem; }
+.lec-prose li + li { margin-top: .35rem; }
+.lec-prose .katex { font-size: 1.06em; }

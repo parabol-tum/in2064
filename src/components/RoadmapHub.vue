@@ -16,7 +16,7 @@
         </button>
       </div>
       <div class="rm-legend">
-        <span>9 exam modules ready</span>
+        <span>All 10 modules ready</span>
       </div>
     </div>
 
@@ -106,7 +106,7 @@
           </ul>
         </div>
 
-        <div class="insp-block">
+        <div v-if="selected.visualLabs.length" class="insp-block">
           <div class="insp-lbl">Interactive Visual Labs</div>
           <div class="lab-tags">
             <span v-for="(lab, idx) in selected.visualLabs" :key="idx" class="lab-tag">
@@ -124,7 +124,7 @@
 
         <div class="insp-cta">
           <a v-if="selected.status === 'ready' && moduleHref(selected)" :href="moduleHref(selected)" class="btn btn-primary cta-full">
-            Open Module {{ selected.number }}: Lecture, Labs &amp; {{ statsByModule[selected.id]?.questions ?? '' }} Problems →
+            Open Module {{ selected.number }}: {{ selected.visualLabs.length ? 'Lecture, Labs' : 'Lecture' }} &amp; {{ statsByModule[selected.id]?.questions ?? '' }} Problems →
           </a>
           <div v-else class="soon-banner">
             <strong>Math Foundation Refresher:</strong> Matrix calculus and probability identities are embedded directly inside Modules 01–09 and the Formula Cheat Sheet.
@@ -138,7 +138,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted } from "vue";
 import type { RoadmapModule } from "../lib/types";
-import { loadStore, type StudyStoreData } from "../lib/sm2";
+import { loadStore, emptyStore } from "../lib/sm2";
 
 export interface ModuleStat {
   questions: number;
@@ -154,13 +154,7 @@ const props = defineProps<{
 
 const filter = ref<"all" | "foundation" | "core" | "advanced">("all");
 const selectedId = ref("ch01-knn-dt");
-const store = ref<StudyStoreData>({
-  version: 1,
-  reviewed: {},
-  wrongBook: {},
-  notes: {},
-  srs: {},
-});
+const store = ref(emptyStore());
 
 const sync = () => {
   store.value = loadStore();

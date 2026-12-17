@@ -54,7 +54,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from "vue";
-import { loadStore, type StudyStoreData } from "../lib/sm2";
+import { loadStore, emptyStore } from "../lib/sm2";
 
 export interface ExamQuestionRow {
   id: string;
@@ -70,13 +70,7 @@ const props = defineProps<{
 }>();
 
 const selectedExam = ref("all");
-const store = ref<StudyStoreData>({
-  version: 1,
-  reviewed: {},
-  wrongBook: {},
-  notes: {},
-  srs: {},
-});
+const store = ref(emptyStore());
 
 const sync = () => {
   store.value = loadStore();

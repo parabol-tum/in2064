@@ -28,6 +28,26 @@ export interface RoadmapModule {
   route?: string;
 }
 
+export interface KnowledgeAtom {
+  id: string;
+  kind: "theorem" | "move";
+  category: "Linear Algebra" | "Matrix Calculus" | "Probability" | "Proof Signals";
+  trigger?: string;
+  title: string;
+  latex?: string;
+  plainEnglish: string;
+  microExample: string;
+  usedIn: string[];
+}
+
+export interface RenderedAtom extends KnowledgeAtom {
+  titleHtml: string;
+  triggerHtml?: string;
+  latexHtml?: string;
+  plainHtml: string;
+  exampleHtml: string;
+}
+
 export interface FormulaCard {
   id: string;
   moduleId: string;
@@ -73,6 +93,7 @@ export interface QuestionItem {
   prompt: string;
   figureId?: string;
   givens: string[];
+  atomRefs?: string[];
   formulaRefs: string[];
   options?: QuestionOption[];
   numericChecks?: NumericCheck[];

@@ -116,7 +116,6 @@ import {
   exportBackupJson,
   importBackupJson,
   type Rating,
-  type StudyStoreData,
 } from "../lib/sm2";
 
 const props = defineProps<{
@@ -125,13 +124,7 @@ const props = defineProps<{
   figures: Record<string, string>;
 }>();
 
-const store = ref<StudyStoreData>({
-  version: 1,
-  reviewed: {},
-  wrongBook: {},
-  notes: {},
-  srs: {},
-});
+const store = ref(emptyStore());
 
 const deckMode = ref<"due" | "wrong" | "all">("all");
 const idx = ref(0);
@@ -245,7 +238,8 @@ function resetProgress() {
   if (!window.confirm("Reset all local reviewed progress, Wrong Book, flashcard review schedules, and personal notes? Export a JSON backup first if you want to keep a copy.")) {
     return;
   }
-  store.value = emptyStore();
+  const { savedIds, savedChanges } = loadStore();
+  store.value = { ...emptyStore(), savedIds, savedChanges };
   saveStore(store.value, true);
   idx.value = 0;
   flipped.value = false;

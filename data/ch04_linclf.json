@@ -256,14 +256,14 @@
           "expected": 0,
           "tolerance": 0.001,
           "displayExpected": "0 (Class 0)",
-          "placeholder": "0 or 1"
+          "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "Decision boundary threshold x* for λ₀ = 1, λ₁ = 2 (rounded to 2–3 decimals)",
           "expected": 3.4426950408889634,
           "tolerance": 0.015,
           "displayExpected": "2 + 1/ln(2) ≈ 3.443",
-          "placeholder": "e.g. 3.443"
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
@@ -337,6 +337,7 @@
         "Uniform densities: $U(x_2 \\mid 0, 5) = 0.2$ on $(0, 5)$; $U(x_2 \\mid 0, 1) = 1.0$ on $(0, 1)$.",
         "Degenerate Bernoulli: $\\operatorname{Bern}(x_1 \\mid 1)$ equals $1$ at $x_1 = 1$ and $0$ at $x_1 = 0$."
       ],
+      "atomRefs": ["S7", "M12"],
       "formulaRefs": [
         "F4.3"
       ],
@@ -372,6 +373,7 @@
         "$a_n := \\mathbf{w}^\\top \\boldsymbol{\\phi}_n$, so $\\nabla_{\\mathbf{w}} a_n = \\boldsymbol{\\phi}_n$.",
         "Multivariate Gaussian density: $\\ln \\mathcal{N}(\\mathbf{x} \\mid \\boldsymbol{\\mu}_c, \\Sigma_c) = -\\frac{1}{2}(\\mathbf{x} - \\boldsymbol{\\mu}_c)^\\top \\Sigma_c^{-1} (\\mathbf{x} - \\boldsymbol{\\mu}_c) - \\frac{1}{2}\\ln|\\Sigma_c| + \\text{const}$."
       ],
+      "atomRefs": ["S9", "M8", "M12"],
       "formulaRefs": [
         "F4.2",
         "F4.3",
@@ -477,6 +479,7 @@
         "Part (a): $\\mathbf{w} = (3, 4)^\\top$, $w_0 = -10$, $\\|\\mathbf{w}\\|_2 = \\sqrt{3^2 + 4^2} = 5$.",
         "Part (b): $\\sigma(0) = \\frac{1}{1 + e^0} = 0.5$, and $\\nabla_{\\mathbf{w}} E(\\mathbf{w}) = \\sum_{n=1}^2 (\\hat{y}_n - y_n)\\mathbf{x}_n$."
       ],
+      "atomRefs": ["M8", "S9"],
       "formulaRefs": [
         "F4.1",
         "F4.4"
@@ -487,21 +490,21 @@
           "expected": 2,
           "tolerance": 0.01,
           "displayExpected": "2",
-          "placeholder": "e.g. 2"
+          "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "Updated weight w₁⁽¹⁾ after 1 GD step",
           "expected": 0.5,
           "tolerance": 0.005,
           "displayExpected": "0.5",
-          "placeholder": "e.g. 0.5"
+          "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "Updated weight w₂⁽¹⁾ after 1 GD step",
           "expected": -0.5,
           "tolerance": 0.005,
           "displayExpected": "-0.5",
-          "placeholder": "e.g. -0.5"
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [

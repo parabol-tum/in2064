@@ -2,7 +2,7 @@
   <div class="qbank">
     <!-- Filter & Progress Header -->
     <div class="qbank-bar surface-card">
-      <div class="tier-tabs" role="tablist">
+      <div v-if="tiers.size > 1" class="tier-tabs" role="tablist">
         <button type="button" class="t-tab" :class="{ active: tier === 'all' }" @click="tier = 'all'">
           All <span class="cnt">{{ questions.length }}</span>
         </button>
@@ -146,7 +146,7 @@
 
         <!-- Interactive Numeric Self-Check -->
         <div v-if="q.numericChecks && q.numericChecks.length" class="num-box">
-          <div class="num-head">Numeric Self-Check (accepts fractions like <code>16/75</code> or decimals)</div>
+          <div class="num-head">Numeric Self-Check (accepts fractions or decimals)</div>
           <div class="num-grid">
             <div v-for="(nc, ni) in q.numericChecks" :key="ni" class="num-item">
               <label class="num-label">{{ nc.label }}</label>
@@ -179,7 +179,7 @@
             :class="{ open: isPanelOpen(q.id, 'givens') }"
             @click="togglePanel(q.id, 'givens')"
           >
-            1. Givens &amp; Signals ({{ q.givensHtml.length }})
+            1. Givens &amp; Prompt Signals
           </button>
           <button
             type="button"
@@ -187,7 +187,7 @@
             :class="{ open: isPanelOpen(q.id, 'formulas') }"
             @click="togglePanel(q.id, 'formulas')"
           >
-            2. Formula Hints ({{ q.formulaRefs.length }})
+            2. Formulas &amp; Math Tools
           </button>
           <button
             type="button"
@@ -227,17 +227,20 @@
           <ol class="givens-list">
             <li v-for="(g, gi) in q.givensHtml" :key="gi" v-html="g"></li>
           </ol>
+          <AtomDeck compact heading="Prompt Signals → Proof Moves" :atoms="linkedAtoms(q, 'move')" />
         </div>
 
         <!-- Panel 2: Linked Cheat-Sheet Formula Cards -->
         <div v-if="isPanelOpen(q.id, 'formulas')" class="scaf-panel formulas-panel">
-          <div class="panel-eyebrow">Cheat-Sheet Linked Formulas</div>
+          <div v-if="q.formulaRefs.length" class="panel-eyebrow">Cheat-Sheet Linked Formulas</div>
           <div class="f-cards">
             <div v-for="fid in q.formulaRefs" :key="fid" class="f-mini">
               <template v-if="formulas[fid]">
                 <div class="f-mini-top">
                   <span class="f-id">{{ fid }}</span>
                   <strong>{{ formulas[fid].title }}</strong>
+                  <button type="button" class="mini-link-btn no-print" :aria-pressed="!!store.savedIds[fid]"
+                    @click="toggleSavedId(fid)">{{ store.savedIds[fid] ? "★ Saved" : "+ Save to A4" }}</button>
                   <span class="f-src">{{ formulas[fid].source }}</span>
                 </div>
                 <div class="f-math" v-html="formulas[fid].latexHtml"></div>
@@ -245,6 +248,7 @@
               </template>
             </div>
           </div>
+          <AtomDeck compact heading="Prerequisite Math Theorems Used" :atoms="linkedAtoms(q, 'theorem')" />
         </div>
 
         <!-- Panel 3: Step-by-Step Progressive Derivation -->
@@ -317,14 +321,21 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, onUnmounted } from "vue";
-import type { RenderedQuestion, RenderedFormula, NumericCheck, QuestionTier } from "../lib/types";
-import { loadStore, saveStore, applySm2, parseNumericInput, type Rating, type StudyStoreData } from "../lib/sm2";
+import AtomDeck from "./AtomDeck.vue";
+import type { RenderedAtom, RenderedQuestion, RenderedFormula, NumericCheck, QuestionTier } from "../lib/types";
+import { toggleSavedId, loadStore, saveStore, applySm2, parseNumericInput, type Rating, emptyStore } from "../lib/sm2";
 
 const props = defineProps<{
+  atoms?: Record<string, RenderedAtom>;
   questions: RenderedQuestion[];
   formulas: Record<string, RenderedFormula>;
   figures: Record<string, string>;
 }>();
+
+function linkedAtoms(q: RenderedQuestion, kind: RenderedAtom["kind"]): RenderedAtom[] {
+  return (q.atomRefs ?? []).map((id) => props.atoms?.[id])
+    .filter((a): a is RenderedAtom => a?.kind === kind);
+}
 
 const tier = ref<"all" | QuestionTier>("all");
 const topicFilter = ref("all");
@@ -338,13 +349,7 @@ function setStudyMode(mode: "test" | "review") {
   }
 }
 
-const store = ref<StudyStoreData>({
-  version: 1,
-  reviewed: {},
-  wrongBook: {},
-  notes: {},
-  srs: {},
-});
+const store = ref(emptyStore());
 
 const openPanels = reactive<Record<string, boolean>>({});
 const stepCounts = reactive<Record<string, number>>({});
@@ -366,6 +371,7 @@ onUnmounted(() => {
   window.removeEventListener("ml-study-updated", syncLocalStore);
 });
 
+const tiers = computed(() => new Set(props.questions.map((q) => q.tier)));
 const topics = computed(() => [...new Set(props.questions.map((q) => q.topic))]);
 const reviewedCount = computed(
   () => props.questions.filter((q) => !!store.value.reviewed[q.id]).length
@@ -451,7 +457,7 @@ function checkNumeric(qid: string, ni: number, nc: NumericCheck) {
   const key = `${qid}:${ni}`;
   const val = parseNumericInput(numInputs[key] ?? "");
   if (val === null) {
-    numVerdicts[key] = { ok: false, msg: "Enter a number or fraction (e.g. 16/75)" };
+    numVerdicts[key] = { ok: false, msg: "Enter a number or fraction" };
     return;
   }
   const tol = nc.tolerance ?? 0.01;

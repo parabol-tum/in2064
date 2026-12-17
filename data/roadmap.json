@@ -1,19 +1,18 @@
 [
   {
-    "id": "m00-math",
+    "id": "ch00-math-refresher",
     "number": "00",
     "code": "Refresher",
-    "title": "Linear Algebra, Matrix Calculus & Probability",
+    "title": "Math Refresher & Proof Playbook",
     "shortTitle": "Math Refresher",
-    "status": "upcoming",
+    "status": "ready",
+    "route": "/chapters/ch00-math-refresher",
     "difficulty": "foundation",
     "examSlot": "Used across P2–P9",
     "examFrequency": "Every exam",
     "prerequisites": [],
     "summary": "Matrix derivatives, symmetric PSD matrices, spectral theorem, discrete & continuous distributions, and conditioning rules that power every derivation in IN2064.",
-    "visualLabs": [
-      "Quadratic Form & PSD Eigenvalue Explorer"
-    ],
+    "visualLabs": [],
     "readingMaterials": [
       {
         "book": "Stanford CS229 Linear Algebra & Prob Notes",
@@ -27,7 +26,7 @@
       }
     ],
     "keyPatterns": [
-      "Gradient of quadratic form x^T A x and log-determinant",
+      "Quadratic gradients, eigenvalues and proofs of positive semidefiniteness",
       "Bayes rule, marginalization & i.i.d. log-likelihood factorization"
     ]
   },
@@ -42,7 +41,7 @@
     "examSlot": "Problem 1 (3–6 pts)",
     "examFrequency": "15 / 15 exams",
     "prerequisites": [
-      "m00-math"
+      "ch00-math-refresher"
     ],
     "summary": "Non-parametric geometry meets greedy axis-aligned space partitioning. Master Lp norm balls, weighted/tie-enlarged kNN, LOOCV, Gini/Entropy/Misclassification impurity, regression trees, and reduced-error pruning.",
     "visualLabs": [
@@ -86,7 +85,7 @@
     "examSlot": "Problem 2 (4–6 pts)",
     "examFrequency": "15 / 15 exams",
     "prerequisites": [
-      "m00-math"
+      "ch00-math-refresher"
     ],
     "summary": "Deriving MLE, MAP, and full posterior predictive distributions under arbitrary non-Gaussian likelihoods (Uniform, Shifted Exponential, Laplace, Pareto, Beta-Binomial).",
     "visualLabs": [
@@ -182,7 +181,7 @@
     "examSlot": "Problem 5 (5–6 pts)",
     "examFrequency": "13 / 15 exams",
     "prerequisites": [
-      "m00-math",
+      "ch00-math-refresher",
       "ch03-linreg"
     ],
     "summary": "Convex sets & functions, 1st/2nd-order convexity & strong convexity proofs via Hessian PSD checks, gradient descent step-size bounds, Newton's method, and Lagrangian duality.",
@@ -285,7 +284,7 @@
     "examSlot": "Problem 8 (4–5 pts)",
     "examFrequency": "14 / 15 exams",
     "prerequisites": [
-      "m00-math",
+      "ch00-math-refresher",
       "ch05-opt"
     ],
     "summary": "Maximum variance vs minimum reconstruction error PCA derivations, total variance invariance under orthonormal bases, hand-computed SVD, rank-k Eckart-Young approximation, and autoencoders.",

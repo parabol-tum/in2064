@@ -219,6 +219,7 @@
         "Forward primitives: $\\mathbf{z} = \\text{matmul}(W,\\mathbf{x})$, $\\mathbf{y} = \\text{add}(\\mathbf{z}, \\mathbf{x})$, $\\mathbf{s} = \\text{square}(\\mathbf{y})$, $L = \\text{sum}(\\mathbf{s})$.",
         "Notice $\\mathbf{x}$ enters **two** nodes: `matmul` (to form $\\mathbf{z}$) and `add` (skip connection directly to $\\mathbf{y}$)."
       ],
+      "atomRefs": ["S9", "M10"],
       "formulaRefs": [
         "F6.1"
       ],
@@ -260,6 +261,7 @@
         "$\\mathbf{w}_k^\\top \\mathbf{x} + b_k = \\sum_{j=1}^D W_{k,j} x_j + b_k$.",
         "Derivative conventions: $\\operatorname{ReLU}'(t) = \\mathbb{I}[t > 0]$ and $\\operatorname{LeakyReLU}'(t) = 1$ for $t>0$, $\\alpha$ for $t \\le 0$."
       ],
+      "atomRefs": ["S9", "M10"],
       "formulaRefs": [
         "F6.1",
         "F6.2"
@@ -311,14 +313,14 @@
           "expected": 1,
           "tolerance": 0.01,
           "displayExpected": "1",
-          "placeholder": "e.g. 1"
+          "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "Maximum possible sigmoid derivative max_z σ'(z)",
           "expected": 0.25,
           "tolerance": 0.005,
           "displayExpected": "0.25 (= 1/4)",
-          "placeholder": "e.g. 0.25"
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
@@ -353,6 +355,7 @@
         "Input vector $\\mathbf{x} \\in \\mathbb{R}^m$; scalar parameters $\\gamma, \\beta$ and stability constant $\\epsilon > 0$.",
         "Every normalized entry $\\hat{x}_j$ depends on $x_i$ directly (if $j=i$) AND indirectly via $\\mu(\\mathbf{x})$ and $\\sigma^2(\\mathbf{x}, \\mu(\\mathbf{x}))$."
       ],
+      "atomRefs": ["S9", "M11", "M13"],
       "formulaRefs": [
         "F6.1",
         "F6.3"
@@ -399,14 +402,14 @@
           "expected": 7,
           "tolerance": 0.01,
           "displayExpected": "7 (output shape 7 × 7 × 32)",
-          "placeholder": "e.g. 7"
+          "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "Total learnable parameters across Conv1 + MaxPool1 + Conv2",
           "expected": 5856,
           "tolerance": 0.5,
           "displayExpected": "5856 (= 1216 + 0 + 4640)",
-          "placeholder": "e.g. 5856"
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
@@ -506,6 +509,7 @@
         "Local partial derivatives: $\\frac{\\partial f_i}{\\partial x_i} = -y_i$ and $\\frac{\\partial f_i}{\\partial y_i} = \\frac{1}{y_i} - x_i$.",
         "Test inputs: $\\mathbf{x} = (2, -1)$, $\\mathbf{y} = (0.5, 2)$, `d_out` $= (1, 3)$."
       ],
+      "atomRefs": ["S9", "M10"],
       "formulaRefs": [
         "F6.1"
       ],
@@ -515,14 +519,14 @@
           "expected": -6,
           "tolerance": 0.01,
           "displayExpected": "-6",
-          "placeholder": "e.g. -6"
+          "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "d_y[1] (second entry of d_y)",
           "expected": 4.5,
           "tolerance": 0.01,
           "displayExpected": "4.5 (= 9/2)",
-          "placeholder": "e.g. 4.5"
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [

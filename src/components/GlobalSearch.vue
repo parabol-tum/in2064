@@ -10,7 +10,7 @@
         v-model="query"
         type="search"
         class="gs-input"
-        :placeholder="`Search ${items.length} problems, formulas (e.g. F1.6, 2026R, Gini, KKT, SVD)…`"
+        :placeholder="`Search ${items.length} entries (e.g. M3, proof signals, F1.6, KKT)…`"
         aria-label="Search site-wide"
         @focus="focused = true"
       />
@@ -25,7 +25,7 @@
       </div>
 
       <div v-if="matches.length === 0" class="gs-empty">
-        No matching problems or formulas for “{{ query }}”.
+        No matches for “{{ query }}”.
       </div>
 
       <ul v-else class="gs-list">
@@ -49,7 +49,7 @@ import { ref, computed, onMounted, onUnmounted } from "vue";
 
 export interface SearchEntry {
   id: string;
-  kind: "question" | "formula" | "module";
+  kind: "question" | "formula" | "module" | "theorem" | "move";
   badge: string;
   title: string;
   meta: string;
@@ -221,7 +221,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
   border-radius: 999px;
   white-space: nowrap;
 }
-.gs-kind.formula {
+.gs-kind.move, .gs-kind.theorem, .gs-kind.formula {
   background: var(--tum-blue-soft);
   color: var(--tum-blue-dark);
 }

@@ -90,6 +90,14 @@ export function renderRichText(md: string): string {
       continue;
     }
 
+    const heading = line.match(/^(#{3,4})\s+(.+)/);
+    if (heading) {
+      const tag = `h${heading[1].length}`;
+      out.push(`<${tag}>${renderInlineMarkdown(heading[2])}</${tag}>`);
+      i++;
+      continue;
+    }
+
     // Markdown table
     if (line.includes("|") && i + 1 < lines.length && /^\s*\|?[\s:-]+\|/.test(lines[i + 1])) {
       const parseRow = (r: string) =>
@@ -141,6 +149,7 @@ export function renderRichText(md: string): string {
     while (
       i < lines.length &&
       lines[i].trim() &&
+      !/^#{3,4}\s+\S/.test(lines[i]) &&
       !lines[i].trim().startsWith("$$") &&
       !/^\s*[-*]\s+/.test(lines[i]) &&
       !/^\s*\d+\.\s+/.test(lines[i]) &&

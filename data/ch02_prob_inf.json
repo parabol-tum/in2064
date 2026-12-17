@@ -220,6 +220,7 @@
         "Indicator representation: $p(x_i \\mid \\theta) = \\lambda \\exp(-\\lambda(x_i - \\theta))\\,\\mathbb{I}(x_i \\ge \\theta)$.",
         "Define $m := \\min\\{x_1, \\dots, x_N\\}$."
       ],
+      "atomRefs": ["S7", "S8", "M12"],
       "formulaRefs": [
         "F2.2"
       ],
@@ -261,6 +262,7 @@
         "Dataset counts ($N = 7$): $(0,0): 2$, $(0,1): 2$, $(1,0): 1$, $(1,1): 2$.",
         "For the 4-parameter model, the MLE is the empirical frequency $\\hat{\\theta}_{x,y} = N_{(x,y)} / N$."
       ],
+      "atomRefs": ["S8", "M12"],
       "formulaRefs": [
         "F2.2"
       ],
@@ -270,14 +272,14 @@
           "expected": 0.42857142857142855,
           "tolerance": 0.005,
           "displayExpected": "3/7 ≈ 0.429",
-          "placeholder": "e.g. 3/7"
+          "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "MLE θ̂₂ (sensor accuracy, e.g. 4/7)",
           "expected": 0.5714285714285714,
           "tolerance": 0.005,
           "displayExpected": "4/7 ≈ 0.571",
-          "placeholder": "e.g. 4/7"
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
@@ -365,6 +367,7 @@
         "Likelihood: $p(\\mathcal{D} \\mid b) = b^{-N}\\,\\mathbb{I}(M \\le b \\le 1)$.",
         "Prior: $p(b) \\propto b^{\\alpha - 1}\\,\\mathbb{I}(0 \\le b \\le 1)$ with $\\alpha > 0$."
       ],
+      "atomRefs": ["S7", "S8", "M12"],
       "formulaRefs": [
         "F2.2",
         "F2.3"
@@ -407,6 +410,7 @@
         "Likelihood: $p(\\mathcal{D} \\mid \\theta) \\propto \\theta^8 (1 - \\theta)^2$.",
         "Beta moments for $\\operatorname{Beta}(a, b)$: $\\text{Mean} = \\frac{a}{a+b}$, $\\text{Mode} = \\frac{a-1}{a+b-2}$ (for $a,b > 1$)."
       ],
+      "atomRefs": ["S8", "M12"],
       "formulaRefs": [
         "F2.3",
         "F2.4"
@@ -417,14 +421,14 @@
           "expected": 0.7142857142857143,
           "tolerance": 0.003,
           "displayExpected": "5/7 ≈ 0.714",
-          "placeholder": "e.g. 5/7"
+          "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "Posterior predictive p(x̃ = 1 | D) (enter fraction e.g. 11/16 or decimal)",
           "expected": 0.6875,
           "tolerance": 0.002,
           "displayExpected": "11/16 = 0.6875",
-          "placeholder": "e.g. 11/16"
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
@@ -536,21 +540,21 @@
           "expected": 4,
           "tolerance": 0.01,
           "displayExpected": "4",
-          "placeholder": "e.g. 4"
+          "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "Posterior variance σ_N²",
           "expected": 0.25,
           "tolerance": 0.005,
           "displayExpected": "1/4 = 0.25",
-          "placeholder": "e.g. 0.25"
+          "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "Posterior predictive variance Var(x̃ | D)",
           "expected": 1.25,
           "tolerance": 0.005,
           "displayExpected": "5/4 = 1.25",
-          "placeholder": "e.g. 1.25"
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [

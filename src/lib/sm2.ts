@@ -10,12 +10,16 @@ export interface Sm2CardState {
 
 export interface StudyStoreData {
   version: 1;
+  savedIds: Record<string, true>;
+  // Keep removals across cloud map merges, which can leave old keys behind.
+  savedChanges: Record<string, { at: number; saved: boolean }>;
   reviewed: Record<string, number>;
   wrongBook: Record<string, boolean>;
   notes: Record<string, string>;
   srs: Record<string, Sm2CardState>;
 }
 
+const LEGACY_PINS = "parabol-in2064-a4-pins-v1";
 const STORAGE_KEY = "tum-in2064-ml-study-v1";
 const DAY_MS = 86_400_000;
 
@@ -28,6 +32,8 @@ export function setCloudDirtyHook(fn: () => void): void {
 export function emptyStore(): StudyStoreData {
   return {
     version: 1,
+    savedIds: {},
+    savedChanges: {},
     reviewed: {},
     wrongBook: {},
     notes: {},
@@ -37,36 +43,79 @@ export function emptyStore(): StudyStoreData {
 
 export function loadStore(): StudyStoreData {
   if (typeof window === "undefined") return emptyStore();
+  let store = emptyStore();
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return emptyStore();
-    const parsed = JSON.parse(raw) as Partial<StudyStoreData>;
-    return {
-      version: 1,
-      reviewed: parsed.reviewed ?? {},
-      wrongBook: parsed.wrongBook ?? {},
-      notes: parsed.notes ?? {},
-      srs: parsed.srs ?? {},
-    };
+    if (raw) store = mergeStores(store, JSON.parse(raw));
+    const legacy = window.localStorage.getItem(LEGACY_PINS);
+    if (legacy) {
+      const pins: unknown = JSON.parse(legacy);
+      if (Array.isArray(pins)) {
+        for (const id of pins) {
+          if (typeof id === "string" && /^[FMS]\d+(?:\.\d+)?$/.test(id) && !store.savedChanges[id]) {
+            setSaved(store, id, true);
+          }
+        }
+        // Persist before removing the old key, and remove before notifying listeners.
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        window.localStorage.removeItem(LEGACY_PINS);
+        notifyUpdate(true);
+      }
+    }
   } catch {
-    return emptyStore();
+    // Keep readable progress even if legacy data is corrupt or storage is full.
   }
+  return store;
+}
+
+function notifyUpdate(notifyCloud: boolean) {
+  window.dispatchEvent(new CustomEvent("ml-study-updated"));
+  if (notifyCloud) onDirtyCloud?.();
+}
+
+export function getSavedIds(store: StudyStoreData): Set<string> {
+  return new Set(Object.keys(store.savedIds ?? {}));
+}
+
+export function setSaved(store: StudyStoreData, id: string, saved: boolean): void {
+  if (saved) store.savedIds[id] = true;
+  else delete store.savedIds[id];
+  const at = Math.max(Date.now(), (store.savedChanges[id]?.at ?? 0) + 1);
+  store.savedChanges[id] = { at, saved };
+}
+
+export function toggleSavedId(id: string): boolean {
+  const store = loadStore();
+  const saved = !store.savedIds[id];
+  setSaved(store, id, saved);
+  saveStore(store);
+  return saved;
 }
 
 export function saveStore(data: StudyStoreData, notifyCloud = true): void {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    window.dispatchEvent(new CustomEvent("ml-study-updated"));
-    if (notifyCloud && onDirtyCloud) onDirtyCloud();
+    notifyUpdate(notifyCloud);
   } catch {
     // ignore quota error
   }
 }
 
 export function mergeStores(local: StudyStoreData, cloud: Partial<StudyStoreData>): StudyStoreData {
+  const savedIds = { ...cloud.savedIds, ...local.savedIds };
+  const savedChanges = { ...cloud.savedChanges };
+  for (const [id, change] of Object.entries(local.savedChanges ?? {})) {
+    if (change.at >= (savedChanges[id]?.at ?? 0)) savedChanges[id] = change;
+  }
+  for (const [id, change] of Object.entries(savedChanges)) {
+    if (change.saved) savedIds[id] = true;
+    else delete savedIds[id];
+  }
   return {
     version: 1,
+    savedIds,
+    savedChanges,
     reviewed: { ...(cloud.reviewed ?? {}), ...local.reviewed },
     wrongBook: { ...(cloud.wrongBook ?? {}), ...local.wrongBook },
     notes: { ...(cloud.notes ?? {}), ...local.notes },
@@ -126,13 +175,12 @@ export function exportBackupJson(): string {
 
 export function importBackupJson(raw: string): StudyStoreData {
   const parsed = JSON.parse(raw) as Partial<StudyStoreData>;
-  const next: StudyStoreData = {
-    version: 1,
-    reviewed: parsed.reviewed ?? {},
-    wrongBook: parsed.wrongBook ?? {},
-    notes: parsed.notes ?? {},
-    srs: parsed.srs ?? {},
-  };
+  const next = mergeStores(emptyStore(), parsed);
+  if (!parsed.savedIds && !parsed.savedChanges) {
+    // Backups from before the A4 toolkit only restore study progress.
+    const { savedIds, savedChanges } = loadStore();
+    Object.assign(next, { savedIds, savedChanges });
+  }
   saveStore(next, true);
   return next;
 }

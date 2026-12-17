@@ -9,13 +9,16 @@ import {
 } from "../lib/content";
 import { EXAM_FIGURES } from "../data/figures";
 
-const questions = await getAllRenderedQuestions();
 const formulaMap = renderFormulaMap(FORMULAS);
-const readyModules = ROADMAP_MODULES.filter((m) => m.status === "ready").map((m) => ({
+const readyModules = ROADMAP_MODULES.filter((m) => m.status === "ready" && m.id !== "ch00-math-refresher").map((m) => ({
   id: m.id,
   number: m.number,
   shortTitle: m.shortTitle,
 }));
+
+const questions = (await getAllRenderedQuestions()).filter((q) =>
+  readyModules.some((m) => m.id === q.moduleId)
+);
 
 const tutorContext = {
   pageTitle: "Parabol · 90-Min TUM IN2064 Exam Simulator",

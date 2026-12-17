@@ -1,0 +1,420 @@
+{
+  "id": "ch00-math-refresher",
+  "number": "00",
+  "code": "Refresher",
+  "title": "Math Refresher & Proof Playbook",
+  "lead": "What can you write on the first line of a proof? Start with a two-dimensional transformation, follow an error back to a weight, and learn to read the clues in an exam question.",
+  "examStat": "Preparation for Modules 01–09",
+  "reading": "IN2064 Exercise 1 and Refresher of Matrix Derivatives · CS229 Linear Algebra and Probability reviews · The Matrix Cookbook, Chapter 2",
+  "tutorSummary": "Practice spectral decomposition, positive semidefiniteness, gradient shapes, backpropagation, conditional probability and Jensen’s inequality. Connect each assumption to the first step it justifies.",
+  "sections": [
+    {
+      "id": "sec-linalg",
+      "navLabel": "Linear Algebra",
+      "eyebrow": "Part 01",
+      "title": "Linear Algebra",
+      "atomRefs": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6",
+        "M7"
+      ],
+      "prose": "Imagine two sensors that each pick up a little of the other sensor’s signal. Put their true readings into a column vector $x=(x_1,x_2)^\\top$. The instrument reports $Ax$, where each row of $A$ tells us how to mix the two readings.\n$$A=\\begin{pmatrix}2&1\\\\1&2\\end{pmatrix},\\qquad A\\begin{pmatrix}1\\\\0\\end{pmatrix}=\\begin{pmatrix}2\\\\1\\end{pmatrix}.$$\n### Can we recover the original readings?\nThe two columns point in different directions. They span the plane, so the matrix has rank two. Check the determinant by hand: $2\\cdot2-1\\cdot1=3$. Since this is nonzero, swap the diagonal entries, negate the other two and divide by the determinant.\n$$A^{-1}=\\tfrac13\\begin{pmatrix}2&-1\\\\-1&2\\end{pmatrix},\\qquad A^{-1}\\begin{pmatrix}2\\\\1\\end{pmatrix}=\\tfrac13\\begin{pmatrix}4-1\\\\-2+2\\end{pmatrix}=\\begin{pmatrix}1\\\\0\\end{pmatrix}.$$\nIf both rows had been identical, we would have measured the same quantity twice. No inverse could reconstruct two independent readings from it.\n### Which signals keep their direction?\nSend in equal readings. The pair $(1,1)$ becomes $(3,3)$. Opposite readings $(1,-1)$ pass through unchanged. Each nonzero input $v$ satisfying $Av=\\lambda v$ is an **eigenvector**, and the scale factor $\\lambda$ is its **eigenvalue**. To find all such factors, ask when $(A-\\lambda I)v=0$ has a nonzero solution.\n$$0=\\det(A-\\lambda I)=(2-\\lambda)^2-1=(3-\\lambda)(1-\\lambda).$$\nFor $\\lambda=3$ the first row gives $v_2=v_1$. For $\\lambda=1$ it gives $v_2=-v_1$. Divide both vectors by their length $\\sqrt2$ and put them in columns.\n$$Q=\\frac1{\\sqrt2}\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix},\\qquad \\Lambda=\\begin{pmatrix}3&0\\\\0&1\\end{pmatrix}.$$\nTheir dot product is $(1-1)/2=0$, so $Q^\\top Q=I$. Since $AQ=Q\\Lambda$, multiplying on the right by $Q^\\top$ gives $A=Q\\Lambda Q^\\top$. This is the **spectral theorem** in action. Every real symmetric matrix admits such a choice of axes.\n#### What stays the same when we change axes?\nWrite $u=Q^\\top x$. Then $u^\\top u=x^\\top QQ^\\top x=x^\\top x$. Any orthogonal change of axes preserves length, including a rotation or the reflection above. Only the diagonal scaling changes lengths here.\nThe trace is the sum of diagonal entries. In a product, $\\operatorname{tr}(BC)=\\sum_{i,j}B_{ij}C_{ji}=\\operatorname{tr}(CB)$. Move the first factor to the end to get $\\operatorname{tr}(Q\\Lambda Q^\\top)=\\operatorname{tr}(\\Lambda Q^\\top Q)=3+1=4$, matching $2+2$.\n### Can the quadratic form ever be negative?\nIn our new coordinates $x^\\top Ax=u^\\top\\Lambda u=3u_1^2+u_2^2$. This is positive for every nonzero input. Allowing zero as well gives the weaker condition **positive semidefinite** (PSD).\nFor a matrix of the form $B^\\top B$, skip the eigenvalue calculation. Group the factors as $(Bx)^\\top(Bx)$. This is a sum of squares, even when $B$ has more columns than rows. It vanishes exactly when $Bx=0$, which also explains why $B^\\top B$ and $B$ have equal rank."
+    },
+    {
+      "id": "sec-matcalc",
+      "navLabel": "Matrix Calculus",
+      "eyebrow": "Part 02",
+      "title": "Matrix Calculus",
+      "atomRefs": [
+        "M8",
+        "M9",
+        "M10",
+        "M11"
+      ],
+      "prose": "Suppose a prediction is too large. How much would it change if you nudged just one weight? A partial derivative answers that question. Collect one such derivative for each entry of the variable and you have the gradient of a scalar loss. Draw the empty answer first: a two-entry column for two weights, or a grid the same size as a weight matrix.\n### Why does a transpose appear?\nTake $x=(a,b)^\\top$ and $A=\\begin{pmatrix}2&3\\\\1&0\\end{pmatrix}$. Multiply out the scalar before you differentiate.\n$$x^\\top Ax=a(2a+3b)+b(a)=2a^2+4ab.$$\nThe two derivatives are $4a+4b$ and $4a$. At $(1,2)$ they give $(12,4)^\\top$. The cross term contains both $A_{12}$ and $A_{21}$, so using only one of them twice would change the answer.\n#### A fallback for any dimension\nWrite $\\sum_{i,j} A_{ij}x_i x_j$ and differentiate with respect to $x_k$. The first copy of $x$ contributes row $k$ and the second contributes column $k$.\n$$\\frac{\\partial}{\\partial x_k}(x^\\top Ax)=\\sum_j A_{kj}x_j+\\sum_i A_{ik}x_i.$$\nStack these entries to get $(A+A^\\top)x$. If $A$ is symmetric the two contributions agree and the answer simplifies to $2Ax$.\n### From one residual to least squares\nA residual is a prediction minus its target. Let $r=Xw-y$, where $X$ contains one example per row. Changing $w_j$ changes residual $r_i$ at rate $X_{ij}$. The derivative of $r_i^2$ is therefore $2r_i X_{ij}$. Add over examples to get $\\nabla_w\\|r\\|^2=2X^\\top r$.\n$$X=\\begin{pmatrix}1&2\\\\0&1\\end{pmatrix},\\quad w=\\begin{pmatrix}1\\\\1\\end{pmatrix},\\quad y=\\begin{pmatrix}2\\\\3\\end{pmatrix}.$$\nThe predictions are $(3,1)^\\top$, so $r=(1,-2)^\\top$. The second weight receives $2(2\\cdot1+1\\cdot(-2))=0$. Two errors cancel in that coordinate even though neither prediction is correct.\n### Backpropagation through a layer\nFor a vector output, put the derivatives of each output in one row. This table is the **Jacobian**. For $z=Wx$ the table is $W$. If each output passes through its own activation $f$, only the diagonal entries $f'(z_i)$ survive in the activation Jacobian.\nSuppose a later layer sends back $\\delta=\\nabla_z J$. Changing $W_{ij}$ affects only $z_i$, at rate $x_j$. Thus the derivative is $\\delta_i x_j$. Write all pairs at once as the outer product $\\delta x^\\top$. With $x=(2,3)^\\top$ and $\\delta=(1,-1)^\\top$, the rows are $(2,3)$ and $(-2,-3)$. For the input gradient, all outputs contribute, giving $W^\\top\\delta$."
+    },
+    {
+      "id": "sec-prob",
+      "navLabel": "Probability",
+      "eyebrow": "Part 03",
+      "title": "Probability",
+      "atomRefs": [
+        "M12",
+        "M13",
+        "M14"
+      ],
+      "prose": "Of 100 parts, 10 have a defect. A sensor flags 8 defective parts and 9 good ones. If you pick a flagged part, which group should you count?\n### Conditioning changes the denominator\nThere are $8+9=17$ flagged parts. The probability of a defect given a flag is $8/17$. The probability of a flag given a defect is $8/10$. Bayes’ rule connects the two by counting the same eight parts in two ways.\n$$p(D\\mid F)=\\frac{p(F\\mid D)p(D)}{p(F)}=\\frac{(8/10)(10/100)}{17/100}.$$\nAdding the flagged parts across the two possible states is **marginalization**. For a continuous hidden value, integrate instead of summing.\n### How much do readings vary together?\nFor three equally likely readings $1,2,3$, the mean is $2$. The deviations are $-1,0,1$, so the variance is $(1+0+1)/3=2/3$. You can also compute $(1+4+9)/3-2^2$.\nNow a second sensor reads $4,2,0$ on the same trials. Subtract each column mean and average the products of matching deviations.\n$$X_c=\\begin{pmatrix}-1&2\\\\0&0\\\\1&-2\\end{pmatrix},\\qquad \\Sigma=\\frac{X_c^\\top X_c}{3}=\\frac13\\begin{pmatrix}2&-4\\\\-4&8\\end{pmatrix}.$$\nThe off-diagonal entry is negative because the readings move in opposite directions. The diagonal entries are variances. Here we divide by $N$ for the empirical distribution. The usual unbiased sample covariance uses $N-1$.\n### When can a logarithm move inside?\nIndependent observations give a product of likelihoods. Taking logs turns that product into a sum without changing which parameter maximizes it on the positive region. For example, the likelihood of the sequence heads, heads, tails becomes $2\\log p+\\log(1-p)$ on $0<p<1$.\nA sum inside a log needs different reasoning. For equally likely values $1$ and $9$, the log of the mean is $\\log 5$, while the mean of the logs is $\\log 3$. Jensen’s inequality explains the gap: the log curve bends down, so the average height lies below the curve at the average input.\nIn Module 09, choose positive weights $q(z)$ summing to one over the possible hidden states. Multiply and divide each joint probability by its weight. Now Jensen gives a lower bound on the log likelihood, called the ELBO.\n$$\\log \\sum_z q(z)\\frac{p(x,z)}{q(z)}\\ge\\sum_z q(z)\\log\\frac{p(x,z)}{q(z)}.$$\n### Which distribution fits the observation?\nStart with the possible values, called the support. The first three rows give probabilities at individual values. The remaining rows give densities, which you integrate over an interval. Use $0<p<1$, a positive integer $n$, positive shape parameters $\\alpha,\\beta$, positive rate $\\lambda$ and $\\sigma>0$.",
+      "tables": [
+        {
+          "heading": "7 Essential Exam Distributions",
+          "headers": [
+            "Distribution",
+            "Support",
+            "PMF or PDF",
+            "Mean",
+            "Intuition"
+          ],
+          "rows": [
+            [
+              "Bernoulli",
+              "$k\\in\\{0,1\\}$",
+              "$p^k(1-p)^{1-k}$",
+              "$p$",
+              "One yes or no trial."
+            ],
+            [
+              "Binomial",
+              "$k=0,\\ldots,n$",
+              "$\\binom nk p^k(1-p)^{n-k}$",
+              "$np$",
+              "Successes in independent trials with the same probability."
+            ],
+            [
+              "Poisson",
+              "$k=0,1,\\ldots$",
+              "$e^{-\\lambda}\\lambda^k/k!$",
+              "$\\lambda$",
+              "Events in a fixed interval at a constant rate."
+            ],
+            [
+              "Gaussian",
+              "$x\\in\\mathbb R$",
+              "$\\frac{1}{\\sigma\\sqrt{2\\pi}}e^{-(x-\\mu)^2/(2\\sigma^2)}$",
+              "$\\mu$",
+              "Symmetric measurement noise around a mean."
+            ],
+            [
+              "Exponential",
+              "$x\\ge0$",
+              "$\\lambda e^{-\\lambda x}$",
+              "$1/\\lambda$",
+              "Time to the next Poisson event."
+            ],
+            [
+              "Beta",
+              "$0<x<1$",
+              "$\\frac{x^{\\alpha-1}(1-x)^{\\beta-1}}{B(\\alpha,\\beta)}$",
+              "$\\alpha/(\\alpha+\\beta)$",
+              "Uncertainty about a success probability."
+            ],
+            [
+              "Gamma",
+              "$x>0$",
+              "$\\frac{\\lambda^\\alpha x^{\\alpha-1}e^{-\\lambda x}}{\\Gamma(\\alpha)}$",
+              "$\\alpha/\\lambda$",
+              "For integer $\\alpha$, time to the $\\alpha$th Poisson event."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec-signals",
+      "navLabel": "Prompt Signals",
+      "eyebrow": "Part 04",
+      "title": "Prompt Signals",
+      "atomRefs": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "S8",
+        "S9",
+        "S10"
+      ],
+      "prose": "### How to Read a TUM Exam Prompt\nSuppose the question begins, “Let $A$ be a real symmetric matrix. Show that $A$ is PSD if and only if all its eigenvalues are nonnegative.” Before calculating anything, draw two arrows. Each arrow needs its own starting assumption.\n#### Start from what the question gives you\n- **PSD implies nonnegative eigenvalues.** Take an eigenvector $v\\ne0$ and substitute $Av=\\lambda v$ into the PSD test. Which positive quantity can you divide by?\n- **Nonnegative eigenvalues imply PSD.** Start with an arbitrary vector. Symmetry lets you choose orthonormal eigenvectors. Express the vector in those coordinates and inspect each term.\nThe switch from an eigenvector to an arbitrary vector matters. Testing only the coordinate axes would miss negative directions. For example, $\\begin{pmatrix}1&2\\\\2&1\\end{pmatrix}$ gives positive values on both axes but gives $-2$ on $(1,-1)^\\top$.\n### Choose the first line before doing algebra\nIf the question says **orthogonal**, write $Q^\\top Q=I$ beside the expression. For **convexity**, first check the domain is convex, then look for a Hessian you can write as a sum of squares. For **unique solution**, try to find a nonzero vector the matrix sends to zero.\nIn an **i.i.d. MLE** problem, inspect the support before taking logs. For three observations $2,5,3$ from $U[0,b]$, the indicator requires $b\\ge5$. On that interval the likelihood $b^{-3}$ decreases, so the maximum occurs at $5$. No derivative vanishes there.\nFor a **constrained minimum**, put each inequality in the form $g(x)\\le0$ before assigning a multiplier. To minimize $x^2$ with $x\\ge1$, write $\\mathcal L=x^2+\\lambda(1-x)$. The unconstrained minimum is infeasible. At the boundary $x=1$, stationarity gives $\\lambda=2$, which has the required sign."
+    }
+  ],
+  "questions": [
+    {
+      "id": "ref-p1-iff-psd-eigenvalues",
+      "moduleId": "ch00-math-refresher",
+      "topic": "Linear Algebra",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Module 00 · Original warm-up 1",
+      "title": "Two tests for positive semidefiniteness",
+      "prompt": "Let $A$ be a real symmetric matrix. Prove that $A$ is positive semidefinite if and only if all its eigenvalues are nonnegative.",
+      "givens": [
+        "$A^\\top=A$.",
+        "PSD means $x^\\top Ax\\ge0$ for every real vector $x$."
+      ],
+      "formulaRefs": [],
+      "atomRefs": [
+        "S1",
+        "S2",
+        "M3",
+        "M5"
+      ],
+      "steps": [
+        {
+          "label": "Separate the implications",
+          "content": "First assume PSD and take an arbitrary eigenpair $(\\lambda,v)$. The spectral theorem guarantees that we can choose a real eigenvector $v\\ne0$."
+        },
+        {
+          "label": "Test an eigenvector",
+          "content": "$0\\le v^\\top Av=\\lambda v^\\top v$. Since $v^\\top v>0$, division gives $\\lambda\\ge0$. This applies to each eigenvalue."
+        },
+        {
+          "label": "Reverse the argument",
+          "content": "Now assume all $\\lambda_i\\ge0$. Use $A=Q\\Lambda Q^\\top$ and take **any** $x$. Write $u=Q^\\top x$. Then $x^\\top Ax=u^\\top\\Lambda u=\\sum_i\\lambda_i u_i^2\\ge0$, proving PSD."
+        }
+      ],
+      "traps": [
+        "Proving only the forward implication leaves the converse open.",
+        "Testing only the basis vectors without controlling cross terms is insufficient."
+      ]
+    },
+    {
+      "id": "ref-p2-ata-psd-rank",
+      "moduleId": "ch00-math-refresher",
+      "topic": "Linear Algebra",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Module 00 · Original warm-up 2",
+      "title": "When does the Gram matrix have an inverse?",
+      "prompt": "For $A\\in\\mathbb R^{m\\times n}$, show that $G=A^\\top A$ is symmetric and PSD. Give a necessary and sufficient condition on the columns of $A$ for $G$ to be invertible.",
+      "givens": [
+        "$A$ may be rectangular.",
+        "$G$ is square of size $n$."
+      ],
+      "formulaRefs": [],
+      "atomRefs": [
+        "S5",
+        "S6",
+        "M5",
+        "M6"
+      ],
+      "steps": [
+        {
+          "label": "Transpose the product",
+          "content": "$G^\\top=A^\\top(A^\\top)^\\top=A^\\top A=G$."
+        },
+        {
+          "label": "Test a vector",
+          "content": "For every $v$, $v^\\top Gv=(Av)^\\top Av=\\|Av\\|_2^2\\ge0$."
+        },
+        {
+          "label": "Identify every lost direction",
+          "content": "If $Av=0$, then $Gv=0$. Conversely, $Gv=0$ forces $\\|Av\\|_2^2=0$, hence $Av=0$. The two matrices have the same null space."
+        },
+        {
+          "label": "Apply the square matrix test",
+          "content": "$G$ is invertible exactly when this null space contains only zero, equivalently when $\\operatorname{rank}A=n$ and the columns are independent."
+        }
+      ],
+      "traps": [
+        "PSD permits zero eigenvalues.",
+        "Having at least as many rows as columns is necessary but does not guarantee independence."
+      ]
+    },
+    {
+      "id": "ref-p3-orthogonal-trace",
+      "moduleId": "ch00-math-refresher",
+      "topic": "Linear Algebra",
+      "tier": "textbook-exercise",
+      "kind": "numeric",
+      "difficulty": "easy",
+      "source": "Module 00 · Original warm-up 3",
+      "title": "A quarter turn and two matrix products",
+      "prompt": "Take $Q=\\begin{pmatrix}0&-1\\\\1&0\\end{pmatrix}$, $x=(3,4)^\\top$, $A=\\begin{pmatrix}1&2\\\\0&1\\end{pmatrix}$ and $B=\\begin{pmatrix}2&0\\\\3&1\\end{pmatrix}$.\nCompute $\\|Qx\\|_2$ and the traces of $AB$ and $BA$. Explain why the length is unchanged and why the traces agree even if the products differ.",
+      "givens": [
+        "$Q$ is a rotation.",
+        "The trace adds the diagonal entries."
+      ],
+      "formulaRefs": [],
+      "atomRefs": [
+        "S4",
+        "M4",
+        "M7"
+      ],
+      "steps": [
+        {
+          "label": "Rotate the vector",
+          "content": "$Qx=(-4,3)^\\top$, so the length is $\\sqrt{16+9}=5$. In general $\\|Qx\\|^2=x^\\top Q^\\top Qx=x^\\top x$."
+        },
+        {
+          "label": "Multiply in both orders",
+          "content": "$AB=\\begin{pmatrix}8&2\\\\3&1\\end{pmatrix}$ and $BA=\\begin{pmatrix}2&4\\\\3&7\\end{pmatrix}$. Both diagonal sums are $9$."
+        },
+        {
+          "label": "Account for the equality",
+          "content": "$\\operatorname{tr}(AB)=\\sum_{i,j}A_{ij}B_{ji}=\\sum_{j,i}B_{ji}A_{ij}=\\operatorname{tr}(BA)$. Each product of two entries occurs once in either order."
+        }
+      ],
+      "traps": [
+        "Distinguish length from squared length.",
+        "Equal traces do not imply equal matrices."
+      ],
+      "numericChecks": [
+        {
+          "label": "Length after rotation",
+          "expected": 5,
+          "tolerance": 1e-06,
+          "displayExpected": "5",
+          "placeholder": "Enter integer or decimal"
+        },
+        {
+          "label": "Trace of AB",
+          "expected": 9,
+          "tolerance": 1e-06,
+          "displayExpected": "9",
+          "placeholder": "Enter integer or decimal"
+        },
+        {
+          "label": "Trace of BA",
+          "expected": 9,
+          "tolerance": 1e-06,
+          "displayExpected": "9",
+          "placeholder": "Enter integer or decimal"
+        }
+      ]
+    },
+    {
+      "id": "ref-p4-quad-gradient",
+      "moduleId": "ch00-math-refresher",
+      "topic": "Matrix Calculus",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Module 00 · Original warm-up 4",
+      "title": "Differentiate a quadratic loss",
+      "prompt": "Let $J(w)=\\frac12 w^\\top Aw-b^\\top w$ for a fixed real square matrix $A$ and fixed vector $b$. Find the gradient without assuming symmetry. How does it simplify for symmetric $A$?",
+      "givens": [
+        "$w,b\\in\\mathbb R^n$.",
+        "$J$ is scalar."
+      ],
+      "formulaRefs": [],
+      "atomRefs": [
+        "S9",
+        "M8",
+        "M11"
+      ],
+      "steps": [
+        {
+          "label": "Expand both terms",
+          "content": "$J=\\frac12\\sum_{i,j}A_{ij}w_iw_j-\\sum_i b_iw_i$."
+        },
+        {
+          "label": "Differentiate one coordinate",
+          "content": "$\\partial J/\\partial w_k=\\frac12(\\sum_j A_{kj}w_j+\\sum_i A_{ik}w_i)-b_k$. The two sums come from the two appearances of $w$."
+        },
+        {
+          "label": "Stack the derivatives",
+          "content": "$\\nabla_w J=\\frac12(A+A^\\top)w-b$. With symmetry, $A^\\top=A$, so this becomes $Aw-b$."
+        }
+      ],
+      "traps": [
+        "The factor $1/2$ cancels a factor of two only when the two matrix contributions agree."
+      ]
+    },
+    {
+      "id": "ref-p5-backprop-outer",
+      "moduleId": "ch00-math-refresher",
+      "topic": "Matrix Calculus",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Module 00 · Original warm-up 5",
+      "title": "Backpropagate through a linear layer",
+      "prompt": "Let $z=Wx$ with $W\\in\\mathbb R^{m\\times n}$ and $x\\in\\mathbb R^n$. A scalar loss $J$ depends on $W$ and $x$ only through $z$. Given $\\delta=\\nabla_zJ$, derive the Jacobian of $z$ with respect to $x$ and the gradients of $J$ with respect to $W$ and $x$.",
+      "givens": [
+        "$z_i=\\sum_j W_{ij}x_j$.",
+        "Gradients of vectors are columns here."
+      ],
+      "formulaRefs": [],
+      "atomRefs": [
+        "S9",
+        "M10"
+      ],
+      "steps": [
+        {
+          "label": "Read off the Jacobian",
+          "content": "$\\partial z_i/\\partial x_j=W_{ij}$, so $D_x z=W$."
+        },
+        {
+          "label": "Follow one weight",
+          "content": "Only $z_i$ depends on $W_{ij}$. Thus $\\partial J/\\partial W_{ij}=\\delta_i x_j$."
+        },
+        {
+          "label": "Assemble the gradients",
+          "content": "The $m\\times n$ grid is $\\nabla_W J=\\delta x^\\top$. Each input reaches all outputs, so $\\partial J/\\partial x_j=\\sum_i W_{ij}\\delta_i$, or $\\nabla_x J=W^\\top\\delta$."
+        }
+      ],
+      "traps": [
+        "$x\\delta^\\top$ reverses the roles of inputs and outputs. Even a square layer can hide this error."
+      ]
+    },
+    {
+      "id": "ref-p6-jensen-loglik",
+      "moduleId": "ch00-math-refresher",
+      "topic": "Probability",
+      "tier": "textbook-exercise",
+      "kind": "all-or-nothing",
+      "difficulty": "easy",
+      "source": "Module 00 · Original warm-up 6",
+      "title": "A product, a mean and a logarithm",
+      "prompt": "Let $X$ take values $1$ and $4$ with equal probability. Separately, three independent flips of a coin with head probability $0<p<1$ give the ordered sequence heads, tails, heads. Select every true statement.",
+      "givens": [
+        "Use natural logarithms.",
+        "The coin has the same head probability on each flip."
+      ],
+      "formulaRefs": [],
+      "atomRefs": [
+        "S8",
+        "M12",
+        "M13",
+        "M14"
+      ],
+      "steps": [
+        {
+          "label": "Compute the moments",
+          "content": "$\\mathbb E[X]=5/2$ and $\\mathbb E[X^2]=17/2$, so $\\operatorname{Var}(X)=17/2-25/4=9/4$."
+        },
+        {
+          "label": "Compare the two logarithms",
+          "content": "$\\mathbb E[\\log X]=(\\log 1+\\log 4)/2=\\log 2<\\log(5/2)$. The inequality is strict because $X$ varies and log is strictly concave."
+        },
+        {
+          "label": "Write the likelihood",
+          "content": "The probability of this order is $p(1-p)p$. Taking logs gives $2\\log p+\\log(1-p)$."
+        }
+      ],
+      "traps": [
+        "The binomial coefficient counts several orders. Here only one sequence was observed.",
+        "A logarithm distributes over a product, not a sum."
+      ],
+      "options": [
+        {
+          "text": "$\\operatorname{Var}(X)=9/4$.",
+          "correct": true,
+          "why": "Each deviation has magnitude $3/2$."
+        },
+        {
+          "text": "$\\log\\mathbb E[X]=\\mathbb E[\\log X]$.",
+          "correct": false,
+          "why": "The two sides are $\\log(5/2)$ and $\\log 2$."
+        },
+        {
+          "text": "The expected log is a lower bound on the log of the mean.",
+          "correct": true,
+          "why": "This is Jensen’s inequality for a concave function."
+        },
+        {
+          "text": "The exact log likelihood of the ordered flips is $\\log 3+2\\log p+\\log(1-p)$.",
+          "correct": false,
+          "why": "The extra factor of three would count all orders with two heads."
+        }
+      ]
+    }
+  ]
+}

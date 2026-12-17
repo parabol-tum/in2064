@@ -181,7 +181,7 @@
 
         <!-- Numeric Inputs (No feedback until submit) -->
         <div v-if="activeQ.numericChecks && activeQ.numericChecks.length" class="es-num">
-          <div class="es-sec-lbl">Enter final values (fractions like <code>16/75</code> or decimals):</div>
+          <div class="es-sec-lbl">Enter final values (fractions or decimals):</div>
           <div class="es-num-grid">
             <div v-for="(nc, ni) in activeQ.numericChecks" :key="ni" class="es-num-row">
               <label>{{ nc.label }}</label>
@@ -383,7 +383,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, onUnmounted, watch, nextTick } from "vue";
 import type { NumericCheck, RenderedFormula, RenderedQuestion } from "../lib/types";
-import { loadStore, saveStore, parseNumericInput, type StudyStoreData } from "../lib/sm2";
+import { loadStore, saveStore, parseNumericInput, emptyStore } from "../lib/sm2";
 import { APP_CONFIG } from "../lib/config";
 import { trackEvent } from "../lib/client/analytics";
 
@@ -402,13 +402,7 @@ const props = defineProps<{
   modules: SimModuleInfo[];
 }>();
 
-const store = ref<StudyStoreData>({
-  version: 1,
-  reviewed: {},
-  wrongBook: {},
-  notes: {},
-  srs: {},
-});
+const store = ref(emptyStore());
 
 const phase = ref<"setup" | "running" | "results">("setup");
 const currentMode = ref<"full" | "past" | "sprint" | "wrong">("full");

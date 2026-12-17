@@ -214,6 +214,7 @@
         "$\\mathbf{X} \\in \\mathbb{R}^{N \\times D}$, $\\mathbf{y} \\in \\mathbb{R}^N$, and $\\lambda > 0$.",
         "Both $\\mathbf{X}^\\top \\mathbf{X} + \\lambda \\mathbf{I}_D \\in \\mathbb{R}^{D \\times D}$ and $\\mathbf{X}\\mathbf{X}^\\top + \\lambda \\mathbf{I}_N \\in \\mathbb{R}^{N \\times N}$ are symmetric positive definite and hence invertible."
       ],
+      "atomRefs": ["S9", "M8", "M9", "M1"],
       "formulaRefs": [
         "F3.2"
       ],
@@ -249,6 +250,7 @@
         "Poisson PMF: $p(y_i \\mid \\lambda_i) = \\frac{e^{-\\lambda_i} \\lambda_i^{y_i}}{y_i!}$ with $\\lambda_i = \\exp(\\boldsymbol{\\theta}^\\top \\mathbf{x}_i)$.",
         "i.i.d. factorization: $p(\\mathbf{y} \\mid \\mathbf{X}, \\boldsymbol{\\theta}) = \\prod_{i=1}^n p(y_i \\mid \\mathbf{x}_i, \\boldsymbol{\\theta})$."
       ],
+      "atomRefs": ["S9", "M12", "M8"],
       "formulaRefs": [
         "F3.4"
       ],
@@ -289,6 +291,7 @@
         "A square matrix is invertible iff none of its eigenvalues equals $0$.",
         "For any $\\mathbf{\\Phi}$, $\\mathbf{A} := \\mathbf{\\Phi}^\\top \\mathbf{\\Phi}$ is symmetric positive semi-definite ($\\mathbf{v}^\\top \\mathbf{\\Phi}^\\top \\mathbf{\\Phi}\\mathbf{v} = \\|\\mathbf{\\Phi}\\mathbf{v}\\|_2^2 \\ge 0$), so all its eigenvalues satisfy $\\lambda \\ge 0$."
       ],
+      "atomRefs": ["S6", "M1", "M5", "M6"],
       "formulaRefs": [
         "F3.1",
         "F3.2"
@@ -468,6 +471,7 @@
         "$2 \\times 2$ inverse formula: $\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}^{-1} = \\frac{1}{ad - bc}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$.",
         "Regularization $\\lambda = 1$."
       ],
+      "atomRefs": ["M1", "M9"],
       "formulaRefs": [
         "F3.2"
       ],
@@ -477,21 +481,21 @@
           "expected": 1.125,
           "tolerance": 0.005,
           "displayExpected": "9/8 = 1.125",
-          "placeholder": "e.g. 9/8"
+          "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "Optimal weight w₂* (enter fraction e.g. 3/4 or decimal 0.75)",
           "expected": 0.75,
           "tolerance": 0.005,
           "displayExpected": "3/4 = 0.75",
-          "placeholder": "e.g. 3/4"
+          "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "Optimal weight w₃* (enter fraction e.g. -3/8 or decimal -0.375)",
           "expected": -0.375,
           "tolerance": 0.005,
           "displayExpected": "-3/8 = -0.375",
-          "placeholder": "e.g. -3/8"
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [

@@ -229,21 +229,21 @@
           "expected": 2,
           "tolerance": 0.01,
           "displayExpected": "2",
-          "placeholder": "e.g. 2"
+          "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "Predicted rating for unseen Movie 1 (fraction e.g. 4/3)",
           "expected": 1.3333333333333333,
           "tolerance": 0.01,
           "displayExpected": "4/3 ≈ 1.33",
-          "placeholder": "e.g. 4/3"
+          "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "Predicted rating for unseen Movie 3 (fraction e.g. 2/3)",
           "expected": 0.6666666666666666,
           "tolerance": 0.01,
           "displayExpected": "2/3 ≈ 0.67",
-          "placeholder": "e.g. 2/3"
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
@@ -284,6 +284,7 @@
         "Projected data $Y = X\\Gamma$ (also centered since $\\frac{1}{n}\\mathbf{1}^\\top X\\Gamma = \\mathbf{0}^\\top \\Gamma = \\mathbf{0}^\\top$).",
         "$\\Gamma$ is orthogonal: $\\Gamma^\\top \\Gamma = \\Gamma\\Gamma^\\top = I_d$."
       ],
+      "atomRefs": ["S4", "M4", "M7", "M13"],
       "formulaRefs": [
         "F8.1",
         "F8.2"
@@ -320,6 +321,7 @@
         "Diagonalizable $A$ with eigenpairs $(\\lambda_j, \\mathbf{v}_j)$ satisfying $A\\mathbf{v}_j = \\lambda_j \\mathbf{v}_j$.",
         "Unique dominant eigenvalue: $|\\lambda_1| > |\\lambda_2| \\ge \\dots \\ge |\\lambda_n|$; initial overlap $c_1 \\ne 0$."
       ],
+      "atomRefs": ["S2", "S3", "M2", "M3"],
       "formulaRefs": [
         "F8.4"
       ],
@@ -360,6 +362,7 @@
         "SVD $X = U\\Sigma V^\\top$ with $\\operatorname{rank}(X) = r$, sorted singular values $\\sigma_1 \\ge \\dots \\ge \\sigma_r > 0$.",
         "$\\operatorname{rank}(X W_1 W_2) \\le K$ because the hidden bottleneck has dimension $K$."
       ],
+      "atomRefs": ["S4", "M4", "M6"],
       "formulaRefs": [
         "F8.3",
         "F8.5"
@@ -401,6 +404,7 @@
         "Rotation matrix $R$ satisfies $R^\\top R = R R^\\top = I_D$.",
         "PCA eigenvectors $\\Gamma$ satisfy $\\Sigma_X \\mathbf{v} = \\lambda \\mathbf{v}$ and $\\Gamma^\\top \\Gamma = I_D$."
       ],
+      "atomRefs": ["S2", "S4", "M4", "M6"],
       "formulaRefs": [
         "F8.1",
         "F8.2"
@@ -442,6 +446,7 @@
         "Data mean is $\\bar{\\mathbf{x}} = \\frac{1}{4}(0, 0) = (0, 0)$ (already centered).",
         "Shortcut: any $2\\times 2$ symmetric matrix $\\begin{pmatrix} a & b \\\\ b & a \\end{pmatrix}$ has eigenvalues $a + b$ and $a - b$ with eigenvectors $\\frac{1}{\\sqrt{2}}(1, 1)^\\top$ and $\\frac{1}{\\sqrt{2}}(1, -1)^\\top$."
       ],
+      "atomRefs": ["S2", "M2", "M3", "M13"],
       "formulaRefs": [
         "F8.1",
         "F8.2",
@@ -453,21 +458,21 @@
           "expected": 4.5,
           "tolerance": 0.01,
           "displayExpected": "4.5 (= 9/2)",
-          "placeholder": "e.g. 4.5"
+          "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "Explained Variance Ratio EVR₁ (decimal e.g. 0.9)",
           "expected": 0.9,
           "tolerance": 0.005,
           "displayExpected": "0.9 (= 90%)",
-          "placeholder": "e.g. 0.9"
+          "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "1D Mean Squared Reconstruction Error (1/4)||X - X̂₁||_F²",
           "expected": 0.5,
           "tolerance": 0.01,
           "displayExpected": "0.5 (= λ₂)",
-          "placeholder": "e.g. 0.5"
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [

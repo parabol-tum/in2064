@@ -1,9 +1,11 @@
 import { getCollection, type CollectionEntry } from "astro:content";
+import { z } from "astro/zod";
+import atomsData from "../../data/atoms.json";
 import roadmapData from "../../data/roadmap.json";
 import formulasData from "../../data/formulas.json";
 import updatesData from "../../data/updates.json";
 import { renderInlineMarkdown, renderLatex, renderRichText } from "./math";
-import type { FormulaCard, QuestionItem, RenderedFormula, RenderedQuestion, RoadmapModule } from "./types";
+import type { KnowledgeAtom, RenderedAtom, FormulaCard, QuestionItem, RenderedFormula, RenderedQuestion, RoadmapModule } from "./types";
 
 export type ChapterEntry = CollectionEntry<"chapters">;
 
@@ -16,8 +18,49 @@ export const ROADMAP_MODULES = roadmapData as RoadmapModule[];
 export const FORMULAS = formulasData as FormulaCard[];
 export const UPDATES = updatesData as UpdateItem[];
 
+const atom = z.object({
+  id: z.string().regex(/^(M([1-9]|1[0-4])|S([1-9]|10))$/),
+  kind: z.enum(["theorem", "move"]),
+  category: z.enum(["Linear Algebra", "Matrix Calculus", "Probability", "Proof Signals"]),
+  title: z.string().min(1),
+  trigger: z.string().min(1).optional(),
+  latex: z.string().min(1).optional(),
+  plainEnglish: z.string().min(1),
+  microExample: z.string().min(1),
+  usedIn: z.array(z.string().regex(/^Module 0\d$/)).min(1),
+}).refine((a) => a.kind === "move"
+  ? a.id.startsWith("S") && a.category === "Proof Signals" && !!a.trigger
+  : a.id.startsWith("M") && a.category !== "Proof Signals" && !!a.latex);
+
+export const ATOMS: KnowledgeAtom[] = z.array(atom).length(24)
+  .refine((items) => new Set(items.map((a) => a.id)).size === items.length)
+  .parse(atomsData);
+
+export function renderAtoms(list: KnowledgeAtom[] = ATOMS): RenderedAtom[] {
+  return list.map((a) => ({
+    ...a,
+    titleHtml: renderInlineMarkdown(a.title),
+    triggerHtml: a.trigger && renderInlineMarkdown(a.trigger),
+    latexHtml: a.latex && renderLatex(a.latex, true),
+    plainHtml: renderInlineMarkdown(a.plainEnglish),
+    exampleHtml: renderInlineMarkdown(a.microExample),
+  }));
+}
+
+export function renderAtomMap(list: KnowledgeAtom[] = ATOMS): Record<string, RenderedAtom> {
+  return Object.fromEntries(renderAtoms(list).map((a) => [a.id, a]));
+}
+
 export async function getAllChapters(): Promise<ChapterEntry[]> {
   const entries = await getCollection("chapters");
+  const ids = new Set(ATOMS.map((a) => a.id));
+  for (const { data } of entries) {
+    for (const item of [...data.sections, ...data.questions]) {
+      for (const id of item.atomRefs ?? []) {
+        if (!ids.has(id)) throw new Error(`Unknown atom ${id} in ${item.id}`);
+      }
+    }
+  }
   return entries.sort((a, b) => a.data.number.localeCompare(b.data.number));
 }
 
@@ -55,6 +98,7 @@ export function renderQuestions(list: QuestionItem[]): RenderedQuestion[] {
     title: q.title,
     titleHtml: renderInlineMarkdown(q.title),
     figureId: q.figureId,
+    atomRefs: q.atomRefs,
     formulaRefs: q.formulaRefs,
     numericChecks: q.numericChecks,
     promptHtml: renderRichText(q.prompt),

@@ -266,21 +266,21 @@
           "expected": 0.9,
           "tolerance": 0.005,
           "displayExpected": "9/10 = 0.9",
-          "placeholder": "e.g. 9/10"
+          "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "P(different clusters | c₁ = 1) (e.g. 4/5 or 0.8)",
           "expected": 0.8,
           "tolerance": 0.005,
           "displayExpected": "4/5 = 0.8",
-          "placeholder": "e.g. 4/5"
+          "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "Total K-Means++ separation probability (e.g. 9/10 or 0.9)",
           "expected": 0.9,
           "tolerance": 0.005,
           "displayExpected": "9/10 = 0.9",
-          "placeholder": "e.g. 9/10"
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
@@ -315,6 +315,7 @@
         "Multivariate Gaussian density: $\\mathcal{N}(\\mathbf{x} \\mid \\boldsymbol{\\mu}, \\Sigma) = (2\\pi)^{-D/2} \\det(\\Sigma)^{-1/2} \\exp\\!\\left(-\\frac{1}{2}(\\mathbf{x}-\\boldsymbol{\\mu})^\\top \\Sigma^{-1}(\\mathbf{x}-\\boldsymbol{\\mu})\\right)$.",
         "M-step objective in $\\Sigma_k$: $Q(\\Sigma) = \\mathbb{E}_{Z \\sim \\gamma^{(t)}}[\\log p(X, Z \\mid \\boldsymbol{\\pi}, \\boldsymbol{\\mu}, \\Sigma)]$."
       ],
+      "atomRefs": ["M2", "M13"],
       "formulaRefs": [
         "F9.3",
         "F9.4"
@@ -350,6 +351,7 @@
         "Two latent variables $(m_i, v_i)$ are independent a priori: $p(m_i = j, v_i = k) = p(m_i = j)\\,p(v_i = k) = \\pi_j q_k$.",
         "Total number of (mean, variance) Gaussian combinations is $M \\times L$."
       ],
+      "atomRefs": ["M12", "M14"],
       "formulaRefs": [
         "F9.3",
         "F9.4"
@@ -386,6 +388,7 @@
         "Current priors: $\\pi_1 = 0.25, \\pi_2 = 0.75$ (unequal! Do NOT omit $\\pi_k$ in the E-step!).",
         "Data values: $x_1 = 0, x_2 = 2, x_3 = 4$."
       ],
+      "atomRefs": ["M12", "M13"],
       "formulaRefs": [
         "F9.4"
       ],
@@ -395,21 +398,21 @@
           "expected": 0.5,
           "tolerance": 0.01,
           "displayExpected": "0.5",
-          "placeholder": "e.g. 0.5"
+          "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "M-step updated mixing weight π₁_new",
           "expected": 0.5,
           "tolerance": 0.01,
           "displayExpected": "0.5",
-          "placeholder": "e.g. 0.5"
+          "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "M-step updated mean μ₁_new (fraction e.g. 4/3)",
           "expected": 1.3333333333333333,
           "tolerance": 0.01,
           "displayExpected": "4/3 ≈ 1.33",
-          "placeholder": "e.g. 4/3"
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
@@ -453,14 +456,14 @@
           "expected": 101,
           "tolerance": 0.1,
           "displayExpected": "101",
-          "placeholder": "e.g. 101"
+          "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "Squared distance from x_new = (6, 30) to its assigned centroid",
           "expected": 130.25,
           "tolerance": 0.1,
           "displayExpected": "130.25",
-          "placeholder": "e.g. 130.25"
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
@@ -493,6 +496,7 @@
       "givens": [
         "Recall convergence guarantees, local vs. global optimality, and covariance geometry."
       ],
+      "atomRefs": ["M14", "M12"],
       "formulaRefs": [
         "F9.1",
         "F9.2",
