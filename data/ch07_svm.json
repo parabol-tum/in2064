@@ -221,9 +221,9 @@
       "title": "All-or-Nothing SVM Diagnostics: Hard-Margin Edits, Slack Geometry & C Monotonicity",
       "prompt": "**TUM All-or-Nothing Scoring Rule:** Full points are awarded **if and only if** the exact set of true statements is selected.\n\nConsider hard-margin and soft-margin SVMs (with primal objective $\\frac{1}{2}\\|\\mathbf{w}\\|_2^2 + C\\sum_i \\xi_i$ and dual multipliers $0 \\le \\alpha_i^* \\le C$). Select **all necessarily true statements** across the three Retake 2026 scenarios below:",
       "givens": [
-        "Scenario A (Hard-margin on linearly separable data): optimal multipliers $\\alpha_1^*, \\dots, \\alpha_N^*$.",
-        "Scenario B (Soft-margin with $C = 10$): point $\\mathbf{x}_j$ ($y_j = +1$) has $\\alpha_j^* = 10$ and $\\xi_j^* = 0.4$.",
-        "Scenario C (Soft-margin on the same non-separable dataset): Model 1 uses $C = 0.1$, Model 2 uses $C = 1000$."
+        "Keep the hard-margin edits, soft-margin point and penalty comparison in separate scenarios. Each has its own assumptions.",
+        "For an edit, check feasibility of the old solution and whether the optimality conditions still hold. For slack, compute the signed functional margin.",
+        "For two penalties, write each optimizer’s objective against the competing solution. Distinguish summed slack from the count of incorrect labels."
       ],
       "formulaRefs": [
         "F7.1",
@@ -264,14 +264,38 @@
       ],
       "steps": [
         {
-          "label": "Complete Proof of All 6 Statements",
-          "points": "3 pts (All-or-Nothing)",
-          "content": "The exact true set is **Statements 1, 2, 4, and 5**.\n- **Scenario A**: Only non-binding points (removing $\\alpha_i^* = 0$ or adding strictly outside the margin) preserve KKT optimality; adding a point inside the margin ($\\mathbf{w}^{*\\top}\\mathbf{x}+b^*=0$) breaks feasibility.\n- **Scenario B**: $0 < \\xi_j^* < 1 \\iff$ correctly classified inside the margin; misclassification requires $\\xi_j^* > 1$.\n- **Scenario C**: Let $S(C) = \\sum_i \\xi_i^*(C)$. Optimality at $C_1 < C_2$ guarantees $S(C_1) \\ge S(C_2)$ and $\\|\\mathbf{w}^*(C_1)\\|_2 \\le \\|\\mathbf{w}^*(C_2)\\|_2$, so smaller $C$ yields a wider margin."
+          "label": "Evaluate statement 1",
+          "content": "[Scenario A] Removing a training point with $\\alpha_i^* = 0$ will NOT change the optimal hard-margin decision boundary.\n\n**True** (Retake 2026 P7a): Points with $\\alpha_i^* = 0$ are non-support vectors; they do not enter $\\mathbf{w}^* = \\sum \\alpha_i^* y_i \\mathbf{x}_i$ and all remaining KKT conditions stay satisfied."
+        },
+        {
+          "label": "Evaluate statement 2",
+          "content": "[Scenario A] Adding a new positive-class point that is correctly classified and lies strictly outside the margin will NOT change the optimal hard-margin decision boundary.\n\n**True** (Retake 2026 P7a): The new point satisfies $y(\\mathbf{w}^{*\\top}\\mathbf{x}+b^*) > 1$ automatically with dual multiplier $\\alpha_{\\text{new}}^* = 0$, so $(\\mathbf{w}^*, b^*)$ remains optimal."
+        },
+        {
+          "label": "Evaluate statement 3",
+          "content": "[Scenario A] Adding a new positive-class point that lies on the decision boundary ($\\mathbf{w}^{*\\top}\\mathbf{x} + b^* = 0$) leaves the hard-margin decision boundary unchanged because its label matches the boundary side.\n\n**False** (Retake 2026 P7a): A point at $\\mathbf{w}^{*\\top}\\mathbf{x} + b^* = 0$ violates the hard-margin constraint $y(\\mathbf{w}^{*\\top}\\mathbf{x} + b^*) \\ge 1$, forcing the hyperplane to shift (or shrink the margin)."
+        },
+        {
+          "label": "Evaluate statement 4",
+          "content": "[Scenario B] The point $\\mathbf{x}_j$ (with $C = 10, \\alpha_j^* = 10, \\xi_j^* = 0.4$) is correctly classified and lies strictly inside the margin.\n\n**True** (Retake 2026 P7b): Because $\\alpha_j^* = C > 0$, complementary slackness gives $y_j(\\mathbf{w}^{*\\top}\\mathbf{x}_j + b^*) = 1 - \\xi_j^* = 0.6 \\in (0, 1)$, so it is on the correct side ($>0$) yet strictly inside the margin ($<1$)."
+        },
+        {
+          "label": "Evaluate statement 5",
+          "content": "[Scenario C] The $C = 0.1$ model has a wider (or equal) geometric margin $\\frac{2}{\\|\\mathbf{w}^*\\|_2}$ than the $C = 1000$ model.\n\n**True** (Retake 2026 P7c): By primal optimality of $C_1 < C_2$, adding $\\frac{1}{2}\\|\\mathbf{w}_1\\|^2 + C_1 S_1 \\le \\frac{1}{2}\\|\\mathbf{w}_2\\|^2 + C_1 S_2$ and $\\frac{1}{2}\\|\\mathbf{w}_2\\|^2 + C_2 S_2 \\le \\frac{1}{2}\\|\\mathbf{w}_1\\|^2 + C_2 S_1$ proves $S_2 \\le S_1$, which forces $\\|\\mathbf{w}_1\\| \\le \\|\\mathbf{w}_2\\| \\implies \\frac{2}{\\|\\mathbf{w}_1\\|} \\ge \\frac{2}{\\|\\mathbf{w}_2\\|}$."
+        },
+        {
+          "label": "Evaluate statement 6",
+          "content": "[Scenario C] The $C = 0.1$ model necessarily has smaller total slack $\\sum_i \\xi_i^*$ than the $C = 1000$ model, and increasing $C$ further will eventually achieve zero training error.\n\n**False** (Retake 2026 P7c): Both halves are false! $C = 0.1$ penalizes slack less, so it has **larger** (or equal) total slack $S(0.1) \\ge S(1000)$. Moreover, no finite or infinite $C$ can linearly separate a **non-separable** dataset."
         }
       ],
       "traps": [
         "Confusing $0 < \\xi_j^* < 1$ with misclassification! A point is only misclassified when $\\xi_j^* > 1$ (since $y_j f(\\mathbf{x}_j) = 1 - \\xi_j^* < 0$).",
         "Assuming larger $C$ always reduces the number of support vectors—while it reduces total slack and shrinks margin width, the discrete count of support vectors is NOT guaranteed monotonic."
+      ],
+      "atomRefs": [
+        "S10",
+        "S19",
+        "S22"
       ]
     },
     {
@@ -283,13 +307,18 @@
       "difficulty": "medium",
       "source": "Exam 2025 · P7 (7 pts)",
       "examYear": "2025",
-      "title": "Soft-Margin SVM Dual, Bias Recovery from Free SVs & Explicit 6D Quadratic Feature Map",
+      "title": "Soft-margin duality, bias and a quadratic feature map",
       "prompt": "Consider the soft-margin SVM primal problem:\n$$\\min_{\\mathbf{w}, b, \\boldsymbol{\\xi}}\\; \\frac{1}{2}\\|\\mathbf{w}\\|_2^2 + C\\sum_{i=1}^N \\xi_i \\qquad \\text{s.t.} \\qquad y_i(\\mathbf{w}^\\top \\mathbf{x}_i + b) \\ge 1 - \\xi_i, \\quad \\xi_i \\ge 0 \\quad \\forall i$$\n\n**(a)** Write down the dual optimization problem and all constraints on the Lagrange multipliers $\\alpha_i$.\n**(b)** Given an optimal dual solution $\\boldsymbol{\\alpha}^*$, show how to recover $\\mathbf{w}^*$. State **which** support vectors can be used to compute $b^*$, and explain via KKT conditions why the remaining support vectors cannot be used.\n**(c)** Consider the inhomogeneous quadratic kernel $k(\\mathbf{x}_1, \\mathbf{x}_2) = (\\mathbf{x}_1^\\top \\mathbf{x}_2 + 1)^2$ for $\\mathbf{x}_1, \\mathbf{x}_2 \\in \\mathbb{R}^2$. Derive an explicit feature mapping $\\phi: \\mathbb{R}^2 \\to \\mathbb{R}^M$ such that $k(\\mathbf{x}_1, \\mathbf{x}_2) = \\phi(\\mathbf{x}_1)^\\top \\phi(\\mathbf{x}_2)$.",
       "givens": [
-        "Soft-margin penalty $C > 0$, labels $y_i \\in \\{-1, +1\\}$.",
-        "In part (c), denote $\\mathbf{x}_1 = (x_{11}, x_{12})^\\top$ and $\\mathbf{x}_2 = (x_{21}, x_{22})^\\top$."
+        "There are two inequality families, one for margins and one for slacks. Assign a multiplier to each before eliminating variables.",
+        "Stationarity in the bias and the slacks gives different restrictions. Use complementary slackness to decide when a margin equality determines the bias.",
+        "For the kernel, expand in two coordinates. Match each product to the same feature on both inputs, including its coefficient."
       ],
-      "atomRefs": ["S10", "M8"],
+      "atomRefs": [
+        "S10",
+        "S18",
+        "M8"
+      ],
       "formulaRefs": [
         "F7.2",
         "F7.3",
@@ -327,11 +356,12 @@
       "difficulty": "medium",
       "source": "Exam 2024 · P6 (4 pts)",
       "examYear": "2024",
-      "title": "XOR Square Dataset: Hard-Margin Dual Blow-Up, Custom Feature-Map Kernel & Soft-Margin Limits",
-      "prompt": "Consider four 2D points on the corners of the centered length-2 square (XOR configuration):\n- **Positive class ($+1$)**: $(+1, +1)$ and $(-1, -1)$\n- **Negative class ($-1$)**: $(+1, -1)$ and $(-1, +1)$\n\n**(a)** Suppose you attempt to solve the **hard-margin SVM dual** with a linear kernel on this dataset. Is the primal feasible? What happens to the dual objective and Lagrange multipliers $\\alpha_i$?\n**(b)** Construct a kernel function $k: \\mathbb{R}^2 \\times \\mathbb{R}^2 \\to \\mathbb{R}$ for which the hard-margin SVM becomes feasible, and explicitly verify that $k$ is a valid kernel using the lecture's kernel-preserving rules.\n**(c)** If you must keep the **linear kernel** and leave the data unmodified, what alternative SVM formulation fixes the dual blow-up from (a), and what is the lowest possible training misclassification rate it can achieve?",
+      "title": "XOR with linear and transformed features",
+      "prompt": "Consider four 2D points on the corners of the centered length-2 square (XOR configuration):\n- **Positive class ($+1$)**: $(+1, +1)$ and $(-1, -1)$\n- **Negative class ($-1$)**: $(+1, -1)$ and $(-1, +1)$\n\n**(a)** Suppose you attempt to solve the **hard-margin SVM dual** with a linear kernel on this dataset. Is the primal feasible? What happens to the dual objective and Lagrange multipliers $\\alpha_i$?\n**(b)** Construct a kernel function $k: \\mathbb{R}^2 \\times \\mathbb{R}^2 \\to \\mathbb{R}$ for which the hard-margin SVM becomes feasible, and explicitly verify that $k$ is a valid kernel using the lecture's kernel-preserving rules.\n**(c)** If you must keep the **linear kernel** and leave the data unmodified, what alternative SVM formulation fixes the dual blow-up from (a), and how does its optimal training error compare with the best affine classification error? Use a fixed class for ties.",
       "givens": [
-        "XOR corners: $(+1,+1), (-1,-1) \\in \\text{Class }+1$; $(+1,-1), (-1,+1) \\in \\text{Class }-1$.",
-        "Notice the product $x_1 x_2$ equals $+1$ for all positive points and $-1$ for all negative points!"
+        "Opposite corners have equal labels. Compare the line segments joining each class and test whether a separator can satisfy every margin.",
+        "For the dual, try increasing all four multipliers together. Check both the balance constraint and the weighted feature sum.",
+        "For a new feature, look for a quantity whose sign follows the corner labels. For the original features, distinguish best classification accuracy from the hinge objective."
       ],
       "formulaRefs": [
         "F7.1",
@@ -353,12 +383,15 @@
         {
           "label": "Step 3 — Part (c): Soft-Margin SVM & Minimum Linear Error",
           "points": "1 pt",
-          "content": "Switch to a **soft-margin SVM** (introducing slack variables $\\xi_i \\ge 0$ and upper-bounding $0 \\le \\alpha_i \\le C$). This makes the primal feasible and the dual bounded.\n\nHowever, it will **not** yield a good classifier: any linear hyperplane in $\\mathbb{R}^2$ misclassifies at least **1 of the 4** XOR corners, so the lowest achievable training misclassification rate is **$1/4 = 0.25$ (25%)**—making a nonlinear kernel essential."
+          "content": "Switch to a **soft-margin SVM** (introducing slack variables $\\xi_i \\ge 0$ and upper-bounding $0 \\le \\alpha_i \\le C$). This makes the primal feasible and the dual bounded.\n\nThe best affine classifier can isolate one positive corner with $x_1+x_2>1$, missing only the opposite positive. Thus the best affine error is $1/4$. The standard soft-margin optimum is different. The four signed scores sum to zero, so the sum of hinge losses is at least 4. Taking $w=0$ and $|b|\\le1$ achieves this with zero norm penalty. A constant prediction with a fixed tie rule then errs on $2/4$ points."
         }
       ],
       "traps": [
-        "Forgetting to **explicitly justify** why your chosen $k$ is a valid kernel (e.g., citing Rule 4: pre-composition of the standard inner product with $\\phi$) loses points in part (b).",
-        "Saying the minimum linear error on XOR is 50% instead of **25%**: a line cutting off a single corner (e.g. $x + y = 1$) classifies 3 of the 4 points correctly (only 1 error = $0.25$!)."
+        "The best affine rule for counting mistakes and the minimizer of regularized hinge loss solve different optimization problems. State which one you are evaluating."
+      ],
+      "atomRefs": [
+        "S22",
+        "S10"
       ]
     },
     {
@@ -373,8 +406,9 @@
       "title": "Proving an Infinite-Dimensional Geometric-Series Kernel Is Valid",
       "prompt": "Given constants $a \\in \\mathbb{R}_{>0}$, $b \\in \\mathbb{R}$, and input vectors $\\mathbf{x}, \\mathbf{y} \\in (0, 1)^n$ (so $x_i, y_j \\in (0, 1)$ for all coordinates), prove that\n$$k(\\mathbf{x}, \\mathbf{y}) = \\frac{a}{1 - (\\min_i x_i)(\\min_j y_j)} + b^2$$\nis a valid kernel.\n\n*Hint*: Use the geometric series $\\frac{a}{1 - r} = \\sum_{m=0}^\\infty a r^m$ for $|r| < 1$, together with the five kernel-preserving operations (`F7.5`).",
       "givens": [
-        "$a > 0$, $b \\in \\mathbb{R}$, and $x_i, y_j \\in (0, 1) \\implies \\min_i x_i \\in (0, 1)$ and $\\min_j y_j \\in (0, 1)$.",
-        "Therefore $r = (\\min_i x_i)(\\min_j y_j) \\in (0, 1)$, so $|r| < 1$ holds everywhere on the domain!"
+        "The kernel depends on each vector through one scalar minimum. Name these scalars before manipulating the fraction.",
+        "Use the open input domain to justify a series expansion. Can each term be written as a product of matching functions of the two arguments?",
+        "Check the sign of each coefficient and the constant term. Explain why the limit preserves positive semidefiniteness on any finite sample."
       ],
       "formulaRefs": [
         "F7.5"
@@ -394,6 +428,10 @@
       "traps": [
         "Forgetting to check $|r| < 1$ before applying the geometric series (and forgetting to note $a > 0$ so $\\sqrt{a}$ is real!).",
         "Thinking $\\min_i x_i$ breaks linearity so it cannot be part of a kernel — Rule 4 allows ANY arbitrary nonlinear map $\\phi: \\mathcal{X} \\to \\mathcal{X}'$, even non-differentiable ones like $\\min_i x_i$!"
+      ],
+      "atomRefs": [
+        "S18",
+        "M5"
       ]
     },
     {
@@ -408,11 +446,14 @@
       "title": "Augmented Implicit-Bias SVM: Non-Equivalence Proof & Exact Dual Function g(α)",
       "prompt": "Using the augmentation trick $\\mathbf{x} \\mapsto \\tilde{\\mathbf{x}} = (\\mathbf{x}, 1)^\\top \\in \\mathbb{R}^{d+1}$ and $\\tilde{\\mathbf{w}} = (\\mathbf{w}, b)^\\top \\in \\mathbb{R}^{d+1}$, consider the modified hard-margin optimization problem:\n$$\\min_{\\tilde{\\mathbf{w}}}\\; \\frac{1}{2}\\tilde{\\mathbf{w}}^\\top \\tilde{\\mathbf{w}} \\qquad \\text{s.t.} \\qquad y_i \\tilde{\\mathbf{w}}^\\top \\tilde{\\mathbf{x}}_i - 1 \\ge 0 \\quad (i = 1, \\dots, N)$$\n\n**(a)** *(Retake 2023 P7)* Is this optimization problem equivalent to the standard hard-margin SVM with explicit bias $b$? Justify carefully.\n**(b)** *(Exam 2022 P7)* Write down the Lagrangian $\\mathcal{L}(\\tilde{\\mathbf{w}}, \\boldsymbol{\\alpha})$ (with $\\alpha_i \\ge 0$) and derive the closed-form dual function $g(\\boldsymbol{\\alpha}) = \\min_{\\tilde{\\mathbf{w}}} \\mathcal{L}(\\tilde{\\mathbf{w}}, \\boldsymbol{\\alpha})$.",
       "givens": [
-        "$\\tilde{\\mathbf{w}}^\\top \\tilde{\\mathbf{w}} = \\|\\mathbf{w}\\|_2^2 + b^2$.",
-        "Standard hard-margin SVM minimizes $\\frac{1}{2}\\|\\mathbf{w}\\|_2^2$ (independent of $b$).",
-        "Lagrangian $\\mathcal{L}(\\tilde{\\mathbf{w}}, \\boldsymbol{\\alpha})$ is strictly convex in $\\tilde{\\mathbf{w}}$."
+        "Appending a constant coordinate changes the parameter vector. Expand both the prediction and the squared norm before comparing formulations.",
+        "Ask which parameters are penalized in each problem. What stationarity condition would a separate unpenalized intercept impose?",
+        "Write one multiplier per margin inequality. Minimize in the augmented vector and substitute it back before listing the dual constraints."
       ],
-      "atomRefs": ["S10", "M8"],
+      "atomRefs": [
+        "S10",
+        "M8"
+      ],
       "formulaRefs": [
         "F7.1",
         "F7.3"
@@ -445,10 +486,15 @@
       "title": "Solving a 3-Point 2D Hard-Margin SVM by Hand: w*, b*, Margin & Dual Multipliers α*",
       "prompt": "Consider a linearly separable 2D dataset of 3 points:\n- $\\mathbf{x}_1 = (0, 0)^\\top, \\; y_1 = -1$\n- $\\mathbf{x}_2 = (2, 0)^\\top, \\; y_2 = +1$\n- $\\mathbf{x}_3 = (0, 2)^\\top, \\; y_3 = +1$\n\n**(a)** Use symmetry and the canonical margin equations $y_i(\\mathbf{w}^{*\\top} \\mathbf{x}_i + b^*) = 1$ to find the exact optimal hard-margin parameters $\\mathbf{w}^*$, $b^*$, and the total geometric margin width $\\frac{2}{\\|\\mathbf{w}^*\\|_2}$.\n**(b)** Solve for the exact optimal dual multipliers $(\\alpha_1^*, \\alpha_2^*, \\alpha_3^*)$ and verify **strong duality** (primal objective equals dual objective).",
       "givens": [
-        "All 3 points are support vectors (two $+1$ points symmetric across $x_1 = x_2$, one $-1$ point at the origin).",
-        "Primal objective: $\\frac{1}{2}\\|\\mathbf{w}^*\\|_2^2$; Dual objective: $\\sum_i \\alpha_i^* - \\frac{1}{2}\\|\\mathbf{w}^*\\|_2^2$."
+        "The three coordinates and labels determine a geometric problem. First identify the nearest points on the two class hulls.",
+        "Use candidate active margins to solve for the normal and offset. Verify every inequality before converting the norm to total width.",
+        "Express the normal as a weighted sum of signed inputs. Check multiplier signs, balance and both objective values."
       ],
-      "atomRefs": ["S10", "M8"],
+      "atomRefs": [
+        "S10",
+        "S22",
+        "M8"
+      ],
       "formulaRefs": [
         "F7.1",
         "F7.3",
@@ -458,7 +504,7 @@
         {
           "label": "Optimal bias b*",
           "expected": -1,
-          "tolerance": 0.01,
+          "tolerance": 0,
           "displayExpected": "-1",
           "placeholder": "Enter a fraction or decimal"
         },
@@ -472,7 +518,7 @@
         {
           "label": "Dual multiplier α₁* for x₁ = (0,0)",
           "expected": 1,
-          "tolerance": 0.01,
+          "tolerance": 0,
           "displayExpected": "1",
           "placeholder": "Enter a fraction or decimal"
         }
@@ -506,10 +552,15 @@
       "title": "Polynomial Kernel Closure Proof, Gram Matrix Determinant & Feature-Space Distance",
       "prompt": "**(a)** *(Retake 2022 P7a)* Given vectors $\\mathbf{a}, \\mathbf{b} \\in \\mathbb{R}^d$, a non-negative constant $c \\ge 0$, and $p \\in \\mathbb{N}$, prove using the five kernel-preserving operations (`F7.5`) that $k(\\mathbf{a}, \\mathbf{b}) = (\\mathbf{a}^\\top \\mathbf{b} + c)^p$ is a valid kernel.\n**(b)** Take $k(\\mathbf{x}, \\mathbf{z}) = (\\mathbf{x}^\\top \\mathbf{z} + 1)^2$ on two 2D points $\\mathbf{x}_1 = (1, 0)^\\top$ and $\\mathbf{x}_2 = (1, 2)^\\top$. Construct the $2 \\times 2$ Gram matrix $K$, compute $\\det(K)$ to verify $K \\succeq 0$, and compute the squared feature-space distance $\\|\\phi(\\mathbf{x}_1) - \\phi(\\mathbf{x}_2)\\|_2^2$ using **only** entries of $K$.",
       "givens": [
-        "Points: $\\mathbf{x}_1 = (1, 0)^\\top$, $\\mathbf{x}_2 = (1, 2)^\\top$; kernel $k(\\mathbf{x}, \\mathbf{z}) = (\\mathbf{x}^\\top \\mathbf{z} + 1)^2$.",
-        "Kernel-trick squared distance identity: $\\|\\phi(\\mathbf{x}_1) - \\phi(\\mathbf{x}_2)\\|_2^2 = k(\\mathbf{x}_1, \\mathbf{x}_1) - 2k(\\mathbf{x}_1, \\mathbf{x}_2) + k(\\mathbf{x}_2, \\mathbf{x}_2)$."
+        "The proof concerns arbitrary inputs. The numerical check uses only the two supplied points. Keep these tasks distinct.",
+        "Build the polynomial kernel from simpler valid kernels. For the sample matrix, apply the entire kernel to each pair, including self-pairs.",
+        "Expand the squared norm of a difference into three inner products. Which entries of the Gram matrix represent them?"
       ],
-      "atomRefs": ["S5", "M5", "M2"],
+      "atomRefs": [
+        "S5",
+        "M5",
+        "M2"
+      ],
       "formulaRefs": [
         "F7.5"
       ],
@@ -517,14 +568,14 @@
         {
           "label": "Determinant det(K) of the 2×2 Gram matrix",
           "expected": 128,
-          "tolerance": 0.1,
+          "tolerance": 0,
           "displayExpected": "128",
           "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "Squared feature-space distance ||φ(x₁) - φ(x₂)||₂²",
           "expected": 32,
-          "tolerance": 0.1,
+          "tolerance": 0,
           "displayExpected": "32",
           "placeholder": "Enter a fraction or decimal"
         }

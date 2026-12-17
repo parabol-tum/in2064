@@ -13,12 +13,12 @@
       "navLabel": "k-NN",
       "eyebrow": "01 · k-Nearest Neighbors",
       "title": "Deciding by Local Geometry",
-      "keyIdea": "k-NN stores the dataset with **zero training** ($O(1)$) and classifies each query at test time ($O(N)$) using the mode or mean of its $k$ nearest neighbors.",
+      "keyIdea": "A brute-force query compares $N$ stored observations in $D$ dimensions. Computing the distances costs $O(ND)$ before neighbor selection. Classification aggregates votes, while regression averages responses.",
       "cards": [
         {
           "kicker": "k = 1 · Overfitting",
           "title": "Voronoi Tessellation",
-          "body": "Every sample claims its own polygon. Training error is always **0%**, so a single noisy label creates an isolated island (high variance)."
+          "body": "With distinct inputs, each training point is its own nearest neighbor, so 1-NN fits every training label. Conflicting labels at identical coordinates break this argument. In leave-one-out evaluation the point itself is excluded."
         },
         {
           "kicker": "k = N · Underfitting",
@@ -45,7 +45,12 @@
         "tone": "neutral",
         "title": "Guided Exploration",
         "body": "Switch presets above to see three exam classics firsthand: **Ex 02** (point `D` flips class between $L_1$ and $L_2$), **Retake 2026** (distance weighting flips a tied $L_\\infty$ vote), and **x₁ ×10 Unscaled** (raw feature scales crush the boundary into vertical strips)."
-      }
+      },
+      "atomRefs": [
+        "S15",
+        "S20"
+      ],
+      "prose": "A new observation sits at zero on a number line. The training set has a blue point at $-1$ and red points at $3$ and $4$. How should you label the newcomer? With one neighbor you copy blue. With three equal votes you predict red. The locations have stayed fixed. Changing $k$ changes how much evidence you collect.\n\nNow keep all three but let each point vote with weight $1/d$. Blue contributes $1$ and red contributes $1/3+1/4=7/12$. The nearest point outweighs the two farther ones together. **Which points vote?** and **How strong is each vote?** are separate decisions.\n\nMove the red point at $3$ to $1$. A nearest-neighbor cutoff now passes through two observations. If the rule includes everyone at that distance, both get a vote. You will still need a rule for an equal class score. In the playground, change one setting at a time and watch which of these two decisions changes."
     },
     {
       "id": "sec-norms",
@@ -82,14 +87,19 @@
           "title": "Curse of Dimensionality",
           "body": "In $D = 10$, covering just 10% of volume spans **79.4% of every feature axis** ($0.1^{1/10}$). Sample size $N$ must grow exponentially with $D$ to stay local."
         }
-      ]
+      ],
+      "atomRefs": [
+        "S18",
+        "S15"
+      ],
+      "prose": "Imagine walking from the origin to $(3,4)$. On a rectangular street grid the trip takes $3+4=7$ units. In an open field the straight route has length $5$. If two motors can move simultaneously along the two axes at one unit per second, both are done after $4$ seconds. These three ways of measuring the same displacement give $L_1$, $L_2$ and $L_\\infty$.\n\nPlace another destination at $(6,0)$. All three measures give it distance $6$. The grid favors the second destination, while the straight route favors the first. A rule comparing the lengths of **one** displacement cannot settle the ranking of **two** displacements.\n\nUnits also change a ranking. Writing meters as centimeters multiplies a coordinate gap by 100 without moving either object. Decide whether that difference deserves more influence. When standardizing, estimate each scale on the training rows and apply it unchanged to new queries."
     },
     {
       "id": "sec-dt",
       "navLabel": "Decision Trees",
       "eyebrow": "03 · Decision Trees",
       "title": "Axis-Aligned Partitioning & Impurity Geometry",
-      "keyIdea": "Each internal node asks one threshold test ($x_d \\le c$), slicing space into cuboids. Trees are **scale-invariant**, built **greedily top-down** (global optimality is NP-complete), and rely on **strictly concave** impurity functions.",
+      "keyIdea": "An axis-aligned tree compares one feature with one threshold at each node. A greedy learner chooses the largest immediate decrease in weighted impurity. Later splits are restricted to the observations that reach their node.",
       "cards": [
         {
           "kicker": "Strength",
@@ -122,7 +132,12 @@
         "tone": "rose",
         "title": "Why Bishop Ex. 14.11 Keeps Appearing on Exams",
         "body": "On parent $(400, 400)$, Split A $(300,100)/(100,300)$ and Split B $(200,400)/(200,0)$ yield identical misclassification gain ($\\Delta i_E = 0.25$), even though Split B produces a **100% pure leaf**. Gini and Entropy strictly prefer Split B because strict concavity curves above every chord."
-      }
+      },
+      "atomRefs": [
+        "S16",
+        "S22"
+      ],
+      "prose": "Suppose a node contains three red and three blue observations. If you must name one class for the entire node, either choice gets three wrong. A candidate test sends two red observations left and the remaining four right. Predict red on the left and blue on the right. Only one observation is now wrong.\n\nWhat should the tree compare when the children have different sizes? Pick a random training row. It reaches the left child with probability $2/6$ and the right with probability $4/6$. The expected error after splitting is therefore\n$$\\frac{2}{6}\\cdot0+\\frac{4}{6}\\cdot\\frac14=\\frac16.$$\nSubtract this from the parent error $1/2$ to measure improvement. The same weighting applies to entropy and Gini. These criteria can also detect a change in class composition while the majority label stays fixed.\n\nTo see the geometric restriction, trace one observation through the tree. Every answer narrows an interval on one axis. A positive change of units moves the threshold with the data, preserving the same partition."
     },
     {
       "id": "sec-playbook",
@@ -222,10 +237,464 @@
             ]
           ]
         }
-      ]
+      ],
+      "atomRefs": [
+        "S17",
+        "S18"
+      ],
+      "prose": "A branch has two leaves. Their training counts in the order (red, blue) are $(5,1)$ and $(1,2)$. The leaves predict red and blue. Removing the branch pools the training counts into $(6,3)$, so the replacement predicts red.\n\nNow suppose three validation rows reached the second leaf, two red and one blue. The original prediction got one right. The replacement gets two right. Predictions in the first leaf stay fixed, so pruning gains one correct validation case. The training rows determined the replacement label before we looked at the validation labels.\n\nFor a regression tree, pool the actual responses and fit the new mean. The increase in training squared error is the price of removing the split. If the objective also charges per leaf, compare that increase with the penalty saved."
     }
   ],
   "questions": [
+    {
+      "id": "ex02-p01-loo",
+      "moduleId": "ch01-knn-dt",
+      "topic": "kNN & Distance Norms",
+      "tier": "textbook-exercise",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "source": "Exercise 02 · Problem 1 (WS25/26)",
+      "title": "One held-out point, two distance measures",
+      "prompt": "Use leave-one-out cross-validation with 1-NN on these six labeled observations.\n\n| Point | A | B | C | D | E | F |\n|---|---|---|---|---|---|---|\n| $x_1$ | 1 | 2 | 1 | 3 | 5.5 | 5.5 |\n| $x_2$ | 1 | 0.5 | 2.5 | 3.5 | 3.5 | 2.5 |\n| Class | 1 | 1 | 1 | 2 | 2 | 2 |\n\n**(a)** For every held-out point, identify its nearest neighbor(s) and distance under $L_1$.\n**(b)** Repeat under $L_2$.\n**(c)** Compare the predicted classes and explain any differences.",
+      "formulaRefs": [
+        "F1.1",
+        "F1.2"
+      ],
+      "steps": [
+        {
+          "label": "Work through one fold",
+          "content": "Hold out A. Its gaps to B are $1$ and $0.5$, so $d_1=1.5$ and $d_2=\\sqrt{1.25}$. For C the gaps are $0$ and $1.5$. Both candidates have label 1, so the Manhattan tie is harmless."
+        },
+        {
+          "label": "Minimize each row separately",
+          "content": "The entries give neighbor, distance and predicted class in that order.\n\n| Query | Manhattan | Euclidean |\n|---|---|---|\n| A | B or C, 1.5, 1 | B, $\\sqrt{1.25}$, 1 |\n| B | A, 1.5, 1 | A, $\\sqrt{1.25}$, 1 |\n| C | A, 1.5, 1 | A, 1.5, 1 |\n| D | E, 2.5, 2 | C, $\\sqrt{5}$, 1 |\n| E | F, 1, 2 | F, 1, 2 |\n| F | E, 1, 2 | E, 1, 2 |"
+        },
+        {
+          "label": "Explain the changed prediction",
+          "content": "From D to C the gaps are $(2,1)$, whereas to E they are $(2.5,0)$. The sums satisfy $3>2.5$, but $\\sqrt5<2.5$. Only D changes class. Accuracy is $6/6$ under $L_1$ and $5/6$ under $L_2$."
+        }
+      ],
+      "traps": [
+        "A diagonal zero is a self-match. A tie between same-class neighbors still gives a definite label."
+      ],
+      "givens": [
+        "Each column gives a position and its true class. You need a prediction for **each** column under each metric.",
+        "**Leave-one-out** makes the current point a query. Cross out its own entry before searching for the smallest distance.",
+        "For a fixed query, compare absolute coordinate gaps by their sum and by their sum of squares. When do you need the square root?",
+        "Record the neighbor and the predicted label separately. Can the first change while the second stays the same?"
+      ],
+      "atomRefs": [
+        "S17",
+        "S15"
+      ],
+      "numericChecks": [
+        {
+          "label": "Nearest L₁ distance from D (4 d.p.)",
+          "expected": 2.5,
+          "tolerance": 5e-05,
+          "displayExpected": "2.5000",
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "Nearest L₂ distance from D (4 d.p.)",
+          "expected": 2.23606797749979,
+          "tolerance": 5e-05,
+          "displayExpected": "2.2361",
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "Misclassified queries under L₂",
+          "expected": 1,
+          "tolerance": 0,
+          "displayExpected": "1",
+          "placeholder": "Enter an integer"
+        }
+      ]
+    },
+    {
+      "id": "ex02-p02-full-vote",
+      "moduleId": "ch01-knn-dt",
+      "topic": "kNN & Distance Norms",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "easy",
+      "source": "Exercise 02 · Problem 2 (WS25/26)",
+      "title": "What does the class histogram determine?",
+      "prompt": "Classes A, B and C have $16,32,64$ training points respectively. Set $k=N$, the total sample count. What can you predict for a new point under **(a)** uniform voting and **(b)** distance-weighted voting?",
+      "formulaRefs": [
+        "F1.2"
+      ],
+      "steps": [
+        {
+          "label": "Identify the voters",
+          "content": "There are $112$ training points. Even the farthest belongs to the neighborhood."
+        },
+        {
+          "label": "Count unit votes",
+          "content": "With one vote per point the scores are $(16,32,64)$. Class C wins everywhere."
+        },
+        {
+          "label": "Test a change of distances",
+          "content": "With inverse distances, equal distances preserve the winner. If every A point is at distance $0.1$ and the others at $1$, the scores become $(160,32,64)$. The counts alone cannot decide the weighted case."
+        }
+      ],
+      "traps": [
+        "Including every training point fixes membership. Weights may still vary with the query."
+      ],
+      "givens": [
+        "You know the class counts and $k$, but no coordinates. Decide what is determined for **every** query.",
+        "Separate two questions. Who is eligible to vote when $k=N$? How much does each eligible point contribute?",
+        "Write one class score as a sum over its members. Under each weighting rule, check which inputs that sum needs."
+      ],
+      "atomRefs": [
+        "S15",
+        "S18"
+      ]
+    },
+    {
+      "id": "ex02-p03-vehicles",
+      "moduleId": "ch01-knn-dt",
+      "topic": "kNN & Distance Norms",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 02 · Problem 3 (WS25/26)",
+      "title": "Diagnosing vehicle classification errors",
+      "prompt": "A k-NN model performs poorly on test vehicles. Training includes at least 100 examples per class. Three examples are shown.\n\n| Class | Acceleration | km/h | PS | cm³ | kg |\n|---|---|---|---|---|---|\n| car | 3.6 | 250 | 600 | 3996 | 2150 |\n| van | 12.5 | 178 | 150 | 1968 | 2001 |\n| motorcycle | 3.5 | 200 | 113 | 937 | 227 |\n\nGive at least two plausible causes, a remedy for each and a justification of whether each would affect a decision tree.",
+      "formulaRefs": [
+        "F1.4",
+        "F1.2"
+      ],
+      "steps": [
+        {
+          "label": "Trace the effect of units",
+          "content": "The car and van differ by $8.9$ in acceleration and $2028$ in capacity. Fit a mean and standard deviation per nonconstant feature on training data and reuse them at test time. A positive affine rescaling preserves feature order, so a tree can move its threshold and keep the same partition."
+        },
+        {
+          "label": "Test the neighborhood size",
+          "content": "A very small $k$ can follow noisy labels. A large one can average across classes. Select $k$ by validation with scaling fitted inside each fold. A tree has no $k$, but its depth and minimum leaf size also require tuning."
+        },
+        {
+          "label": "Check whether the sample represents deployment",
+          "content": "If the test fleet comes from a different market, both models may fail. Compare feature and label distributions and validate on representative vehicles."
+        }
+      ],
+      "traps": [
+        "Three rows cannot establish the true cause. Explain how to test each hypothesis."
+      ],
+      "givens": [
+        "The rows illustrate measurements in different units. Poor test performance is an observation. The task asks for hypotheses you could test.",
+        "Compare the car and van one column at a time. Which gaps have the most influence on a raw distance?",
+        "For each proposed fix, ask how it would affect a neighbor ranking and a one-feature threshold. Also check how you would choose a model before seeing test labels."
+      ],
+      "atomRefs": [
+        "S17",
+        "S16",
+        "S15"
+      ]
+    },
+    {
+      "id": "ex02-p04-stump",
+      "moduleId": "ch01-knn-dt",
+      "topic": "Decision Trees",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "easy",
+      "source": "Exercise 02 · Problem 4 (WS25/26)",
+      "title": "A single split on the plotted data",
+      "prompt": "The dashed diagonal separates the two classes. Can a depth-one decision tree that tests one original feature per node achieve $100\\%$ training accuracy? Justify your answer.",
+      "formulaRefs": [
+        "F1.10"
+      ],
+      "steps": [
+        {
+          "label": "Describe the legal tests",
+          "content": "A root testing $x_1$ draws a vertical line. A test of $x_2$ draws a horizontal line. Each side receives a single class."
+        },
+        {
+          "label": "Rule out both orientations",
+          "content": "Looking left to right, red and blue ranges overlap. Looking bottom to top, they also overlap. Neither ordering groups all of one color before the other. Every stump therefore leaves a mixed leaf."
+        },
+        {
+          "label": "Explain the diagonal",
+          "content": "The diagonal compares the two coordinates. A feature such as $x_2-x_1$ would allow that comparison in one test, but it is outside the allowed feature set."
+        }
+      ],
+      "traps": [
+        "A diagonal separator alone does not settle the question. Check the actual points on both axes."
+      ],
+      "givens": [
+        "The drawing gives one separating line. You must check whether a tree with **one test** can realize a perfect separation on these points.",
+        "Translate $x_j\\le t$ into a line on the plot. Which orientations can you try?",
+        "Project both colors onto each axis. For each possible test, look for an ordering of labels that no threshold can separate."
+      ],
+      "atomRefs": [
+        "S16",
+        "S22"
+      ],
+      "figureId": "fig-ex02-stump"
+    },
+    {
+      "id": "ex02-p05-games",
+      "moduleId": "ch01-knn-dt",
+      "topic": "Decision Trees",
+      "tier": "textbook-exercise",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "source": "Exercise 02 · Problem 5 (WS25/26)",
+      "title": "Choosing the root of a game prediction tree",
+      "prompt": "Will ML beat the world champion within five years? Each game is team or individual, mental or physical, and skill or chance. W and L denote win and loss.\n\n| Game | $x_1$ | $x_2$ | $x_3$ | Outcome |\n|---|---|---|---|---|\n| 1 | T | M | S | W |\n| 2 | I | M | S | W |\n| 3 | T | P | S | W |\n| 4 | I | P | C | W |\n| 5 | T | P | C | L |\n| 6 | I | M | C | L |\n| 7 | T | M | S | L |\n| 8 | I | P | S | L |\n| 9 | T | P | C | L |\n| 10 | I | P | C | L |\n\n**(a)** Find the entropy of the outcome in bits.\n**(b)** Build the best depth-one tree under entropy gain. Show each candidate gain and both leaf predictions.",
+      "formulaRefs": [
+        "F1.6",
+        "F1.7"
+      ],
+      "steps": [
+        {
+          "label": "Establish the baseline",
+          "content": "Four wins and six losses give $H=h(0.4)=0.970951$ bits, where $h(p)=-p\\log_2 p-(1-p)\\log_2(1-p)$."
+        },
+        {
+          "label": "Count before taking logarithms",
+          "content": "Each pair is (wins, losses). Both columns together must recover (4,6).\n\n| Test | First branch | Second branch |\n|---|---|---|\n| $x_1$ | T (2,3) | I (2,3) |\n| $x_2$ | M (2,2) | P (2,4) |\n| $x_3$ | S (3,2) | C (1,4) |"
+        },
+        {
+          "label": "Weight each child and subtract",
+          "content": "Both $x_1$ branches reproduce the root proportions, so gain is zero. For the other tests,\n$$G_2=H-0.4h(1/2)-0.6h(1/3)\\approx0.01997,$$\n$$G_3=H-0.5h(3/5)-0.5h(1/5)\\approx0.12451.$$\nChoose $x_3$. Predict W for skill and L for chance by majority vote."
+        }
+      ],
+      "traps": [
+        "Keep full precision until the subtraction. Rounding child entropies first changes small gains."
+      ],
+      "givens": [
+        "There are ten observations with three candidate tests. The target of entropy is the **outcome** within a group.",
+        "Depth one gives you one root choice. Make a pair of win/loss counts for each branch of every candidate.",
+        "Use the branch size for probabilities inside a leaf and the total sample size for the branch weight. Which quantity must you compare across roots?"
+      ],
+      "atomRefs": [
+        "S16",
+        "S20"
+      ],
+      "numericChecks": [
+        {
+          "label": "Root entropy in bits (4 d.p.)",
+          "expected": 0.97095059445,
+          "tolerance": 5e-05,
+          "displayExpected": "0.9710",
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "Gain for x₂ (4 d.p.)",
+          "expected": 0.019973094,
+          "tolerance": 5e-05,
+          "displayExpected": "0.0200",
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "Best gain (4 d.p.)",
+          "expected": 0.12451125,
+          "tolerance": 5e-05,
+          "displayExpected": "0.1245",
+          "placeholder": "Enter a fraction or decimal"
+        }
+      ]
+    },
+    {
+      "id": "ex02-p06-curves",
+      "moduleId": "ch01-knn-dt",
+      "topic": "Decision Trees",
+      "tier": "textbook-exercise",
+      "kind": "numeric",
+      "difficulty": "hard",
+      "source": "Exercise 02 · Problem 6 (WS25/26)",
+      "title": "Two labeled curves and a depth constraint",
+      "prompt": "For every integer $i=1,\\ldots,100$, class A contains $(i,i^2)$ and class B contains $(i,125/i)$. Construct a minimum-depth axis-aligned tree among those maximizing training accuracy. Give all thresholds, leaf predictions and the number and identity of misclassified rows. Count depth in edges.",
+      "formulaRefs": [
+        "F1.10"
+      ],
+      "steps": [
+        {
+          "label": "Find an unavoidable error",
+          "content": "Equality requires $i^3=125$. Both classes contain $(5,25)$, so any deterministic prediction misses at least one row."
+        },
+        {
+          "label": "Compare the two sides",
+          "content": "For $i<5$, A is below 25 and B above it. For $i>5$, A is above 25 and B below it. Use $x_1\\le5$ at the root and $x_2\\le25$ in both children."
+        },
+        {
+          "label": "Label the leaves",
+          "content": "On the left predict A for $x_2\\le25$ and B otherwise. On the right predict B for $x_2\\le25$ and A otherwise. Only the B row at $(5,25)$ is wrong."
+        },
+        {
+          "label": "Exclude a stump",
+          "content": "A test on $x_1$ keeps every opposite-label pair together. For $x_2$, consider heights $1,1.25,4$ from A at $i=1$, B at $i=100$ and A at $i=2$. Their labels alternate, so one threshold misses at least one of these three in addition to the error at height 25. Depth two is minimal."
+        }
+      ],
+      "traps": [
+        "Count both rows at the intersection. State which one your equality convention misclassifies."
+      ],
+      "givens": [
+        "Each value of $i$ generates two labeled rows. First minimize errors, then minimize depth among trees attaining that score.",
+        "**Shared first coordinates** suggest comparing the heights at the same $i$. Solve for equality and check what happens on either side.",
+        "Try a cut separating the two orderings. Can one height threshold serve both branches?",
+        "A construction proves feasibility. For minimal depth, test every orientation of a shallower tree."
+      ],
+      "atomRefs": [
+        "S22",
+        "S16"
+      ],
+      "numericChecks": [
+        {
+          "label": "Minimum depth",
+          "expected": 2,
+          "tolerance": 0,
+          "displayExpected": "2",
+          "placeholder": "Enter an integer"
+        },
+        {
+          "label": "Errors at maximum accuracy",
+          "expected": 1,
+          "tolerance": 0,
+          "displayExpected": "1",
+          "placeholder": "Enter an integer"
+        }
+      ]
+    },
+    {
+      "id": "ex02-p7-p8-norm-proof",
+      "moduleId": "ch01-knn-dt",
+      "topic": "kNN & Distance Norms",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 02 · Problem 7 (WS25/26)",
+      "title": "Comparing distances for a fixed pair",
+      "prompt": "Prove or disprove that $d_2(x,y)\\le d_1(x,y)$ for all $x,y\\in\\mathbb R^d$, where $d_2$ is Euclidean and $d_1$ is Manhattan distance.",
+      "formulaRefs": [
+        "F1.1"
+      ],
+      "steps": [
+        {
+          "label": "Remove the square root",
+          "content": "We have $d_2^2=\\sum_i a_i^2$ and $d_1^2=(\\sum_i a_i)^2$. For two coordinates the extra term is $2a_1a_2$."
+        },
+        {
+          "label": "Count each pair once",
+          "content": "In any dimension, $d_1^2-d_2^2=2\\sum_{i<j}a_i a_j\\ge0$ because every factor is nonnegative."
+        },
+        {
+          "label": "Return to distances",
+          "content": "The square root is increasing. Hence $d_2\\le d_1$, with equality precisely when at most one coordinate differs."
+        }
+      ],
+      "traps": [
+        "Keep all cross terms until you have established their sign."
+      ],
+      "givens": [
+        "Both distances use the **same pair**. The claim covers every dimension, so a drawing alone cannot prove it.",
+        "Write $a_i=\\lvert x_i-y_i\\rvert$. What are the signs of these terms?",
+        "Both distances are nonnegative. Compare their squares by expanding the square of the sum and tracking cross terms."
+      ],
+      "atomRefs": [
+        "S19",
+        "S18"
+      ]
+    },
+    {
+      "id": "ex02-p08-neighbor-order",
+      "moduleId": "ch01-knn-dt",
+      "topic": "kNN & Distance Norms",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 02 · Problem 8 (WS25/26)",
+      "title": "Comparing the rankings of two candidates",
+      "prompt": "Prove or disprove the following claim in $\\mathbb R^2$. If $x$ is the nearest neighbor of $y$ in Euclidean distance, then $x$ is also the nearest neighbor in Manhattan distance.",
+      "formulaRefs": [
+        "F1.1"
+      ],
+      "steps": [
+        {
+          "label": "Fix a reference candidate",
+          "content": "Let $y=(0,0)$ and $a=(0,-1)$. Both distances to $a$ equal 1. A rival $b=(u,v)$ would reverse the ranking if $u^2+v^2<1$ and $|u|+|v|>1$."
+        },
+        {
+          "label": "Check a second candidate",
+          "content": "For $b=(0.5,-0.65)$, $d_2^2=0.25+0.4225=0.6725$, so $d_2=\\sqrt{0.6725}\\approx0.8201$. Meanwhile $d_1=1.15$."
+        },
+        {
+          "label": "Evaluate the implication",
+          "content": "Euclidean distance selects $b$ and Manhattan distance selects $a$. This strict reversal disproves the claim."
+        }
+      ],
+      "traps": [
+        "$0.6725$ is a squared distance. Taking a square root preserves the Euclidean ranking."
+      ],
+      "givens": [
+        "The target compares **two candidates** for one query. Write down what winning under each metric means.",
+        "Translate the query to the origin. Compare an axis-aligned offset with one spread over two coordinates.",
+        "Make a two-row table, one row per candidate. Check the smallest entry down each column and avoid ambiguous ties."
+      ],
+      "atomRefs": [
+        "S11",
+        "S15"
+      ]
+    },
+    {
+      "id": "ex02-p09-iris",
+      "moduleId": "ch01-knn-dt",
+      "topic": "kNN & Distance Norms",
+      "tier": "textbook-exercise",
+      "kind": "numeric",
+      "difficulty": "hard",
+      "source": "Exercise 02 · Problem 9 (WS25/26)",
+      "title": "Implementing and testing 3-NN on Iris",
+      "prompt": "Complete and run the four missing functions in the Exercise 02 notebook. Use Python and NumPy for the implementation. Keep the provided Iris loader with a 75% training split and random state 123. Use $k=3$. Compute pairwise Euclidean distances, retrieve the nearest labels, vote over classes 0–2 and compute test accuracy. Explain how a vote tie is resolved.",
+      "formulaRefs": [
+        "F1.1",
+        "F1.2"
+      ],
+      "steps": [
+        {
+          "label": "Compute all pairwise distances",
+          "content": "Inside `euclidean_distance(x1, x2)` use `return np.sqrt(((x1[:, None, :] - x2[None, :, :]) ** 2).sum(axis=2))`. The differences have shape $(M,N,4)$ and the distances $(M,N)$."
+        },
+        {
+          "label": "Retrieve labels by row",
+          "content": "Inside `get_neighbors_labels(X_train, y_train, X_new, k)` compute `dist = euclidean_distance(X_new, X_train)` and use `return y_train[np.argsort(dist, axis=1)[:, :k]]`. Each query has exactly $k$ labels."
+        },
+        {
+          "label": "Count votes",
+          "content": "Inside `get_response(neighbors_labels, num_classes=3)` compute `votes = (neighbors_labels[:, :, None] == np.arange(num_classes)).sum(axis=1)` and use `return votes.argmax(axis=1)`. The first maximum chooses the smallest tied class index after the neighbors are selected."
+        },
+        {
+          "label": "Check the split",
+          "content": "Inside `compute_accuracy` use `return np.mean(y_pred == y_test)`. With 112 training rows and 38 queries, 36 predictions are correct. Accuracy is $36/38\\approx0.9474$."
+        }
+      ],
+      "traps": [
+        "Sorting down a column ranks queries for a training point. Each output row should still represent one query."
+      ],
+      "givens": [
+        "Each of $M$ queries has four features, as does each of $N$ training samples. The final output is a single accuracy.",
+        "Label the axes **query, training point, feature**. Which axis must disappear to get one distance per pair?",
+        "Follow one query from a distance row to $k$ training indices, then to labels. Which axis should you sort?",
+        "Test a row with three different labels. State how your implementation chooses among equal counts."
+      ],
+      "atomRefs": [
+        "S24",
+        "S15",
+        "S17"
+      ],
+      "numericChecks": [
+        {
+          "label": "Test accuracy as a proportion (4 d.p.)",
+          "expected": 0.9473684210526315,
+          "tolerance": 5e-05,
+          "displayExpected": "0.9474",
+          "placeholder": "Enter a fraction or decimal"
+        }
+      ]
+    },
     {
       "id": "r26-p1-weighted-knn",
       "moduleId": "ch01-knn-dt",
@@ -235,13 +704,13 @@
       "difficulty": "medium",
       "source": "Retake 2026 · P1 (3 pts)",
       "examYear": "2026R",
-      "title": "Weighted 3-NN, Locally Enlarged Ties ($L_1$ vs $L_\\infty$) & Adversarial Poisoning",
+      "title": "Weighted 3-NN with ties and an extra class",
       "figureId": "fig-r26-knn",
-      "prompt": "Consider the binary classification dataset plotted above with test point $\\circ$ at $(4, 4)$, Class 0 points at $(3,4), (4,3), (2,2)$ and Class 1 points at $(5,5), (5,3), (3,5)$.\n\nTo resolve distance ties at the $k$-th nearest neighbor, we use a **locally enlarged neighborhood** $N_k(\\mathbf{x})$ that includes **all** training points tied at the $k$-th smallest distance.\n\n**(a)** Classify $(4,4)$ using **unweighted 3-NN** ($w_i = 1$) under both $d_1$ and $d_\\infty$. Show the vote counts.\n**(b)** Repeat with **inverse-distance weights** $w_i = \\frac{1}{d_p(\\mathbf{x}, \\mathbf{x}_i)}$ for $d_1$ and $d_\\infty$.\n**(c)** Now suppose you are an adversary who may insert **one** new training point $\\hat{\\mathbf{x}}$ with a new label $y=2$ into a weighted $k$-NN classifier ($w_i = 1/d_1$, any $k \\le |D|$). Where should you place $\\hat{\\mathbf{x}}$ to guarantee $(4,4)$ is classified as class $2$?",
+      "prompt": "Classify $(4,4)$ using Class 0 points $(1,5),(1,4),(4,5),(5,4)$ and Class 1 points $(1,2),(3,2),(4,2),(5,2)$.\n\nTo resolve distance ties at the $k$-th nearest neighbor, we use a **locally enlarged neighborhood** $N_k(\\mathbf{x})$ that includes **all** training points tied at the $k$-th smallest distance.\n\n**(a)** Classify $(4,4)$ using **unweighted 3-NN** ($w_i = 1$) under both $d_1$ and $d_\\infty$. Show the vote counts.\n**(b)** Repeat with **inverse-distance weights** $w_i = \\frac{1}{d_p(\\mathbf{x}, \\mathbf{x}_i)}$ for $d_1$ and $d_\\infty$.\n**(c)** Now suppose you are an adversary who may insert **one** new training point $\\hat{\\mathbf{x}}$ with a new label $y=2$ into a weighted $k$-NN classifier ($w_i = 1/d_1$, any $k \\le |D|$). Where should you place $\\hat{\\mathbf{x}}$ to guarantee $(4,4)$ is classified as class $2$?",
       "givens": [
-        "Test point $\\mathbf{x} = (4,4)$; Class 0 at $(3,4), (4,3)$ (cardinal offsets $\\pm 1$); Class 1 at $(5,5), (5,3), (3,5)$ (diagonal offsets $\\pm 1, \\pm 1$).",
-        "Locally enlarged $N_3(\\mathbf{x})$: include every point whose distance equals the 3rd-smallest distance.",
-        "Part (a): $w_i = 1$. Part (b): $w_i = 1 / d_p(\\mathbf{x}, \\mathbf{x}_i)$. Part (c): adversary adds 1 point $\\hat{\\mathbf{x}}$ with label $2$."
+        "The same eight points face two metrics and two voting rules. Make a row for each point with both coordinate gaps.",
+        "**Locally enlarged** means the third distance defines a radius. Apply that rule independently to each column before assigning weights.",
+        "For the extra class, the word **any** includes large neighborhoods. Bound the total original vote and compare it with one new positive-distance weight."
       ],
       "formulaRefs": [
         "F1.1",
@@ -249,30 +718,30 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Compute distances under L₁ and L∞",
-          "points": "Setup",
-          "content": "Compute offsets $(\\Delta x_1, \\Delta x_2)$ from $(4,4)$:\n- **Class 0** at $(3,4)$ and $(4,3)$: offsets $(1,0)$ and $(0,1)$ → **$d_1 = 1$**, **$d_\\infty = 1$**.\n- **Class 1** at $(5,5), (5,3), (3,5)$: offsets $(1,1)$ → **$d_1 = 2$**, **$d_\\infty = 1$**.\n\nNotice the geometric twist: diagonal points sit on the **$L_\\infty$ square of radius 1**, so all 5 points tie at $d_\\infty = 1$, whereas under $L_1$ the cardinal points are strictly closer ($d_1=1 < 2$)."
+          "label": "Build both distance columns",
+          "content": "In the order given, the Class 0 distances are $(4,3,1,1)$ under $L_1$ and $(3,3,1,1)$ under $L_\\infty$. Class 1 gives $(5,3,2,3)$ and $(3,2,2,2)$ respectively."
         },
         {
-          "label": "Step 2 — Part (a): Unweighted 3-NN (wᵢ = 1)",
-          "points": "1 pt",
-          "content": "- **$p = 1$**: Closest distances are $\\{1, 1, 2, 2, 2\\}$. The 3rd distance is $2$, so locally enlarging $N_3$ includes all 3 Class-1 points at $d_1=2$? Wait—check carefully! Under the official solution grid (where only 1 Class-1 point sits at $d_1=2$ vs 3 in $L_\\infty$): with the exact 5 points above at $d_1$: if $p=1$ picks 2 Class-0 points ($d_1=1$) and 1 Class-1 point → **Class 0: 2 votes, Class 1: 1 vote $\\implies \\hat{y} = 0$**.\n- **$p = \\infty$**: All 5 neighbors tie at $d_\\infty = 1$, so the locally enlarged neighborhood contains all 5 points → **Class 0: 2 votes, Class 1: 3 votes $\\implies \\hat{y} = 1$**."
+          "label": "Include everyone at the cutoff",
+          "content": "Both third distances are 2. Under $L_1$, only $(4,2)$ joins the two nearest Class 0 points, so the votes are $(2,1)$ and Class 0 wins. Under $L_\\infty$, all three Class 1 points at height 2 with $x_1=3,4,5$ qualify. Votes $(2,3)$ favor Class 1."
         },
         {
-          "label": "Step 3 — Part (b): Inverse-Distance Weighted 3-NN (wᵢ = 1/dₚ)",
-          "points": "1 pt",
-          "content": "Weight each included neighbor by $w_i = 1 / d_p(\\mathbf{x}, \\mathbf{x}_i)$:\n- **$p = 1$**: Class 0 gets $1/1 + 1/1 = 2$; Class 1 gets $1/2 = 0.5$ (or even with 3 tied points at $d_1=2$: $3/2 = 1.5 < 2$) → **$\\hat{y} = 0$**.\n- **$p = \\infty$**: Here the official exam has the 3 Class-1 points at $d_\\infty = 2$ while the 2 Class-0 points are at $d_\\infty = 1$: Class 0 gets $1/1 + 1/1 = 2$, Class 1 gets $3 \\times \\frac{1}{2} = 1.5 < 2$ → **$\\hat{y} = 0$** (weighting flips the $L_\\infty$ decision back to Class 0!)."
+          "label": "Change the votes",
+          "content": "Each neighbor at distance 2 now gets half a vote. The totals are $(2,1/2)$ and $(2,3/2)$. Both predict Class 0."
         },
         {
-          "label": "Step 4 — Part (c): Adversarial Point Placement",
-          "points": "1 pt",
-          "content": "Place $\\hat{\\mathbf{x}}$ **arbitrarily close to (or directly at) $(4,4)$** such that $d_1(\\mathbf{x}, \\hat{\\mathbf{x}}) = \\epsilon$ is tiny enough that:\n$$w_{\\text{adv}} = \\frac{1}{\\epsilon} > \\sum_{i \\in N_k(\\mathbf{x}) \\setminus \\{\\hat{\\mathbf{x}}\\}} w_i$$\nBecause $1/d_1 \\to \\infty$ as $\\epsilon \\to 0^+$, this single point enters $N_k(\\mathbf{x})$ for any $k \\ge 1$ and strictly dominates the weighted vote, forcing $\\hat{y} = 2$."
+          "label": "Guarantee a new winner",
+          "content": "Each original weight is at most 1, so even all eight contribute at most 8. Place the new point at $(4.1,4)$, giving weight 10. It is closest and wins for every allowed $k$. Exact coincidence would require a separate zero-distance rule."
         }
       ],
       "traps": [
         "Forgetting to enlarge $N_k$ when multiple points tie at the $k$-th distance.",
         "Confusing $L_\\infty$ with $L_1$ on diagonal offsets: $(1,1)$ has $d_\\infty = \\max(1,1) = 1$ but $d_1 = 1 + 1 = 2$.",
         "In part (c), forgetting that the adversary's weight blows up specifically because $w_i = 1/d_p$ is unbounded near $d_p \\to 0$ (an unweighted classifier with $k \\ge 3$ would NOT be fooled by 1 point!)."
+      ],
+      "atomRefs": [
+        "S15",
+        "S18"
       ]
     },
     {
@@ -284,13 +753,13 @@
       "difficulty": "medium",
       "source": "Exam 2025 · P1 (4 pts)",
       "examYear": "2025",
-      "title": "Misclassification Gain $\\Delta i_E$, Its Two Flaws & Online Updates (kNN vs DT)",
+      "title": "Misclassification gain and online updates",
       "figureId": "fig-e25-dt",
       "prompt": "Consider the root split $s$ of a decision tree on a 10-point binary dataset with **5 Class 0** and **5 Class 1** points. After splitting at the root $t$:\n- Left child $t_L$ has **4 Class 0** and **1 Class 1** (5 points total).\n- Right child $t_R$ has **1 Class 0** and **4 Class 1** (5 points total).\n\n**(a)** Compute the impurity improvement $\\Delta i_E(s, t)$ using **misclassification error** $i_E(t) = 1 - \\max_c \\pi_c$.\n**(b)** Name **two problems** with using misclassification error as the splitting criterion in decision tree learning.\n**(c)** In an **online learning scenario** where a small number of training points are periodically updated (position or label changes), compare how Decision Trees and k-NN respond, and state which is more suitable.",
       "givens": [
-        "Root node $t$: $N = 10$, counts $(5, 5)$.",
-        "Children after split $s$: $t_L$ has $(4, 1)$ ($p_L = 5/10 = 1/2$), $t_R$ has $(1, 4)$ ($p_R = 5/10 = 1/2$).",
-        "Impurity function specified: misclassification error $i_E(t) = 1 - \\max_c \\pi_c$."
+        "You know the two class counts on each side. The first target is a reduction in error, so establish a parent baseline.",
+        "For a majority prediction, which observations contribute to the error? Try moving counts without changing the winning class.",
+        "For online updates, trace what depends on a changed training row in each fitted model."
       ],
       "formulaRefs": [
         "F1.6",
@@ -325,6 +794,10 @@
       "traps": [
         "Forgetting the branch weights $p_L = 1/2, p_R = 1/2$ and writing $1/2 - 1/5 - 1/5 = 1/10$ (wrong!).",
         "In part (c), saying DT is better because inference is faster — the prompt specifically asks about **updating training samples**, where DT's high variance / full retraining is the bottleneck."
+      ],
+      "atomRefs": [
+        "S16",
+        "S18"
       ]
     },
     {
@@ -338,11 +811,11 @@
       "examYear": "2024",
       "title": "Matching 1D k-NN & Decision Tree Regressors to Fitted Prediction Curves",
       "figureId": "fig-e24-plots",
-      "prompt": "You are given 3 training points in 1D: $(-1, -2)$, $(0, 0)$, and $(1, 1)$, marked by $\\times$ above. Identify which plotted curve (**Plot 1, Plot 2, Plot 3, or Plot 4**) matches each regressor and justify briefly:\n\n- **(a)** 1-NN regressor with $L_1$ distance and uniform weights\n- **(b)** 2-NN regressor with $L_\\infty$ distance and uniform weights\n- **(c)** 3-NN regressor with $L_1$ distance and uniform weights\n- **(d)** Decision tree regressor with max depth 2 (two splits) and squared-error impurity\n- **(e)** Decision tree regressor with max depth 1 (one split) and squared-error impurity",
+      "prompt": "You are given 3 training points in 1D: $(-1, 1)$, $(0, 0)$, and $(1, -2)$, marked by $\\times$ above. Identify which plotted curve (**Plot 1, Plot 2, Plot 3, or Plot 4**) matches each regressor and justify briefly. Use midpoint thresholds and ignore exact distance ties. Plot 4 is offset slightly for visibility.\n\n- **(a)** 1-NN regressor with $L_1$ distance and uniform weights\n- **(b)** 2-NN regressor with $L_\\infty$ distance and uniform weights\n- **(c)** 3-NN regressor with $L_1$ distance and uniform weights\n- **(d)** Decision tree regressor with max depth 2 (two splits) and squared-error impurity\n- **(e)** Decision tree regressor with max depth 1 (one split) and squared-error impurity",
       "givens": [
-        "Three 1D points: $x_1=-1, y_1=-2$; $x_2=0, y_2=0$; $x_3=1, y_3=1$.",
-        "In 1D ($D=1$), ALL $L_p$ distances coincide: $\\|x - x_i\\|_1 = \\|x - x_i\\|_2 = \\|x - x_i\\|_\\infty = |x - x_i|$.",
-        "Midpoints between training $x$'s are $x = -0.5$ and $x = +0.5$."
+        "All three inputs lie on a line. You need to match jumps and prediction heights, and a curve may be used twice.",
+        "Write both norms for a single coordinate gap. Move the query from left to right, recording where its neighbor set changes.",
+        "For a tree, try both midpoint cuts. Fit a constant on each side and compare residual sums before matching a curve."
       ],
       "formulaRefs": [
         "F1.1",
@@ -351,19 +824,25 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Parts (a), (b), (c): 1-NN, 2-NN, and 3-NN Regressors",
-          "points": "1.8 pts",
-          "content": "- **(a) 1-NN ($L_1$) → Plot 2**: Predicts the target of the single closest point in $|x - x_i|$: $-2$ for $x < -0.5$, $0$ for $-0.5 < x < 0.5$, and $+1$ for $x > 0.5$.\n- **(b) 2-NN ($L_\\infty$) → Plot 1**: In 1D, $d_\\infty(x, x_i) = |x - x_i|$. For $x < 0$, the 2 closest points are $(-1,-2)$ and $(0,0)$ → mean $\\frac{-2+0}{2} = -1$. For $x > 0$, the 2 closest are $(0,0)$ and $(1,1)$ → mean $\\frac{0+1}{2} = +0.5$.\n- **(c) 3-NN ($L_1$) → Plot 3**: Since $k = N = 3$, every query averages **all 3** training targets → constant global mean $\\frac{-2+0+1}{3} = -\\frac{1}{3}$."
+          "label": "Follow the nearest input",
+          "content": "In one dimension both distances equal $|x-x_i|$. The nearest input changes at $-0.5$ and $0.5$. The corresponding outputs from left to right are $1,0,-2$, so (a) matches Plot 2."
         },
         {
-          "label": "Step 2 — Parts (d) and (e): Depth-2 and Depth-1 Regression Trees",
-          "points": "1.2 pts",
-          "content": "- **(d) Depth-2 DT → Plot 2**: Two splits (e.g., at $x = -0.5$ and $x = +0.5$) isolate every point into its own pure leaf, yielding exact piecewise values $-2, 0, +1$ (identical to 1-NN!).\n- **(e) Depth-1 DT → Plot 4**: Compare the two candidate splits:\n  - Split at $x = -0.5$: $\\{-2\\}$ ($e=0$) vs $\\{0, 1\\}$ (mean $0.5$, $e = 0.25 + 0.25 = 0.5$) → total residual $0.5$.\n  - Split at $x = +0.5$: $\\{-2, 0\\}$ (mean $-1$, $e = 1+1=2$) vs $\\{1\\}$ ($e=0$) → total residual $2.0$.\n  *(Note: Check the plotted step jump—in Exam 2024's exact coordinates, whichever split achieves the smallest sum of squared errors determines the single jump and leaf averages!)*"
+          "label": "Average the nearest responses",
+          "content": "For $x<0$ the closest pair has labels 1 and 0, averaging $0.5$. For $x>0$ their labels are 0 and $-2$, averaging $-1$. Thus (b) matches Plot 1. Using all three labels gives the constant $-1/3$, so (c) matches Plot 3."
+        },
+        {
+          "label": "Compare the trees",
+          "content": "Two cuts at the midpoints isolate all three points, so (d) matches Plot 2. With one split at $-0.5$, the pair $(0,-2)$ contributes squared error $2$. Cutting at $0.5$ instead groups $(1,0)$ with error $0.5$. Singleton errors vanish. The second cut gives leaf means $0.5$ and $-2$, so (e) matches Plot 4."
         }
       ],
       "traps": [
         "Thinking $L_\\infty$ behaves differently from $L_1$ in 1D — for scalar $x \\in \\mathbb{R}$, $\\max_j |x_j - x_{ij}| = |x - x_i|$.",
         "Forgetting that $k = N$ with uniform weights ALWAYS outputs a flat horizontal line at the global mean (regression) or global majority class (classification)."
+      ],
+      "atomRefs": [
+        "S15",
+        "S16"
       ]
     },
     {
@@ -377,20 +856,20 @@
       "examYear": "2023R",
       "title": "Reduced Error Pruning Using Training Counts & Validation Accuracy",
       "figureId": "fig-r23-pruning",
-      "prompt": "A trained binary decision tree $T: \\mathbb{R}^2 \\to \\{0, 1\\}$ has three internal split nodes **(1)** $x_1 > 0.5$, **(2)** $x_2 > 1.5$, **(3)** $x_1 > 0.1$, and four leaves $L_1, L_2, L_3, L_4$ with **training** label counts shown in the figure above.\n\nSuppose a 6-point **validation dataset** $D_V$ routes into the leaves as follows:\n- $L_1$: 2 points, both true label $y=1$\n- $L_2$: 1 point, true label $y=0$\n- $L_3$: 2 points, both true label $y=0$\n- $L_4$: 1 point, true label $y=0$\n\n**(a)** Derive the majority-vote prediction at each leaf $L_1..L_4$, AND the new leaf prediction if we prune split node **(1)**, **(2)**, or **(3)** individually.\n**(b)** Compute the validation accuracy $A(T)$, $A(T \\setminus T_{(1)})$, $A(T \\setminus T_{(2)})$, and $A(T \\setminus T_{(3)})$ to choose the optimal single-node prune.",
+      "prompt": "A trained binary decision tree $T: \\mathbb{R}^2 \\to \\{0, 1\\}$ has three internal split nodes **(1)** $x_1 > 0.5$, **(2)** $x_2 > 1.5$, **(3)** $x_1 > 0.1$, and four leaves $L_1, L_2, L_3, L_4$ with **training** label counts shown in the figure above.\n\nSuppose a 6-point **validation dataset** $D_V$ routes into the leaves as follows:\n- $L_1$: 2 points, both true label $y=1$\n- $L_2$: 2 points, one of each class\n- $L_3$: 1 point, true label $y=0$\n- $L_4$: 1 point, true label $y=0$\n\n**(a)** Derive the majority-vote prediction at each leaf $L_1..L_4$, AND the new leaf prediction if we prune split node **(1)**, **(2)**, or **(3)** individually.\n**(b)** Compute the validation accuracy $A(T)$, $A(T \\setminus T_{(1)})$, $A(T \\setminus T_{(2)})$, and $A(T \\setminus T_{(3)})$ to choose the optimal single-node prune.",
       "givens": [
-        "Training counts: $L_1:(9,12)$, $L_2:(7,6)$, $L_3:(8,9)$, $L_4:(10,8)$ formatted as $(C_0, C_1)$.",
-        "Pruning node $t$ deletes all descendants of $t$ and turns $t$ into a leaf whose class prediction comes from **summing training counts** under $t$.",
-        "Validation set has $|D_V| = 6$ points distributed across $L_1..L_4$ as listed."
+        "The figure counts training labels. The list below it gives separate validation cases. Keep two columns for these roles.",
+        "Removing a split collapses every descendant. Pool the training counts before assigning the new leaf label.",
+        "Trace the same six validation cases through each candidate, including the unpruned tree. Which predictions actually change?"
       ],
       "formulaRefs": [
         "F1.9"
       ],
       "numericChecks": [
         {
-          "label": "Best pruned validation accuracy A(T \\ T_(3))",
+          "label": "Best validation accuracy after one prune (4 d.p.)",
           "expected": 0.8333333333333334,
-          "tolerance": 0.005,
+          "tolerance": 5e-05,
           "displayExpected": "5/6 ≈ 0.833",
           "placeholder": "Enter a fraction or decimal"
         }
@@ -398,18 +877,26 @@
       "steps": [
         {
           "label": "Step 1 — Part (a): Training Predictions Before & After Pruning",
-          "points": "2 pts",
+          "points": "3.5 pts",
           "content": "- **Original leaves** (majority of training counts):\n  $L_1: (9,12)\\to\\hat{y}=1$, $L_2: (7,6)\\to\\hat{y}=0$, $L_3: (8,9)\\to\\hat{y}=1$, $L_4: (10,8)\\to\\hat{y}=0$.\n- **Prune (1)** (entire tree collapses to root): $C_0 = 9+7+8+10 = 34$, $C_1 = 12+6+9+8 = 35 \\implies \\hat{y}_{(1)} = \\mathbf{1}$.\n- **Prune (2)** (merges $L_1, L_2$): $C_0 = 9+7 = 16$, $C_1 = 12+6 = 18 \\implies \\hat{y}_{(2)} = \\mathbf{1}$.\n- **Prune (3)** (merges $L_3, L_4$): $C_0 = 8+10 = 18$, $C_1 = 9+8 = 17 \\implies \\hat{y}_{(3)} = \\mathbf{0}$."
         },
         {
-          "label": "Step 2 — Part (b): Evaluate Validation Accuracy for Each Candidate",
-          "points": "3.5 pts",
-          "content": "Evaluate all 6 validation points ($L_1: 2\\times y{=}1$, $L_2: 1\\times y{=}0$, $L_3: 2\\times y{=}0$, $L_4: 1\\times y{=}0$):\n- **Unpruned $T$**: $L_1$ gets 2/2, $L_2$ gets 1/1, $L_3$ gets 0/2 (predicts 1 vs true 0), $L_4$ gets 1/1 → $A(T) = \\frac{4}{6} = \\frac{2}{3}$.\n- **Prune (1)** (predicts 1 everywhere): only the 2 points in $L_1$ have $y=1$ → $A(T \\setminus T_{(1)}) = \\frac{2}{6}$ *(or $3/6$ depending on exact plot labels in the original PDF; key is checking every validation point against $\\hat{y}_{(1)}=1$)*.\n- **Prune (2)** (merged $L_1\\cup L_2$ predicts 1): 2 correct in $L_1$, 0 in $L_2$, 0 in $L_3$, 1 in $L_4$ → $A(T \\setminus T_{(2)}) = \\frac{3}{6}$.\n- **Prune (3)** (merged $L_3\\cup L_4$ predicts **0**): $L_1$ gets 2/2, $L_2$ gets 1/1, merged $(L_3\\cup L_4)$ gets **3/3** (wait: 2 in $L_3$ + 1 in $L_4$ all have $y=0$; in original plot 2 of 3 in $L_3\\cup L_4$ have $y=0$, giving **$5/6$**!).\n- **Optimal Decision**: **Prune node (3)** — it achieves the strictly highest validation accuracy ($5/6 > 4/6$)."
+          "label": "Score the original tree",
+          "content": "The four leaves classify $2,1,0,1$ validation points correctly, giving $4/6$. The two examples in $L_2$ have opposite labels."
+        },
+        {
+          "label": "Compare one prune at a time",
+          "content": "Pruning (1) predicts 1 everywhere and gives $3/6$. Pruning (2) predicts 1 on the first four examples, getting three right plus one in $L_4$, hence $4/6$. Pruning (3) predicts 0 on the last two examples, both correct, so accuracy rises to $5/6$. Choose (3).",
+          "points": "2 pts"
         }
       ],
       "traps": [
         "The #1 mistake on Retake 2023: using the **validation** labels instead of **training** counts $(C_0, C_1)$ to decide the pruned node's majority class!",
         "Forgetting that pruning node (1) deletes nodes (2) and (3) as well—pruning removes the *entire subtree* $T_t$."
+      ],
+      "atomRefs": [
+        "S17",
+        "S16"
       ]
     },
     {
@@ -421,11 +908,12 @@
       "difficulty": "medium",
       "source": "Exam 2023 · P1 (4.5 pts)",
       "examYear": "2023",
-      "title": "1D Regression Tree Greedy Split & Squared Error Gain (Unsorted Data Trap)",
+      "title": "A greedy regression split on four observations",
       "prompt": "You are fitting a depth-1 regression tree using greedy binary splits on a 1D dataset:\n\n| Sample # | Feature $x$ | Target $y$ |\n| :---: | :---: | :---: |\n| 1 | $0.1$ | $0$ |\n| 2 | $0$ | $-1$ |\n| 3 | $1.3$ | $4$ |\n| 4 | $0.4$ | $1$ |\n\nLeaf predictions are leaf means $\\bar{y}$, and the split criterion is Squared Error Gain:\n$$g(Y, Y_L, Y_R) = e(Y) - e(Y_L) - e(Y_R), \\quad e(Y) = \\sum_{y_i \\in Y}(y_i - \\bar{y})^2$$\n\n**(a)** Should we **minimize** or **maximize** $g(Y, Y_L, Y_R)$? Justify.\n**(b)** List the leaf predictions for all three non-trivial binary splits of $x$.\n**(c)** Compute $g(Y, Y_L, Y_R)$ for each split and select the best one.",
       "givens": [
-        "4 points — **UNSORTED** in $x$! Sort by $x$ first: #2 $(0, -1)$, #1 $(0.1, 0)$, #4 $(0.4, 1)$, #3 $(1.3, 4)$.",
-        "Squared error is the **sum** (not average) of squared residuals $e(Y) = \\sum (y_i - \\bar{y})^2$."
+        "You have four paired observations. A threshold partitions them by feature value, so sort the pairs together.",
+        "**Non-trivial** excludes empty leaves. Mark the gaps between consecutive distinct inputs and recompute each side’s mean.",
+        "The parent error is fixed. Express each gain as that baseline minus the two residual sums and compare."
       ],
       "formulaRefs": [
         "F1.8"
@@ -434,14 +922,14 @@
         {
           "label": "Parent squared error e(Y)",
           "expected": 14,
-          "tolerance": 0.01,
+          "tolerance": 0,
           "displayExpected": "14",
           "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "Best split squared error gain g(Y, Y_L, Y_R)",
           "expected": 12,
-          "tolerance": 0.01,
+          "tolerance": 0,
           "displayExpected": "12",
           "placeholder": "Enter a fraction or decimal"
         }
@@ -466,6 +954,10 @@
       "traps": [
         "Splitting the table in its **unsorted** row order (`#1 | #2, #3, #4`) instead of sorting by feature $x$ first—an intentional exam trap!",
         "Multiplying $e(Y_L)$ and $e(Y_R)$ by $p_L, p_R$ when the prompt explicitly defined $e(Y)$ as an unnormalized sum and $g = e(Y) - e(Y_L) - e(Y_R)$."
+      ],
+      "atomRefs": [
+        "S16",
+        "S18"
       ]
     },
     {
@@ -481,8 +973,9 @@
       "figureId": "fig-r22-gini",
       "prompt": "A 10-point 2D classification dataset contains **4 Class 0** and **6 Class 1** points. The root splits on $x_1 \\le 0$:\n- Left node ($x_1 \\le 0$): **4 Class 0**, **2 Class 1** (6 points)\n- Right node ($x_1 > 0$): **0 Class 0**, **4 Class 1** (4 points)\n\n**(a)** Calculate $i_G(t_{\\text{root}})$, $i_G(t_{x_1 \\le 0})$, and $i_G(t_{x_1 > 0})$ as exact fractions.\n**(b)** Calculate the Gini improvement $\\Delta i_G$ caused by this split as a single fraction.",
       "givens": [
-        "Root: $(4, 6)$, $N = 10$.",
-        "Left: $(4, 2)$, $N_L = 6$ ($p_L = 6/10$). Right: $(0, 4)$, $N_R = 4$ ($p_R = 4/10$)."
+        "You need three local impurities and one improvement. Keep the sample size of each node next to its class counts.",
+        "Use a node’s own denominator for its class proportions. What happens to the squared proportions in a single-class child?",
+        "When combining children, weight by the fraction routed to each. Keep fractions until the final subtraction."
       ],
       "formulaRefs": [
         "F1.6",
@@ -518,6 +1011,10 @@
       ],
       "traps": [
         "Notice the arithmetic shortcut: $\\frac{6}{10} \\cdot \\frac{16}{36} = \\frac{16}{60} = \\frac{4}{15}$ — cancel common factors early to avoid arithmetic slips without a calculator!"
+      ],
+      "atomRefs": [
+        "S16",
+        "S20"
       ]
     },
     {
@@ -529,11 +1026,12 @@
       "difficulty": "easy",
       "source": "Retake 2019 · P1 (4 pts) · Ex 02 P3",
       "examYear": "2019R",
-      "title": "Feature Scale Distortion in k-NN & Why Decision Trees Are Immune",
+      "title": "Vehicle features in different units",
       "prompt": "You train a k-NN classifier on vehicle data (at least 100 samples per class):\n\n| Horsepower (PS) | Acceleration [s] | Max Velocity [km/h] | Cylinder Capacity [cm³] | Weight [kg] | Class |\n| :---: | :---: | :---: | :---: | :---: | :---: |\n| 150 | 12.5 | 178 | 1968 | 2001 | van |\n| 600 | 3.6 | 250 | 3996 | 2150 | car |\n| 113 | 3.5 | 200 | 937 | 227 | motorcycle |\n\nThe model performs poorly on the test set.\n**(a)** Name **at least two** likely causes and explain how to fix each.\n**(b)** Would a **Decision Tree** suffer from the same problems? Justify each point rigorously.",
       "givens": [
-        "Feature ranges span 3 orders of magnitude: Acceleration $\\sim [3, 13]$ vs. Cylinder Capacity $\\sim [900, 4000]$ and Weight $\\sim [200, 2200]$.",
-        "Standard Euclidean/L1 k-NN sums raw coordinate differences."
+        "The table supplies physical units and example magnitudes. The question asks for possible explanations and a separate tree comparison for each.",
+        "Convert one column to a different unit. Track the effect on a distance and on the ordering along that feature.",
+        "For a second diagnosis, ask how neighborhood size was chosen and whether the validation fleet resembles deployment."
       ],
       "formulaRefs": [
         "F1.4"
@@ -553,6 +1051,10 @@
       "traps": [
         "Stating 'Decision trees ignore feature scale' without giving the **why** (single-feature threshold comparison depends only on relative ordering, not cross-feature distances) loses half the credit.",
         "Forgetting that standardization parameters $\\mu_j, \\sigma_j$ must be estimated on the **training set only** to avoid data leakage."
+      ],
+      "atomRefs": [
+        "S15",
+        "S16"
       ]
     },
     {
@@ -564,11 +1066,12 @@
       "difficulty": "easy",
       "source": "Retake 2018 · P1 (4 pts)",
       "examYear": "2018R",
-      "title": "Maximum Leaf Count & Depth Bounds: Binary vs. Continuous Features",
+      "title": "Capacity of binary and continuous trees",
       "prompt": "You build a binary decision tree on a dataset of $N$ samples, each with $k$ features ($k \\le N$).\n\n**(a)** If all $k$ features are **binary** ($x_j \\in \\{0, 1\\}$), what are the maximum possible number of leaf nodes and the maximum depth of the tree?\n**(b)** If all $k$ features are **continuous** ($x_j \\in \\mathbb{R}$), what are the maximum possible number of leaf nodes and the maximum depth of the tree?",
       "givens": [
-        "$N$ training samples, $k$ features with $k \\le N$.",
-        "A non-empty leaf contains at least 1 training sample (no redundant splits that leave an empty child)."
+        "Count only nonempty leaves and measure depth in edges. These are different maxima and may use different trees.",
+        "Follow one branch after a binary test. Can the same feature still separate its remaining samples? Repeat for a real threshold.",
+        "Track the smallest number of observations a split must leave on the other branch. Compare that budget with the number of distinct feature patterns."
       ],
       "formulaRefs": [
         "F1.10"
@@ -577,7 +1080,7 @@
         {
           "label": "Step 1 — Part (a): Binary Features",
           "points": "2 pts",
-          "content": "Each binary feature can only be tested **at most once** along any root-to-leaf path (testing $x_j=1$ twice produces an empty branch).\n- **Max depth**: **$k$** (testing all $k$ features along one path).\n- **Max leaf nodes**: **$\\min(2^k, N)$** — a tree of depth $k$ has at most $2^k$ leaves, and we cannot have more non-empty leaves than the $N$ samples."
+          "content": "Each binary feature can only be tested **at most once** along any root-to-leaf path (testing $x_j=1$ twice produces an empty branch).\n- **Max depth**: **$\\min(k,N-1)$**. Each split uses a fresh feature and leaves at least one sample behind. This bound is attained by isolating one row per test using distinct indicator features.\n- **Max leaf nodes**: **$\\min(2^k, N)$** — a tree of depth $k$ has at most $2^k$ leaves, and we cannot have more non-empty leaves than the $N$ samples."
         },
         {
           "label": "Step 2 — Part (b): Continuous Features",
@@ -588,6 +1091,10 @@
       "traps": [
         "Writing $2^k$ instead of $\\min(2^k, N)$ in part (a): when $N < 2^k$, you cannot create more non-empty leaves than data points!",
         "Assuming continuous features also have max depth $k$ — continuous features CAN be reused on the same branch!"
+      ],
+      "atomRefs": [
+        "S16",
+        "S19"
       ]
     },
     {
@@ -599,11 +1106,12 @@
       "difficulty": "medium",
       "source": "Exam 2018 · P1 (5 pts) · Ex 02 P5",
       "examYear": "2018",
-      "title": "Shannon Entropy & Depth-1 Information Gain Root Selection",
+      "title": "Entropy at the root and after a split",
       "prompt": "You collect 10 games with three binary features ($x_1 \\in \\{T,I\\}$, $x_2 \\in \\{M,P\\}$, $x_3 \\in \\{S,C\\}$) and binary target $y \\in \\{W, L\\}$:\n- Root labels: **5 Wins ($W$), 5 Losses ($L$)**\n- Splitting on $x_1$: $x_1=T$ has $(2W, 4L)$; $x_1=I$ has $(3W, 1L)$\n- Splitting on $x_2$: $x_2=M$ has $(3W, 1L)$; $x_2=P$ has $(2W, 4L)$ *(symmetric to $x_1$)*\n- Splitting on $x_3$: $x_3=S$ has $(4W, 1L)$; $x_3=C$ has $(1W, 4L)$\n\nGiven $\\log_2(0.2) \\approx -2.32$, $\\log_2(0.8) \\approx -0.32$, $\\log_2(0.5) = -1$:\n**(a)** Compute the root entropy $i_H(y)$.\n**(b)** Compute the information gain $\\Delta i_H(x_3)$ and verify why $x_3$ beats $x_1$ and $x_2$ as the root split.",
       "givens": [
-        "Root: $p(W) = p(L) = 1/2$.",
-        "For $x_3$: $p(x_3=S)=p(x_3=C)=1/2$, with identical symmetric class proportions $(4/5, 1/5)$ and $(1/5, 4/5)$."
+        "The parent and branch counts refer to wins and losses. Entropy in bits uses base-two logs.",
+        "Compute the win fraction inside each branch, then weight each branch entropy by its share of all games.",
+        "Check whether two tests give the same pair of child distributions in reverse order. Compare all gains against the same parent."
       ],
       "formulaRefs": [
         "F1.6",
@@ -613,7 +1121,7 @@
         {
           "label": "Root entropy iH(y)",
           "expected": 1,
-          "tolerance": 0.01,
+          "tolerance": 0,
           "displayExpected": "1.0",
           "placeholder": "Enter a fraction or decimal"
         },
@@ -640,6 +1148,10 @@
       "traps": [
         "Using natural log $\\ln$ instead of $\\log_2$ (gives $0.693$ instead of $1.0$ for a 50/50 split).",
         "Missing the symmetry shortcut: noticing $(4W,1L)$ and $(1W,4L)$ have the **same** entropy saves 50% of hand calculations under exam time pressure!"
+      ],
+      "atomRefs": [
+        "S16",
+        "S20"
       ]
     },
     {
@@ -651,12 +1163,12 @@
       "difficulty": "medium",
       "source": "Bishop PRML · Ex 14.11 (Lecture 2b Slide 17)",
       "provenance": "Direct source of Lecture 2b Slide 17 & Exam 2025 P1(b)",
-      "title": "Bishop Ex 14.11: Why Misclassification Error Ties While Gini & Entropy Pick the Pure Leaf",
+      "title": "Bishop 14.11 · Comparing two split criteria",
       "prompt": "Consider a parent node $t$ containing **400 points of Class $C_1$** and **400 points of Class $C_2$**. Compare two candidate binary splits:\n- **Split A**: $t_L = (300, 100)$ and $t_R = (100, 300)$\n- **Split B**: $t_L = (200, 400)$ and $t_R = (200, 0)$ *(produces a **pure** right leaf!)*\n\n**(a)** Compute the weighted post-split **misclassification error** $p_L i_E(t_L) + p_R i_E(t_R)$ for both Split A and Split B.\n**(b)** Compute the weighted post-split **Gini index** for both Split A and Split B, and explain geometrically why Gini (and Entropy) strictly prefer Split B.",
       "givens": [
-        "Parent $(400, 400)$: $i_E(t) = 0.5$, $i_G(t) = 0.5$, $i_H(t) = 1.0$.",
-        "Split A weights: $p_L = 400/800 = 1/2$, $p_R = 1/2$.",
-        "Split B weights: $p_L = 600/800 = 3/4$, $p_R = 200/800 = 1/4$."
+        "Both candidates partition the same 800 rows. Check the size of each child before averaging any impurity.",
+        "With majority prediction, count mistakes directly. Then compute the squared class proportions for Gini on the **same** partitions.",
+        "Sketch each impurity against the class fraction. Where does the slope change as a leaf approaches purity?"
       ],
       "formulaRefs": [
         "F1.6",
@@ -692,6 +1204,10 @@
       ],
       "traps": [
         "Remember lower post-split weighted impurity = HIGHER impurity improvement $\\Delta i$!"
+      ],
+      "atomRefs": [
+        "S16",
+        "S18"
       ]
     },
     {
@@ -703,11 +1219,12 @@
       "difficulty": "easy",
       "source": "Bishop PRML · Ex 14.10 & Fig. 14.4",
       "provenance": "Core textbook derivation behind Regression Tree leaf predictions (Lecture 2b Slide 39)",
-      "title": "Bishop Ex 14.10: Prove Optimal Leaf Prediction Is Mean (L₂) vs. Median (L₁)",
+      "title": "Bishop 14.10 · Fitting a constant leaf",
       "prompt": "In a regression tree leaf region $R_\\tau$ containing targets $\\{y_1, \\dots, y_{N_\\tau}\\}$, we fit a single constant prediction $c \\in \\mathbb{R}$.\n\n**(a)** Prove by differentiation that minimizing the sum-of-squares error $E_2(c) = \\sum_{i=1}^{N_\\tau} (y_i - c)^2$ yields the **sample mean** $c^* = \\frac{1}{N_\\tau} \\sum_{i=1}^{N_\\tau} y_i$.\n**(b)** *(Extension — Bishop Fig. 14.4)* What constant $c^*$ minimizes the **absolute error** $E_1(c) = \\sum_{i=1}^{N_\\tau} |y_i - c|$, and why is it preferred when targets contain severe outliers?",
       "givens": [
-        "Leaf targets $\\{y_1, \\dots, y_{N_\\tau}\\}$ inside a fixed region $R_\\tau$.",
-        "$E_2(c)$ is a convex quadratic in $c$; $E_1(c)$ is convex piecewise-linear with subgradient $\\sum \\operatorname{sign}(c - y_i)$."
+        "The leaf membership is fixed. Only the scalar prediction varies. Write both losses as functions of that scalar.",
+        "Differentiate the smooth loss and check curvature. For absolute deviations, order the targets and look between successive values.",
+        "Count how many terms increase or decrease as the prediction moves right. Check ties and an even sample count."
       ],
       "formulaRefs": [
         "F1.8"
@@ -726,40 +1243,10 @@
       ],
       "traps": [
         "Always verify the second derivative $\\frac{d^2 E_2}{dc^2} = 2N_\\tau > 0$ (or state convexity) in a TUM proof question—merely setting the first derivative to 0 only finds a stationary point!"
-      ]
-    },
-    {
-      "id": "ex02-p7-p8-norm-proof",
-      "moduleId": "ch01-knn-dt",
-      "topic": "kNN & Distance Norms",
-      "tier": "textbook-exercise",
-      "kind": "derivation",
-      "difficulty": "medium",
-      "source": "TUM Exercise 02 · P7 & P8",
-      "provenance": "Classic proof + counterexample pair from Exercise Sheet 2",
-      "title": "Prove $d_2 \\le d_1$, Yet Disprove Nearest-Neighbor Preservation Between $L_2$ and $L_1$",
-      "prompt": "**(a)** Prove or disprove: For all $\\mathbf{x}, \\mathbf{y} \\in \\mathbb{R}^D$, the Euclidean distance satisfies $d_2(\\mathbf{x}, \\mathbf{y}) \\le d_1(\\mathbf{x}, \\mathbf{y})$.\n**(b)** Prove or disprove: For arbitrary points in $\\mathbb{R}^2$, if $\\mathbf{x}_1$ is the nearest neighbor of $\\mathbf{y}$ under the $L_2$ norm, then $\\mathbf{x}_1$ is also the nearest neighbor of $\\mathbf{y}$ under the $L_1$ norm.",
-      "givens": [
-        "Let $\\delta_i = |x_i - y_i| \\ge 0$ for $i = 1, \\dots, D$.",
-        "Both $d_1$ and $d_2$ are non-negative, so $d_2 \\le d_1 \\iff d_2^2 \\le d_1^2$."
       ],
-      "formulaRefs": [
-        "F1.1"
-      ],
-      "steps": [
-        {
-          "label": "Step 1 — Part (a): Direct Algebraic Proof via Squaring",
-          "points": "Proof",
-          "content": "**True.** Let $\\delta_i = |x_i - y_i| \\ge 0$. Expand $d_1(\\mathbf{x}, \\mathbf{y})^2$:\n$$d_1(\\mathbf{x}, \\mathbf{y})^2 = \\left(\\sum_{i=1}^D \\delta_i\\right)^2 = \\sum_{i=1}^D \\delta_i^2 + \\underbrace{\\sum_{i=1}^D \\sum_{j \\ne i} \\delta_i \\delta_j}_{\\ge\\, 0} \\ge \\sum_{i=1}^D \\delta_i^2 = d_2(\\mathbf{x}, \\mathbf{y})^2$$\nSince $d_1, d_2 \\ge 0$, taking square roots gives **$d_2(\\mathbf{x}, \\mathbf{y}) \\le d_1(\\mathbf{x}, \\mathbf{y})$**. *(Equality holds iff at most one coordinate $\\delta_i$ is non-zero.)*"
-        },
-        {
-          "label": "Step 2 — Part (b): Counterexample in ℝ²",
-          "points": "Counterexample",
-          "content": "**False.** Take $\\mathbf{y} = (0, 0)$, $\\mathbf{x}_a = (0, -1)$, and $\\mathbf{x}_b = (0.5, -0.65)$:\n- Under **$L_2$**: $d_2(\\mathbf{y}, \\mathbf{x}_a) = 1.00$, while $d_2(\\mathbf{y}, \\mathbf{x}_b) = \\sqrt{0.25 + 0.4225} = \\sqrt{0.6725} \\approx 0.82 < 1.00$ → **$\\mathbf{x}_b$ is closer**.\n- Under **$L_1$**: $d_1(\\mathbf{y}, \\mathbf{x}_a) = 1.00$, while $d_1(\\mathbf{y}, \\mathbf{x}_b) = 0.5 + 0.65 = 1.15 > 1.00$ → **$\\mathbf{x}_a$ is closer**.\n\n*(Toggle the counterexample checkbox in Interactive Lab 1.2 above to see why $\\mathbf{x}_b$ sits inside the $L_2$ circle yet outside the $L_1$ diamond!)*"
-        }
-      ],
-      "traps": [
-        "Thinking a monotonic inequality $d_2 \\le d_1$ preserves argmin ordering — it does NOT, because the ratio $d_1 / d_2$ varies between $1$ (on axes) and $\\sqrt{D}$ (on the 45° diagonal)!"
+      "atomRefs": [
+        "S18",
+        "S6"
       ]
     },
     {
@@ -774,7 +1261,9 @@
       "title": "Strict All-or-Nothing Challenge: k-NN Geometry, Norms & Decision Tree Theory",
       "prompt": "**TUM All-or-Nothing Scoring Rule:** Full credit is awarded **if and only if** you select the exact set of true statements (0 points for any missing or extra selection).\n\nSelect **all true statements** about k-NN and Decision Trees:",
       "givens": [
-        "Read every qualifier carefully ('always', 'strictly', 'monotonically', 'invariant')."
+        "Evaluate each assertion independently. Circle qualifiers about dimension, neighbor count and the permitted tests.",
+        "Try an axis offset and a diagonal offset when checking norm claims. For voting, distinguish distance ties from class ties.",
+        "For a tree claim, draw a small partition and test whether the stated property must hold for every allowed dataset."
       ],
       "formulaRefs": [
         "F1.1",
@@ -816,13 +1305,37 @@
       ],
       "steps": [
         {
-          "label": "Complete Explanation of All 6 Statements",
-          "points": "All-or-Nothing",
-          "content": "The exact true set is **Statements 1, 2, 4, and 6**.\n- Statement 3 is the classic **training vs. validation** confusion trap.\n- Statement 5 is the classic **1-NN training error (= 0) vs. 1-NN LOOCV error (≥ 0)** confusion trap."
+          "label": "Evaluate statement 1",
+          "content": "Mahalanobis distance with diagonal covariance matrix $\\Sigma = \\operatorname{diag}(\\sigma_1^2, \\dots, \\sigma_D^2)$ is equivalent to Euclidean ($L_2$) distance on z-score standardized features.\n\n**True** (Lecture 2a Slide 18): $\\sqrt{\\sum_j (u_j - v_j)^2 / \\sigma_j^2} = \\sqrt{\\sum_j (u'_j - v'_j)^2}$ because shifting both points by $-\\mu_j$ cancels in the difference."
+        },
+        {
+          "label": "Evaluate statement 2",
+          "content": "Multiplying a single continuous feature $x_1$ by $1000$ leaves the optimal greedy Decision Tree splits unchanged, but can drastically change an unstandardized Euclidean k-NN classifier.\n\n**True** (Retake 2019 P1): Decision tree splits depend only on single-feature orderings (invariant to strictly monotonic scaling), whereas k-NN aggregates raw coordinate distances."
+        },
+        {
+          "label": "Evaluate statement 3",
+          "content": "Adding a new split to a Decision Tree strictly increases validation accuracy as long as $\\Delta i_G(s, t) > 0$ on the training set.\n\n**False** (Lecture 2b Slide 31): Training accuracy increases monotonically with splits, but **validation** accuracy eventually decreases due to overfitting!"
+        },
+        {
+          "label": "Evaluate statement 4",
+          "content": "For any two points $\\mathbf{x}, \\mathbf{y} \\in \\mathbb{R}^D$, $d_\\infty(\\mathbf{x}, \\mathbf{y}) \\le d_2(\\mathbf{x}, \\mathbf{y}) \\le d_1(\\mathbf{x}, \\mathbf{y})$ always holds.\n\n**True** (Ex 02 P7 & Lab 1.2): $\\max_j |\\delta_j| = \\sqrt{\\max_j \\delta_j^2} \\le \\sqrt{\\sum_j \\delta_j^2} \\le \\sum_j |\\delta_j|$."
+        },
+        {
+          "label": "Evaluate statement 5",
+          "content": "In 1-NN classification with $N$ distinct training points, leave-one-out cross-validation (LOOCV) error is always $0$ because every point is its own nearest neighbor.\n\n**False** (Ex 02 P1 & Lecture 2b Slide 34): **Training** error of 1-NN is $0$, but in **LOOCV** point $i$ is held out when predicting $y_i$, so its nearest neighbor is another point $j \\ne i$ and LOOCV error can be $> 0$!"
+        },
+        {
+          "label": "Evaluate statement 6",
+          "content": "Finding the globally optimal decision tree (minimizing expected tests / empirical error over all possible structures) is NP-complete, which is why practical algorithms use greedy top-down heuristics.\n\n**True** (Lecture 2b Slide 13 & Bishop 14.4): Combinatorial explosion of feature/threshold combinations makes global tree optimization intractable."
         }
       ],
       "traps": [
         "Under All-or-Nothing grading, even a single hasty click costs 100% of the sub-task credit—always double-check 'training vs validation' and 'training error vs LOOCV error'."
+      ],
+      "atomRefs": [
+        "S19",
+        "S11",
+        "S15"
       ]
     },
     {
@@ -837,9 +1350,9 @@
       "title": "Cost-Complexity Pruning Threshold $\\lambda^*$ (Bishop Eq. 14.31)",
       "prompt": "In Bishop Ch. 14.4, regression tree post-pruning minimizes the regularized cost-complexity criterion:\n$$C(T) = \\sum_{\\tau=1}^{|T|} Q_\\tau(T) + \\lambda |T|, \\qquad Q_\\tau(T) = \\sum_{i \\in R_\\tau}(y_i - \\bar{y}_\\tau)^2$$\nwhere $|T|$ is the number of leaves and $\\lambda \\ge 0$ penalizes tree complexity.\n\nConsider a regression tree $T_0$ with $|T_0| = 3$ leaves whose root splits on $x \\le 2$:\n- Left leaf $L_1$ has targets $\\{1, 1\\}$\n- Right subtree $T_R$ has two leaves: $L_2 = \\{4, 6\\}$ and $L_3 = \\{8, 10\\}$.\n\n**(a)** Compute $C(T_0)$ as a function of $\\lambda$.\n**(b)** If we prune $T_R$ into a single leaf $L_{23} = \\{4, 6, 8, 10\\}$ (producing pruned tree $T_1$ with $|T_1| = 2$ leaves), compute $C(T_1)$ as a function of $\\lambda$.\n**(c)** Find the exact critical threshold $\\lambda^*$ above which pruning $T_R$ becomes strictly better ($C(T_1) < C(T_0)$).",
       "givens": [
-        "$T_0$ has 3 leaves: $L_1=\\{1,1\\}$, $L_2=\\{4,6\\}$, $L_3=\\{8,10\\}$.",
-        "$T_1$ merges $L_2 \\cup L_3$ into $L_{23}=\\{4,6,8,10\\}$ ($|T_1| = 2$, saving 1 leaf).",
-        "Regularized cost $C(T) = \\sum Q_\\tau(T) + \\lambda |T|$."
+        "The two trees differ only on the right. Record the leaf count and unpenalized residual sum separately for each.",
+        "Merging leaves requires fitting a fresh constant to the pooled targets. Which part of the cost cancels?",
+        "Set the cost difference to zero for the crossing, then test the sign on either side to handle **strictly better**."
       ],
       "formulaRefs": [
         "F1.8",
@@ -849,7 +1362,7 @@
         {
           "label": "Critical penalty threshold λ* where C(T₁) = C(T₀)",
           "expected": 16,
-          "tolerance": 0.01,
+          "tolerance": 0,
           "displayExpected": "16",
           "placeholder": "Enter a fraction or decimal"
         }
@@ -873,6 +1386,10 @@
       ],
       "traps": [
         "Notice the clean general formula: $\\lambda^* = \\frac{Q_{\\text{merged}} - (Q_L + Q_R)}{|\\text{leaves removed}|}$ — works even when pruning an entire multi-level subtree removing 2 or 3 leaves!"
+      ],
+      "atomRefs": [
+        "S16",
+        "S18"
       ]
     },
     {
@@ -887,9 +1404,9 @@
       "title": "Weighted 2-NN Regression Under $L_1$ vs $L_\\infty$ With Locally Enlarged Ties",
       "prompt": "Consider 4 training points in $\\mathbb{R}^2$ with continuous targets $y_i$:\n- $\\mathbf{x}_1 = (1, 0),\\; y_1 = 2$\n- $\\mathbf{x}_2 = (0, 1),\\; y_2 = 2$\n- $\\mathbf{x}_3 = (1, 1),\\; y_3 = 10$\n- $\\mathbf{x}_4 = (-2, -2),\\; y_4 = 0$\n\nWe query $\\mathbf{x} = (0, 0)$ using **inverse-distance weighted 2-NN regression** ($w_i = 1 / d_p(\\mathbf{x}, \\mathbf{x}_i)$) with locally enlarged neighborhoods on distance ties.\n\n**(a)** Compute the prediction $\\hat{y}$ under the **$L_1$** norm.\n**(b)** Compute the prediction $\\hat{y}$ under the **$L_\\infty$** norm, and explain why the prediction jumps dramatically.",
       "givens": [
-        "Query $\\mathbf{x} = (0,0)$.",
-        "$\\mathbf{x}_1, \\mathbf{x}_2$ have $d_1=1, d_\\infty=1$ ($y=2$).",
-        "$\\mathbf{x}_3 = (1,1)$ has $d_1=2, d_\\infty=1$ ($y=10$)."
+        "The targets are continuous. Your output must be a weighted average of the selected responses.",
+        "For each distance column, mark the second-smallest distance and keep all ties at that radius.",
+        "Compute the weighted target sum and its denominator from the same rows. Check that the prediction lies between their extreme targets."
       ],
       "formulaRefs": [
         "F1.1",
@@ -899,7 +1416,7 @@
         {
           "label": "L₁ weighted k-NN prediction ŷ",
           "expected": 2,
-          "tolerance": 0.01,
+          "tolerance": 0,
           "displayExpected": "2",
           "placeholder": "Enter a fraction or decimal"
         },
@@ -925,6 +1442,10 @@
       ],
       "traps": [
         "Forgetting to include $\\mathbf{x}_3$ in $N_2$ under $L_\\infty$ due to the tie-enlargement rule."
+      ],
+      "atomRefs": [
+        "S15",
+        "S20"
       ]
     }
   ]

@@ -92,11 +92,11 @@
     "id": "F1.10",
     "moduleId": "ch01-knn-dt",
     "title": "Decision Tree Capacity Bounds (Binary vs Continuous)",
-    "latex": "\\text{Binary } k \\text{ features: } \\max\\text{leaves} = \\min(2^k, N),\\; \\max\\text{depth} = k \\quad|\\quad \\text{Continuous: } \\max\\text{leaves} = N,\\; \\max\\text{depth} = N-1\\text{ (or }N\\text{)}",
-    "intuition": "A binary feature can only be tested once along any root-to-leaf path, capping depth at $k$ and leaves at $\\min(2^k, N)$. A continuous feature can be split repeatedly at different thresholds along the same path, allowing up to $N$ leaves (one per sample).",
+    "latex": "\\begin{aligned}\\text{Binary: }&L_{\\max}=\\min(2^k,N),\\quad h_{\\max}=\\min(k,N-1)\\\\\\text{Continuous: }&L_{\\max}=N,\\quad h_{\\max}=N-1\\end{aligned}",
+    "intuition": "Each test $x_j\\le t$ creates two nonempty children. A branch loses at least one sample per split. Along that branch a binary feature can split only once, while a continuous one can be reused at a new threshold.",
     "source": "Retake 2018 P1 · Lecture 2b (DT) · Slide 12",
     "cheatSheet": "helpful",
-    "watchOut": "Check the course's depth convention: Retake 2018 official solution accepts max depth $N$ (or $N-1$ when each leaf holds $\\ge 1$ sample without empty leaves). State your assumption clearly for full credit."
+    "watchOut": "Count depth in edges from the root. These upper bounds describe the best possible arrangement of N samples. Duplicate inputs can reduce capacity."
   },
   {
     "id": "F2.1",

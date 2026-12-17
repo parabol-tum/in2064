@@ -215,11 +215,14 @@
       "title": "Residual Computational Graph, Multi-Path Chain Rule & Minimal Forward Caching",
       "prompt": "You are implementing a deep learning module trained with backpropagation:\n$$\\mathbf{z} = W\\mathbf{x}, \\qquad \\mathbf{y} = \\mathbf{z} + \\mathbf{x}, \\qquad \\mathbf{s} = \\mathbf{y} \\odot \\mathbf{y}, \\qquad L = \\sum_{i=1}^N s_i$$\nwhere $\\mathbf{x} \\in \\mathbb{R}^N$, $W \\in \\mathbb{R}^{N\\times N}$, $\\mathbf{z}, \\mathbf{y}, \\mathbf{s} \\in \\mathbb{R}^N$, $L \\in \\mathbb{R}$, and $\\odot$ denotes elementwise multiplication. You have access to four primitive operations: `matmul(W, x)`, `add(u, v)`, `square(y)`, and `sum(s)`.\n\n**(a)** Specify the computational graph (nodes and directed edges) of the forward pass computing $L$ from $W$ and $\\mathbf{x}$ using only the four primitives.\n**(b)** Write the chain-rule expressions for $\\frac{\\partial L}{\\partial W}$ and $\\frac{\\partial L}{\\partial \\mathbf{x}}$ based on your computational graph using all intermediate variables.\n**(c)** Assuming $W$ and $\\mathbf{x}$ remain available in memory, which **intermediate values** must be cached during the forward pass to compute both $\\frac{\\partial L}{\\partial W}$ and $\\frac{\\partial L}{\\partial \\mathbf{x}}$ without recomputation? Justify each node.",
       "givens": [
-        "Inputs $W \\in \\mathbb{R}^{N\\times N}$ and $\\mathbf{x} \\in \\mathbb{R}^N$ are already available and do not count as cached intermediates.",
-        "Forward primitives: $\\mathbf{z} = \\text{matmul}(W,\\mathbf{x})$, $\\mathbf{y} = \\text{add}(\\mathbf{z}, \\mathbf{x})$, $\\mathbf{s} = \\text{square}(\\mathbf{y})$, $L = \\text{sum}(\\mathbf{s})$.",
-        "Notice $\\mathbf{x}$ enters **two** nodes: `matmul` (to form $\\mathbf{z}$) and `add` (skip connection directly to $\\mathbf{y}$)."
+        "The input reaches the sum through both a matrix product and an addition. Draw each use of the input as a separate edge.",
+        "Start at the scalar loss with derivative one. Work backward through the sum and square before splitting at the addition.",
+        "At the input, collect all incoming contributions. For caching, list which forward values each local derivative reads and cross out those already available."
       ],
-      "atomRefs": ["S9", "M10"],
+      "atomRefs": [
+        "S9",
+        "M10"
+      ],
       "formulaRefs": [
         "F6.1"
       ],
@@ -257,11 +260,15 @@
       "title": "Input Gradient of a 1-Hidden-Layer ReLU vs. LeakyReLU Network & Maximum Gradient Count",
       "prompt": "Consider a fully connected neural network with one hidden layer of $K$ neurons:\n$$f(\\mathbf{x}) = \\sum_{k=1}^K v_k \\operatorname{ReLU}\\!\\left(\\mathbf{w}_k^\\top \\mathbf{x} + b_k\\right)$$\nwhere $\\mathbf{x} \\in \\mathbb{R}^D$, $v_k, b_k \\in \\mathbb{R}$, and $\\mathbf{w}_k^\\top \\in \\mathbb{R}^{1\\times D}$ is the $k$-th row of the hidden weight matrix $W \\in \\mathbb{R}^{K\\times D}$. Define $\\operatorname{ReLU}(t) = \\max(0, t)$ with convention $\\operatorname{ReLU}'(0) = 0$.\n\n**(a)** Derive the partial derivative $\\frac{\\partial f(\\mathbf{x})}{\\partial x_d}$ for any $d \\in \\{1, \\dots, D\\}$.\n**(b)** How many distinct values can the input gradient $\\nabla_{\\mathbf{x}} f(\\mathbf{x}) \\in \\mathbb{R}^D$ take as $\\mathbf{x}$ varies over $\\mathbb{R}^D$? Justify your answer.\n**(c)** How many distinct values can $\\nabla_{\\mathbf{x}} f(\\mathbf{x})$ take if we replace $\\operatorname{ReLU}(t)$ with $\\operatorname{LeakyReLU}(t) = \\max(\\alpha t, t)$ for $\\alpha > 0$ (with $\\operatorname{LeakyReLU}'(0) = \\alpha$)?",
       "givens": [
-        "Hidden layer width $K$, input dimension $D$.",
-        "$\\mathbf{w}_k^\\top \\mathbf{x} + b_k = \\sum_{j=1}^D W_{k,j} x_j + b_k$.",
-        "Derivative conventions: $\\operatorname{ReLU}'(t) = \\mathbb{I}[t > 0]$ and $\\operatorname{LeakyReLU}'(t) = 1$ for $t>0$, $\\alpha$ for $t \\le 0$."
+        "The derivative is with respect to the input. Freeze the weights and write the preactivation of one hidden unit.",
+        "On either side of its threshold, what constant multiplies that unit’s weight vector? Keep track of the convention at zero.",
+        "Count possible slope patterns, then ask whether every pattern occurs or gives a distinct vector. Check the case where both slopes agree."
       ],
-      "atomRefs": ["S9", "M10"],
+      "atomRefs": [
+        "S9",
+        "S19",
+        "M10"
+      ],
       "formulaRefs": [
         "F6.1",
         "F6.2"
@@ -300,9 +307,9 @@
       "title": "Sigmoid Saturation Under Random Weights & Vanishing Gradient Proof",
       "prompt": "Consider a single logistic neuron $y = \\sigma(\\mathbf{w}^\\top \\mathbf{x})$ with $\\mathbf{x}, \\mathbf{w} \\in \\mathbb{R}^2$ and $\\sigma(z) = \\frac{1}{1 + e^{-z}}$. Assume the entries are independent Gaussians:\n$$x_i \\sim \\mathcal{N}(2, 1), \\qquad w_i \\sim \\mathcal{N}(\\mu, 1), \\qquad i \\in \\{1, 2\\}$$\n\n**(a)** Assume $\\sigma(z) \\approx 1$ whenever $z > 4$. Derive the threshold $\\mu^*$ such that for $\\mu > \\mu^*$, the neuron saturates at the expected pre-activation: $\\sigma\\!\\left(\\mathbb{E}\\!\\left[\\sum_{i=1}^2 w_i x_i\\right]\\right) \\approx 1$.\n**(b)** Given $\\sigma'(z) = \\sigma(z)(1 - \\sigma(z))$, compute the maximum possible slope $\\max_{z \\in \\mathbb{R}} \\sigma'(z)$, prove that $\\frac{\\partial y}{\\partial w_i} \\to 0$ when $y \\to 1$, and explain the consequence for gradient-based learning.",
       "givens": [
-        "$x_1, x_2 \\sim \\mathcal{N}(2, 1)$ and $w_1, w_2 \\sim \\mathcal{N}(\\mu, 1)$, mutually independent.",
-        "Independence identity: $\\mathbb{E}[XY] = \\mathbb{E}[X]\\mathbb{E}[Y]$.",
-        "Saturation rule: $\\sigma(z) \\approx 1$ for $z > 4$."
+        "The threshold is defined at the **expected preactivation**. Locate the expectation relative to the sigmoid before computing anything.",
+        "Use independence to evaluate a single product in the sum, then compare the expected sum with the saturation cutoff.",
+        "For the slope, treat the sigmoid output as a variable between zero and one. Apply the chain rule back to a single weight."
       ],
       "formulaRefs": [
         "F6.2"
@@ -311,7 +318,7 @@
         {
           "label": "Critical weight mean threshold μ* (saturation for μ > μ*)",
           "expected": 1,
-          "tolerance": 0.01,
+          "tolerance": 0,
           "displayExpected": "1",
           "placeholder": "Enter a fraction or decimal"
         },
@@ -338,6 +345,11 @@
       "traps": [
         "Omitting the inner derivative $x_i = \\partial(\\mathbf{w}^\\top \\mathbf{x})/\\partial w_i$ in part (b) costs 0.5 credits on the official TUM rubric!",
         "Stating only 'saturated gradients' without connecting it to **slow learning / negligible weight updates** only earns half credit for the explanation."
+      ],
+      "atomRefs": [
+        "S18",
+        "M10",
+        "M13"
       ]
     },
     {
@@ -352,10 +364,16 @@
       "title": "Deriving the Full Backward Pass Through Layer Normalization",
       "prompt": "Layer Normalization transforms an input vector $\\mathbf{x} \\in \\mathbb{R}^m$ as follows:\n$$\\mu = \\frac{1}{m}\\sum_{i=1}^m x_i, \\qquad \\sigma^2 = \\frac{1}{m}\\sum_{i=1}^m (x_i - \\mu)^2, \\qquad \\hat{x}_i = \\frac{x_i - \\mu}{\\sqrt{\\sigma^2 + \\epsilon}}, \\qquad y_i = \\gamma \\hat{x}_i + \\beta$$\nGiven the upstream output gradients $\\frac{d\\mathcal{L}}{dy_j}$ for $j = 1, \\dots, m$, derive $\\frac{d\\mathcal{L}}{dx_i}$:\n\n**(a)** Factorize $\\frac{d\\mathcal{L}}{dx_i}$ via the multivariate chain rule showing all direct and indirect dependencies through $\\hat{x}_j$, $\\mu$, and $\\sigma^2$.\n**(b)** Compute every individual partial derivative factor explicitly, and show why the indirect term $\\frac{\\partial \\sigma^2}{\\partial \\mu}$ vanishes identically.",
       "givens": [
-        "Input vector $\\mathbf{x} \\in \\mathbb{R}^m$; scalar parameters $\\gamma, \\beta$ and stability constant $\\epsilon > 0$.",
-        "Every normalized entry $\\hat{x}_j$ depends on $x_i$ directly (if $j=i$) AND indirectly via $\\mu(\\mathbf{x})$ and $\\sigma^2(\\mathbf{x}, \\mu(\\mathbf{x}))$."
+        "All normalized entries share statistics from the same vector. A change to one input can affect several outputs.",
+        "Draw routes through the numerator, mean and variance separately. For each output index write its dependence on the chosen input index.",
+        "Keep the mean fixed for the direct partial, then account for its own dependence separately. What is the sum of centered entries?"
       ],
-      "atomRefs": ["S9", "M11", "M13"],
+      "atomRefs": [
+        "S9",
+        "M10",
+        "M11",
+        "M13"
+      ],
       "formulaRefs": [
         "F6.1",
         "F6.3"
@@ -389,9 +407,9 @@
       "title": "2D CNN Feature-Map Dimensions & Learnable Parameter Count",
       "prompt": "An RGB image tensor of shape $32 \\times 32 \\times 3$ ($H \\times W \\times C_{\\text{in}}$) passes sequentially through three layers:\n1. **Conv1**: $16$ filters of size $5 \\times 5$, stride $S = 1$, zero-padding $P = 2$, with one scalar bias per filter.\n2. **MaxPool1**: $2 \\times 2$ pooling window, stride $S = 2$, padding $P = 0$.\n3. **Conv2**: $32$ filters of size $3 \\times 3$, stride $S = 2$, padding $P = 0$, with one scalar bias per filter.\n\n**(a)** Compute the output spatial width/height $O$ after each of the three layers.\n**(b)** Compute the **total** number of learnable parameters across all three layers, and explain why Conv1 has far fewer parameters than a dense layer mapping $32\\times 32\\times 3$ to $32\\times 32\\times 16$.",
       "givens": [
-        "Input shape: $32 \\times 32 \\times 3$.",
-        "Conv/Pool spatial size formula: $O = \\lfloor (W_{\\text{in}} - K + 2P)/S \\rfloor + 1$.",
-        "Each Conv filter spans ALL input channels $C_{\\text{in}}$ and has $+1$ bias."
+        "Track height, width and channels after each layer. The second target counts distinct trainable scalars.",
+        "For the spatial size, count valid window starts after padding and stride. Feed the resulting dimensions into the next layer.",
+        "For parameters, inspect one filter’s depth and bias. Which quantities are shared across locations, and what does pooling learn?"
       ],
       "formulaRefs": [
         "F6.4"
@@ -400,14 +418,14 @@
         {
           "label": "Final spatial width O₃ after Conv2",
           "expected": 7,
-          "tolerance": 0.01,
+          "tolerance": 0,
           "displayExpected": "7 (output shape 7 × 7 × 32)",
           "placeholder": "Enter a fraction or decimal"
         },
         {
           "label": "Total learnable parameters across Conv1 + MaxPool1 + Conv2",
           "expected": 5856,
-          "tolerance": 0.5,
+          "tolerance": 0,
           "displayExpected": "5856 (= 1216 + 0 + 4640)",
           "placeholder": "Enter a fraction or decimal"
         }
@@ -427,6 +445,10 @@
       "traps": [
         "Forgetting to multiply each filter by $C_{\\text{in}}$ (every filter in Conv2 is $16 \\times 3 \\times 3$, NOT $3 \\times 3$) or forgetting the $+1$ bias per output filter.",
         "Rounding $\\lfloor 6.5 \\rfloor$ UP to $7$ instead of flooring to $6$ (which would give $O_3 = 8$ instead of $7$)."
+      ],
+      "atomRefs": [
+        "S24",
+        "S9"
       ]
     },
     {
@@ -441,7 +463,9 @@
       "title": "Strict All-or-Nothing Challenge: Backprop, Activations, Normalization & Regularization",
       "prompt": "**TUM All-or-Nothing Scoring Rule:** Full credit is awarded **if and only if** you select the exact set of true statements.\n\nSelect **all true statements** about deep neural networks:",
       "givens": [
-        "Check every architectural detail: train vs. test behavior, parameter counts, and initialization symmetry."
+        "Identify whether a claim concerns training, inference or both. Mark which axes and random quantities it depends on.",
+        "For symmetry and dropout, follow two identical units or compute the expectation of one masked value. For normalization, write out the averaging axes.",
+        "For an activation or shortcut claim, differentiate a single path. Check whether a statement about that path extends to the whole network."
       ],
       "formulaRefs": [
         "F6.1",
@@ -484,13 +508,37 @@
       ],
       "steps": [
         {
-          "label": "Complete Breakdown of All 6 Statements",
-          "points": "All-or-Nothing",
-          "content": "The exact true set is **Statements 1, 3, 4, and 6**.\n- Statement 2 confuses **activation tensor size** (which quadruples) with **learnable kernel parameters** (which stay constant).\n- Statement 5 repeats Exam 2025 P6(c)'s trap: LeakyReLU is still piecewise linear with at most $2^K$ gradient values."
+          "label": "Evaluate statement 1",
+          "content": "Initializing all weights $W$ and biases $\\mathbf{b}$ of a multi-layer perceptron to $0$ causes every hidden unit in a given layer to compute the same activation and receive the same gradient, breaking training capacity.\n\n**True** (Goodfellow Ch. 8.4): Zero initialization fails to break symmetry across hidden neurons within a layer."
+        },
+        {
+          "label": "Evaluate statement 2",
+          "content": "Doubling the input image height and width ($H \\to 2H, W \\to 2W$) quadruples the number of learnable parameters in a standard 2D convolutional layer.\n\n**False** (F6.4): Because kernels are shared spatially, Conv parameter count $C_{\\text{out}}(C_{\\text{in}} K_h K_w + 1)$ is completely independent of $H$ and $W$ (only the activation/feature-map memory quadruples!)."
+        },
+        {
+          "label": "Evaluate statement 3",
+          "content": "Under inverted dropout with drop probability $p$, activations are randomly zeroed and surviving units are scaled by $\\frac{1}{1-p}$ during training, while at test time all units remain active with no rescaling.\n\n**True** (Goodfellow Ch. 7.12): Scaling by $\\frac{1}{1-p}$ during training preserves the expected activation magnitude so inference uses the unmodified network."
+        },
+        {
+          "label": "Evaluate statement 4",
+          "content": "Unlike BatchNorm, LayerNorm computes its mean and variance independently for each sample across its feature dimension, so its behavior is identical at training and test time and does not depend on batch size.\n\n**True** (Lecture 8 & F6.3): LayerNorm needs no running batch statistics, making it effective even at batch size $1$."
+        },
+        {
+          "label": "Evaluate statement 5",
+          "content": "Replacing ReLU with LeakyReLU ($\\alpha = 0.01$) in a 1-hidden-layer network with $K$ neurons allows $\\nabla_{\\mathbf{x}} f(\\mathbf{x})$ to take infinitely many distinct values over $\\mathbb{R}^D$.\n\n**False** (Exam 2025 P6c): Each LeakyReLU derivative still takes only 2 values $\\{1, \\alpha\\}$, so $\\nabla_{\\mathbf{x}} f(\\mathbf{x})$ still takes at most $2^K$ distinct values."
+        },
+        {
+          "label": "Evaluate statement 6",
+          "content": "In a residual block $\\mathbf{y} = F(\\mathbf{x}) + \\mathbf{x}$, the backward pass satisfies $\\frac{\\partial \\mathcal{L}}{\\partial \\mathbf{x}} = \\frac{\\partial \\mathcal{L}}{\\partial \\mathbf{y}}\\left(\\frac{\\partial F(\\mathbf{x})}{\\partial \\mathbf{x}} + I\\right)$, creating an additive identity path that mitigates vanishing gradients.\n\n**True** (Retake 2026 P6 & Lecture 8): Even if $\\partial F/\\partial \\mathbf{x}$ is small, the $+I$ skip term lets upstream gradients propagate directly."
         }
       ],
       "traps": [
         "Distinguish carefully between parameter count (weight memory) and feature-map size (activation memory) in CNNs!"
+      ],
+      "atomRefs": [
+        "S19",
+        "S24",
+        "M10"
       ]
     },
     {
@@ -505,11 +553,14 @@
       "title": "Vectorized Backward Pass, Forward Recovery & Numeric VJP Evaluation",
       "prompt": "A custom autograd layer $f: \\mathbb{R}^n \\times \\mathbb{R}_{>0}^n \\to \\mathbb{R}^n$ caches $(\\mathbf{x}, \\mathbf{y})$ in `forward(x, y)` and executes the following elementwise loop in `backward(d_out)`:\n```python\nfor i in range(len(x)):\n    d_x[i] = d_out[i] * (-y[i])\n    d_y[i] = d_out[i] * (1 / y[i] - x[i])\n```\n\n**(a)** Rewrite `backward(d_out)` as two fully vectorized NumPy expressions, and derive one valid vectorized implementation of `forward(x, y)`.\n**(b)** Evaluate the exact backward outputs `d_x[1]` and `d_y[1]` (0-indexed second entry) when $\\mathbf{x} = (2, -1)^\\top$, $\\mathbf{y} = (0.5, 2)^\\top$, and upstream gradient $\\texttt{d\\_out} = (1, 3)^\\top$.",
       "givens": [
-        "Elementwise function $f_i(x_i, y_i)$ with $y_i > 0$.",
-        "Local partial derivatives: $\\frac{\\partial f_i}{\\partial x_i} = -y_i$ and $\\frac{\\partial f_i}{\\partial y_i} = \\frac{1}{y_i} - x_i$.",
-        "Test inputs: $\\mathbf{x} = (2, -1)$, $\\mathbf{y} = (0.5, 2)$, `d_out` $= (1, 3)$."
+        "Each loop iteration reads only matching indices. You need two array derivatives and one forward function consistent with both.",
+        "Factor out the upstream gradient to read the local partials. Integrate one partial, allowing a function of the other input.",
+        "Differentiate the candidate in the second variable to determine the missing term. Use zero-based indexing for the numeric check."
       ],
-      "atomRefs": ["S9", "M10"],
+      "atomRefs": [
+        "S9",
+        "M10"
+      ],
       "formulaRefs": [
         "F6.1"
       ],
@@ -517,7 +568,7 @@
         {
           "label": "d_x[1] (second entry of d_x)",
           "expected": -6,
-          "tolerance": 0.01,
+          "tolerance": 0,
           "displayExpected": "-6",
           "placeholder": "Enter a fraction or decimal"
         },

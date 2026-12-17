@@ -211,10 +211,16 @@
       "title": "Dual Form of Ridge Regression & Computational Advantage",
       "prompt": "Consider ridge regression on $N$ samples $\\mathbf{x}_i \\in \\mathbb{R}^D$ ($D > 1$) with targets $y_i \\in \\mathbb{R}$, stored as $\\mathbf{X} \\in \\mathbb{R}^{N \\times D}$ and $\\mathbf{y} \\in \\mathbb{R}^N$. The primal closed-form solution for $\\lambda > 0$ is:\n$$\\mathbf{w}^* = (\\mathbf{X}^\\top \\mathbf{X} + \\lambda \\mathbf{I}_D)^{-1}\\mathbf{X}^\\top \\mathbf{y}.$$\n\n**(a)** Prove that $\\mathbf{w}^*$ can be written equivalently in its **dual form**:\n$$\\mathbf{w}^* = \\mathbf{X}^\\top (\\mathbf{X}\\mathbf{X}^\\top + \\lambda \\mathbf{I}_N)^{-1}\\mathbf{y}.$$\n*Hint:* Use the identity $(\\mathbf{X}\\mathbf{X}^\\top + \\lambda \\mathbf{I}_N)(\\mathbf{X}\\mathbf{X}^\\top + \\lambda \\mathbf{I}_N)^{-1} = \\mathbf{I}_N$.\n**(b)** When is the dual form advantageous from a computational perspective?",
       "givens": [
-        "$\\mathbf{X} \\in \\mathbb{R}^{N \\times D}$, $\\mathbf{y} \\in \\mathbb{R}^N$, and $\\lambda > 0$.",
-        "Both $\\mathbf{X}^\\top \\mathbf{X} + \\lambda \\mathbf{I}_D \\in \\mathbb{R}^{D \\times D}$ and $\\mathbf{X}\\mathbf{X}^\\top + \\lambda \\mathbf{I}_N \\in \\mathbb{R}^{N \\times N}$ are symmetric positive definite and hence invertible."
+        "The two expressions return a feature-length vector, but their inverses act in different spaces. Annotate the two identity sizes.",
+        "To move a transpose across an inverse, first multiply out the corresponding products **without inverses**. Look for associativity.",
+        "Check invertibility before multiplying on both sides. For cost, compare the dimensions of the two systems you would actually solve."
       ],
-      "atomRefs": ["S9", "M8", "M9", "M1"],
+      "atomRefs": [
+        "S9",
+        "M1",
+        "M8",
+        "M9"
+      ],
       "formulaRefs": [
         "F3.2"
       ],
@@ -247,10 +253,15 @@
       "title": "Poisson Regression: NLL, Gradient Descent Update & Modeling Advantages",
       "prompt": "Consider a count regression problem with targets $y_i \\in \\mathbb{N}_0$ modeled by a Poisson distribution $p(y \\mid \\lambda) = \\frac{e^{-\\lambda}\\lambda^y}{y!}$ ($\\lambda > 0$). In **Poisson regression**, we link the rate to input features $\\mathbf{x}_i \\in \\mathbb{R}^d$ via $\\log \\lambda_i = \\boldsymbol{\\theta}^\\top \\mathbf{x}_i$ (so $\\lambda_i = e^{\\boldsymbol{\\theta}^\\top \\mathbf{x}_i}$).\n\n**(a)** For i.i.d. data $\\mathbf{X} = (\\mathbf{x}_1, \\dots, \\mathbf{x}_n)^\\top$ and $\\mathbf{y} = (y_1, \\dots, y_n)^\\top$, derive the negative log-likelihood $-\\log p(\\mathbf{y} \\mid \\mathbf{X}, \\boldsymbol{\\theta})$ in terms of $\\boldsymbol{\\theta}$, $\\mathbf{x}_i$, and $y_i$.\n**(b)** Derive the gradient descent update rule for the $j$-th parameter $\\theta_j$ with learning rate $\\alpha > 0$.\n**(c)** State one advantage of Poisson regression for count data over **(i)** ordinary linear regression and **(ii)** linear classification.",
       "givens": [
-        "Poisson PMF: $p(y_i \\mid \\lambda_i) = \\frac{e^{-\\lambda_i} \\lambda_i^{y_i}}{y_i!}$ with $\\lambda_i = \\exp(\\boldsymbol{\\theta}^\\top \\mathbf{x}_i)$.",
-        "i.i.d. factorization: $p(\\mathbf{y} \\mid \\mathbf{X}, \\boldsymbol{\\theta}) = \\prod_{i=1}^n p(y_i \\mid \\mathbf{x}_i, \\boldsymbol{\\theta})$."
+        "Each target is a count and its rate depends on a linear score. You need a parameter update, so keep track of which factors depend on that score.",
+        "Start with one Poisson mass, substitute the rate and take its negative logarithm. Sum over independent samples.",
+        "Differentiate one score with respect to the requested coordinate. Finally compare the possible predictions with those of regression and classification."
       ],
-      "atomRefs": ["S9", "M12", "M8"],
+      "atomRefs": [
+        "S9",
+        "M12",
+        "M8"
+      ],
       "formulaRefs": [
         "F3.4"
       ],
@@ -285,13 +296,19 @@
       "difficulty": "medium",
       "source": "Exam 2023 · P3 (5 pts)",
       "examYear": "2023",
-      "title": "Why $\\mathbf{\\Phi}^{-1}$ & $(\\mathbf{\\Phi}^\\top \\mathbf{\\Phi})^{-1}$ Fail — and Proof That Ridge Is Always Invertible",
+      "title": "Which regression matrices are invertible?",
       "prompt": "In linear regression, we seek optimal weights $\\mathbf{w}^*$ approximating $\\mathbf{y} \\approx \\mathbf{\\Phi}\\mathbf{w}^*$ with design matrix $\\mathbf{\\Phi} \\in \\mathbb{R}^{n \\times d}$.\n\n**(a)** Can we simply solve the problem by computing $\\mathbf{w}^* = \\mathbf{\\Phi}^{-1}\\mathbf{y}$? Justify your answer.\n**(b)** The OLS closed-form solution is $\\mathbf{w}^* = (\\mathbf{\\Phi}^\\top \\mathbf{\\Phi})^{-1}\\mathbf{\\Phi}^\\top \\mathbf{y}$. Explain why $(\\mathbf{\\Phi}^\\top \\mathbf{\\Phi})^{-1}\\mathbf{\\Phi}^\\top$ might still fail to exist, and give a concrete data condition that causes this.\n**(c)** For ridge regression, $\\mathbf{w}^*_{\\text{ridge}} = (\\mathbf{\\Phi}^\\top \\mathbf{\\Phi} + \\mu \\mathbf{I})^{-1}\\mathbf{\\Phi}^\\top \\mathbf{y}$. Prove that for any $\\mu > 0$, the matrix $\\mathbf{\\Phi}^\\top \\mathbf{\\Phi} + \\mu \\mathbf{I}$ is **always invertible**.",
       "givens": [
-        "A square matrix is invertible iff none of its eigenvalues equals $0$.",
-        "For any $\\mathbf{\\Phi}$, $\\mathbf{A} := \\mathbf{\\Phi}^\\top \\mathbf{\\Phi}$ is symmetric positive semi-definite ($\\mathbf{v}^\\top \\mathbf{\\Phi}^\\top \\mathbf{\\Phi}\\mathbf{v} = \\|\\mathbf{\\Phi}\\mathbf{v}\\|_2^2 \\ge 0$), so all its eigenvalues satisfy $\\lambda \\ge 0$."
+        "Three different matrices appear. Record their shapes and distinguish a square matrix from one with independent columns.",
+        "Look for a nonzero direction the design sends to zero. What does its Gram matrix do to the same direction?",
+        "For ridge, test the regularized quadratic form on an arbitrary nonzero vector, including directions lost by the design."
       ],
-      "atomRefs": ["S6", "M1", "M5", "M6"],
+      "atomRefs": [
+        "S6",
+        "S5",
+        "M1",
+        "M5"
+      ],
       "formulaRefs": [
         "F3.1",
         "F3.2"
@@ -326,11 +343,12 @@
       "difficulty": "medium",
       "source": "Exam 2022 · P3 (5 pts)",
       "examYear": "2022",
-      "title": "Laplace Prior → LASSO Objective & Why It Induces Sparsity Over Gaussian",
+      "title": "Regression with independent Laplace weight priors",
       "prompt": "We perform regularized linear regression (without bias) on $\\mathbf{X} \\in \\mathbb{R}^{N \\times D}, \\mathbf{y} \\in \\mathbb{R}^N$ under an i.i.d. Gaussian likelihood:\n$$p(y_i \\mid \\mathbf{x}_i, \\mathbf{w}) = \\mathcal{N}(\\mathbf{x}_i^\\top \\mathbf{w}, 1) = \\frac{1}{\\sqrt{2\\pi}} \\exp\\!\\left(-\\frac{1}{2}(y_i - \\mathbf{x}_i^\\top \\mathbf{w})^2\\right)$$\nand an independent Laplace prior on $\\mathbf{w} \\in \\mathbb{R}^D$ with scale $\\lambda > 0$:\n$$p(\\mathbf{w}) = \\prod_{j=1}^D \\frac{1}{2\\lambda} \\exp\\!\\left(-\\frac{|w_j|}{\\lambda}\\right).$$\n\n**(a)** Derive the negative log-posterior $-\\log p(\\mathbf{w} \\mid \\mathbf{X}, \\mathbf{y})$ up to an additive constant independent of $\\mathbf{w}$.\n**(b)** Explain the main advantage/difference of using this Laplace prior compared to a Gaussian prior on $\\mathbf{w}$. Justify your answer.",
       "givens": [
-        "Bayes' rule: $p(\\mathbf{w} \\mid \\mathbf{X}, \\mathbf{y}) \\propto p(\\mathbf{y} \\mid \\mathbf{X}, \\mathbf{w})\\, p(\\mathbf{w})$.",
-        "Note that the Laplace scale parameter $\\lambda$ sits in the denominator ($1/\\lambda$ is the $L_1$ penalty weight)."
+        "The likelihood describes errors in observations. The prior describes weights. The target is a function of the weights alone.",
+        "Use Bayes’ rule and take negative logs. Keep every scale factor multiplying a weight-dependent term.",
+        "To compare priors, sketch each penalty near zero. What slopes can balance a small contribution from the data term?"
       ],
       "formulaRefs": [
         "F2.3",
@@ -351,6 +369,10 @@
       "traps": [
         "Flipping the sign of the negative log-posterior and writing $-\\frac{1}{2}\\sum(y_i-\\mathbf{x}_i^\\top\\mathbf{w})^2 - \\frac{1}{\\lambda}\\|\\mathbf{w}\\|_1$—remember $-\\log(\\exp(-A)) = +A$!",
         "Saying Laplace prior makes the model robust to *data outliers*—that is a Laplace **likelihood** on $y_i$; a Laplace **prior** on $\\mathbf{w}$ induces **weight sparsity**!"
+      ],
+      "atomRefs": [
+        "S8",
+        "M12"
       ]
     },
     {
@@ -365,8 +387,9 @@
       "title": "Bishop §3.2: Prove the Bias-Variance-Noise Decomposition of Squared Error",
       "prompt": "Suppose targets are generated as $y = f(\\mathbf{x}) + \\epsilon$, where $f(\\mathbf{x})$ is the deterministic true function and $\\epsilon$ is zero-mean observation noise with $\\mathbb{E}[\\epsilon] = 0$ and $\\operatorname{Var}(\\epsilon) = \\sigma^2$, independent of the training dataset $\\mathcal{D}$. Let $\\hat{f}_{\\mathcal{D}}(\\mathbf{x})$ be an estimator trained on $\\mathcal{D}$, and denote its average over training sets by $\\bar{f}(\\mathbf{x}) := \\mathbb{E}_{\\mathcal{D}}[\\hat{f}_{\\mathcal{D}}(\\mathbf{x})]$.\n\n**(a)** Prove that at a fixed test input $\\mathbf{x}$:\n$$\\mathbb{E}_{\\mathcal{D}, y}\\!\\left[(y - \\hat{f}_{\\mathcal{D}}(\\mathbf{x}))^2\\right] = (\\bar{f}(\\mathbf{x}) - f(\\mathbf{x}))^2 + \\mathbb{E}_{\\mathcal{D}}\\!\\left[(\\hat{f}_{\\mathcal{D}}(\\mathbf{x}) - \\bar{f}(\\mathbf{x}))^2\\right] + \\sigma^2.$$\n**(b)** Explain how each of the three terms behaves as we increase the Ridge penalty $\\lambda$ from $0$ to $\\infty$.",
       "givens": [
-        "$y = f(\\mathbf{x}) + \\epsilon$ with $\\mathbb{E}[\\epsilon] = 0$, $\\mathbb{E}[\\epsilon^2] = \\sigma^2$, and $\\epsilon \\perp \\mathcal{D}$.",
-        "Standard algebraic trick: add and subtract $f(\\mathbf{x})$ first, then add and subtract $\\bar{f}(\\mathbf{x})$."
+        "Fix the test input. The training set changes the fitted prediction, and fresh observation noise changes the target.",
+        "Add and subtract the true regression function and the mean fitted prediction inside the residual. Expand before averaging.",
+        "For each mixed product, say which factor has zero expectation and what independence is needed. Then vary the ridge penalty with the noise law fixed."
       ],
       "formulaRefs": [
         "F3.5"
@@ -390,6 +413,10 @@
       ],
       "traps": [
         "Dropping the cross-terms without stating WHY they vanish (you MUST cite $\\mathbb{E}[\\epsilon]=0$ with $\\epsilon \\perp \\mathcal{D}$, and $\\mathbb{E}_{\\mathcal{D}}[\\hat{f}_{\\mathcal{D}} - \\bar{f}] = 0$!)."
+      ],
+      "atomRefs": [
+        "S18",
+        "M13"
       ]
     },
     {
@@ -404,7 +431,9 @@
       "title": "Strict All-or-Nothing Challenge: OLS, Ridge, LASSO, Priors & Bias-Variance",
       "prompt": "**TUM All-or-Nothing Scoring Rule:** Full credit is awarded **if and only if** you select the exact set of true statements.\n\nSelect **all true statements** about linear regression and regularization:",
       "givens": [
-        "Assume standard linear regression $\\hat{y} = \\mathbf{w}^\\top \\boldsymbol{\\phi}(\\mathbf{x})$ with design matrix $\\mathbf{\\Phi} \\in \\mathbb{R}^{N \\times D}$."
+        "For each statement, identify whether it concerns model shape, solvability or a probabilistic assumption.",
+        "Separate linearity in weights from linearity in raw inputs. Check rank claims using the smaller dimension of the design.",
+        "For a proposed loss, take the negative log of the stated density. Track whether the argument is a residual or a coefficient."
       ],
       "formulaRefs": [
         "F3.1",
@@ -446,13 +475,37 @@
       ],
       "steps": [
         {
-          "label": "Complete Verification of All 6 Statements",
-          "points": "All-or-Nothing",
-          "content": "The exact true set is **Statements 1, 2, 4, and 6**.\n- Statement 3 flips $D \\gg N$ to $N \\gg D$.\n- Statement 5 assigns Ridge's closed-form solution to LASSO (Laplace prior)."
+          "label": "Evaluate statement 1",
+          "content": "Using polynomial basis functions $\\boldsymbol{\\phi}(x) = (1, x, x^2, x^3)^\\top$ still defines a linear regression model because predictions are linear in the parameters $\\mathbf{w}$.\n\n**True** (Bishop §3.1): Linearity in linear regression refers to linearity in the weight vector $\\mathbf{w}$, not in the raw input $x$."
+        },
+        {
+          "label": "Evaluate statement 2",
+          "content": "When $D > N$, the ordinary least squares matrix $\\mathbf{\\Phi}^\\top \\mathbf{\\Phi}$ is singular, but adding $\\lambda \\mathbf{I}_D$ with any $\\lambda > 0$ guarantees invertibility.\n\n**True** (Exam 2023 P3b/c): $\\operatorname{rank}(\\mathbf{\\Phi}^\\top \\mathbf{\\Phi}) \\le N < D$, so it has zero eigenvalues; adding $\\lambda \\mathbf{I}_D$ shifts every eigenvalue to $\\lambda_k + \\lambda > 0$."
+        },
+        {
+          "label": "Evaluate statement 3",
+          "content": "The dual form of Ridge regression $\\mathbf{w}^* = \\mathbf{X}^\\top(\\mathbf{X}\\mathbf{X}^\\top + \\lambda \\mathbf{I}_N)^{-1}\\mathbf{y}$ is computationally faster than the primal form when $N \\gg D$.\n\n**False** (Retake 2026 P3b): The dual form inverts an $N \\times N$ matrix ($O(N^3)$), which is much SLOWER than the $D \\times D$ primal inverse when $N \\gg D$; dual wins when $D \\gg N$!"
+        },
+        {
+          "label": "Evaluate statement 4",
+          "content": "Replacing a Gaussian likelihood on $y_i$ with a Laplace likelihood yields $L_1$ (absolute error) regression, which is more robust to target outliers than OLS.\n\n**True** (Retake 2023 P3): $-\\log \\operatorname{Laplace}(y_i \\mid \\mathbf{x}_i^\\top \\mathbf{w}, \\vartheta) = \\frac{1}{\\vartheta}|y_i - \\mathbf{x}_i^\\top \\mathbf{w}| + \\text{const}$, penalizing large residuals linearly rather than quadratically."
+        },
+        {
+          "label": "Evaluate statement 5",
+          "content": "In MAP estimation with a Gaussian likelihood and a zero-mean Laplace prior on $\\mathbf{w}$, the solution has the exact closed form $(\\mathbf{X}^\\top \\mathbf{X} + \\lambda \\mathbf{I})^{-1}\\mathbf{X}^\\top \\mathbf{y}$.\n\n**False** (Exam 2022 P3): That closed form belongs to a **Gaussian prior** ($L_2$ Ridge). A Laplace prior yields $L_1$ LASSO, which is non-differentiable at $w_j = 0$ and has no general closed-form matrix inverse."
+        },
+        {
+          "label": "Evaluate statement 6",
+          "content": "Increasing the Ridge regularization hyperparameter $\\lambda$ typically increases model bias while decreasing model variance, leaving irreducible noise $\\sigma^2$ unchanged.\n\n**True** (Bishop §3.2): Stronger shrinkage simplifies the fitted predictor (higher bias, lower variance) and cannot alter inherent observation noise $\\sigma^2$."
         }
       ],
       "traps": [
         "Read Statement 4 vs. Statement 5 side by side: Laplace **likelihood** $\\to$ $L_1$ outlier-robust loss; Laplace **prior** $\\to$ $L_1$ sparse LASSO (no closed form)!"
+      ],
+      "atomRefs": [
+        "S19",
+        "M6",
+        "M12"
       ]
     },
     {
@@ -467,11 +520,15 @@
       "title": "Exact Dual Ridge Calculation on an Underdetermined ($D > N$) Dataset",
       "prompt": "Consider an underdetermined dataset with $N = 2$ samples in $D = 3$ dimensions:\n$$\\mathbf{X} = \\begin{pmatrix} 1 & 1 & 0 \\\\ 0 & 1 & 1 \\end{pmatrix} \\in \\mathbb{R}^{2 \\times 3}, \\qquad \\mathbf{y} = \\begin{pmatrix} 3 \\\\ 0 \\end{pmatrix} \\in \\mathbb{R}^2.$$\nBecause $D > N$, $\\mathbf{X}^\\top \\mathbf{X} \\in \\mathbb{R}^{3 \\times 3}$ is singular and OLS is not uniquely defined. We apply Ridge regression (without bias) with $\\lambda = 1$.\n\n**(a)** Use the **dual form** $\\mathbf{w}^* = \\mathbf{X}^\\top(\\mathbf{X}\\mathbf{X}^\\top + \\lambda \\mathbf{I}_2)^{-1}\\mathbf{y}$ to compute the exact weight vector $\\mathbf{w}^* = (w_1^*, w_2^*, w_3^*)^\\top$ by inverting only a $2 \\times 2$ matrix.\n**(b)** Verify your answer by checking that $(\\mathbf{X}^\\top \\mathbf{X} + \\mathbf{I}_3)\\mathbf{w}^* = \\mathbf{X}^\\top \\mathbf{y}$.",
       "givens": [
-        "Gram matrix $\\mathbf{K} = \\mathbf{X}\\mathbf{X}^\\top \\in \\mathbb{R}^{2 \\times 2}$.",
-        "$2 \\times 2$ inverse formula: $\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}^{-1} = \\frac{1}{ad - bc}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$.",
-        "Regularization $\\lambda = 1$."
+        "Two observations and three features give two possible system sizes. The exercise requires the smaller solve followed by a three-entry answer.",
+        "Form the matrix of pairwise row products and regularize its diagonal. Solve for one coefficient per observation.",
+        "Map the coefficients back to feature space. Verify independently by multiplying through the original normal equations."
       ],
-      "atomRefs": ["M1", "M9"],
+      "atomRefs": [
+        "S9",
+        "M9",
+        "M1"
+      ],
       "formulaRefs": [
         "F3.2"
       ],

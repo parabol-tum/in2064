@@ -23,6 +23,7 @@
     "usedIn": [
       "Module 03",
       "Module 05",
+      "Module 07",
       "Module 08",
       "Module 09"
     ],
@@ -284,7 +285,9 @@
     "microExample": "$\\operatorname{diag}(1,0)$ fails for $v=(0,1)^\\top$.",
     "usedIn": [
       "Module 00",
+      "Module 01",
       "Module 03",
+      "Module 05",
       "Module 08"
     ],
     "latex": "\\begin{gathered}\\text{Existence for every }b:\\quad b\\in\\operatorname{Col}(A)\\quad\\forall b\\\\\\text{At most one solution}:\\quad Av=0\\Rightarrow v=0\\end{gathered}",
@@ -313,7 +316,8 @@
     "usedIn": [
       "Module 00",
       "Module 02",
-      "Module 03"
+      "Module 03",
+      "Module 09"
     ],
     "latex": "\\ell(\\theta)=\\sum_i\\log p(x_i\\mid\\theta)",
     "trigger": "“i.i.d. maximum likelihood (MLE)”"
@@ -329,7 +333,8 @@
       "Module 00",
       "Module 03",
       "Module 04",
-      "Module 06"
+      "Module 06",
+      "Module 08"
     ],
     "latex": "(\\nabla_W J)_{ij}=\\frac{\\partial J}{\\partial W_{ij}}",
     "trigger": "“find the dimensions”, “matrix gradient” or an uncertain transpose"
@@ -357,8 +362,10 @@
     "microExample": "Claim: Every pair of nonzero matrices has a nonzero product. Try $A=\\operatorname{diag}(1,0)$ and $B=\\operatorname{diag}(0,1)$. Both matrices satisfy the assumption. What happens when you multiply them?",
     "usedIn": [
       "Module 00",
+      "Module 01",
       "Module 02",
-      "Module 05"
+      "Module 05",
+      "Module 08"
     ],
     "trigger": "See \"Prove or disprove\""
   },
@@ -407,5 +414,147 @@
       "Module 09"
     ],
     "latex": "\\begin{gathered}s=\\operatorname{tr}(s)\\quad(s\\in\\mathbb R)\\\\\\operatorname{tr}(UV)=\\operatorname{tr}(VU)\\\\\\mathbb E[\\operatorname{tr}(Z)]=\\operatorname{tr}(\\mathbb E[Z])\\end{gathered}"
+  },
+  {
+    "id": "S15",
+    "kind": "move",
+    "category": "Proof Signals",
+    "title": "Find the neighborhood before voting",
+    "trigger": "A distance, a value of $k$ and a rule for ties",
+    "plainEnglish": "Compute distances without looking at the labels. Mark the cutoff, apply the stated tie rule, then attach votes or regression weights.",
+    "microExample": "With distances $2,3,3,6$ and $k=2$, an enlarged neighborhood ends at radius $3$.",
+    "usedIn": [
+      "Module 01"
+    ]
+  },
+  {
+    "id": "S16",
+    "kind": "move",
+    "category": "Proof Signals",
+    "title": "Compare partitions one feature at a time",
+    "trigger": "A tree depth, a feature threshold or a split gain",
+    "plainEnglish": "Draw the proposed cut and list the observations on each side. For an impurity rate, weight each child by its share of the parent.",
+    "microExample": "A child with three of twelve observations contributes one quarter of its impurity.",
+    "usedIn": [
+      "Module 01"
+    ]
+  },
+  {
+    "id": "S17",
+    "kind": "move",
+    "category": "Proof Signals",
+    "title": "Separate fitting from evaluation",
+    "trigger": "Held-out data, pruning or cross-validation",
+    "plainEnglish": "Freeze the training information available at prediction time. Use the withheld labels only to score the result.",
+    "microExample": "In a four-row leave-one-out fold, fit on three rows and score the fourth.",
+    "usedIn": [
+      "Module 01",
+      "Module 02"
+    ]
+  },
+  {
+    "id": "S18",
+    "kind": "move",
+    "category": "Proof Signals",
+    "title": "Identify the quantity that changes",
+    "trigger": "Comparing two models, losses or parameter settings",
+    "plainEnglish": "Write the two expressions side by side. Mark common terms, then vary one input and check how the remaining terms respond.",
+    "microExample": "For costs $5+2t$ and $7+t$, compare their difference at small and large $t$.",
+    "usedIn": [
+      "Module 01",
+      "Module 03",
+      "Module 04",
+      "Module 05",
+      "Module 06",
+      "Module 07",
+      "Module 09"
+    ]
+  },
+  {
+    "id": "S19",
+    "kind": "move",
+    "category": "Proof Signals",
+    "title": "Check the scope of each claim",
+    "trigger": "Words such as always, must, possible or unique",
+    "plainEnglish": "Write down the assumptions and the exact conclusion. A universal claim needs an argument covering every allowed case. Test equality and boundary cases first.",
+    "microExample": "A nonnegative derivative allows a flat interval. Would that interval fit a claim of strict increase?",
+    "usedIn": [
+      "Module 01",
+      "Module 02",
+      "Module 03",
+      "Module 04",
+      "Module 05",
+      "Module 06",
+      "Module 07",
+      "Module 08",
+      "Module 09"
+    ]
+  },
+  {
+    "id": "S20",
+    "kind": "move",
+    "category": "Proof Signals",
+    "title": "Normalize over the alternatives",
+    "trigger": "Conditional counts, weighted means or latent assignments",
+    "plainEnglish": "Fix the observation or group being conditioned on. List all eligible alternatives and divide their weights by the sum over that same list.",
+    "microExample": "If two outcomes carry weights $2$ and $6$, the first receives a share of $2/(2+6)$.",
+    "usedIn": [
+      "Module 01",
+      "Module 02",
+      "Module 09"
+    ]
+  },
+  {
+    "id": "S21",
+    "kind": "move",
+    "category": "Proof Signals",
+    "title": "Follow one direction through an update",
+    "trigger": "Iteration, curvature or a low-rank approximation",
+    "plainEnglish": "Choose a basis in which the operation is simple. Track one coefficient and then compare what happens in other directions.",
+    "microExample": "A diagonal matrix with entries $3$ and $1$ stretches one coordinate while leaving the other unchanged.",
+    "usedIn": [
+      "Module 05",
+      "Module 08"
+    ]
+  },
+  {
+    "id": "S22",
+    "kind": "move",
+    "category": "Proof Signals",
+    "title": "Check the geometry against the constraint",
+    "trigger": "An allowed boundary, a margin or a projection",
+    "plainEnglish": "Sketch a small configuration. Translate the geometric requirement into inequalities and check the points nearest the boundary.",
+    "microExample": "A split at $x_1=3$ must send two observations with the same first coordinate to the same side.",
+    "usedIn": [
+      "Module 01",
+      "Module 07",
+      "Module 09"
+    ]
+  },
+  {
+    "id": "S23",
+    "kind": "move",
+    "category": "Proof Signals",
+    "title": "Condition on one hidden choice",
+    "trigger": "A mixture, a noisy measurement or an unseen label",
+    "plainEnglish": "Write the joint weight of one complete path first. Sum over the hidden choices for a marginal, or divide by that marginal for a posterior.",
+    "microExample": "A red ball can come from either box. Multiply each box probability by its red fraction before adding.",
+    "usedIn": [
+      "Module 02",
+      "Module 09"
+    ]
+  },
+  {
+    "id": "S24",
+    "kind": "move",
+    "category": "Proof Signals",
+    "title": "Count what a single operation uses",
+    "trigger": "A layer shape, a voting array or a computational cost",
+    "plainEnglish": "Label every axis. Compute one output by hand, then count which axes are repeated and which are reduced or shared.",
+    "microExample": "A row sum of a $3\\times 5$ array uses five entries and returns one value per row.",
+    "usedIn": [
+      "Module 01",
+      "Module 06"
+    ]
   }
 ]
