@@ -45,7 +45,8 @@
         "tone": "neutral",
         "title": "Guided Exploration",
         "body": "Use the **Bayesian Updating Lab** above to watch how a $\\operatorname{Beta}(\\alpha, \\beta)$ prior shifts under coin flips: compare the **MLE** ($N_1/N$), the **MAP mode** ($\\frac{\\alpha+N_1-1}{\\alpha+\\beta+N-2}$), and the **Posterior Mean / Predictive** ($\\frac{\\alpha+N_1}{\\alpha+\\beta+N}$) as sample size $N$ grows."
-      }
+      },
+      "prose": "A sensor reports $2$ and $4$. Which value of its unknown center makes these readings most plausible? With independent Gaussian errors of equal variance, a center of $3$ gives squared errors $1+1$, whereas a center of $2$ gives $0+4$. A likelihood compares those explanations while holding the readings fixed.\n\nBefore differentiating, ask which centers the model permits. If the readings instead came from a uniform distribution on $[0,\\theta]$, any $\\theta<4$ would make the data impossible. On the remaining interval the likelihood is $1/\\theta^2$. The best endpoint would be easy to miss by looking only for a zero derivative."
     },
     {
       "id": "sec-map-priors",
@@ -78,7 +79,8 @@
           "**MAP mode (Beta):** $\\frac{\\alpha + N_1 - 1}{\\alpha + \\beta + N - 2}$ (requires $\\alpha+N_1>1,\\, \\beta+N_0>1$).",
           "**Laplace smoothing:** $\\operatorname{Beta}(1, 1)$ prior gives posterior predictive $\\frac{N_1 + 1}{N + 2}$."
         ]
-      }
+      },
+      "prose": "Suppose the same sensor usually reads near zero when calibrated. How much should two readings of $2$ and $4$ move your estimate? Give each reading unit variance and the center a Gaussian prior with mean zero and precision one. The prior adds the same quadratic cost as one extra reading of zero, so the posterior peaks at $(2+4+0)/3=2$.\n\nThe shape of that extra cost matters. A Laplace prior charges in proportion to distance from zero and has a corner there. A bounded uniform prior charges equally inside its interval and rules out everything outside it. Sketch the permitted range and the penalty before solving for the mode."
     },
     {
       "id": "sec-conjugacy-predictive",
@@ -111,7 +113,8 @@
         "tone": "rose",
         "title": "Why TUM Loves Boundary-Support & Factorization Problems",
         "body": "Between 2022 and 2026, Problem 2 tested boundary MLEs twice (Uniform $U(0, b)$ in Retake 2022; Shifted Exponential in Retake 2026) and factorized discrete MLEs twice (Phone Markov chain in Retake 2023; Biased coin + noisy sensor in Exam 2025). Always check the **indicator support** first and **factorize joint counts** cleanly!"
-      }
+      },
+      "prose": "How uncertain is tomorrow's reading if the sensor center has posterior mean $2$ and variance $1/3$? Even a known center would leave one unit of noise variance. Write the next reading as the center plus fresh independent noise. Its mean is $2$ and its variance is $1/3+1$.\n\nThis distinction also matters for a coin. A posterior over the chance of tails describes an unknown parameter. To predict one toss, average the chance of tails across that posterior. To predict several tosses, remember that they all share the same uncertain coin."
     },
     {
       "id": "sec-playbook",
@@ -200,10 +203,482 @@
             ]
           ]
         }
-      ]
+      ],
+      "prose": "A coin lands tails three times in four tosses. What should you report? First underline the requested quantity. The likelihood peaks at $3/4$. A $\\mathrm{Beta}(2,2)$ prior changes the posterior to $\\mathrm{Beta}(5,3)$, whose mode is $4/6$.\n\nFor the chance of tails on the next toss, average over the posterior instead. That gives $5/8$. All three answers use the same observations. Check whether the question asks for a parameter fitted to data, the peak of an updated density, or a probability for a future outcome."
     }
   ],
   "questions": [
+    {
+      "id": "ex03-p01-gaussian-mle",
+      "moduleId": "ch02-prob-inf",
+      "topic": "Gaussian Location Models",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "easy",
+      "source": "Exercise 03 · Problem 1 (WS25/26)",
+      "title": "Fitting a center to repeated measurements",
+      "prompt": "Let $D=(x_1,\\ldots,x_N)$ contain $N\\ge1$ real observations, conditionally independent with $x_i\\mid\\mu\\sim\\mathcal N(\\mu,1)$. The model also specifies $\\mu\\mid\\alpha\\sim\\mathcal N(0,\\alpha^{-1})$ with known precision $\\alpha>0$. Derive the maximum likelihood estimate of $\\mu\\in\\mathbb R$ and justify the maximum.",
+      "formulaRefs": [
+        "F2.2"
+      ],
+      "steps": [
+        {
+          "label": "Build the likelihood",
+          "content": "Conditional independence gives $L(\\mu)=\\prod_i (2\\pi)^{-1/2}\\exp[-(x_i-\\mu)^2/2]$. MLE uses the observation model alone."
+        },
+        {
+          "label": "Collect the moving terms",
+          "content": "Writing $s=\\sum_i x_i$, expand the squares to get $\\ell(\\mu)=-\\tfrac N2\\log(2\\pi)-\\tfrac12\\sum_i x_i^2+s\\mu-\\tfrac N2\\mu^2$. Only the final two terms change with the center."
+        },
+        {
+          "label": "Locate the peak",
+          "content": "The score is $\\ell'(\\mu)=s-N\\mu$. Setting it to zero yields $\\hat\\mu_{\\rm ML}=s/N=\\bar x$. Since $\\ell''=-N<0$ everywhere, this is the unique maximum."
+        }
+      ],
+      "traps": [
+        "Including the prior in the objective would answer a different estimation question."
+      ],
+      "givens": [
+        "The target is a single fitted center. Keep the observed $x_i$ fixed.",
+        "Which conditional density does **maximum likelihood** ask you to optimize?",
+        "Write the product for all $N$ observations. After taking logs, mark every term containing $\\mu$."
+      ],
+      "atomRefs": [
+        "S8",
+        "M12",
+        "S18"
+      ]
+    },
+    {
+      "id": "ex03-p02-gaussian-map",
+      "moduleId": "ch02-prob-inf",
+      "topic": "Gaussian Location Models",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "easy",
+      "source": "Exercise 03 · Problem 2 (WS25/26)",
+      "title": "Estimating a center with prior information",
+      "prompt": "For $N\\ge1$ conditionally independent readings $x_i\\mid\\mu\\sim\\mathcal N(\\mu,1)$, let $D=(x_1,\\ldots,x_N)$ and $\\mu\\mid\\alpha\\sim\\mathcal N(0,\\alpha^{-1})$. Here $\\alpha>0$ is fixed and $\\mu$ ranges over the real line. Derive the maximum a posteriori estimate of $\\mu$.",
+      "formulaRefs": [
+        "F2.3",
+        "F2.5"
+      ],
+      "steps": [
+        {
+          "label": "Form the posterior objective",
+          "content": "The evidence $p(D\\mid\\alpha)$ is constant in $\\mu$. The log posterior therefore equals $C-\\tfrac12\\sum_i(x_i-\\mu)^2-\\tfrac12\\alpha\\mu^2$."
+        },
+        {
+          "label": "Solve the score equation",
+          "content": "Differentiate to obtain $\\sum_i x_i-(N+\\alpha)\\mu=0$. The curvature is $-(N+\\alpha)<0$, hence $\\hat\\mu_{\\rm MAP}=\\sum_i x_i/(N+\\alpha)$."
+        },
+        {
+          "label": "Read the effect of precision",
+          "content": "Rewrite this as $[N/(N+\\alpha)]\\bar x$. Increasing the prior precision pulls a nonzero estimate toward zero. If the sample mean is already zero, the estimate stays there."
+        }
+      ],
+      "traps": [
+        "The prior describes one shared center. Multiplying its density once per reading would count the same information $N$ times."
+      ],
+      "givens": [
+        "The target is the location of the posterior peak for the observed $D$.",
+        "The prior gives a precision. Where does that parameter enter a Gaussian exponent?",
+        "Use Bayes' rule and separate terms that vary with $\\mu$ from those that depend only on $D$ and $\\alpha$."
+      ],
+      "atomRefs": [
+        "S13",
+        "S8",
+        "M12"
+      ]
+    },
+    {
+      "id": "ex03-p03-coincident-estimates",
+      "moduleId": "ch02-prob-inf",
+      "topic": "Gaussian Location Models",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 03 · Problem 3 (WS25/26)",
+      "title": "When do two estimates agree?",
+      "prompt": "Suppose $N\\ge1$ independent observations given $\\mu$ follow $\\mathcal N(\\mu,1)$ with $\\mu\\in\\mathbb R$. The proposed prior is $\\mathcal N(0,\\alpha^{-1})$, where $\\alpha>0$. Can a choice of prior make MAP and MLE agree? Justify your answer, distinguishing a guarantee for arbitrary data from agreement on a particular sample and checking whether the prior is proper.",
+      "formulaRefs": [
+        "F2.1",
+        "F2.2",
+        "F2.3"
+      ],
+      "steps": [
+        {
+          "label": "Compare the Gaussian estimates",
+          "content": "For $\\bar x=N^{-1}\\sum_i x_i$, the two log objectives have derivatives $N(\\bar x-\\mu)$ and $N(\\bar x-\\mu)-\\alpha\\mu$. Their maxima are $\\bar x$ and $N\\bar x/(N+\\alpha)$. For positive $\\alpha$ they coincide exactly when $\\bar x=0$."
+        },
+        {
+          "label": "Examine a flat prior",
+          "content": "As $\\alpha$ decreases toward zero the MAP estimate tends to the MLE. Formally $p(\\mu)\\propto1$ keeps every likelihood peak in place, but its integral on $\\mathbb R$ diverges. This improper prior still gives a normalizable posterior for $N\\ge1$."
+        },
+        {
+          "label": "Check whether another density could work",
+          "content": "For universal agreement, data centered at any $u$ require $p(u)\\ge p(v)e^{-N(v-u)^2/2}$ for every $v$. Interchanging $u,v$ forces a positive finite density everywhere and bounds the absolute log-density difference by $N(v-u)^2/2$."
+        },
+        {
+          "label": "Subdivide the interval",
+          "content": "Split $[u,v]$ into $k$ equal pieces and add those bounds. The total is at most $N(v-u)^2/(2k)$, tending to zero. Thus the density would have to be constant. A proper uniform prior on a finite interval works only for sample means inside that interval."
+        }
+      ],
+      "traps": [
+        "Zero precision is a limit here. It does not specify a Gaussian probability distribution."
+      ],
+      "givens": [
+        "The question concerns the location of a maximum. What happens to it when the likelihood is multiplied by a prior density?",
+        "A fixed prior must be chosen before seeing the readings. Their average could be anywhere on the real line.",
+        "Compare the two estimates for a symbolic sample mean, then check the integral of any candidate density over its entire support."
+      ],
+      "atomRefs": [
+        "S19",
+        "S7",
+        "M12"
+      ]
+    },
+    {
+      "id": "ex03-p04-posterior-center",
+      "moduleId": "ch02-prob-inf",
+      "topic": "Gaussian Conjugacy",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 03 · Problem 4 (WS25/26)",
+      "title": "Uncertainty about a shared center",
+      "prompt": "Let $\\mu\\mid\\alpha\\sim\\mathcal N(0,\\alpha^{-1})$ for a known precision $\\alpha>0$. Given $\\mu$, the $N\\ge1$ real observations in $D=(x_1,\\ldots,x_N)$ are independent draws from $\\mathcal N(\\mu,1)$. Derive the normalized posterior distribution $p(\\mu\\mid D,\\alpha)$, including its mean and variance.",
+      "formulaRefs": [
+        "F2.1",
+        "F2.5"
+      ],
+      "steps": [
+        {
+          "label": "Combine the exponents",
+          "content": "Bayes' rule gives $p(\\mu\\mid D,\\alpha)\\propto\\exp[-\\tfrac12\\sum_i(x_i-\\mu)^2-\\alpha\\mu^2/2]$. With $s=\\sum_i x_i$ and $\\beta=N+\\alpha$, the exponent is $-\\beta\\mu^2/2+s\\mu+C$."
+        },
+        {
+          "label": "Complete the square",
+          "content": "Use $-\\beta\\mu^2/2+s\\mu=-\\tfrac\\beta2(\\mu-s/\\beta)^2+s^2/(2\\beta)$. The last term stays fixed as $\\mu$ varies."
+        },
+        {
+          "label": "Normalize the density",
+          "content": "Put $m=s/\\beta$. The Gaussian integral supplies the factor $\\sqrt{\\beta/(2\\pi)}$, giving $p(\\mu\\mid D,\\alpha)=\\sqrt{\\beta/(2\\pi)}\\exp[-\\beta(\\mu-m)^2/2]$. Thus the mean is $m$ and the variance is $1/(N+\\alpha)$."
+        }
+      ],
+      "traps": [
+        "The coefficient of the squared deviation gives the precision after accounting for the factor of one half."
+      ],
+      "givens": [
+        "The answer must specify an entire density in $\\mu$.",
+        "Both the prior and the sampling model have squared terms in their exponents.",
+        "Write the log of their product and collect the coefficients of $\\mu^2$ and $\\mu$. How would those appear in a centered square?"
+      ],
+      "atomRefs": [
+        "S13",
+        "S8",
+        "M12"
+      ]
+    },
+    {
+      "id": "ex03-p05-next-reading",
+      "moduleId": "ch02-prob-inf",
+      "topic": "Gaussian Conjugacy",
+      "tier": "textbook-exercise",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "source": "Exercise 03 · Problem 5 (WS25/26)",
+      "title": "Predicting the next reading",
+      "prompt": "For $N\\ge1$, take $\\mu\\mid\\alpha\\sim\\mathcal N(0,\\alpha^{-1})$ with known $\\alpha>0$. The observed $D=(x_1,\\ldots,x_N)$ and a future $x_{\\rm new}$ are independent given $\\mu$, each with law $\\mathcal N(\\mu,1)$. Derive $p(x_{\\rm new}\\mid D,\\alpha)$ and explain its variance.\n\n**Numerical check.** Use $D=(2,4)$ and $\\alpha=1$ to evaluate the predictive mean and variance.",
+      "formulaRefs": [
+        "F2.5"
+      ],
+      "steps": [
+        {
+          "label": "Recover the distribution of the center",
+          "content": "The log posterior is $\\mu\\sum_i x_i-(N+\\alpha)\\mu^2/2+C$. Completing the square gives $\\mu\\mid D,\\alpha\\sim\\mathcal N(m,v)$ with $v=1/(N+\\alpha)$ and $m=v\\sum_i x_i$."
+        },
+        {
+          "label": "Average over centers",
+          "content": "Conditional independence gives $p(x_{\\rm new}\\mid D,\\alpha)=\\int p(x_{\\rm new}\\mid\\mu)p(\\mu\\mid D,\\alpha)\\,d\\mu$. Generate this integral by drawing a posterior center and adding independent $\\epsilon\\sim\\mathcal N(0,1)$."
+        },
+        {
+          "label": "Combine the two uncertainties",
+          "content": "The sum $x_{\\rm new}=\\mu+\\epsilon$ is Gaussian with mean $m$ and variance $v+1$. For the check, $m=6/3=2$ and the predictive variance is $1+1/3=4/3$. Even with many observations the fresh noise remains."
+        }
+      ],
+      "traps": [
+        "Adding precisions describes the update for a shared center. Adding independent noise requires adding variances."
+      ],
+      "givens": [
+        "The random quantity to predict is a fresh observation. Which unknown does it share with the observed data?",
+        "Given a center, the next reading still has unit noise variance.",
+        "Write a conditional density for the next reading and identify which distribution should weight each possible center."
+      ],
+      "atomRefs": [
+        "S23",
+        "S18",
+        "M13"
+      ],
+      "numericChecks": [
+        {
+          "label": "Predictive mean",
+          "expected": 2,
+          "tolerance": 0,
+          "displayExpected": "2",
+          "placeholder": "Enter an integer"
+        },
+        {
+          "label": "Predictive variance (4 d.p.)",
+          "expected": 1.3333333333333333,
+          "tolerance": 5e-05,
+          "displayExpected": "1.3333",
+          "placeholder": "Enter a fraction or decimal"
+        }
+      ]
+    },
+    {
+      "id": "ex03-p06-coin-derivatives",
+      "moduleId": "ch02-prob-inf",
+      "topic": "Likelihoods & Logarithms",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 03 · Problem 6 (WS25/26)",
+      "title": "Two objectives for the same coin tosses",
+      "prompt": "An ordered sequence of independent coin tosses contains $t$ tails and $h$ heads. For tail probability $\\theta\\in[0,1]$ its likelihood is $L(\\theta)=\\theta^t(1-\\theta)^h$. On the interior, compute the first and second derivatives of both $L$ and $\\ell=\\log L$ with respect to $\\theta$.",
+      "formulaRefs": [
+        "F2.2"
+      ],
+      "steps": [
+        {
+          "label": "Differentiate the product",
+          "content": "Each factor can vary. The result is $L'=t\\theta^{t-1}(1-\\theta)^h-h\\theta^t(1-\\theta)^{h-1}$."
+        },
+        {
+          "label": "Collect the cross terms",
+          "content": "Differentiating both summands produces the same mixed term twice.\n\n$$\\begin{aligned}L''={}&t(t-1)\\theta^{t-2}(1-\\theta)^h\\\\&-2th\\theta^{t-1}(1-\\theta)^{h-1}\\\\&+h(h-1)\\theta^t(1-\\theta)^{h-2}.\\end{aligned}$$"
+        },
+        {
+          "label": "Differentiate in log space",
+          "content": "On $0<\\theta<1$, $\\ell=t\\log\\theta+h\\log(1-\\theta)$. Thus $\\ell'=t/\\theta-h/(1-\\theta)$ and $\\ell''=-t/\\theta^2-h/(1-\\theta)^2$. The identity $L''=L[(\\ell')^2+\\ell'']$ checks the result."
+        }
+      ],
+      "traps": [
+        "The second derivative of the log differs from $L''/L$. Check endpoints separately when a count is zero."
+      ],
+      "givens": [
+        "There are four derivatives to report. Keep the counts fixed throughout.",
+        "The factors in $L$ depend on the same variable. What derivative comes from the inner expression $1-\\theta$?",
+        "Start by differentiating the product once. Separately expand the log of that product and compare the work."
+      ],
+      "atomRefs": [
+        "S8",
+        "S7",
+        "M12"
+      ]
+    },
+    {
+      "id": "ex03-p07-local-extrema",
+      "moduleId": "ch02-prob-inf",
+      "topic": "Likelihoods & Logarithms",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "easy",
+      "source": "Exercise 03 · Problem 7 (WS25/26)",
+      "title": "Comparing local peaks under a change of scale",
+      "prompt": "Let $f$ be positive and differentiable on its domain. Prove that any local maximum of $\\log f(\\theta)$ is also a local maximum of $f(\\theta)$. What does this tell you about optimizing a coin likelihood $\\theta^t(1-\\theta)^h$ for $t$ tails and $h$ heads, given the work of differentiating products versus sums?",
+      "formulaRefs": [
+        "F2.2"
+      ],
+      "steps": [
+        {
+          "label": "Write the local comparison",
+          "content": "For some neighborhood of $\\theta_*$, all feasible $\\theta$ in it satisfy $\\log f(\\theta_*)\\ge\\log f(\\theta)$."
+        },
+        {
+          "label": "Return to the original scale",
+          "content": "Exponentiation is strictly increasing, so $f(\\theta_*)\\ge f(\\theta)$ on that same neighborhood. Conversely, applying the increasing logarithm to this inequality recovers the first one. The two objectives have the same local maximizers wherever $f>0$."
+        },
+        {
+          "label": "Apply the result",
+          "content": "For $0<\\theta<1$, use $t\\log\\theta+h\\log(1-\\theta)$. Its derivative $t/\\theta-h/(1-\\theta)$ avoids a product rule, and summing logs avoids underflow from multiplying many small factors. Compare any feasible endpoints separately."
+        }
+      ],
+      "traps": [
+        "A zero derivative alone does not prove a maximum. The ordering argument even works without differentiability."
+      ],
+      "givens": [
+        "The conclusion concerns the same parameter value in two objectives.",
+        "A local extremum compares one point with all nearby feasible points.",
+        "Write the neighborhood inequality for $\\log f$. Which operation recovers the corresponding function values, and what happens to their ordering?"
+      ],
+      "atomRefs": [
+        "S1",
+        "S19",
+        "M12"
+      ]
+    },
+    {
+      "id": "ex03-p08-binomial-mean",
+      "moduleId": "ch02-prob-inf",
+      "topic": "Beta-Binomial Inference",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 03 · Problem 8 (WS25/26)",
+      "title": "Locating the posterior mean for a count",
+      "prompt": "In $N=m+l>0$ independent Bernoulli trials there are $m$ ones and $l$ zeros. The count has mass $\\binom Nm\\theta^m(1-\\theta)^l$ and $\\theta\\sim\\mathrm{Beta}(a,b)$ with $a,b>0$. A $\\mathrm{Beta}(u,v)$ density is proportional to $\\theta^{u-1}(1-\\theta)^{v-1}$ and has mean $u/(u+v)$.\n\nIdentify the posterior. Show that its **mean** lies between the prior mean and the MLE by finding $\\lambda\\in[0,1]$ such that $E[\\theta\\mid D]=\\lambda E[\\theta]+(1-\\lambda)\\hat\\theta_{\\rm ML}$.",
+      "formulaRefs": [
+        "F2.4",
+        "F2.2"
+      ],
+      "steps": [
+        {
+          "label": "Update the two shapes",
+          "content": "Multiplying prior and likelihood gives $\\theta^{a+m-1}(1-\\theta)^{b+l-1}$ up to normalization. Thus the posterior is $\\mathrm{Beta}(a+m,b+l)$ with mean $(a+m)/(a+b+N)$."
+        },
+        {
+          "label": "Identify the endpoints",
+          "content": "The prior mean is $a/(a+b)$. The likelihood score $m/\\theta-l/(1-\\theta)$ gives $\\hat\\theta_{\\rm ML}=m/N$ when both counts are positive. The same fraction gives the correct endpoint if all trials agree."
+        },
+        {
+          "label": "Split the numerator",
+          "content": "Write $T=a+b+N$. Then\n\n$$\\frac{a+m}{T}=\\frac{a+b}{T}\\frac a{a+b}+\\frac N T\\frac m N.$$\n\nThe weights sum to one and are positive, so $\\lambda=(a+b)/T$ gives the required interval bound, including equality when the estimates coincide."
+        }
+      ],
+      "traps": [
+        "Subtracting one from each updated shape would lead toward a mode calculation. Here the requested statistic is an expectation."
+      ],
+      "givens": [
+        "The target is a weighted average of two estimates. Label which one gets $\\lambda$.",
+        "The data enter through counts. Which factor of the count probability is constant in $\\theta$?",
+        "Collect the two exponents in the posterior kernel. Then compare the denominators of the three estimates."
+      ],
+      "atomRefs": [
+        "S13",
+        "S20",
+        "M13"
+      ]
+    },
+    {
+      "id": "ex03-p09-poisson-rate",
+      "moduleId": "ch02-prob-inf",
+      "topic": "MAP Estimation",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 03 · Problem 9 (WS25/26)",
+      "title": "A rate inferred from one count",
+      "prompt": "A single count $x\\in\\{0,1,\\ldots\\}$ has probability $p(x\\mid\\lambda)=\\lambda^x e^{-\\lambda}/x!$. For $\\lambda>0$ use the Gamma prior $p(\\lambda\\mid a,b)=b^a\\lambda^{a-1}e^{-b\\lambda}/\\Gamma(a)$, with $a>1$ and rate $b>0$. Derive the MAP estimate of $\\lambda$ and verify it maximizes the posterior.",
+      "formulaRefs": [
+        "F2.3"
+      ],
+      "steps": [
+        {
+          "label": "Reduce the objective",
+          "content": "After dropping terms constant in the rate, the log posterior is $g(\\lambda)=(x+a-1)\\log\\lambda-(b+1)\\lambda+C$. This also identifies a Gamma posterior with shape $a+x$ and rate $b+1$."
+        },
+        {
+          "label": "Solve inside the support",
+          "content": "From $g'=(x+a-1)/\\lambda-(b+1)=0$ obtain $\\hat\\lambda_{\\rm MAP}=(x+a-1)/(b+1)$. It is positive even for $x=0$ because $a>1$."
+        },
+        {
+          "label": "Verify the maximum",
+          "content": "For every positive rate, $g''=-(x+a-1)/\\lambda^2<0$. Strict concavity makes the stationary point the unique maximum."
+        }
+      ],
+      "traps": [
+        "The posterior mean $(x+a)/(b+1)$ differs from this mode. Using a scale in place of the specified rate would also change the update."
+      ],
+      "givens": [
+        "You need the most probable rate after observing one count.",
+        "Read the coefficient of $\\lambda$ in the prior exponent carefully. How many observation factors are present?",
+        "Write the log likelihood and log prior side by side. Group terms involving $\\log\\lambda$ separately from terms involving $\\lambda$."
+      ],
+      "atomRefs": [
+        "S8",
+        "S7",
+        "M12"
+      ]
+    },
+    {
+      "id": "ex03-p10-coin-notebook",
+      "moduleId": "ch02-prob-inf",
+      "topic": "Beta-Binomial Inference",
+      "tier": "textbook-exercise",
+      "kind": "numeric",
+      "difficulty": "hard",
+      "source": "Exercise 03 · Problem 10 (WS25/26)",
+      "title": "A coin experiment on a probability grid",
+      "prompt": "Reproduce the supplied Exercise 03 notebook using Python, NumPy, the supplied `loggamma` and plotting utilities. Set `np.random.seed(123)` and draw 20 values with `np.random.choice([0, 1], size=20, p=[0.3, 0.7])`. A one means tails. Use a $\\mathrm{Beta}(3,5)$ prior on the tail probability and 1,000 equally spaced grid points from $10^{-5}$ to $1-10^{-5}$ inclusive.\n\n**Tasks 1–3.** Implement `compute_log_likelihood(theta, samples)` for the ordered sequence, `compute_log_prior(theta, a, b)` and `compute_log_posterior(theta, samples, a, b)`. Return arrays matching the grid. Plot each exponentiated curve and estimate its area by its grid mean on the unit interval.\n\n**Tasks 4–5.** Implement scalar `compute_theta_mle(samples)` and `compute_theta_map(samples, a, b)`. Report both for the first draw. Then draw another 20 flips without reseeding, overlay prior, area-scaled likelihood and posterior, and mark the two estimates for this new sample. Explain what changing the prior or sample size would do.",
+      "formulaRefs": [
+        "F2.2",
+        "F2.3",
+        "F2.4"
+      ],
+      "steps": [
+        {
+          "label": "Count outcomes and build the first curve",
+          "content": "Use `t = int(np.sum(samples))` and `h = len(samples) - t`. The first draw gives 15 tails and 5 heads. Return `np.multiply(t, np.log(theta)) + np.multiply(h, np.log1p(-theta))`. Plot `np.exp(log_likelihood)` against the grid. Its mean is about $3.0684\\times10^{-6}$ because this likelihood need not integrate to one in $\\theta$."
+        },
+        {
+          "label": "Normalize the prior",
+          "content": "For shapes $u,v$, set `c = loggamma(u+v) - loggamma(u) - loggamma(v)`. Return `c + np.multiply(u-1, np.log(theta)) + np.multiply(v-1, np.log1p(-theta))`. Using $(3,5)$ gives a prior whose exponentiated grid mean is about $0.99902$."
+        },
+        {
+          "label": "Update and plot the posterior",
+          "content": "Reuse the prior function with `a+t` and `b+h`. This gives $\\mathrm{Beta}(18,10)$ and an area estimate of $0.99902$. The finite grid and rectangle approximation explain the small departure from one."
+        },
+        {
+          "label": "Compute the two peaks",
+          "content": "Return `t/len(samples)` for MLE and `(t+a-1)/(len(samples)+a+b-2)` for an interior MAP. The first estimates are $15/20=0.75$ and $17/26\\approx0.6538$. Both updated shapes exceed one here."
+        },
+        {
+          "label": "Build the combined plot",
+          "content": "The second sample has 17 tails, giving peaks $17/20=0.85$ and $19/26\\approx0.7308$. Recompute all curves, plot the prior and posterior with `likelihood / likelihood.mean()` and draw vertical lines at those peaks. Rescaling preserves the likelihood peak. Increasing prior concentration at a fixed center strengthens its influence, while more data at the same tail fraction usually reduce that influence."
+        }
+      ],
+      "traps": [
+        "A count likelihood adds a binomial coefficient and changes the area of the first curve. The notebook uses a particular ordered sequence.",
+        "The final plotting cell advances the random generator. Its two vertical lines need the new counts."
+      ],
+      "givens": [
+        "Keep the first sample for all five functions. The combined plot uses a second draw from the same random stream.",
+        "The meaning of one determines the exponent attached to $\\theta$. Count each outcome once before looping over any grid values.",
+        "A log density needs its normalizing term for an area check. Which quantities change when the counts arrive?",
+        "Separate the functions returning one value per grid point from those returning a single best parameter."
+      ],
+      "atomRefs": [
+        "S8",
+        "S20",
+        "S18",
+        "M12"
+      ],
+      "numericChecks": [
+        {
+          "label": "Tails in the first draw",
+          "expected": 15,
+          "tolerance": 0,
+          "displayExpected": "15",
+          "placeholder": "Enter an integer"
+        },
+        {
+          "label": "First-draw MLE (4 d.p.)",
+          "expected": 0.75,
+          "tolerance": 5e-05,
+          "displayExpected": "0.7500",
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "First-draw MAP (4 d.p.)",
+          "expected": 0.6538461538461539,
+          "tolerance": 5e-05,
+          "displayExpected": "0.6538",
+          "placeholder": "Enter a fraction or decimal"
+        }
+      ]
+    },
     {
       "id": "r26-p2-shifted-exp",
       "moduleId": "ch02-prob-inf",

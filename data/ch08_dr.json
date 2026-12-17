@@ -45,7 +45,12 @@
         "tone": "neutral",
         "title": "Guided Exploration",
         "body": "Rotate the projection axis $\\mathbf{u}$ in the interactive PCA/SVD lab above. Watch the **projected variance** rise to its exact peak $\\lambda_1$ at the first principal eigenvector at the exact same angle where the orthogonal **reconstruction error** drops to its minimum $\\lambda_2$—while their sum stays locked at $\\operatorname{Tr}(\\Sigma)$!"
-      }
+      },
+      "prose": "Imagine points measured along a long narrow strip. A single number per point might be enough to reconstruct most of the picture. First subtract the mean, so that the location of the strip does not dominate the measurement. Project a row onto a unit direction $u$. Its coordinate is $x^\\top u$, and the mean squared coordinate over centered rows is $u^\\top Su$.\n\nThe unit-length requirement matters. Without it, doubling the direction quadruples this quantity while preserving exactly the same line. PCA compares directions at equal length.",
+      "atomRefs": [
+        "S3",
+        "M13"
+      ]
     },
     {
       "id": "sec-svd",
@@ -78,7 +83,12 @@
           "**PCA–SVD link** (for centered $X$): right singular vectors $V = \\Gamma$ and eigenvalues $\\lambda_i = \\sigma_i^2 / N$",
           "**Approximation error:** $\\|M - M_k\\|_F^2 = \\sum_{i > k} \\sigma_{(i)}^2$"
         ]
-      }
+      },
+      "prose": "For a centered $N$ by $D$ data matrix, each row is one observation. Multiplying it by $V$ changes its feature coordinates. In $X=U\\Sigma V^\\top$, this gives $XV=U\\Sigma$. The singular values therefore measure column lengths of the transformed data.\n\nSuppose the two singular values are 3 and 1. The squared lengths are 9 and 1, so a one-coordinate representation retains $9/10$ of the variance. Adding raw singular values would give a different and incorrect fraction.",
+      "atomRefs": [
+        "S9",
+        "M4"
+      ]
     },
     {
       "id": "sec-ae-tsne",
@@ -111,7 +121,12 @@
           "**Zero reconstruction loss:** achieved iff $K \\ge r = \\operatorname{rank}(X)$",
           "**Orthonormal $W_1$:** pairwise Euclidean distances can only **stay equal or shrink**—never grow!"
         ]
-      }
+      },
+      "prose": "A linear encoder sends each row into $K$ numbers. The decoder rebuilds the row as a weighted sum of $K$ fixed directions. Ask how many independent directions the original rows use before deciding whether exact reconstruction is possible.\n\nA neighborhood visualization asks a different question. If two inputs are very close, how much probability does each give the other relative to its alternatives? A plot built from these probabilities need not preserve global distances.",
+      "atomRefs": [
+        "M6",
+        "S22"
+      ]
     },
     {
       "id": "sec-playbook",
@@ -199,10 +214,468 @@
             ]
           ]
         }
+      ],
+      "prose": "Write one new observation as a row and track its shape. Going from $D$ features to $K$ coordinates uses a $D$ by $K$ array. Returning to the original feature axes uses the transpose when the columns are orthonormal.\n\nBefore using a stored basis, check whether its training rows were centered. Apply the same centering to new data and restore the training mean only when reconstructing in the original units.",
+      "atomRefs": [
+        "S9",
+        "S18"
       ]
     }
   ],
   "questions": [
+    {
+      "id": "ex10-p01-induction",
+      "moduleId": "ch08-dr",
+      "topic": "PCA and SVD",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Exercise 10 · Problem 1 (WS25/26)",
+      "title": "Extending the optimal projection by one dimension",
+      "prompt": "Let $S=N^{-1}\\sum_n(x_n-\\bar x)(x_n-\\bar x)^\\top$ have orthonormal eigenvectors $u_i$ ordered by decreasing eigenvalue. Assume the top $M$ directions maximize projected variance. Prove the result for $M+1$ by induction, starting from the known one-dimensional result.",
+      "givens": [
+        "A subspace is represented by orthonormal directions. Write the objective for a basis with one extra vector.",
+        "For the extra vector, impose length and orthogonality before expanding it in the eigenbasis.",
+        "Optimizing an extension alone only covers subspaces containing the original directions. What bound would cover **every** competing subspace?"
+      ],
+      "atomRefs": [
+        "S3",
+        "S2",
+        "M3"
+      ],
+      "formulaRefs": [
+        "F8.1",
+        "F8.2"
+      ],
+      "steps": [
+        {
+          "label": "Set up the extension",
+          "content": "The fixed directions contribute $\\sum_{i=1}^M\\lambda_i$. Write a unit vector orthogonal to them as $v=\\sum_{i>M}c_i u_i$ with $\\sum_{i>M}c_i^2=1$."
+        },
+        {
+          "label": "Maximize the extra variance",
+          "content": "Its variance $\\sum_{i>M}\\lambda_i c_i^2$ is a weighted average bounded by $\\lambda_{M+1}$. Taking $v=u_{M+1}$ attains this bound."
+        },
+        {
+          "label": "Rule out a better subspace",
+          "content": "In any $(M+1)$-dimensional candidate there is a unit vector perpendicular to the first $M$ eigenvectors, since these give only $M$ constraints. Its contribution is at most $\\lambda_{M+1}$. The other $M$ orthonormal directions contribute at most $\\sum_{i=1}^M\\lambda_i$ by induction. The proposed extension reaches the sum, completing the proof."
+        }
+      ],
+      "traps": [
+        "Ties can give several optimal bases. The variance bound is still the same."
+      ]
+    },
+    {
+      "id": "ex10-p02-residual",
+      "moduleId": "ch08-dr",
+      "topic": "PCA and SVD",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 10 · Problem 2 (WS25/26)",
+      "title": "Two objectives for the same PCA subspace",
+      "prompt": "Prove that minimizing average squared reconstruction error for a fixed-dimensional orthogonal projection is equivalent to maximizing projected variance. Use the sample mean for reconstruction in the original coordinates.",
+      "givens": [
+        "Separate the sample mean and a centered displacement. Only one of them needs to be projected.",
+        "Draw the projected vector and the error vector. What inner product do they have?",
+        "Sum the resulting length relation over observations. Which quantity remains fixed as the subspace changes?"
+      ],
+      "atomRefs": [
+        "S4",
+        "M4"
+      ],
+      "formulaRefs": [
+        "F8.1",
+        "F8.2"
+      ],
+      "steps": [
+        {
+          "label": "Decompose one observation",
+          "content": "For $z=x-\\bar x$, let $P=UU^\\top$ with $U^\\top U=I$. Reconstruct as $\\bar x+Pz$. Since $P(I-P)=0$, $Pz$ and $(I-P)z$ are orthogonal."
+        },
+        {
+          "label": "Average squared lengths",
+          "content": "Pythagoras gives $\\|z-Pz\\|^2=\\|z\\|^2-\\|U^\\top z\\|^2$. Averaging yields $\\operatorname{tr}S-\\operatorname{tr}(U^\\top SU)$. The first term is fixed, so minimizing the residual is equivalent to maximizing the second term."
+        }
+      ],
+      "traps": [
+        "For an arbitrary nonorthogonal reconstruction the cross term need not vanish."
+      ]
+    },
+    {
+      "id": "ex10-p03-transform",
+      "moduleId": "ch08-dr",
+      "topic": "PCA and SVD",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Exercise 10 · Problem 3 (WS25/26)",
+      "title": "Six transformations before refitting PCA",
+      "prompt": "For $X$ with ten features, five principal components retain 70% of centered variance. Refit PCA separately after **(a)** multiplying by scalar $\\lambda$, **(b)** right multiplying by orthogonal $R$, **(c)** multiplying columns alternately by $5,-5$, **(d)** scaling columns by $1,\\ldots,10$, **(e)** adding the same vector to every row, **(f)** right multiplying by a rank-five matrix. Find or justify indeterminacy of the top-five fraction in each case.",
+      "givens": [
+        "The given percentage is a ratio of sums of eigenvalues. Write the covariance of $XA$ after centering.",
+        "Group transforms that rescale every variance equally, change only directions, or affect different axes differently.",
+        "For the last case use the rank of the centered product. Check whether the ratio has a nonzero denominator."
+      ],
+      "atomRefs": [
+        "S4",
+        "M6",
+        "M13"
+      ],
+      "formulaRefs": [
+        "F8.1",
+        "F8.2"
+      ],
+      "steps": [
+        {
+          "label": "Handle shared scales and rotations",
+          "content": "For centered covariance $S$, a right transform gives $A^\\top S A$. In (a) all eigenvalues scale by $\\lambda^2$, so the fraction stays 70% for nonzero $\\lambda$. At zero it is undefined. In (b) orthogonal similarity leaves eigenvalues fixed. In (c) reflection and uniform scaling multiply every eigenvalue by 25. Both retain 70%."
+        },
+        {
+          "label": "Separate unequal scales from translations",
+          "content": "In (d) the result depends on alignment with the scaled axes. Permuting the original variances can leave the old fraction intact and change the new one. In (e) centering cancels the translation, retaining 70%."
+        },
+        {
+          "label": "Count nonzero directions",
+          "content": "In (f) the centered product has rank at most five. Its nonzero variance fits entirely into five directions, giving 100% whenever total variance is positive."
+        }
+      ],
+      "traps": [
+        "The question refits PCA in each space. Applying the old basis to transformed observations is a different operation."
+      ]
+    },
+    {
+      "id": "ex10-p04-four-rows",
+      "moduleId": "ch08-dr",
+      "topic": "PCA and SVD",
+      "tier": "textbook-exercise",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "source": "Exercise 10 · Problem 4 (WS25/26)",
+      "title": "Four observations in three dimensions",
+      "prompt": "Use rows $(4,3,2),(2,1,-2),(4,-1,2),(-2,1,2)$. **(a)** Compute principal directions and variances with divisor $N$. **(b)** Give the centered two-dimensional scores and retained variance fraction. **(c)** Give a fifth point that preserves the principal directions.",
+      "givens": [
+        "Rows are observations. Subtract the feature means before taking cross products.",
+        "Order the principal directions by their variances. The trace checks the sum over **all three** directions. Which terms belong in the numerator of the retained fraction?",
+        "To keep eigenvectors fixed, look for a new row that makes the scatter matrix easy to compare with the original one."
+      ],
+      "atomRefs": [
+        "S9",
+        "M13",
+        "S2"
+      ],
+      "formulaRefs": [
+        "F8.1",
+        "F8.2"
+      ],
+      "steps": [
+        {
+          "label": "Center all four rows",
+          "content": "The mean is $(2,1,1)$. The centered rows are $(2,2,1),(0,0,-3),(2,-2,1),(-4,0,1)$."
+        },
+        {
+          "label": "Compute the covariance",
+          "content": "The column dot products vanish off the diagonal. The squared lengths are $24,8,12$. Dividing by four gives $\\operatorname{diag}(6,2,3)$, so the ordered directions are $e_1,e_3,e_2$ with variances $6,3,2$."
+        },
+        {
+          "label": "Project the rows",
+          "content": "Take columns one and three of the centered matrix. The scores are $(2,1),(0,-3),(2,1),(-4,1)$, retaining $(6+3)/(6+3+2)=9/11$."
+        },
+        {
+          "label": "Append a point",
+          "content": "Choose $(2,1,1)$. The mean stays fixed and the new centered row is zero. Covariance scales by $4/5$, preserving the directions."
+        }
+      ],
+      "traps": [
+        "Direction signs are arbitrary. Flipping one eigenvector also flips its entire score column."
+      ],
+      "numericChecks": [
+        {
+          "label": "Largest principal variance",
+          "expected": 6,
+          "tolerance": 0,
+          "displayExpected": "6",
+          "placeholder": "Enter an integer"
+        },
+        {
+          "label": "Variance fraction retained (4 d.p.)",
+          "expected": 0.8181818181818182,
+          "tolerance": 5e-05,
+          "displayExpected": "0.8182",
+          "placeholder": "Enter a fraction or decimal"
+        }
+      ]
+    },
+    {
+      "id": "ex10-p05-leslie",
+      "moduleId": "ch08-dr",
+      "topic": "PCA and SVD",
+      "tier": "textbook-exercise",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "source": "Exercise 10 · Problem 5 (WS25/26)",
+      "title": "Folding a new movie rating into concept space",
+      "prompt": "In the order Matrix, Alien, Star Wars, Casablanca, Titanic, Leslie has row $r=(0,3,0,0,4)$, with zero for unseen movies. The displayed rounded SVD uses $V^\\top=\\begin{pmatrix}.58&.58&.58&0&0\\\\0&0&0&.71&.71\\end{pmatrix}$. Compute the two concept scores and interpret the predicted preference among unseen movies.",
+      "givens": [
+        "The supplied array has two rows and five columns. Your input is a row with five entries. Decide which orientation produces two coordinates.",
+        "Identify the two observed ratings before expanding the products. Which basis entries multiply them?",
+        "To compare individual films, map the two scores back into five entries and exclude titles already seen."
+      ],
+      "atomRefs": [
+        "S9",
+        "S18"
+      ],
+      "formulaRefs": [
+        "F8.3",
+        "F8.4"
+      ],
+      "steps": [
+        {
+          "label": "Project into concepts",
+          "content": "Use $rV=(3\\cdot0.58,4\\cdot0.71)=(1.74,2.84)$. The first coordinate represents the first three science-fiction films. The other represents the last two classics."
+        },
+        {
+          "label": "Return to movies",
+          "content": "Multiplying by $V^\\top$ gives approximately $1.0092$ for each of the first three titles and $2.0164$ for each of the last two. Among unseen titles, Casablanca ranks above Matrix and Star Wars."
+        }
+      ],
+      "traps": [
+        "Use the rounded right singular vectors in the question. The convention here is $MV=U\\Sigma$, with no additional division by the singular values."
+      ],
+      "numericChecks": [
+        {
+          "label": "First concept score (4 d.p.)",
+          "expected": 1.74,
+          "tolerance": 5e-05,
+          "displayExpected": "1.7400",
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "Second concept score (4 d.p.)",
+          "expected": 2.84,
+          "tolerance": 5e-05,
+          "displayExpected": "2.8400",
+          "placeholder": "Enter a fraction or decimal"
+        }
+      ]
+    },
+    {
+      "id": "ex10-p06-least-squares",
+      "moduleId": "ch08-dr",
+      "topic": "PCA and SVD",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Exercise 10 · Problem 6 (WS25/26)",
+      "title": "Computing a regression fit from a stored SVD",
+      "prompt": "A full-column-rank matrix $X\\in\\mathbb R^{N\\times D}$ with $N>D$ has an already computed SVD $X=U\\Sigma V^\\top$. Given targets $y$, derive the least-squares weights and an $O(ND)$ evaluation order.",
+      "givens": [
+        "The cost of decomposing the design has already been paid. Write the shapes of the thin factors.",
+        "Substitute the factorization into the normal equations. Which adjacent products simplify by orthogonality?",
+        "The final output is one vector. Compare applying factors to that vector with explicitly constructing a matrix inverse."
+      ],
+      "atomRefs": [
+        "S9",
+        "M9",
+        "M4"
+      ],
+      "formulaRefs": [
+        "F8.3"
+      ],
+      "steps": [
+        {
+          "label": "Simplify the system",
+          "content": "With thin $U$, $X^\\top X=V\\Sigma^2V^\\top$ and $X^\\top y=V\\Sigma U^\\top y$. Full column rank makes every retained singular value positive."
+        },
+        {
+          "label": "Solve in singular coordinates",
+          "content": "Multiplying by $V^\\top$ gives $\\Sigma^2V^\\top w=\\Sigma U^\\top y$. Hence $w=V\\Sigma^{-1}U^\\top y$."
+        },
+        {
+          "label": "Count operations",
+          "content": "Compute $U^\\top y$ in $O(ND)$, divide each coordinate by its singular value in $O(D)$ and apply $V$ in $O(D^2)$. Since $N>D$, the total is $O(ND)$."
+        }
+      ],
+      "traps": [
+        "Forming the complete pseudoinverse first needlessly multiplies two matrices."
+      ]
+    },
+    {
+      "id": "ex10-p07-notebook",
+      "moduleId": "ch08-dr",
+      "topic": "PCA and SVD",
+      "tier": "textbook-exercise",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "source": "Exercise 10 · Problem 7 (WS25/26) ? Notebook companion",
+      "title": "PCA notebook and a reconstruction check",
+      "prompt": "The sheet asks you to complete and run `exercise_10_notebook.ipynb`. **Companion practice** for the notebook topic follows. For rows $(-2,0),(0,1),(2,0)$, compute the first centered principal direction and average squared reconstruction error after keeping one coordinate.",
+      "givens": [
+        "The rows are given in their original coordinate system. Which mean must be restored after projection?",
+        "Compare column lengths and their inner product after centering. Which direction can represent more variation?",
+        "Check the error once from residuals and once from discarded variance."
+      ],
+      "atomRefs": [
+        "S9",
+        "M13"
+      ],
+      "formulaRefs": [
+        "F8.1",
+        "F8.3"
+      ],
+      "steps": [
+        {
+          "label": "Center the data",
+          "content": "The mean is $(0,1/3)$. After centering the columns are orthogonal, with squared lengths $8$ and $2/3$."
+        },
+        {
+          "label": "Reconstruct",
+          "content": "Keep the first axis. Restoring the mean gives the line $x_2=1/3$. The residuals in the second coordinate are $-1/3,2/3,-1/3$. Their mean square is $2/9$, the discarded covariance eigenvalue."
+        }
+      ],
+      "traps": [
+        "The small dataset is an independent notebook check. It does not specify the Moodle notebook’s data or expected output."
+      ],
+      "numericChecks": [
+        {
+          "label": "Companion mean squared reconstruction error (4 d.p.)",
+          "expected": 0.2222222222222222,
+          "tolerance": 5e-05,
+          "displayExpected": "0.2222",
+          "placeholder": "Enter a fraction or decimal"
+        }
+      ]
+    },
+    {
+      "id": "ex11-p01-graph",
+      "moduleId": "ch08-dr",
+      "topic": "Neighbor graphs and autoencoders",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Exercise 11 · Problem 1 (WS25/26)",
+      "title": "Matching a neighbor graph to its data",
+      "prompt": "For the 13 plotted points let $p_{i\\mid i}=0$. For $j\\ne i$ set $p_{j\\mid i}\\propto\\exp(-\\|x_i-x_j\\|^2/(2\\sigma^2))$, normalized over $j\\ne i$. Each candidate shows $p_{ij}=(p_{i\\mid j}+p_{j\\mid i})/2$ with brighter pixels for higher values. Choose among (a)–(h) for $\\sigma=2$ and $\\sigma=5$. Justify both.",
+      "givens": [
+        "You are matching pairwise similarities, so check the diagonal and the two entries for each unordered pair.",
+        "Count the observations in each visible group. How many high-weight neighbors would a point in the left group have?",
+        "Compare the weight ratio of a near and a far neighbor as bandwidth increases. Which image should show more contrast?"
+      ],
+      "atomRefs": [
+        "S20",
+        "S22"
+      ],
+      "formulaRefs": [
+        "F8.1"
+      ],
+      "steps": [
+        {
+          "label": "Check symmetry and meaning",
+          "content": "Averaging the two directions forces symmetry, excluding (d) and (h). Nearby points should appear bright, excluding the distance-like patterns in (b) and (f)."
+        },
+        {
+          "label": "Count points in the blocks",
+          "content": "The lower-left group has four points, the lower-right group four, and the upper group five. The patterns in (c) and (g) move one lower-left point toward the middle and do not match these blocks."
+        },
+        {
+          "label": "Match the bandwidths",
+          "content": "For distances $r<R$, the far-to-near weight ratio is $\\exp(-(R^2-r^2)/(2\\sigma^2))$. It increases toward one with bandwidth. The sharper blocks in (a) match 2, and the softer contrast in (e) matches 5."
+        }
+      ],
+      "traps": [
+        "The conditional probabilities are row-normalized. Symmetrizing them need not preserve every row sum."
+      ],
+      "figureId": "fig-ex11-graph"
+    },
+    {
+      "id": "ex11-p02-linear-ae",
+      "moduleId": "ch08-dr",
+      "topic": "Neighbor graphs and autoencoders",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 11 · Problem 2 (WS25/26)",
+      "title": "When can a linear bottleneck reconstruct every row?",
+      "prompt": "A bias-free autoencoder with identity activations maps $D$ features through $K<D$ hidden units. Explain why exact reconstruction is usually impossible and characterize when it is possible.",
+      "givens": [
+        "Write the two weight matrices with dimensions. The target is exact equality on the observed rows.",
+        "Which dimension limits the rank of their product? Compare it with the rank required by the data.",
+        "A necessary condition needs a matching construction. Choose coordinates spanning the observed row space."
+      ],
+      "atomRefs": [
+        "S9",
+        "M6"
+      ],
+      "formulaRefs": [
+        "F8.5"
+      ],
+      "steps": [
+        {
+          "label": "Bound the rank",
+          "content": "For rows of $X$ the output is $XW_1W_2$. Its rank is at most $K$. Consequently data of rank above $K$ cannot be recovered exactly."
+        },
+        {
+          "label": "Construct an exact fit",
+          "content": "If $\\operatorname{rank}X\\le K$, take $U$ with orthonormal columns spanning the row space, extending to $K$ columns if necessary. Set $W_1=U$ and $W_2=U^\\top$. Then $XUU^\\top=X$."
+        }
+      ],
+      "traps": [
+        "Without a bias the relevant subspace passes through the origin. An affine offset can change the required rank."
+      ]
+    },
+    {
+      "id": "ex11-p03-ratings",
+      "moduleId": "ch08-dr",
+      "topic": "Neighbor graphs and autoencoders",
+      "tier": "textbook-exercise",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "source": "Exercise 11 · Problem 3 (WS25/26) ? Notebook companion",
+      "title": "Matrix factorization with sparse ratings",
+      "prompt": "The sheet pairs `exercise_11_notebook.ipynb` with `exercise_11_matrix_factorization_ratings.npy`. Complete and run the original notebook. **Companion practice** uses a toy user $(2,1)$, item factors $(1,1),(0,2),(2,0)$ and ratings $(4,?,3)$. Compute the missing score and the mean squared error on observed ratings only.",
+      "givens": [
+        "The factor vectors describe one user and three items. Each pair produces a single score.",
+        "Mark the observed positions before computing residuals. What is the denominator of the observed-entry loss?",
+        "Predicting the missing entry and evaluating it require different information. Which step is possible here?"
+      ],
+      "atomRefs": [
+        "S9",
+        "S17"
+      ],
+      "formulaRefs": [
+        "F8.3",
+        "F8.4"
+      ],
+      "steps": [
+        {
+          "label": "Compute all scores",
+          "content": "The three dot products give $3,2,4$. The missing rating is predicted as 2."
+        },
+        {
+          "label": "Mask the loss",
+          "content": "Only the first and third entries have targets. Their residuals are $-1$ and $1$, so the observed mean squared error is $(1+1)/2=1$. The missing prediction cannot be scored without its label."
+        }
+      ],
+      "traps": [
+        "These toy factors are independent of the Moodle ratings file. A missing rating is not an observed zero."
+      ],
+      "numericChecks": [
+        {
+          "label": "Companion missing rating",
+          "expected": 2,
+          "tolerance": 0,
+          "displayExpected": "2",
+          "placeholder": "Enter an integer"
+        },
+        {
+          "label": "Companion observed MSE",
+          "expected": 1,
+          "tolerance": 0,
+          "displayExpected": "1",
+          "placeholder": "Enter an integer"
+        }
+      ]
+    },
     {
       "id": "r26-p8-svd-recommender",
       "moduleId": "ch08-dr",

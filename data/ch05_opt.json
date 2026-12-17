@@ -45,7 +45,8 @@
         "tone": "neutral",
         "title": "Guided Exploration",
         "body": "Experiment in the **Convexity & Gradient Descent Lab** above: dial the step size $\\tau$ past the stability threshold $2 / \\lambda_{\\max}$ to watch GD **explode** in oscillation, then increase the condition number $\\kappa = \\lambda_{\\max}/\\lambda_{\\min}$ to compare GD zig-zagging against 1-step **Newton's method**."
-      }
+      },
+      "prose": "Two proposed settings each cost $4$. Could the halfway setting cost $6$? If the feasible set and cost are convex, the midpoint is feasible and its cost is at most the average, $4$. A single violation disproves convexity, but a few successful midpoint tests cannot prove it.\n\nFor a twice differentiable function on an open convex domain, look at curvature along every line. In direction $v$ that curvature is $v^\\top H v$. Checking only coordinate directions can miss a downward bend along a diagonal."
     },
     {
       "id": "sec-strong-convexity",
@@ -73,7 +74,8 @@
           "**Setting $\\mu = 0$** recovers the ordinary first-order convexity inequality.",
           "**Regularization bonus:** Adding $\\frac{\\lambda}{2}\\|\\mathbf{w}\\|_2^2$ also lowers the condition number $\\kappa$ and speeds up GD!"
         ]
-      }
+      },
+      "prose": "Consider $f(u,v)=u^2$. Every point with $u=0$ minimizes it. How can you make the choice of $v$ matter? Add $\\lambda(u^2+v^2)/2$ with $\\lambda>0$. The curvature in the flat direction becomes $\\lambda$, and only the origin minimizes the new function.\n\nFor any convex loss, adding that quadratic to all coordinates gives a uniform lower bound on curvature. If some coordinates are exempt, check what the original loss does in those directions before claiming a unique solution."
     },
     {
       "id": "sec-gd-newton",
@@ -111,7 +113,8 @@
         "tone": "rose",
         "title": "Double-Check the Factor of 2 in Quadratic Curvature!",
         "body": "In Exam 2023 P5, $f(x) = a(x-b)^2 + c$ has $f''(x) = 2a$, so the convergence ceiling is $\\tau < \\frac{2}{2a} = \\frac{1}{a}$ (NOT $2/a$). Similarly, for $f(\\mathbf{x}) = \\frac{1}{2}\\mathbf{x}^\\top \\mathbf{A}\\mathbf{x}$, $\\mathbf{H} = \\mathbf{A}$, whereas for $f(\\mathbf{x}) = \\mathbf{x}^\\top \\mathbf{A}\\mathbf{x}$, $\\mathbf{H} = 2\\mathbf{A}$! Always differentiate explicitly."
-      }
+      },
+      "prose": "Why can one learning rate work on one axis and overshoot on another? On $f(x)=ax^2/2$ with $a>0$, a gradient step multiplies $x$ by $1-\\tau a$. At $\\tau a=1$ the step reaches zero. At $\\tau a=2$ it flips the sign and keeps the distance unchanged.\n\nOn a positive definite quadratic, read the same calculation along each Hessian eigenvector. The largest eigenvalue limits a common step size. Newton's method solves a linear system to account for the different curvatures and reaches the exact quadratic minimum in one full step."
     },
     {
       "id": "sec-playbook",
@@ -187,10 +190,379 @@
             ]
           ]
         }
-      ]
+      ],
+      "prose": "Your loss falls quickly at first, then barely changes. Are you near a minimum? Inspect the gradient and try to identify directions in which the iterates change sign. Small progress can reflect a shallow direction, an overly cautious step, or oscillation.\n\nA full gradient uses all training rows at each update. A mini-batch gives a cheaper, noisier direction and can take several updates in a single pass. Compare methods at equal passes or equal time, and check whether a plotted loss is a batch estimate or the whole training objective."
     }
   ],
   "questions": [
+    {
+      "id": "ex06-p01-convexity-tests",
+      "moduleId": "ch05-opt",
+      "topic": "Convexity Tests",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 06 · Problem 1 (WS25/26)",
+      "title": "Curvature on three domains",
+      "prompt": "For each function decide whether it is convex on the specified domain. Give a proof or counterexample.\n\n**(a)** $f(x)=\\log x-x^3$ for $x>1$.\n\n**(b)** $f(x)=-\\min\\{\\log(3x+1),-x^4-3x^2+8x-42\\}$ on $\\mathbb R_+$.\n\n**(c)** $f(x,y)=yx^3-yx^2+y^2+y+4$ for $(x,y)\\in(-10,10)^2$.",
+      "formulaRefs": [
+        "F5.1",
+        "F5.3"
+      ],
+      "steps": [
+        {
+          "label": "(a) Differentiate on the interval",
+          "content": "Here $f'(x)=1/x-3x^2$ and $f''(x)=-1/x^2-6x<0$ for $x>1$. The function is strictly concave and fails convexity."
+        },
+        {
+          "label": "(b) Rewrite the outer sign",
+          "content": "The expression equals $\\max\\{-\\log(3x+1),x^4+3x^2-8x+42\\}$. The branches have second derivatives $9/(3x+1)^2$ and $12x^2+6$, both positive on the stated domain. A pointwise maximum of convex functions is convex, since each branch at a mixture is bounded by the mixture of the endpoint maxima."
+        },
+        {
+          "label": "(c) Test a horizontal segment",
+          "content": "At $y=1$ the restriction is $x^3-x^2+6$. The endpoints $(-4,1)$ and $(0,1)$ have values $-74$ and $6$, averaging $-34$. At their midpoint $(-2,1)$ the value is $-6$. Since $-6>-34$, the convexity inequality fails inside the square."
+        }
+      ],
+      "traps": [
+        "A minimum of convex functions has no general convexity guarantee. In (b) apply the outer sign to both branches and to their ordering."
+      ],
+      "givens": [
+        "A proof must cover the stated domain. A disproof can use one segment inside it.",
+        "For (a), check the sign of the curvature where the function is defined.",
+        "For (b), track how the outer minus sign affects the order of two numbers before choosing a test.",
+        "For (c), fix one coordinate and use a line segment to compare a midpoint with its endpoints."
+      ],
+      "atomRefs": [
+        "S5",
+        "S11",
+        "S22",
+        "M5"
+      ]
+    },
+    {
+      "id": "ex06-p02-logistic-curvature",
+      "moduleId": "ch05-opt",
+      "topic": "Convexity of Loss Functions",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 06 · Problem 2 (WS25/26)",
+      "title": "Curvature of the binary log loss",
+      "prompt": "For fixed $x_i\\in\\mathbb R^d$ and $y_i\\in\\{0,1\\}$, let $p_i=\\sigma(w^\\top x_i)$ with $\\sigma(z)=1/(1+e^{-z})$. Prove that the binary logistic negative log likelihood\n\n$$f(w)=-\\sum_{i=1}^N[y_i\\log p_i+(1-y_i)\\log(1-p_i)]$$\n\nis convex on $\\mathbb R^d$.",
+      "formulaRefs": [
+        "F5.1",
+        "F4.4"
+      ],
+      "steps": [
+        {
+          "label": "Simplify one loss",
+          "content": "Use $\\log\\sigma(z)=z-\\log(1+e^z)$ and $\\log(1-\\sigma(z))=-\\log(1+e^z)$. The row contributes $\\ell_i(z)=\\log(1+e^z)-y_i z$."
+        },
+        {
+          "label": "Compute the curvature",
+          "content": "Differentiation gives $\\ell_i'(z)=\\sigma(z)-y_i$ and $\\ell_i''(z)=\\sigma(z)(1-\\sigma(z))\\ge0$. The label appears only in the linear term of the loss."
+        },
+        {
+          "label": "Lift the result to the weights",
+          "content": "Since $\\nabla z_i=x_i$, the Hessian is $\\nabla^2f=\\sum_i p_i(1-p_i)x_ix_i^\\top$. For any $v$, $v^\\top\\nabla^2 f\\,v=\\sum_i p_i(1-p_i)(x_i^\\top v)^2\\ge0$. This proves convexity on the whole domain."
+        }
+      ],
+      "traps": [
+        "The sigmoid changes curvature. The proof concerns the log loss. A nonzero direction orthogonal to every input can still give zero curvature."
+      ],
+      "givens": [
+        "The target is convexity in the weights with every training row fixed.",
+        "A row depends on the weights through the single number $z_i=w^\\top x_i$.",
+        "Write both log probabilities with the same denominator. Differentiate a row first in its scalar score, then along an arbitrary weight direction."
+      ],
+      "atomRefs": [
+        "S5",
+        "M5",
+        "M8",
+        "M10"
+      ]
+    },
+    {
+      "id": "ex06-p03-local-global",
+      "moduleId": "ch05-opt",
+      "topic": "Convex Optimality",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 06 · Problem 3 (WS25/26)",
+      "title": "From a nearby comparison to a global one",
+      "prompt": "Suppose $f$ is differentiable and convex on all of $\\mathbb R^d$. Prove that every local minimum is global by establishing both claims.\n\n**(a)** If $x^*$ is a local minimizer, then $\\nabla f(x^*)=0$.\n\n**(b)** If $\\nabla f(x^*)=0$, then $x^*$ is a global minimizer.",
+      "formulaRefs": [
+        "F5.1"
+      ],
+      "steps": [
+        {
+          "label": "(a) Test a possible descent direction",
+          "content": "Suppose $g=\\nabla f(x^*)\\ne0$. Differentiability gives $f(x^*-tg)=f(x^*)-t\\|g\\|^2+o(t)$ as $t\\downarrow0$. For sufficiently small positive $t$, the remainder has magnitude below $t\\|g\\|^2/2$."
+        },
+        {
+          "label": "Use local minimality",
+          "content": "This step gives a smaller value arbitrarily close to $x^*$, contradicting the local minimum. Thus $g=0$. Differentiability alone suffices for this part on the full space."
+        },
+        {
+          "label": "(b) Compare all points",
+          "content": "Convexity gives $f(y)\\ge f(x^*)+\\nabla f(x^*)^\\top(y-x^*)$ for every $y$. With zero gradient this becomes $f(y)\\ge f(x^*)$. Combining the implications proves the claim."
+        }
+      ],
+      "traps": [
+        "A constrained minimum at a boundary can have a nonzero gradient. Even on the full space, convexity permits several global minimizers."
+      ],
+      "givens": [
+        "The first claim uses only nearby points. The second must compare $x^*$ with any point in the space.",
+        "There are no boundary constraints. Which directions can you try if the gradient is nonzero?",
+        "For (a), examine the first-order change along a small step. For (b), write the supporting-plane inequality at $x^*$."
+      ],
+      "atomRefs": [
+        "S12",
+        "S21",
+        "S6"
+      ]
+    },
+    {
+      "id": "ex06-p04-convex-composition",
+      "moduleId": "ch05-opt",
+      "topic": "Convexity Proofs",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 06 · Problem 4 (WS25/26)",
+      "title": "Two claims about nested functions",
+      "prompt": "Let $f$ and $g$ be real-valued convex functions on the whole real line. Decide each assertion about $h(x)=g(f(x))$ and prove your answer. Work directly from the convexity inequality or give an explicit counterexample. Do not invoke a lecture rule for preserving convexity under composition.\n\n**(a)** The composition is convex for any such pair.\n\n**(b)** The composition is convex if $g$ is also nondecreasing.",
+      "formulaRefs": [
+        "F5.1"
+      ],
+      "steps": [
+        {
+          "label": "(a) Try a decreasing affine function",
+          "content": "Choose $f(x)=x^2$ and $g(u)=-u$. The first is convex since $tx^2+(1-t)y^2-[tx+(1-t)y]^2=t(1-t)(x-y)^2\\ge0$ for $0\\le t\\le1$. The second has equality in the convexity inequality."
+        },
+        {
+          "label": "Test the composition",
+          "content": "Here $h(x)=-x^2$. At the midpoint of $-1$ and $1$, $h(0)=0$ exceeds the endpoint average $-1$. Thus (a) is false."
+        },
+        {
+          "label": "(b) Use monotonicity",
+          "content": "Take $t\\in[0,1]$ and $z=tx+(1-t)y$. Convexity gives $f(z)\\le tf(x)+(1-t)f(y)$. Because $g$ is nondecreasing, $g(f(z))\\le g(tf(x)+(1-t)f(y))$."
+        },
+        {
+          "label": "Apply the outer inequality",
+          "content": "By convexity of $g$, the right side is at most $tg(f(x))+(1-t)g(f(y))=th(x)+(1-t)h(y)$. This is the defining inequality for $h$, so (b) is true."
+        }
+      ],
+      "traps": [
+        "Convexity controls a function at mixtures. Monotonicity controls what happens when the argument is increased. These properties enter at different steps."
+      ],
+      "givens": [
+        "The first statement ranges over all convex outer functions. The second adds an ordering condition.",
+        "Consider which slopes are possible for an affine outer function and what they do to a comparison of two inputs.",
+        "For a mixture $z=tx+(1-t)y$, write the bound on $f(z)$ first. What would let you apply $g$ to both sides?"
+      ],
+      "atomRefs": [
+        "S11",
+        "S19",
+        "S18"
+      ]
+    },
+    {
+      "id": "ex06-p05-quadratic-steps",
+      "moduleId": "ch05-opt",
+      "topic": "Gradient Descent",
+      "tier": "textbook-exercise",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "source": "Exercise 06 · Problem 5 (WS25/26)",
+      "title": "Two updates on a quadratic surface",
+      "prompt": "Consider the following function on $\\mathbb R^2$.\n\n$$f(x_1,x_2)=\\tfrac12x_1^2+x_2^2+2x_1+x_2+\\cos(\\sin(\\sqrt{\\pi})).$$\n\n**(a)** Find its minimizer analytically and justify optimality.\n\n**(b)** Starting from $x^{(0)}=(0,0)$, compute two gradient descent iterates with constant step size $\\tau=1$.\n\n**(c)** Will this run converge to the minimizer? Prove your conclusion and, if necessary, give a step size that fixes the problem.",
+      "formulaRefs": [
+        "F5.4",
+        "F5.1"
+      ],
+      "steps": [
+        {
+          "label": "(a) Solve for the minimizer",
+          "content": "The gradient is $(x_1+2,2x_2+1)^\\top$ and the Hessian is $\\operatorname{diag}(1,2)$. It is positive definite, so the zero of the gradient $x^*=(-2,-1/2)$ is the unique global minimum point."
+        },
+        {
+          "label": "(b) Perform the updates",
+          "content": "At the origin the gradient is $(2,1)$, giving $x^{(1)}=(-2,-1)$. There the gradient is $(0,-1)$, so $x^{(2)}=(-2,0)$."
+        },
+        {
+          "label": "(c) Follow the errors",
+          "content": "Let $e^{(k)}=x^{(k)}-x^*$. Each update multiplies the first error by $1-\\tau$ and the second by $1-2\\tau$. At $\\tau=1$ these are $0$ and $-1$. The nonzero second error changes sign forever, so the iterates alternate between $(-2,-1)$ and $(-2,0)$."
+        },
+        {
+          "label": "Choose a contracting step",
+          "content": "Both absolute multipliers must be below one for convergence from arbitrary starts. Their common interval is $0<\\tau<1$. For example, $\\tau=1/2$ halves the first error and eliminates the second immediately."
+        }
+      ],
+      "traps": [
+        "Equal function values on consecutive steps can hide an oscillation. The endpoint $2/\\lambda_{\\max}=1$ is excluded from the convergence interval."
+      ],
+      "givens": [
+        "Record the minimizer separately from the two iterates.",
+        "The final trigonometric term contains no coordinate. Identify which terms survive differentiation in each direction.",
+        "Use both components of the gradient at the same old point for each update.",
+        "To test convergence, track each coordinate's distance from its optimal value, including its sign."
+      ],
+      "atomRefs": [
+        "S21",
+        "S18",
+        "M8",
+        "M2"
+      ],
+      "numericChecks": [
+        {
+          "label": "Second coordinate of the minimizer (4 d.p.)",
+          "expected": -0.5,
+          "tolerance": 5e-05,
+          "displayExpected": "-0.5000",
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "Second coordinate after step 1",
+          "expected": -1,
+          "tolerance": 0,
+          "displayExpected": "-1",
+          "placeholder": "Enter an integer"
+        },
+        {
+          "label": "Second coordinate after step 2",
+          "expected": 0,
+          "tolerance": 0,
+          "displayExpected": "0",
+          "placeholder": "Enter an integer"
+        }
+      ]
+    },
+    {
+      "id": "ex06-p06-logistic-notebook",
+      "moduleId": "ch05-opt",
+      "topic": "Gradient Descent & Logistic Regression",
+      "tier": "textbook-exercise",
+      "kind": "numeric",
+      "difficulty": "hard",
+      "source": "Exercise 06 · Problem 6 (WS25/26)",
+      "title": "Training a classifier with two batch sizes",
+      "prompt": "Complete the four functions in `exercise_06_notebook.ipynb` using Python and NumPy only for your implementations. The supplied loader provides 569 Wisconsin diagnostic examples with 30 features, 212 malignant (0) and 357 benign (1). Prepend a column of ones for the bias. The supplied split uses `np.random.seed(123)` followed by `train_test_split` with test fraction $0.3$ and no stratification, giving 398 training and 171 test rows.\n\nFor an augmented $N\\times D$ matrix $X$, binary vector $y$ and $D$ weights, put $p_i=\\sigma(x_i^\\top w)$. The loss is the **mean** Bernoulli negative log likelihood plus $\\lambda\\sum_{j=1}^{D-1}w_j^2/2$, with indices starting at zero.\n\n**Tasks 1–2.** Implement an elementwise `sigmoid(t)` that preserves shape and `negative_log_likelihood(X, y, w)` returning the unregularized **sum**.\n\n**Tasks 3–4.** Implement `get_gradient(X, y, w, mini_batch_indices, lmbda)` for the regularized mean loss on the selected rows, and `predict(X, w)` returning integer labels, assigning 1 for probabilities strictly above $0.5$.\n\nRun the supplied loop from zero separately for full batches and batches of 50. Use 8,000 shuffled passes, learning rate $10^{-5}$ and $\\lambda=0.1$. Update once per batch, including any short last batch. Record full training loss after passes indexed $0,50,\\ldots,7950$. Plot both traces, compare held-out accuracy and F1 for class 1, and include the evaluated notebook as a PDF with the assignment. For a hand check, compute the initial mean loss and updates per pass.",
+      "formulaRefs": [
+        "F4.4",
+        "F5.4",
+        "F1.5"
+      ],
+      "steps": [
+        {
+          "label": "1. Compute probabilities",
+          "content": "One stable implementation returns `np.exp(-np.logaddexp(0, -np.asarray(t, dtype=float)))`. This equals $1/(1+e^{-t})$ elementwise and keeps the input shape."
+        },
+        {
+          "label": "2. Sum the log losses",
+          "content": "Set `z = X @ w`. Return `np.logaddexp(0, np.where(y == 1, -z, z)).sum()` for the supplied integer labels. The two possible terms are $\\log(1+e^z)$ and $\\log(1+e^{-z})$. The provided loss divides by $N$ and adds the penalty. At zero weights it equals $\\log 2\\approx0.6931$."
+        },
+        {
+          "label": "3. Form a batch gradient",
+          "content": "Use `B = mini_batch_indices`, `A = X[B]` and `r = sigmoid(A @ w) - y[B]`. Then `g = A.T @ r / len(B)` has one entry per weight. Add `g[1:] += lmbda * w[1:]` and return `g`. This implements the gradient of the mean with an unpenalized intercept."
+        },
+        {
+          "label": "4. Predict and count updates",
+          "content": "Return `(sigmoid(X @ w) > 0.5).astype(int)`. For each shuffled batch update $w\\leftarrow w-10^{-5}g$. Full batches make one update per pass. Batches of 50 make seven updates on 50 rows and one on 48 rows, for eight total. Each trace contains 160 full training losses."
+        },
+        {
+          "label": "Read the evaluation",
+          "content": "Plot the traces against `50*np.arange(len(trace))`. The supplied notebook reports accuracy and F1 of $0.9240$ and $0.9384$ for full batches, versus $0.9415$ and $0.9533$ for mini-batches. These reference scores can vary. Both are higher for mini-batches in this run, which makes eight times as many updates per pass. Use the held-out labels only for evaluation."
+        }
+      ],
+      "traps": [
+        "Averaging the penalty gradient along with the data sum changes the effective regularization. Dividing the last data sum by 50 also misweights that batch.",
+        "A tie at probability one half maps to class 0 in the supplied solution."
+      ],
+      "givens": [
+        "Track which functions return a scalar, a vector of predictions or a vector of coefficients.",
+        "The loop supplies row indices. The last batch may have fewer rows than the nominal batch size.",
+        "The first column is constant and the penalty excludes its coefficient. Write the gradient of the data term separately from the penalty.",
+        "At zero weights every row has the same score. Use it to check the loss before running the optimizer."
+      ],
+      "atomRefs": [
+        "S9",
+        "S17",
+        "S24",
+        "M9"
+      ],
+      "numericChecks": [
+        {
+          "label": "Initial regularized mean loss (4 d.p.)",
+          "expected": 0.6931471805599453,
+          "tolerance": 5e-05,
+          "displayExpected": "0.6931",
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "Full-batch updates per pass",
+          "expected": 1,
+          "tolerance": 0,
+          "displayExpected": "1",
+          "placeholder": "Enter an integer"
+        },
+        {
+          "label": "Mini-batch updates per pass",
+          "expected": 8,
+          "tolerance": 0,
+          "displayExpected": "8",
+          "placeholder": "Enter an integer"
+        }
+      ]
+    },
+    {
+      "id": "ex06-p07-shaded-region",
+      "moduleId": "ch05-opt",
+      "topic": "Convex Sets & Optimization",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 06 · Problem 7 (WS25/26)",
+      "title": "Optimizing over a shaded polygon",
+      "prompt": "Let $f(x_1,x_2)=e^{x_1+x_2}-5\\log x_2$, convex for $x_2>0$. The shaded set $S$ is the filled polygon including its boundary. To reconstruct the figure, connect the following vertices in order, then close the path back to the first vertex.\n\n$(1,3.5),(2.5,4),(2.5,4.5),(3,4.5),$\n\n$(3.5,6),(4,4.5),(4.5,4.5),(4.5,4),$\n\n$(6,3.5),(4.5,3),(4.5,2.5),(4,2.5),$\n\n$(3.5,1),(3,2.5),(2.5,2.5),(2.5,3)$.\n\n**(a)** Is $S$ convex? Justify your answer.\n\n**(b)** An algorithm `ConvOpt(f, D)` returns the minimum value of any convex objective on a convex region $D$. Explain how to obtain the global minimum value over $S$ using this algorithm, and justify your procedure.",
+      "formulaRefs": [
+        "F5.1"
+      ],
+      "steps": [
+        {
+          "label": "(a) Test two tips",
+          "content": "Take $A=(1,3.5)$ and $B=(3.5,6)$. Both are in $S$. Their midpoint $(2.25,4.75)$ lies outside. For $x_1=2.25$, the upper edge of the left arm lies below $x_2=4$. This segment violates convexity."
+        },
+        {
+          "label": "(b) Cover the central region",
+          "content": "Take the closed square $[2.5,4.5]\\times[2.5,4.5]$. Each of its four sides has a central segment running from coordinate $3$ to $4$. Join each such segment to the corresponding outer tip to form a triangle."
+        },
+        {
+          "label": "Specify the four remaining pieces",
+          "content": "The vertical bases are at $x_1=2.5,4.5$ with $3\\le x_2\\le4$ and tips $(1,3.5),(6,3.5)$ respectively. The horizontal bases are at $x_2=2.5,4.5$ with $3\\le x_1\\le4$ and tips $(3.5,1),(3.5,6)$. The square and four closed triangles are convex, lie in $x_2>0$ and cover exactly $S$."
+        },
+        {
+          "label": "Compare the returned values",
+          "content": "Call the five pieces $D_j$. Compute $m_j=\\mathrm{ConvOpt}(f,D_j)$ on each and return $\\min_{1\\le j\\le5}m_j$. Every feasible point belongs to a piece, and each piece minimum is attained in $S$. These two facts prove equality with the global minimum over $S$."
+        }
+      ],
+      "traps": [
+        "Taking the convex hull fills the indentations and allows infeasible points. Minimizing over just the vertices can also miss a minimum along an edge or inside a piece."
+      ],
+      "givens": [
+        "The first question is about the feasible set, independent of the shape of the objective.",
+        "A segment between two feasible vertices must stay feasible for a convex set. Locate a pair near an inward corner and test its midpoint.",
+        "For the second part, the solver accepts only convex domains. Draw straight cuts between nearby corners and check which points each piece includes.",
+        "The solver returns values. How would you compare all the candidates without admitting any point outside the polygon?"
+      ],
+      "atomRefs": [
+        "S22",
+        "S11",
+        "S19"
+      ],
+      "figureId": "fig-ex06-region"
+    },
     {
       "id": "r26-p5-hessian-aon",
       "moduleId": "ch05-opt",

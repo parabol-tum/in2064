@@ -45,7 +45,12 @@
         "tone": "neutral",
         "title": "Guided Exploration",
         "body": "Step through the forward and backward passes in the interactive graph above. Watch how **skip connections** add an identity gradient branch so $\\partial \\mathcal{L}/\\partial \\mathbf{x}$ stays alive even when $W$ shrinks, and inspect which intermediate nodes are actually highlighted as **required cache**."
-      }
+      },
+      "prose": "A weight changes the loss only through operations that use it. Suppose $z=wx$ and $L=(z+x)^2$. With $w=2$ and $x=3$ the sum before squaring is 9. A small change in that sum affects the loss at a rate of 18.\n\nMoving $x$ changes the sum through two routes, one with slope 2 and the other with slope 1. So the derivative with respect to $x$ is $18(2+1)=54$. Moving $w$ affects only the product. Draw those arrows first whenever a network reuses an input.",
+      "atomRefs": [
+        "S9",
+        "M10"
+      ]
     },
     {
       "id": "sec-activations",
@@ -83,7 +88,12 @@
         "tone": "rose",
         "title": "High-Frequency Exam Trap: LayerNorm Backprop Coupling",
         "body": "Students routinely differentiate $\\hat{x}_i = (x_i - \\mu)/\\sqrt{\\sigma^2 + \\epsilon}$ treating $\\mu$ and $\\sigma^2$ as constants. Because $\\mu$ and $\\sigma^2$ are functions of **every** $x_i$, changing $x_i$ perturbs **every** output $y_j$ ($j = 1\\dots m$)—you must sum over $j$ and include both the $\\mu$ and $\\sigma^2$ paths."
-      }
+      },
+      "prose": "Why does stacking linear layers fail to create a bend? If $h=Ax$ and $y=Bh$, the product $BA$ already describes the whole model. Insert a ReLU between them and try $x=-1$ and $x=1$ with unit weights. The slope is now zero on one side and one on the other.\n\nIn a larger network, mark the signs before each activation. Within a region of fixed signs the same slopes apply. At a boundary, explicitly use the derivative convention in the problem.",
+      "atomRefs": [
+        "S18",
+        "M10"
+      ]
     },
     {
       "id": "sec-cnn-reg",
@@ -116,7 +126,12 @@
           "**Same padding** ($S=1$, odd $K$): choose $P = (K - 1)/2$ so $O = W_{\\text{in}}$",
           "**Pooling layers:** apply the same $O$ formula with **0 learnable parameters**"
         ]
-      }
+      },
+      "prose": "Slide a $3\\times3$ filter over a single-channel $5\\times5$ image with unit stride and no padding. There are three valid starts per axis, giving nine outputs. Every output uses the same nine weights and bias. Counting where a filter acts and counting what it learns are separate calculations.\n\nWhen testing a trained network, check what depends on the current batch or a random mask. A correct tensor shape alone cannot tell you whether a validation score was computed in evaluation mode.",
+      "atomRefs": [
+        "S24",
+        "S17"
+      ]
     },
     {
       "id": "sec-playbook",
@@ -199,10 +214,377 @@
             ]
           ]
         }
+      ],
+      "prose": "When asked to implement a layer, begin with one scalar output. For $Z=XW+b$, each entry uses one row of $X$, one column of $W$ and one bias shared across all rows. This explains why the backward pass sums the bias contributions over examples.\n\nTest a tiny batch with distinct numbers. A transpose error can hide when every dimension is two, so use different batch, input and output sizes.",
+      "atomRefs": [
+        "S9",
+        "S24"
       ]
     }
   ],
   "questions": [
+    {
+      "id": "ex07-p01-vectorize",
+      "moduleId": "ch06-dl",
+      "topic": "Deep learning I",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 07 · Problem 1 (WS25/26)",
+      "title": "Vectorizing predictions and distances",
+      "prompt": "In `exercise_inclass_07_vectorization_numerics.ipynb`, compare loops with vectorized binary logistic predictions and pairwise Euclidean distances for $X\\in\\mathbb R^{N\\times D}$. Check numerical agreement and timing. Investigate exponential overflow, log-space computations and lost precision.",
+      "givens": [
+        "One output is per row, the other per pair. Write both output shapes before choosing operations.",
+        "For a pair of rows, which axis carries the coordinate differences? Keep the two row indices independent.",
+        "Compare results before timing them. Which intermediate value can overflow even if the final answer is bounded?"
+      ],
+      "atomRefs": [
+        "S24",
+        "S9"
+      ],
+      "formulaRefs": [
+        "F6.1",
+        "F6.2"
+      ],
+      "steps": [
+        {
+          "label": "Vectorize the score",
+          "content": "The loop computes $\\sigma(x_i^\\top w+b)$ per row. Compute `z = np.matmul(X, w) + b` for all rows and use `np.exp(-np.logaddexp(0, -z))` for the sigmoid."
+        },
+        {
+          "label": "Build a distance grid",
+          "content": "Use `np.linalg.norm(X[:, None, :] - X[None, :, :], axis=2)`. The temporary has shape $(N,N,D)$. Compare with the loop and a library implementation using `np.allclose`, then time repeated calls on identical inputs."
+        },
+        {
+          "label": "Test numerical limits",
+          "content": "Compare a product of small positive probabilities with a sum of logs. For large scores try `np.logaddexp(0, z)`. For tiny increments compare `np.log1p(t)` with `np.log(1+t)`, since rounding can erase the increment before the logarithm."
+        }
+      ],
+      "traps": [
+        "A fast expression can still allocate a large temporary. Check both the row order and the memory cost."
+      ]
+    },
+    {
+      "id": "ex07-p02-backprop",
+      "moduleId": "ch06-dl",
+      "topic": "Deep learning I",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Exercise 07 · Problem 2 (WS25/26)",
+      "title": "Following a derivative through primitive operations",
+      "prompt": "Use `exercise_inclass_07_backpropagation.ipynb` to implement addition, elementwise multiplication, sum and dot product. Compare a composed dot product with a single operation. For multiclass logistic regression compare direct gradients with the modular backward pass.",
+      "givens": [
+        "The input to each backward operation is the derivative of the final loss with respect to that operation’s output.",
+        "Write one coordinate of a dot product before combining its operations. Which intermediate values do you need to retain?",
+        "For a batch of one-hot labels, distinguish class normalization from averaging over examples."
+      ],
+      "atomRefs": [
+        "S9",
+        "M10"
+      ],
+      "formulaRefs": [
+        "F6.1"
+      ],
+      "steps": [
+        {
+          "label": "Reverse the primitives",
+          "content": "For incoming gradient $g$, addition returns $(g,g)$ and elementwise multiplication returns $(g\\odot y,g\\odot x)$. A sum broadcasts its scalar gradient back to every entry."
+        },
+        {
+          "label": "Compare dot products",
+          "content": "For $s=\\sum_i x_i y_i$, the sum first sends $g$ to every product. The products return $gy$ and $gx$, exactly the direct dot-product rule."
+        },
+        {
+          "label": "Check logistic regression",
+          "content": "With $Z=XW+b$ and row probabilities $P$, mean negative log-likelihood gives $G=(P-Y)/N$. Both implementations must produce $X^\\top G$ for weights and $\\sum_i G_{i:}$ for bias. For a summed loss omit the division by $N$."
+        }
+      ],
+      "traps": [
+        "A bias shared by all examples accumulates contributions from all rows."
+      ]
+    },
+    {
+      "id": "ex07-p03-logsum",
+      "moduleId": "ch06-dl",
+      "topic": "Deep learning I",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "easy",
+      "source": "Exercise 07 · Problem 3 (WS25/26)",
+      "title": "Shifting a log of exponentials",
+      "prompt": "For finite real scores prove $\\log\\sum_i e^{x_i}=a+\\log\\sum_i e^{x_i-a}$ for arbitrary real $a$. Explain why choosing the maximum score helps numerical stability.",
+      "givens": [
+        "The equality must hold for any shift. Keep the proof separate from the choice made in code.",
+        "A common shift inside an exponential becomes a common factor. Which part is independent of the index?",
+        "Inspect the largest shifted exponent when the shift equals the maximum."
+      ],
+      "atomRefs": [
+        "S18",
+        "M12"
+      ],
+      "formulaRefs": [
+        "F6.2"
+      ],
+      "steps": [
+        {
+          "label": "Factor the sum",
+          "content": "Write $e^{x_i}=e^a e^{x_i-a}$. Taking the common factor outside gives $\\log(e^a\\sum_i e^{x_i-a})$."
+        },
+        {
+          "label": "Take the log",
+          "content": "The sum is positive, so the product rule gives $a+\\log\\sum_i e^{x_i-a}$. For $a=\\max_i x_i$ every exponential is at most 1 and one equals 1. The sum lies between 1 and $N$."
+        }
+      ],
+      "traps": [
+        "The logarithm is taken after the sum. Applying it separately to each term changes the quantity."
+      ]
+    },
+    {
+      "id": "ex07-p04-softmax",
+      "moduleId": "ch06-dl",
+      "topic": "Deep learning I",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "easy",
+      "source": "Exercise 07 · Problem 4 (WS25/26)",
+      "title": "Shifting all class scores",
+      "prompt": "Show that replacing every $x_j$ with $x_j-a$ leaves $\\pi_i=e^{x_i}/\\sum_j e^{x_j}$ unchanged. Explain the choice $a=\\max_j x_j$.",
+      "givens": [
+        "The target is a ratio. Fix the numerator class and use a different index in the denominator.",
+        "Write the shifted numerator and each shifted denominator term as products.",
+        "Check whether the multiplying factor depends on the class. What does this imply for a separate shift per example?"
+      ],
+      "atomRefs": [
+        "S20",
+        "M12"
+      ],
+      "formulaRefs": [
+        "F6.2"
+      ],
+      "steps": [
+        {
+          "label": "Expose the factor",
+          "content": "The shifted score gives $e^{x_i}e^{-a}$ and the normalizer becomes $e^{-a}\\sum_j e^{x_j}$."
+        },
+        {
+          "label": "Compare the ratios",
+          "content": "The positive common factor cancels. Subtracting the row maximum makes the largest exponential 1 while preserving all probabilities, even if different rows have different maxima."
+        }
+      ],
+      "traps": [
+        "Choosing a different shift for each class changes relative scores."
+      ]
+    },
+    {
+      "id": "ex07-p05-network",
+      "moduleId": "ch06-dl",
+      "topic": "Deep learning I",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Exercise 07 · Problem 5 (WS25/26)",
+      "title": "Implementing a two-layer classifier",
+      "prompt": "Complete `exercise_07_notebook.ipynb` with the supplied `nn_utils.py` checks. Implement affine, ReLU and categorical cross-entropy forward and backward passes, then the two-layer classifier. Run the checks and export the evaluated notebook to PDF.",
+      "givens": [
+        "Track batch, hidden and class axes. Each parameter gradient must have its parameter’s shape.",
+        "Mark what the backward pass needs from the affine and ReLU forward passes.",
+        "The loss averages over examples. Decide where this factor enters before chaining the two affine layers."
+      ],
+      "atomRefs": [
+        "S9",
+        "M10",
+        "S24"
+      ],
+      "formulaRefs": [
+        "F6.1",
+        "F6.2"
+      ],
+      "steps": [
+        {
+          "label": "Implement affine and ReLU",
+          "content": "Cache $X,W$ for $Z=XW+b$. Given $G$, return $GW^\\top,X^\\top G,\\sum_iG_{i:}$ in the requested order. ReLU returns $\\max(0,Z)$ and masks the incoming gradient by $Z>0$."
+        },
+        {
+          "label": "Use stable class scores",
+          "content": "Subtract each row maximum to get $T$. Compute $\\log P=T-\\log\\sum_j e^{T_j}$ per row. For mean one-hot cross-entropy the logit gradient is $g(P-Y)/N$ with upstream scalar $g$."
+        },
+        {
+          "label": "Connect both layers",
+          "content": "Compute hidden activations, then output logits. Reverse through loss, second affine, ReLU and first affine. Update weights only after all derivatives are ready. Compare each layer against the supplied checks before training and exporting."
+        }
+      ],
+      "traps": [
+        "Using the updated second-layer weights to backpropagate through the first layer mixes two parameter states."
+      ]
+    },
+    {
+      "id": "ex08-p01-torch",
+      "moduleId": "ch06-dl",
+      "topic": "Deep learning II",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 08 · Problem 1 (WS25/26)",
+      "title": "From tensor operations to a PyTorch training loop",
+      "prompt": "Work through `exercise_inclass_08_pytorch.ipynb`. Rebuild an affine classifier using tensors, modules and an optimizer. Use datasets and loaders, extend to a CNN, and implement validation, early stopping and checkpoint restoration.",
+      "givens": [
+        "Separate parameters, data batches and optimizer state. Which tensors should the optimizer discover?",
+        "Trace one batch from input to logits to loss. Which operations change parameters?",
+        "Choose the checkpoint using validation performance. When should the test labels enter?"
+      ],
+      "atomRefs": [
+        "S17",
+        "S24"
+      ],
+      "formulaRefs": [
+        "F6.1",
+        "F6.5"
+      ],
+      "steps": [
+        {
+          "label": "Register the model",
+          "content": "Start with a matrix product and broadcast bias. Replace them with `nn.Linear` and register repeated blocks with `nn.Sequential` or `nn.ModuleList`. Check that input batches and parameters share a device."
+        },
+        {
+          "label": "Train one batch",
+          "content": "Use training mode. Clear gradients, compute logits and cross-entropy, call `loss.backward()` and then `optimizer.step()`. For a CNN check spatial sizes before flattening."
+        },
+        {
+          "label": "Evaluate independently",
+          "content": "Use evaluation mode with gradients disabled. Aggregate validation losses by sample count and save a deep copy of the best state. Restore it after patience expires and evaluate the test set once."
+        }
+      ],
+      "traps": [
+        "A reference to live weights can change during training. Keep an independent checkpoint."
+      ]
+    },
+    {
+      "id": "ex08-p02-lightning",
+      "moduleId": "ch06-dl",
+      "topic": "Deep learning II",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 08 · Problem 2 (WS25/26)",
+      "title": "Moving a training loop into Lightning",
+      "prompt": "Follow `exercise_inclass_08_lightning.ipynb`. Convert the model and loop to a LightningModule and Trainer, organize loaders in a LightningDataModule, log metrics, visualize them and test a saved checkpoint.",
+      "givens": [
+        "Identify what defines the model and what merely repeats it over data.",
+        "For each training, validation and test phase, record which metric is returned or logged and what state may change.",
+        "A checkpoint monitor needs one unambiguous validation metric. How will you compare the restored model fairly?"
+      ],
+      "atomRefs": [
+        "S17",
+        "S18"
+      ],
+      "formulaRefs": [
+        "F6.5"
+      ],
+      "steps": [
+        {
+          "label": "Move the computation",
+          "content": "Keep inference in `forward`. Implement `training_step` to return the loss, define validation and test steps and supply the optimizer via `configure_optimizers`."
+        },
+        {
+          "label": "Separate data and execution",
+          "content": "Prepare splits and loaders in the data module. Pass them to the Trainer for fitting. In automatic optimization the Trainer handles backward and update calls."
+        },
+        {
+          "label": "Verify selection",
+          "content": "Log epoch-level loss and accuracy under distinct phase names. Plot training and validation curves, monitor validation loss for checkpointing and test the best saved checkpoint."
+        }
+      ],
+      "traps": [
+        "A final epoch and the best validation epoch can correspond to different weights."
+      ]
+    },
+    {
+      "id": "ex08-p03-relu-regression",
+      "moduleId": "ch06-dl",
+      "topic": "Deep learning II",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Exercise 08 · Problem 3 (WS25/26)",
+      "title": "Comparing optimal regression losses",
+      "prompt": "For $x_n\\in\\mathbb R_{\\ge0}^D$ and real targets, compare bias-free least squares with a bias-free ReLU network having $L$ hidden $D\\times D$ matrices and a linear $D\\times1$ output. Both globally minimize half the summed squared residuals. Compare the minima if **(a)** the optimal network weights are nonnegative, **(b)** only the optimal linear weights are known to be nonnegative. Justify both.",
+      "givens": [
+        "Distinguish a fact about one optimizer from a restriction on every admissible model.",
+        "Can the hidden layers transmit a nonnegative input unchanged? Use this to compare the two feasible sets of predictions.",
+        "For the opposite inequality, follow the sign of each preactivation. Which assumption allows that argument through all layers?"
+      ],
+      "atomRefs": [
+        "S18",
+        "S19",
+        "M9"
+      ],
+      "formulaRefs": [
+        "F6.2"
+      ],
+      "steps": [
+        {
+          "label": "Embed the linear fit",
+          "content": "Set every hidden matrix to the identity. Because the inputs are nonnegative, ReLU preserves them. The output can use any linear weights, so $L^*_{NN}\\le L^*_{LS}$ in both parts."
+        },
+        {
+          "label": "Use the network assumption",
+          "content": "In (a), each hidden output remains nonnegative and ReLU acts as the identity. The matrix product defines one linear predictor. Least squares can match its loss or improve it. Combining inequalities gives equality of losses."
+        },
+        {
+          "label": "Change the assumption",
+          "content": "In (b), signs of the optimal hidden matrices are unknown. Only $L^*_{NN}\\le L^*_{LS}$ is guaranteed. For example, on $(1,0),(0,1),(1,1)$ with targets $1,1,0$, linear least squares gives $(1/3,1/3)$. Two ReLUs computing $|x_1-x_2|$ fit exactly."
+        }
+      ],
+      "traps": [
+        "Equal losses do not establish uniqueness of the weights."
+      ]
+    },
+    {
+      "id": "ex08-p04-resnet",
+      "moduleId": "ch06-dl",
+      "topic": "Deep learning II",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Exercise 08 · Problem 4 (WS25/26)",
+      "title": "Dropout, batch statistics and a residual network",
+      "prompt": "Complete `exercise_08_notebook.ipynb`. Implement inverted dropout, batch normalization on $(N,C,L)$, residual blocks and stacks for CIFAR-10. Finish the training and evaluation loop, including early stopping and saving the best model.",
+      "givens": [
+        "The dropout test checks both the fraction retained and the average output. Which scaling would preserve the expectation?",
+        "The normalization layer has one scale and offset per channel. Identify the axes that supply observations for each channel.",
+        "Before adding a shortcut, compare its channels and spatial dimensions with the main branch. Then list what must change during evaluation."
+      ],
+      "atomRefs": [
+        "S17",
+        "S24"
+      ],
+      "formulaRefs": [
+        "F6.4",
+        "F6.5"
+      ],
+      "steps": [
+        {
+          "label": "Preserve the mean",
+          "content": "For $0\\le p<1$ multiply by a Bernoulli keep mask and divide by $1-p$ during training. Return the input unchanged at evaluation. With $p=0.2$ about 80% survive."
+        },
+        {
+          "label": "Normalize each channel",
+          "content": "Compute mean and population variance over axes 0 and 2, keeping dimensions. Apply $\\gamma(x-\\mu)/\\sqrt{v+10^{-5}}+\\beta$ with parameters reshaped to $(1,C,1)$. The exercise uses batch statistics without running averages."
+        },
+        {
+          "label": "Match residual shapes",
+          "content": "Use the stack stride on its first block. Subsample the shortcut and pad extra channels as supplied. Add equal-shaped tensors before the final activation. Follow the given architecture through pooling and the class head."
+        },
+        {
+          "label": "Restore the best weights",
+          "content": "Run backward and optimizer updates only on training batches. Evaluate without gradients, track validation quality, copy improving states and stop after the allowed patience. Restore the best state before testing."
+        }
+      ],
+      "traps": [
+        "Changing gradient tracking alone does not switch dropout into evaluation mode."
+      ]
+    },
     {
       "id": "r26-p6-residual-backprop",
       "moduleId": "ch06-dl",

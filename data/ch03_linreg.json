@@ -45,7 +45,8 @@
         "tone": "neutral",
         "title": "Guided Exploration",
         "body": "Slide the regularization strength $\\lambda$ and polynomial degree in the **Ridge & Bias-Variance Lab** above to watch high-degree polynomials oscillate wildly at $\\lambda = 0$ (high variance) and flatten smoothly into an underfitting line as $\\lambda \\to \\infty$ (high bias)."
-      }
+      },
+      "prose": "Two instruments record exactly the same feature. If their weights are $2$ and $3$, would the predictions change if you used $1$ and $4$? Every row sees the same sum, so the data cannot distinguish the two fits. That is what a singular Gram matrix means here.\n\nRidge adds a cost for the size of the weights. Among pairs with sum $5$, the smallest squared length occurs at $(2.5,2.5)$. The full ridge fit can also change the sum. The normal equations balance the resulting prediction error against the smaller weights."
     },
     {
       "id": "sec-prob-reg",
@@ -78,7 +79,8 @@
           "**$p=2$ (Gaussian prior):** Ridge regression — smooth, strictly convex, closed-form solution.",
           "**$p=1$ (Laplace prior):** LASSO regression — convex, non-differentiable at $0$, sparse solutions."
         ]
-      }
+      },
+      "prose": "Two measurements disagree. One has noise variance $1$ and the other has noise variance $9$. Should a one-unit miss count equally for both? In a Gaussian model that miss contributes $1/2$ to the first negative log likelihood and $1/18$ to the second, apart from fixed terms.\n\nThat calculation explains weighted least squares. To choose a loss, write down how the observations vary around a prediction. To regularize the coefficients, make a separate assumption about plausible weights. A Gaussian weight prior adds a quadratic penalty, while a Laplace prior adds an absolute-value penalty."
     },
     {
       "id": "sec-bias-variance",
@@ -111,7 +113,8 @@
         "tone": "amber",
         "title": "Watch the Likelihood vs. Prior Distinction!",
         "body": "TUM exams deliberately test BOTH sides of the Laplace distribution: a **Laplace prior** on $\\mathbf{w}$ (Exam 2022 P3) creates **$L_1$ sparsity** in the weights, whereas a **Laplace likelihood** on $y_i$ (Retake 2023 P3) creates **$L_1$ robustness to outliers** in the targets. Always check which variable sits inside the Laplace density!"
-      }
+      },
+      "prose": "Imagine fitting a line to ten new samples from the same curved relationship every morning. At a fixed input, record the prediction each day. If the average prediction misses the true curve, the gap measures bias. If the predictions move around their average, their spread measures variance.\n\nA more flexible model can follow the curve and still produce unstable predictions across mornings. With squared error and fresh zero-mean independent noise, expected test error adds squared bias, prediction variance and noise variance. Even knowing the exact curve leaves that final term."
     },
     {
       "id": "sec-playbook",
@@ -195,10 +198,524 @@
             ]
           ]
         }
-      ]
+      ],
+      "prose": "You can fit a line or a cubic to yesterday's observations. Which will predict tomorrow better? The cubic can reproduce any line by setting two coefficients to zero. A smaller training residual alone tells you little about its future performance.\n\nChoose candidate features and penalties on training data, then compare the candidates on validation rows. Keep a separate test set for the final evaluation. When solving each fit, check the number of independent columns before assuming a matrix inverse exists."
     }
   ],
   "questions": [
+    {
+      "id": "ex04-p01-polynomial-fits",
+      "moduleId": "ch03-linreg",
+      "topic": "Bias & Variance",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "easy",
+      "source": "Exercise 04 · Problem 1 (WS25/26)",
+      "title": "Three fits to a noisy curve",
+      "prompt": "Inputs are independent draws from $\\mathrm{Uniform}(-10,10)$ and $y_i=ax_i^3+bx_i^2+cx_i+d+\\epsilon_i$ with independent $\\epsilon_i\\sim\\mathcal N(0,1)$. The coefficients are real. For the intended case of a genuinely cubic signal and a typical finite sample with enough distinct inputs, rate the bias and variance of each unregularized least-squares fit as relatively high or low. Give a brief reason for each.\n\n**(a)** A straight line with intercept. **(b)** A polynomial through degree 3. **(c)** A polynomial through degree 10.",
+      "formulaRefs": [
+        "F3.5"
+      ],
+      "steps": [
+        {
+          "label": "(a) Fit the line",
+          "content": "**High bias, low variance.** A straight line cannot reproduce the bends of a genuine cubic. With just a slope and intercept, the fit usually moves comparatively little across samples."
+        },
+        {
+          "label": "(b) Fit through degree three",
+          "content": "**Low bias, low variance** relative to the alternatives. The basis $1,x,x^2,x^3$ represents the true mean, and the fit estimates only the four coefficients needed to describe it."
+        },
+        {
+          "label": "(c) Fit through degree ten",
+          "content": "**Low bias, high variance.** The cubic is still available, but seven additional powers can follow accidental noise. Predictions near the ends of the interval can vary substantially between samples."
+        }
+      ],
+      "traps": [
+        "These are qualitative comparisons. The noise variance of one is separate from the variance of a fitted prediction, which depends on the design and sample size."
+      ],
+      "givens": [
+        "Imagine refitting each model on many independent training sets and predicting at one fixed input.",
+        "Bias asks how well the average prediction follows the noise-free cubic. Variance asks how sensitive a fit is to which rows were sampled.",
+        "Write the available powers of $x$ for each model. Which coefficients can respond to fluctuations in the measured targets?"
+      ],
+      "atomRefs": [
+        "S17",
+        "S18",
+        "M13"
+      ]
+    },
+    {
+      "id": "ex04-p02-feature-change",
+      "moduleId": "ch03-linreg",
+      "topic": "Ordinary Least Squares",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 04 · Problem 2 (WS25/26)",
+      "title": "Changing the coordinates of a linear fit",
+      "prompt": "Let $X\\in\\mathbb R^{N\\times D}$ have rows $x_i^\\top$ and let $y\\in\\mathbb R^N$. Alice fits $f(x)=w^\\top x$ by least squares. Bob uses the same targets and fits $g(x)=v^\\top\\Phi(x)$ with $\\Phi(x)=A^\\top x$ for a square $D\\times D$ matrix $A$.\n\n**(a)** For invertible $A$, use the normal equations to show that their fitted functions agree for every input when the least-squares solution is unique. Explain how to match minimizers if $X$ lacks full column rank.\n\n**(b)** If $A$ is singular, could Bob achieve strictly lower training error than Alice? Justify the comparison.",
+      "formulaRefs": [
+        "F3.1"
+      ],
+      "steps": [
+        {
+          "label": "(a) Write the two systems",
+          "content": "The transformed row is $x_i^\\top A$, giving design $XA$. Alice solves $X^\\top Xw=X^\\top y$. Bob solves $A^\\top X^\\top XAv=A^\\top X^\\top y$."
+        },
+        {
+          "label": "Relate the fitted functions",
+          "content": "Multiply Bob's equation by $(A^\\top)^{-1}$. With full column rank, uniqueness gives $Av^*=w^*$, hence $g(x)=(Av^*)^\\top x=f(x)$ for every $x$."
+        },
+        {
+          "label": "Account for rank deficiency",
+          "content": "Even if $X$ has a null space, the bijection $v=A^{-1}w$ matches minimizers because $\\|XAv-y\\|^2=\\|Xw-y\\|^2$. Independently chosen minimizers agree on training predictions but can differ on new inputs along unseen directions."
+        },
+        {
+          "label": "(b) Compare feasible weights",
+          "content": "For singular $A$, Bob can only use effective weights in the range of $A$. Alice can use every one of those and potentially others. Bob can tie her minimum training loss or do worse."
+        }
+      ],
+      "traps": [
+        "Invertibility of the feature change alone does not imply invertibility of $X^\\top X$. A training-loss comparison also gives no ordering of test errors."
+      ],
+      "givens": [
+        "The first claim concerns every possible input. The second compares minimum training losses.",
+        "The map acts on column vectors, but the dataset stores one observation per row.",
+        "Transpose a transformed sample to form Bob's design. Then express his prediction using a weight in Alice's coordinates."
+      ],
+      "atomRefs": [
+        "S6",
+        "S18",
+        "M1",
+        "M9"
+      ]
+    },
+    {
+      "id": "ex04-p03-inclass-companion",
+      "moduleId": "ch03-linreg",
+      "topic": "Ordinary Least Squares",
+      "tier": "textbook-exercise",
+      "kind": "numeric",
+      "difficulty": "easy",
+      "source": "Exercise 04 · Problem 3 (WS25/26) ? Notebook companion",
+      "title": "Companion practice with a small design matrix",
+      "prompt": "**Companion practice.** The sheet directs students to `inclass_04_notebook.ipynb`. Use the following independent example to check your least-squares calculations before opening the notebook.\n\nFit $f(x)=w_0+w_1x$ by ordinary least squares to $(0,1),(1,2),(2,2)$. Form the design matrix, compute the coefficients and predict at $x=3$. How could you check the fit in NumPy?",
+      "formulaRefs": [
+        "F3.1"
+      ],
+      "steps": [
+        {
+          "label": "Build the design",
+          "content": "Use $\\Phi=\\begin{pmatrix}1&0\\\\1&1\\\\1&2\\end{pmatrix}$ and $y=(1,2,2)^\\top$. Then $\\Phi^\\top\\Phi=\\begin{pmatrix}3&3\\\\3&5\\end{pmatrix}$ and $\\Phi^\\top y=(5,6)^\\top$."
+        },
+        {
+          "label": "Solve the two equations",
+          "content": "Subtract $3w_0+3w_1=5$ from $3w_0+5w_1=6$ to get $w_1=1/2$. Substitution gives $w_0=7/6$."
+        },
+        {
+          "label": "Predict and verify",
+          "content": "The query gives $7/6+3/2=8/3$. Compute `w = np.linalg.lstsq(Phi, y, rcond=None)[0]` and check that `Phi.T @ (Phi @ w - y)` is numerically zero. The residuals $(1/6,-1/3,1/6)$ are orthogonal to both columns."
+        }
+      ],
+      "traps": [
+        "For noisy observations, checking that every residual vanishes would reject a valid least-squares fit."
+      ],
+      "givens": [
+        "Two coefficients are shared by three training rows. Keep the query out of the fit.",
+        "The intercept is a coefficient too. What input feature makes its contribution the same in every row?",
+        "Write the row for $x=0$ first, then form the two dot products with the target vector."
+      ],
+      "atomRefs": [
+        "S9",
+        "M9",
+        "S17"
+      ],
+      "numericChecks": [
+        {
+          "label": "Intercept (4 d.p.)",
+          "expected": 1.1666666666666667,
+          "tolerance": 5e-05,
+          "displayExpected": "1.1667",
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "Slope (4 d.p.)",
+          "expected": 0.5,
+          "tolerance": 5e-05,
+          "displayExpected": "0.5000",
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "Prediction at x = 3 (4 d.p.)",
+          "expected": 2.6666666666666665,
+          "tolerance": 5e-05,
+          "displayExpected": "2.6667",
+          "placeholder": "Enter a fraction or decimal"
+        }
+      ]
+    },
+    {
+      "id": "ex04-p04-weighted-fit",
+      "moduleId": "ch03-linreg",
+      "topic": "Weighted Least Squares",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 04 · Problem 4 (WS25/26)",
+      "title": "Unequal contributions to a regression fit",
+      "prompt": "Each row has a feature vector $\\phi(x_i)$, a target $y_i$ and a fixed weight $t_i>0$. For $N$ observations, derive an equation for the minimizer of\n\n$$E(w)=\\frac12\\sum_{i=1}^N t_i\\big(w^\\top\\phi(x_i)-y_i\\big)^2.$$\n\nExplain what $t_i$ means **(1)** for independent Gaussian measurement noise with possibly different variances and **(2)** when identical input–target pairs occur repeatedly.",
+      "formulaRefs": [
+        "F3.1",
+        "F2.2"
+      ],
+      "steps": [
+        {
+          "label": "Collect weighted residuals",
+          "content": "Let $\\Phi$ have rows $\\phi(x_i)^\\top$, $T=\\operatorname{diag}(t_1,\\ldots,t_N)$ and $r=\\Phi w-y$. Then $E=r^\\top Tr/2$ and $\\nabla E=\\sum_i t_i r_i\\phi(x_i)=\\Phi^\\top Tr$."
+        },
+        {
+          "label": "Solve the normal equations",
+          "content": "Stationarity gives $\\Phi^\\top T\\Phi w=\\Phi^\\top Ty$. The Hessian is positive semidefinite since $u^\\top\\Phi^\\top T\\Phi u=\\sum_i t_i(\\phi(x_i)^\\top u)^2$. For independent columns the unique minimizer is $(\\Phi^\\top T\\Phi)^{-1}\\Phi^\\top Ty$. Otherwise any solution of the system minimizes the loss."
+        },
+        {
+          "label": "(1) Read the noise model",
+          "content": "A Gaussian with variance $\\sigma_i^2$ contributes $r_i^2/(2\\sigma_i^2)$ plus terms fixed in $w$. Taking $\\sigma_i^2=1/t_i$ gives the desired cost. A more precise measurement has more influence."
+        },
+        {
+          "label": "(2) Count copies",
+          "content": "Repeating the same pair $k$ times adds $k$ copies of its squared residual. A single row of weight $t_i=k$ contributes exactly that total. Fractional weights still define a valid cost without a literal copy count."
+        }
+      ],
+      "traps": [
+        "Using $\\|Tr\\|^2$ would square every weight. To turn this into ordinary least squares, scale each row and target by $\\sqrt{t_i}$."
+      ],
+      "givens": [
+        "The target is a coefficient vector, followed by two interpretations of the same weighted cost.",
+        "A weight multiplies a squared residual. Which diagonal matrix preserves that placement?",
+        "Write the contribution of one row to the gradient. Then compare its cost with a Gaussian exponent and with a sum of identical terms."
+      ],
+      "atomRefs": [
+        "M9",
+        "S9",
+        "S18",
+        "M13"
+      ]
+    },
+    {
+      "id": "ex04-p05-augmented-design",
+      "moduleId": "ch03-linreg",
+      "topic": "Ridge Regression",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 04 · Problem 5 (WS25/26)",
+      "title": "Least squares on an augmented dataset",
+      "prompt": "For a design $\\Phi\\in\\mathbb R^{N\\times M}$, targets $y\\in\\mathbb R^N$ and $\\lambda\\ge0$, stack an extra block of rows and targets as follows.\n\n$$\\widehat\\Phi=\\begin{pmatrix}\\Phi\\\\\\sqrt{\\lambda}I_M\\end{pmatrix},\\qquad \\widehat y=\\begin{pmatrix}y\\\\0_M\\end{pmatrix}.$$\n\nProve that ordinary least squares on these arrays is equivalent to minimizing $\\tfrac12\\|\\Phi w-y\\|_2^2+\\tfrac\\lambda2\\|w\\|_2^2$ over $w\\in\\mathbb R^M$.",
+      "formulaRefs": [
+        "F3.1",
+        "F3.2"
+      ],
+      "steps": [
+        {
+          "label": "Write the residual blocks",
+          "content": "The first $N$ residuals are $\\Phi w-y$. The last $M$ are $\\sqrt{\\lambda}I_Mw-0_M=\\sqrt{\\lambda}w$."
+        },
+        {
+          "label": "Sum their squared lengths",
+          "content": "The rows occupy distinct positions, so the augmented loss is $\\tfrac12\\|\\Phi w-y\\|_2^2+\\tfrac12\\|\\sqrt{\\lambda}w\\|_2^2$. The last term equals $\\tfrac\\lambda2 w^\\top w$."
+        },
+        {
+          "label": "Conclude equivalence",
+          "content": "The two costs agree for every $w$, so their minimizing sets agree. Equivalently the augmented Gram matrix is $\\Phi^\\top\\Phi+\\lambda I_M$ and the right side remains $\\Phi^\\top y$."
+        }
+      ],
+      "traps": [
+        "Appending $\\lambda I_M$ would produce a squared coefficient $\\lambda^2$. This particular augmentation penalizes every coordinate, including any intercept column."
+      ],
+      "givens": [
+        "You need to compare two objectives for arbitrary $w$.",
+        "The new block has $M$ rows and the same number of columns as the original design.",
+        "Multiply the stacked matrix by $w$ and subtract the stacked target. How does a squared norm count the entries of a stacked vector?"
+      ],
+      "atomRefs": [
+        "S18",
+        "M9",
+        "M5"
+      ]
+    },
+    {
+      "id": "ex04-p06-degree-search",
+      "moduleId": "ch03-linreg",
+      "topic": "Model Selection",
+      "tier": "textbook-exercise",
+      "kind": "numeric",
+      "difficulty": "easy",
+      "source": "Exercise 04 · Problem 6 (WS25/26)",
+      "title": "A loop that selects a polynomial degree",
+      "prompt": "A program loads one dataset $(X,y)$. It initializes `best_error = -1` and leaves the degree unset. For each degree in `range(1, 50)` it fits an unregularized least-squares polynomial including all lower powers, predicts on $X$, and computes mean squared error against $y$. It replaces the saved error and degree if the error is no larger than the best so far or the saved error is still $-1$. Assume exact minimization and arithmetic.\n\n**(a)** Which degree does the program print? Explain why this procedure fails to select for performance on new data.\n\n**(b)** Describe a better selection procedure without writing code.",
+      "formulaRefs": [
+        "F3.1",
+        "F3.5"
+      ],
+      "steps": [
+        {
+          "label": "(a) Compare consecutive fits",
+          "content": "A degree-$(d+1)$ polynomial can reproduce a degree-$d$ fit by setting its new coefficient to zero. Therefore the minimum training MSE cannot increase. It may stay unchanged even before reaching zero."
+        },
+        {
+          "label": "Trace the comparison",
+          "content": "The first candidate is accepted. Every later candidate improves or ties the current record, and the weak inequality accepts ties. The final accepted degree is **49**. Reusing the fitting rows rewards the ability to fit their noise."
+        },
+        {
+          "label": "(b) Evaluate on unseen rows",
+          "content": "Split into training and validation sets before fitting. Fit each degree on training rows only and choose the lowest validation MSE, or average validation MSE across folds. Refit the selected degree on the development data and use a separate test set for a final estimate."
+        }
+      ],
+      "traps": [
+        "The range excludes 50. Changing the tie rule alone still leaves training error as the selection criterion."
+      ],
+      "givens": [
+        "Trace the saved degree, including what happens when errors tie.",
+        "Which rows supply the coefficients, and which rows supply the score that selects the winner?",
+        "Take any degree-$d$ prediction and write it in the next larger basis. What choice is available for the new coefficient?"
+      ],
+      "atomRefs": [
+        "S17",
+        "S18",
+        "S19"
+      ],
+      "numericChecks": [
+        {
+          "label": "Degree printed by the loop",
+          "expected": 49,
+          "tolerance": 0,
+          "displayExpected": "49",
+          "placeholder": "Enter an integer"
+        }
+      ]
+    },
+    {
+      "id": "ex04-p07-normal-gamma",
+      "moduleId": "ch03-linreg",
+      "topic": "Bayesian Linear Regression",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Exercise 04 · Problem 7 (WS25/26)",
+      "title": "Unknown weights and noise precision",
+      "prompt": "Let $\\Phi\\in\\mathbb R^{N\\times M}$ have rows $\\phi(x_i)^\\top$. Conditional on $w\\in\\mathbb R^M$ and precision $\\beta>0$, the targets are independent with $y_i\\sim\\mathcal N(w^\\top\\phi(x_i),\\beta^{-1})$. The joint prior is\n\n$$p(w,\\beta)=\\mathcal N(w\\mid m_0,\\beta^{-1}S_0)\\,\\mathrm{Gamma}(\\beta\\mid a_0,b_0),$$\n\nwhere $S_0$ is positive definite and the Gamma density is proportional to $\\beta^{a_0-1}e^{-b_0\\beta}$ for $a_0,b_0>0$. For $D=(\\Phi,y)$, prove that the joint posterior is normal–Gamma and derive all four updated parameters $m_N,S_N,a_N,b_N$.",
+      "formulaRefs": [
+        "F2.1",
+        "F2.5",
+        "F3.1"
+      ],
+      "steps": [
+        {
+          "label": "Keep the precision factors",
+          "content": "Put $P_0=S_0^{-1}$ and $Q=\\|y-\\Phi w\\|^2+(w-m_0)^\\top P_0(w-m_0)$. Multiplication gives the joint kernel $\\beta^{a_0-1+(N+M)/2}\\exp[-\\beta(b_0+Q/2)]$. The conditional prior on $w$ contributes $\\beta^{M/2}$."
+        },
+        {
+          "label": "Collect the quadratic and linear terms",
+          "content": "Expand $Q=w^\\top P_N w-2w^\\top r+c$ where $P_N=P_0+\\Phi^\\top\\Phi$, $r=P_0m_0+\\Phi^\\top y$ and $c=y^\\top y+m_0^\\top P_0m_0$. Since $P_N$ is positive definite, set $S_N=P_N^{-1}$ and $m_N=S_Nr$."
+        },
+        {
+          "label": "Complete the square",
+          "content": "Using $P_Nm_N=r$ yields $Q=(w-m_N)^\\top P_N(w-m_N)+c-m_N^\\top P_Nm_N$. The centered quadratic and $\\beta^{M/2}$ together give the conditional Gaussian $\\mathcal N(w\\mid m_N,\\beta^{-1}S_N)$ up to a fixed factor."
+        },
+        {
+          "label": "Match the remaining density",
+          "content": "The remaining power of $\\beta$ is $a_0-1+N/2$. The remaining exponential fixes the rate, so\n\n$$a_N=a_0+\\frac N2,\\qquad b_N=b_0+\\frac{y^\\top y+m_0^\\top P_0m_0-m_N^\\top P_Nm_N}{2}.$$\n\nThe increment of $b_N$ equals $Q(m_N)/2\\ge0$."
+        },
+        {
+          "label": "State the joint posterior",
+          "content": "Normalizing the two kernels gives $p(w,\\beta\\mid D)=\\mathcal N(w\\mid m_N,\\beta^{-1}S_N)\\,\\mathrm{Gamma}(\\beta\\mid a_N,b_N)$. The conditional covariance of $w$ is $\\beta^{-1}S_N$."
+        }
+      ],
+      "traps": [
+        "Discarding $y^\\top y$ while fitting $w$ would lose part of the rate. Counting the conditional Gaussian's normalizer twice would add a spurious $M/2$ to the shape."
+      ],
+      "givens": [
+        "The target is a joint distribution. Both $w$ and $\\beta$ are still variables.",
+        "The likelihood has $N$ scalar Gaussian factors and the prior on $w$ has dimension $M$. Track the powers of $\\beta$ from their normalizers.",
+        "Expand the residual norm and prior quadratic. Which matrix multiplies $w$ on both sides?",
+        "When completing the square, keep a separate record of anything independent of $w$ that still varies with $\\beta$."
+      ],
+      "atomRefs": [
+        "S8",
+        "S13",
+        "M8",
+        "M12"
+      ]
+    },
+    {
+      "id": "ex04-p08-ridge-system",
+      "moduleId": "ch03-linreg",
+      "topic": "Ridge Regression",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 04 · Problem 8 (WS25/26)",
+      "title": "Fitting more basis functions than observations",
+      "prompt": "Let $\\Phi\\in\\mathbb R^{N\\times M}$ contain the feature rows $\\phi(x_i)^\\top$ and let $y$ contain the $N$ observed targets. Derive a closed-form minimizer for $\\lambda>0$ of\n\n$$E(w)=\\frac12\\sum_{i=1}^N(w^\\top\\phi(x_i)-y_i)^2+\\frac\\lambda2 w^\\top w.$$\n\nWhat computational difficulty arises for ordinary least squares when $N<M$? Explain how ridge changes the system and why it resolves the difficulty.",
+      "formulaRefs": [
+        "F3.1",
+        "F3.2"
+      ],
+      "steps": [
+        {
+          "label": "Derive the system",
+          "content": "The gradient is $\\Phi^\\top(\\Phi w-y)+\\lambda w$. Set it to zero to get $(\\Phi^\\top\\Phi+\\lambda I_M)w=\\Phi^\\top y$."
+        },
+        {
+          "label": "Locate the degeneracy",
+          "content": "For $N<M$, $\\operatorname{rank}(\\Phi^\\top\\Phi)\\le N<M$. There is some $u\\ne0$ with $\\Phi u=0$, so $w$ and $w+u$ fit identically. The unregularized Gram matrix has no inverse."
+        },
+        {
+          "label": "Verify uniqueness",
+          "content": "For any $u\\ne0$, $u^\\top(\\Phi^\\top\\Phi+\\lambda I_M)u=\\|\\Phi u\\|^2+\\lambda\\|u\\|^2>0$. The Hessian is positive definite and the unique minimizer is $w^*=(\\Phi^\\top\\Phi+\\lambda I_M)^{-1}\\Phi^\\top y$."
+        },
+        {
+          "label": "Choose a practical solve",
+          "content": "Each Gram eigenvalue increases by $\\lambda$. Solve the system numerically instead of forming an inverse. If $M$ is much larger than $N$, solve $(\\Phi\\Phi^\\top+\\lambda I_N)c=y$ and set $w=\\Phi^\\top c$. Substitution verifies the same equations."
+        }
+      ],
+      "traps": [
+        "Singularity prevents the ordinary inverse formula, but least-squares minima still exist. Even $N\\ge M$ cannot rule out dependent columns."
+      ],
+      "givens": [
+        "The solution must specify an $M$-dimensional weight and explain when a linear solve is well defined.",
+        "With fewer rows than columns, how many independent constraints can the observations impose?",
+        "Differentiate the residual and penalty separately. Test the resulting matrix on a nonzero direction invisible to $\\Phi$."
+      ],
+      "atomRefs": [
+        "S5",
+        "S6",
+        "M6",
+        "M9"
+      ]
+    },
+    {
+      "id": "ex04-p09-feature-scaling",
+      "moduleId": "ch03-linreg",
+      "topic": "Ridge Regression",
+      "tier": "textbook-exercise",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "source": "Exercise 04 · Problem 9 (WS25/26)",
+      "title": "A change of units in a penalized model",
+      "prompt": "A linear model without an intercept fits $w^*\\in\\mathbb R^D$ by minimizing $\\tfrac12\\|Xw-y\\|_2^2+\\tfrac\\lambda2\\|w\\|_2^2$ for $X\\in\\mathbb R^{N\\times D}$ and $\\lambda>0$. All feature values are rescaled to $X_{\\rm new}=aX$ with $a>0$. Targets stay fixed.\n\n**(a)** Give weights for the new inputs that preserve the old predictions.\n\n**(b)** Choose a regularization strength for refitting on $X_{\\rm new}$ that produces those predictions. Prove the choice.\n\n**Numerical check.** For $a=3$ and $\\lambda=2$, compute the new penalty coefficient and the multiplier on the original weights.",
+      "formulaRefs": [
+        "F3.2"
+      ],
+      "steps": [
+        {
+          "label": "(a) Match the scores",
+          "content": "For any input $x$, require $(ax)^\\top v=x^\\top w^*$. Choosing $v=w^*/a$ cancels the input scale. This works for new inputs too."
+        },
+        {
+          "label": "(b) Transform the full objective",
+          "content": "For every candidate $w$, let $v=w/a$. Then the new loss at $v$ is $\\tfrac12\\|Xw-y\\|^2+\\tfrac{\\lambda_{\\rm new}}{2a^2}\\|w\\|^2$. Match both terms by choosing $\\lambda_{\\rm new}=a^2\\lambda$."
+        },
+        {
+          "label": "Transfer the minimum",
+          "content": "The substitution is bijective, so the minimizer for the new problem is $w^*_{\\rm new}=w^*/a$. With $a=3$ and $\\lambda=2$, the new coefficient is $18$ and each weight is multiplied by $1/3$."
+        }
+      ],
+      "traps": [
+        "Preserving the prediction of a fixed model and preserving the optimum after retraining are separate requirements. The squared norm changes by the square of the weight multiplier."
+      ],
+      "givens": [
+        "First preserve a fitted prediction. Then ask whether fitting the new objective recovers that same prediction.",
+        "Scaling multiplies every feature, while the targets and the coefficient of the data term stay fixed.",
+        "Write the prediction for a generic rescaled row. Substitute the corresponding weights into both parts of the new loss."
+      ],
+      "atomRefs": [
+        "S18",
+        "M9",
+        "S9"
+      ],
+      "numericChecks": [
+        {
+          "label": "New regularization strength",
+          "expected": 18,
+          "tolerance": 0,
+          "displayExpected": "18",
+          "placeholder": "Enter an integer"
+        },
+        {
+          "label": "Multiplier on each weight (4 d.p.)",
+          "expected": 0.3333333333333333,
+          "tolerance": 5e-05,
+          "displayExpected": "0.3333",
+          "placeholder": "Enter a fraction or decimal"
+        }
+      ]
+    },
+    {
+      "id": "ex04-p10-regression-companion",
+      "moduleId": "ch03-linreg",
+      "topic": "Ridge Regression",
+      "tier": "textbook-exercise",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "source": "Exercise 04 · Problem 10 (WS25/26) ? Notebook companion",
+      "title": "Companion practice comparing two fitted models",
+      "prompt": "**Companion practice.** The sheet asks students to complete `exercise_04_linear_regression.ipynb` and append the solution to their PDF submission. The data and tasks below are a separate practice example.\n\nFit $f(x)=wx$ with no intercept using training pairs $(1,2),(2,4)$ and validation pair $(3,5)$. Minimize $\\tfrac12\\sum_{\\rm train}(wx_i-y_i)^2+\\tfrac\\lambda2 w^2$ for $\\lambda=0$ and $1$. Compute both validation predictions and squared errors, choose the better candidate, and describe how to reproduce the comparison in NumPy.",
+      "formulaRefs": [
+        "F3.1",
+        "F3.2"
+      ],
+      "steps": [
+        {
+          "label": "Compute the training statistics",
+          "content": "The two training rows give $\\sum x_i^2=5$ and $\\sum x_iy_i=10$. Differentiation gives $(5+\\lambda)w=10$. For NumPy vectors `x` and `y` containing just those rows, use `w = (x @ y) / (x @ x + lam)`."
+        },
+        {
+          "label": "Score the candidates",
+          "content": "With $\\lambda=0$, $w=2$ predicts $6$ and incurs $(6-5)^2=1$. With $\\lambda=1$, $w=5/3$ predicts $5$ and incurs zero error."
+        },
+        {
+          "label": "Select on validation loss",
+          "content": "Compare `np.square(3*w - 5)` for the two candidates. Choose $\\lambda=1$ for this example. A single validation point is weak evidence about future performance, especially after using it to choose the penalty."
+        }
+      ],
+      "traps": [
+        "Leave the penalty out of validation MSE. The model selection score measures prediction error on held-out data."
+      ],
+      "givens": [
+        "There is one fitted weight for each penalty strength and one unused row for scoring.",
+        "Both fits use the same training data. Which sums over the training rows can you reuse?",
+        "Write the scalar normal equation first. Keep the validation target out of that equation."
+      ],
+      "atomRefs": [
+        "S17",
+        "M9",
+        "S18"
+      ],
+      "numericChecks": [
+        {
+          "label": "Weight for λ = 1 (4 d.p.)",
+          "expected": 1.6666666666666667,
+          "tolerance": 5e-05,
+          "displayExpected": "1.6667",
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "Validation squared error for λ = 0",
+          "expected": 1,
+          "tolerance": 0,
+          "displayExpected": "1",
+          "placeholder": "Enter an integer"
+        },
+        {
+          "label": "Validation squared error for λ = 1",
+          "expected": 0,
+          "tolerance": 0,
+          "displayExpected": "0",
+          "placeholder": "Enter an integer"
+        }
+      ]
+    },
     {
       "id": "r26-p3-dual-ridge",
       "moduleId": "ch03-linreg",

@@ -45,7 +45,8 @@
         "tone": "neutral",
         "title": "Guided Exploration",
         "body": "Toggle between **LDA (shared $\\Sigma$)**, **QDA (distinct $\\Sigma_c$)**, and **Logistic Regression** in the lab above to see when the decision boundary stays a straight line, when it curves into a conic section, and how extreme outliers perturb generative means vs. discriminative boundaries."
-      }
+      },
+      "prose": "Four points sit at $(1,1),(-1,-1),(1,-1),(-1,1)$. The first two share one label and the others share the opposite label. Try to put one straight line between the groups. Each pair spans a diagonal through the origin, so the line would have to assign the origin to both sides.\n\nA new coordinate can change that geometry. Record whether the two input signs agree by computing $z=x_1x_2$. The first pair lands at $1$ and the second at $-1$. A linear score in $z$ now separates them. Always ask which coordinates the classifier uses."
     },
     {
       "id": "sec-generative",
@@ -78,7 +79,8 @@
           "**Decision rule:** Predict $y = 1$ iff $a(\\mathbf{x}) > 0$ (equivalently $p(y=1 \\mid \\mathbf{x}) > 0.5$).",
           "**Uniform priors:** When $p(y=k) = 1/K$, Bayes' rule reduces to $\\arg\\max_k p(\\mathbf{x} \\mid y=k)$."
         ]
-      }
+      },
+      "prose": "An observation lies equally far from two class centers. Is it equally likely to belong to either class? Even if the two densities at that point match, a class seen three times as often has three times the posterior odds.\n\nFor a generative classifier, compare the prior times the class density on each side. Taking logs turns their ratio into a difference of scores. With a shared Gaussian covariance, the quadratic part is common to both scores and cancels. Different covariances can leave a curved boundary."
     },
     {
       "id": "sec-logreg",
@@ -111,7 +113,8 @@
         "tone": "rose",
         "title": "TUM's Favorite Problem 4 Pattern (2023–2026)",
         "body": "In Retake 2023 (Exponential), Exam 2025 (Poisson), and Retake 2026 (Laplace), Problem 4 handed out a **non-Gaussian** generative distribution $p(x \\mid y = c)$ and asked: *\"Is the classifier linear? Derive the decision boundary / weights!\"* Always jump straight to the **log-odds ratio** $a(x) = \\ln \\frac{p(x \\mid y=1)p(y=1)}{p(x \\mid y=0)p(y=0)}$ and check if $a(x) = w_1 x + w_0$!"
-      }
+      },
+      "prose": "A model gives a positive case probability $0.51$ today and $0.99$ tomorrow. Both predictions pass a threshold of $0.5$. Does training have a reason to prefer one? For a true positive, the log loss drops from about $0.673$ to $0.010$.\n\nLogistic regression turns a linear score into a probability. The derivative of the loss with respect to that score is the predicted probability minus the observed label. For a confident correct prediction this difference is small. Softmax extends the comparison to several scores that share a single normalization."
     },
     {
       "id": "sec-playbook",
@@ -194,10 +197,384 @@
             ]
           ]
         }
-      ]
+      ],
+      "prose": "A classifier must decide which machine made a part from its measured width. If you know the width distribution for each machine and its production share, multiply each density by its share and compare. This is the generative route.\n\nIf you instead have labeled examples and a fitted logistic score, you can read off the conditional probability directly. For either route, find the decision boundary by equating the two class scores. Then test a point on one side to see which label belongs there."
     }
   ],
   "questions": [
+    {
+      "id": "ex05-p01-class-proportions",
+      "moduleId": "ch04-linclf",
+      "topic": "Generative Classification",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 05 · Problem 1 (WS26/27)",
+      "title": "Estimating class probabilities from labeled rows",
+      "prompt": "A generative model has $C$ classes with probabilities $\\pi_c\\ge0$, $\\sum_c\\pi_c=1$, and class densities $p(x\\mid y=c,\\theta_c)$ on $\\mathbb R^D$. The $N>0$ independent training pairs $(x^{(n)},y^{(n)})$ have one-hot targets with $y_c^{(n)}=1$ exactly when row $n$ belongs to class $c$. Define $N_c=\\sum_n y_c^{(n)}$. Starting from the joint likelihood, prove that maximum likelihood assigns each class its observed fraction $N_c/N$.",
+      "formulaRefs": [
+        "F2.2"
+      ],
+      "steps": [
+        {
+          "label": "Use the one-hot indicators",
+          "content": "The joint likelihood is $\\prod_{n,c}[\\pi_c p(x^{(n)}\\mid y=c,\\theta_c)]^{y_c^{(n)}}$. The part of its logarithm depending on $\\pi$ is $\\sum_c N_c\\log\\pi_c$."
+        },
+        {
+          "label": "Enforce normalization",
+          "content": "For observed classes, maximize $\\sum_c N_c\\log\\pi_c-\\lambda(\\sum_c\\pi_c-1)$. Differentiation gives $N_c/\\pi_c-\\lambda=0$, hence $\\pi_c=N_c/\\lambda$."
+        },
+        {
+          "label": "Handle empty classes and solve",
+          "content": "Giving mass to an unseen class would take mass from observed classes without improving any likelihood factor. Its optimum is zero. Summing the other probabilities yields $\\lambda=\\sum_c N_c=N$, so $\\hat\\pi_c=N_c/N$. Concavity in the probabilities makes this a global maximum."
+        }
+      ],
+      "traps": [
+        "An unconstrained derivative misses the normalization condition. For an empty class the optimum is on the boundary, where the interior score equation does not apply."
+      ],
+      "givens": [
+        "You are fitting the class probabilities. Hold the density parameters fixed during this part of the optimization.",
+        "Each one-hot row selects just one class factor. Which powers of $\\pi_c$ accumulate across the rows?",
+        "Write the log likelihood under the sum constraint. Check whether taking an interior derivative is justified for every class."
+      ],
+      "atomRefs": [
+        "S10",
+        "S20",
+        "S8",
+        "M12"
+      ]
+    },
+    {
+      "id": "ex05-p02-shared-covariance",
+      "moduleId": "ch04-linclf",
+      "topic": "Linear Discriminant Analysis",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Exercise 05 · Problem 2 (WS26/27)",
+      "title": "Fitting Gaussian classes with shared spread",
+      "prompt": "For $N$ independent pairs $(x_n,y_n)$, $x_n\\in\\mathbb R^D$ and $y_n\\in\\{1,\\ldots,C\\}$, let $P(y_n=c)=\\pi_c$ and $x_n\\mid y_n=c\\sim\\mathcal N(\\mu_c,\\Sigma)$. Each class has $N_c>0$ rows and all classes share one positive definite covariance. Assume the pooled within-class scatter is nonsingular.\n\nDerive the maximum likelihood class means and show that the shared covariance estimate is a weighted average of the within-class estimates $S_c=N_c^{-1}\\sum_{n:y_n=c}(x_n-\\hat\\mu_c)(x_n-\\hat\\mu_c)^\\top$ with weights $N_c/N$.",
+      "formulaRefs": [
+        "F4.3",
+        "F2.2"
+      ],
+      "steps": [
+        {
+          "label": "Isolate the Gaussian terms",
+          "content": "Define $r_n=x_n-\\mu_{y_n}$ and $P=\\Sigma^{-1}$. Apart from constants and class priors the log likelihood is $\\ell=\\tfrac N2\\log\\det P-\\tfrac12\\sum_n r_n^\\top P r_n$."
+        },
+        {
+          "label": "Estimate each center",
+          "content": "The score $\\nabla_{\\mu_c}\\ell=P\\sum_{n:y_n=c}(x_n-\\mu_c)$ vanishes at $\\hat\\mu_c=N_c^{-1}\\sum_{n:y_n=c}x_n$. The Hessian $-N_cP$ is negative definite, and this solution works for every positive definite $P$."
+        },
+        {
+          "label": "Fit the common precision",
+          "content": "Evaluate residuals at those centers and let $R=\\sum_n r_nr_n^\\top$. Cyclicity gives $\\sum_n r_n^\\top P r_n=\\operatorname{tr}(PR)$. Differentiating the concave objective in $P$ gives $\\tfrac12(NP^{-\\top}-R^\\top)=0$, hence $\\hat\\Sigma=\\hat P^{-1}=R/N$."
+        },
+        {
+          "label": "Recover the weights",
+          "content": "Class $c$ contributes $N_cS_c$ to $R$. Therefore $\\hat\\Sigma=\\sum_c(N_c/N)S_c$. A class with twice as many rows contributes twice as many residual outer products."
+        }
+      ],
+      "traps": [
+        "Center each row at its own class mean. A single overall mean includes between-class variation. The likelihood estimate uses $N$, whereas a degrees-of-freedom correction answers another question."
+      ],
+      "givens": [
+        "Estimate one center per class but only one covariance for the whole dataset.",
+        "A row contributes to one center's derivative. How many times does the log determinant appear?",
+        "Write the Gaussian log likelihood using precision $P=\\Sigma^{-1}$. How can you write a scalar $r^\\top P r$ as a trace?",
+        "After fitting centers, group the residual outer products by class and keep track of the denominators."
+      ],
+      "atomRefs": [
+        "S14",
+        "S9",
+        "M7",
+        "M8"
+      ]
+    },
+    {
+      "id": "ex05-p03-exponential-classes",
+      "moduleId": "ch04-linclf",
+      "topic": "Generative Classification",
+      "tier": "textbook-exercise",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "source": "Exercise 05 · Problem 3 (WS26/27)",
+      "title": "Two waiting-time populations",
+      "prompt": "A nonnegative observation $x$ comes from one of two equally likely classes $y\\in\\{0,1\\}$. For $k=0,1$ the class density is $p(x\\mid y=k)=\\lambda_k e^{-\\lambda_k x}$ on $[0,\\infty)$, with fixed distinct positive rates $\\lambda_0,\\lambda_1$.\n\n**(a)** Name the distribution of $y\\mid x$.\n\n**(b)** Under maximum posterior probability classification, derive the region where class 1 wins strictly. Cover both possible rate orderings and state what happens at equality.\n\n**Numerical check.** Locate the tie when $\\lambda_0=2$ and $\\lambda_1=1$.",
+      "formulaRefs": [
+        "F4.2",
+        "F2.1"
+      ],
+      "steps": [
+        {
+          "label": "(a) Identify the response",
+          "content": "The label takes only the values zero and one, so $y\\mid x$ is **Bernoulli**."
+        },
+        {
+          "label": "(b) Form the log odds",
+          "content": "Bayes' rule cancels the common evidence and equal priors. The log odds of class 1 are $s(x)=\\log(\\lambda_1/\\lambda_0)+(\\lambda_0-\\lambda_1)x$. Class 1 wins when $s(x)>0$."
+        },
+        {
+          "label": "Solve for both orderings",
+          "content": "The tie is at $t=(\\log\\lambda_0-\\log\\lambda_1)/(\\lambda_0-\\lambda_1)>0$. If $\\lambda_0>\\lambda_1$, the score increases and class 1 wins for $x>t$. If $\\lambda_0<\\lambda_1$, it wins for $0\\le x<t$. At $t$ the two posteriors are both $1/2$."
+        },
+        {
+          "label": "Check a pair of rates",
+          "content": "For rates $2$ and $1$, $s(x)=x-\\log 2$. The tie is at $\\log 2\\approx0.6931$, and larger observations favor the slower-decaying class 1 density."
+        }
+      ],
+      "traps": [
+        "An exponential density describes the observation. The posterior here is over the label. Dropping the rate prefactors would also move the threshold."
+      ],
+      "givens": [
+        "For part (a), identify the possible outcomes of the variable to the left of the conditioning bar.",
+        "For part (b), write a ratio with class 1 in the numerator. Which factors cancel because the priors are equal?",
+        "Before dividing an inequality by a rate difference, determine its sign. Intersect your answer with the support of $x$."
+      ],
+      "atomRefs": [
+        "S13",
+        "S7",
+        "S18",
+        "M12"
+      ],
+      "numericChecks": [
+        {
+          "label": "Tie location for rates 2 and 1 (4 d.p.)",
+          "expected": 0.6931471805599453,
+          "tolerance": 5e-05,
+          "displayExpected": "0.6931",
+          "placeholder": "Enter a fraction or decimal"
+        }
+      ]
+    },
+    {
+      "id": "ex05-p04-separation",
+      "moduleId": "ch04-linclf",
+      "topic": "Logistic Regression",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Exercise 05 · Problem 4 (WS26/27)",
+      "title": "Logistic fitting on separated classes",
+      "prompt": "Given a nonempty binary training set $(x_i,y_i)$ with $y_i\\in\\{0,1\\}$, include an intercept in $w$ by augmenting each $x_i$ with a one. A vector $u$ strictly separates the data, so $u^\\top x_i>0$ for ones and $u^\\top x_i<0$ for zeros. The model uses $P(y_i=1\\mid x_i)=\\sigma(w^\\top x_i)$ with $\\sigma(z)=1/(1+e^{-z})$.\n\nShow why maximizing the unregularized likelihood requires weights whose norm tends to infinity. How can training be modified to favor a finite vector?",
+      "formulaRefs": [
+        "F4.4",
+        "F5.2"
+      ],
+      "steps": [
+        {
+          "label": "Parameterize the separator",
+          "content": "Let $m_i=(2y_i-1)u^\\top x_i>0$ and try $w=tu$ with $t>0$. The probability of the observed label is $\\sigma(tm_i)$ for either label. The negative log likelihood is $L(tu)=\\sum_i\\log(1+e^{-tm_i})$."
+        },
+        {
+          "label": "Find the best attainable limit",
+          "content": "Each term decreases to zero as $t\\to\\infty$. Thus the infimum of the loss is zero. Every finite vector gives strictly positive loss because every fitted probability is strictly between zero and one."
+        },
+        {
+          "label": "Rule out bounded maximizing sequences",
+          "content": "For the sum to approach zero, each signed score must diverge to $+\\infty$. Since $|w^\\top x_i|\\le\\|w\\|\\|x_i\\|$ with each $x_i$ fixed, this requires $\\|w\\|\\to\\infty$. There is no finite MLE."
+        },
+        {
+          "label": "Control the size of the weights",
+          "content": "Minimize $L(w)+\\lambda\\|w\\|^2/2$ with $\\lambda>0$, penalizing all coordinates here. The objective is continuous, grows without bound as the norm grows, and is strongly convex. It therefore has a unique finite minimizer."
+        }
+      ],
+      "traps": [
+        "Perfect training accuracy can occur at finite scale. Convexity by itself guarantees neither attainment nor uniqueness of a minimum."
+      ],
+      "givens": [
+        "Separate getting every label right from maximizing the probabilities assigned to those labels.",
+        "The separating direction is known. What can you change about the vector while preserving every predicted class?",
+        "Express a row's likelihood using the signed margin $(2y_i-1)u^\\top x_i$. Compare finite scale with the limiting scale."
+      ],
+      "atomRefs": [
+        "S6",
+        "S21",
+        "S19"
+      ]
+    },
+    {
+      "id": "ex05-p05-binary-scores",
+      "moduleId": "ch04-linclf",
+      "topic": "Logistic Regression & Softmax",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "easy",
+      "source": "Exercise 05 · Problem 5 (WS26/27)",
+      "title": "Two scores for a binary decision",
+      "prompt": "A binary softmax model uses linear scores $z_0=w_0^\\top x$ and $z_1=w_1^\\top x$, assigning $P(y=k\\mid x)=e^{z_k}/(e^{z_0}+e^{z_1})$. Show that this model is equivalent to a sigmoid of a single linear score, where $\\sigma(u)=(1+e^{-u})^{-1}$. Identify the effective weight vector.",
+      "formulaRefs": [
+        "F4.5",
+        "F4.4"
+      ],
+      "steps": [
+        {
+          "label": "Normalize the fraction",
+          "content": "Divide by $e^{z_1}$ to get $P(y=1\\mid x)=1/(1+e^{z_0-z_1})$. The exponent is the negative of the score difference $z_1-z_0$."
+        },
+        {
+          "label": "Identify the weight",
+          "content": "Set $w=w_1-w_0$. Then $P(y=1\\mid x)=\\sigma(w^\\top x)$ and $P(y=0\\mid x)=1-\\sigma(w^\\top x)$. Conversely, choosing $w_1=w$ and $w_0=0$ represents any such sigmoid with two softmax scores."
+        },
+        {
+          "label": "Check what the data identify",
+          "content": "Adding a common vector to both weights leaves their difference unchanged. Fixing a reference vector to zero removes that redundancy."
+        }
+      ],
+      "traps": [
+        "Reversing the weight difference gives the class 0 probability. Check which class was in the numerator."
+      ],
+      "givens": [
+        "The target is a class probability for every input, so the scores themselves need not match.",
+        "The two softmax probabilities share a denominator and sum to one.",
+        "Start with the probability for class 1. What can you divide the numerator and denominator by to make the numerator one?"
+      ],
+      "atomRefs": [
+        "S20",
+        "S18",
+        "M12"
+      ]
+    },
+    {
+      "id": "ex05-p06-sigmoid-slope",
+      "moduleId": "ch04-linclf",
+      "topic": "Logistic Regression",
+      "tier": "textbook-exercise",
+      "kind": "numeric",
+      "difficulty": "easy",
+      "source": "Exercise 05 · Problem 6 (WS26/27)",
+      "title": "The slope of a probability curve",
+      "prompt": "For the scalar sigmoid $\\sigma(a)=(1+e^{-a})^{-1}$, derive $\\frac{d}{da}\\sigma(a)=\\sigma(a)(1-\\sigma(a))$. Show the chain rule and the algebra that expresses the derivative using the function value alone.\n\n**Numerical check.** Evaluate the derivative at $a=0$.",
+      "formulaRefs": [
+        "F4.4"
+      ],
+      "steps": [
+        {
+          "label": "Differentiate the layers",
+          "content": "Write $u=1+e^{-a}$. The derivative of $u^{-1}$ is $-u^{-2}$ with respect to $u$, and $du/da=-e^{-a}$. Their product gives $\\sigma'(a)=e^{-a}/(1+e^{-a})^2$."
+        },
+        {
+          "label": "Recognize the two factors",
+          "content": "One factor is $1/(1+e^{-a})=\\sigma(a)$. The other is $e^{-a}/(1+e^{-a})=1-\\sigma(a)$. Therefore $\\sigma'(a)=\\sigma(a)(1-\\sigma(a))$."
+        },
+        {
+          "label": "Check the midpoint",
+          "content": "At $a=0$ the output is $1/2$, giving slope $(1/2)(1/2)=1/4$. As the output approaches either zero or one the slope approaches zero."
+        }
+      ],
+      "traps": [
+        "There are two minus signs in the chain rule. A negative result would contradict the increasing sigmoid curve."
+      ],
+      "givens": [
+        "The final expression should use only the current output of the sigmoid.",
+        "There is an outer reciprocal and an inner exponential with a negative argument.",
+        "Differentiate each layer separately. Then put $1-\\sigma(a)$ over a common denominator."
+      ],
+      "atomRefs": [
+        "S9",
+        "M10",
+        "S18"
+      ],
+      "numericChecks": [
+        {
+          "label": "Slope at zero (4 d.p.)",
+          "expected": 0.25,
+          "tolerance": 5e-05,
+          "displayExpected": "0.2500",
+          "placeholder": "Enter a fraction or decimal"
+        }
+      ]
+    },
+    {
+      "id": "ex05-p07-ring-labels",
+      "moduleId": "ch04-linclf",
+      "topic": "Feature Maps & Geometry",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 05 · Problem 7 (WS26/27)",
+      "title": "Two labels around a ring",
+      "prompt": "The plotted data lie around the unit circle centered at the origin in the $(x_1,x_2)$ plane. Each open quadrant contains eight points, with no point on either axis. Circles occupy the upper-right and lower-left arcs. Crosses occupy the upper-left and lower-right arcs.\n\nGive a basis function $\\phi(x_1,x_2)$ that makes the classes linearly separable in feature space. Specify a separating score and verify it on all four arcs.",
+      "formulaRefs": [
+        "F4.1"
+      ],
+      "steps": [
+        {
+          "label": "Record the pattern",
+          "content": "Circles occur for $(+,+)$ and $(-,-)$. Crosses occur for $(-,+)$ and $(+,-)$. The radius is the same for both classes, so it cannot distinguish the arcs."
+        },
+        {
+          "label": "Construct a coordinate",
+          "content": "Take $\\phi(x_1,x_2)=x_1x_2$. The two circle quadrants give a positive product, and both cross quadrants give a negative product. No plotted point gives zero."
+        },
+        {
+          "label": "Choose the separating score",
+          "content": "In this one-dimensional space choose $w=1$ and bias zero. The score $w\\phi(x)$ is positive for circles and negative for crosses. Its zero threshold corresponds to the two coordinate axes in the original plane."
+        }
+      ],
+      "traps": [
+        "A linear rule in the transformed coordinate may have a nonlinear boundary in the original plane. Squaring both input coordinates would erase the sign pattern."
+      ],
+      "givens": [
+        "The task allows you to change coordinates before applying a linear decision rule.",
+        "Moving to the antipodal point preserves the label, while reflecting across either axis swaps it.",
+        "Make a four-row sign table for the two coordinates. Which operation could turn the two signs into a single scalar with the required symmetry?"
+      ],
+      "atomRefs": [
+        "S22",
+        "S18"
+      ],
+      "figureId": "fig-ex05-classes"
+    },
+    {
+      "id": "ex05-p08-gaussian-boundary",
+      "moduleId": "ch04-linclf",
+      "topic": "Gaussian Naive Bayes",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Exercise 05 · Problem 8 (WS26/27)",
+      "title": "The equal-posterior set of two Gaussian classes",
+      "prompt": "In binary Gaussian naive Bayes, the priors are $\\pi_0,\\pi_1>0$ with $\\pi_0+\\pi_1=1$. For $k=0,1$, $x\\mid y=k\\sim\\mathcal N(\\mu_k,\\Sigma_k)$ on $\\mathbb R^D$, where the covariance matrices are diagonal with positive entries. The boundary $\\Gamma$ consists of all $x$ with equal posterior probabilities for the two classes.\n\nProve that $\\Gamma$ can be written as $x^\\top A x+b^\\top x+c=0$. Give $A,b,c$ explicitly and explain what happens when the covariances coincide.",
+      "formulaRefs": [
+        "F4.2",
+        "F4.3"
+      ],
+      "steps": [
+        {
+          "label": "Set the log odds to zero",
+          "content": "Bayes' rule cancels the evidence. Let $P_k=\\Sigma_k^{-1}$ and $Q_k=(x-\\mu_k)^\\top P_k(x-\\mu_k)$. The boundary is\n\n$$0=\\log\\frac{\\pi_1}{\\pi_0}+\\frac12\\log\\frac{\\det\\Sigma_0}{\\det\\Sigma_1}+\\frac12(Q_0-Q_1).$$"
+        },
+        {
+          "label": "Expand each distance",
+          "content": "By symmetry $Q_k=x^\\top P_kx-2\\mu_k^\\top P_kx+\\mu_k^\\top P_k\\mu_k$. Subtract the class 1 expression from the class 0 expression, preserving the factor $1/2$."
+        },
+        {
+          "label": "Read off the polynomial",
+          "content": "The quadratic matrix is $A=(P_0-P_1)/2$ and the linear coefficient is $b=P_1\\mu_1-P_0\\mu_0$. The constant is\n\n$$c=\\frac{\\mu_0^\\top P_0\\mu_0-\\mu_1^\\top P_1\\mu_1}{2}+\\log\\frac{\\pi_1}{\\pi_0}+\\frac12\\log\\frac{\\det\\Sigma_0}{\\det\\Sigma_1}.$$"
+        },
+        {
+          "label": "Interpret the geometry",
+          "content": "Diagonal precisions rule out mixed products $x_ix_j$ for $i\\ne j$, but squared terms may remain. Equal covariances give $A=0$ and cancel the determinant term, leaving an affine equation. If the means also agree, the priors alone decide whether all points tie or none do."
+        }
+      ],
+      "traps": [
+        "A diagonal covariance need not be shared across classes. Dropping a class-specific Gaussian normalizer changes the constant and can shift the boundary."
+      ],
+      "givens": [
+        "The unknown is a set of input locations. Both class priors and both class densities can affect it.",
+        "Write the class 1 to class 0 posterior ratio. Which terms depend on the input, and which are constant across inputs?",
+        "Expand one Gaussian quadratic with $P_k=\\Sigma_k^{-1}$, keeping the determinant term from the normalization.",
+        "Group the difference by degree in $x$ before using the diagonal assumption."
+      ],
+      "atomRefs": [
+        "S13",
+        "S18",
+        "M8",
+        "M12"
+      ]
+    },
     {
       "id": "r26-p4-laplace-gen",
       "moduleId": "ch04-linclf",

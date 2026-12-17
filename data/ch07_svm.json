@@ -45,7 +45,12 @@
         "tone": "neutral",
         "title": "Guided Exploration",
         "body": "Drag the penalty slider **$C$** in the interactive SVM lab above. Watch the margin band $2/\\|\\mathbf{w}\\|$ contract as $C$ increases, verify that moving non-support vectors ($\\alpha_i^* = 0$) leaves the boundary completely frozen, and inspect which points have $0 < \\alpha_i^* < C$ versus $\\alpha_i^* = C$."
-      }
+      },
+      "prose": "Place a negative example at $-2$ and a positive one at $4$. Any threshold between them can classify both correctly. If either point moves toward your threshold, how far can it travel before a mistake? At the midpoint 1 both can move three units. Moving the threshold toward one point shortens its allowance.\n\nIn higher dimensions divide the signed score by the normal’s length to measure distance. The canonical constraints fix the scale of the scores, so minimizing the norm enlarges the margin.",
+      "atomRefs": [
+        "S22",
+        "S18"
+      ]
     },
     {
       "id": "sec-dual-kkt",
@@ -83,7 +88,12 @@
         "tone": "rose",
         "title": "Why Exam 2025 P7b & Retake 2026 P7 Test 0 < α* < C vs α* = C",
         "body": "If a soft-margin point has $\\alpha_j^* = C$ and $\\xi_j^* = 0.4$, it is **still correctly classified** ($y_j f(\\mathbf{x}_j) = 1 - 0.4 = +0.6 > 0$) yet sits strictly **inside** the margin. Misclassification only occurs when $\\xi_j^* > 1$!"
-      }
+      },
+      "prose": "Consider an example whose signed score is 3. Its margin constraint has room to spare. Complementary slackness pairs that positive gap with a zero multiplier. An example with score 1 is eligible to carry weight in the solution, although equality alone does not force a positive multiplier.\n\nExpressing the normal as a weighted sum of signed training vectors turns a new prediction into a series of inner products. That is where a kernel can enter without changing the optimization logic.",
+      "atomRefs": [
+        "S10",
+        "M5"
+      ]
     },
     {
       "id": "sec-kernels",
@@ -116,7 +126,12 @@
           "**Constant kernel:** $k(\\mathbf{x}, \\mathbf{z}) = c \\ge 0$ is valid via $\\phi(\\mathbf{x}) = \\sqrt{c}$",
           "**Forbidden moves:** $k_1 - k_2$ or $c k_1$ with $c < 0$ can produce negative eigenvalues!"
         ]
-      }
+      },
+      "prose": "For inputs $u=(1,2)$ and $v=(3,1)$, the ordinary dot product is 5. Squaring gives 25. Expanding it reveals two squared-coordinate products and a mixed term with coefficient 2. A feature map can share that coefficient between the two inputs by multiplying the mixed feature of each by $\\sqrt2$.\n\nThis is a useful test for a proposed kernel. If you can express it as an inner product of the same map on both arguments, any finite Gram quadratic form becomes a squared norm.",
+      "atomRefs": [
+        "S5",
+        "S9"
+      ]
     },
     {
       "id": "sec-playbook",
@@ -205,10 +220,489 @@
             ]
           ]
         }
+      ],
+      "prose": "Separate three questions when a training point changes. Does the old separator remain feasible? Can the optimum improve? Does a particular algorithm have to return exactly the same parameters? Removing a constraint enlarges the feasible set. Showing that the old solution is still optimal requires another argument, such as a matching dual certificate.",
+      "atomRefs": [
+        "S19",
+        "S22"
       ]
     }
   ],
   "questions": [
+    {
+      "id": "ex09-p01-dual",
+      "moduleId": "ch07-svm",
+      "topic": "SVM and kernels",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Exercise 09 · Problem 1 (WS25/26)",
+      "title": "From the hard-margin primal to its dual",
+      "prompt": "For labels $y_i\\in\\{-1,1\\}$, minimize $\\frac12 w^\\top w$ under $y_i(w^\\top x_i+b)\\ge1$. Derive the optimization problem in the multipliers alone and give its matrix form.",
+      "givens": [
+        "Every training example supplies one inequality. Write them all with the same orientation before assigning multipliers.",
+        "The intercept has no quadratic penalty. What must happen to its coefficient for the infimum to be finite?",
+        "Eliminate the primal variables and inspect the pairwise products of the remaining terms."
+      ],
+      "atomRefs": [
+        "S10",
+        "M8"
+      ],
+      "formulaRefs": [
+        "F7.1",
+        "F7.3"
+      ],
+      "steps": [
+        {
+          "label": "Form the Lagrangian",
+          "content": "For $\\alpha_i\\ge0$ use $L=\\frac12\\|w\\|^2+\\sum_i\\alpha_i(1-y_i(w^\\top x_i+b))$."
+        },
+        {
+          "label": "Minimize over the primal variables",
+          "content": "Stationarity gives $w=\\sum_i\\alpha_i y_i x_i$ and $\\sum_i\\alpha_i y_i=0$. Otherwise the free intercept could drive the infimum to $-\\infty$."
+        },
+        {
+          "label": "Collect the quadratic",
+          "content": "For rows $x_i^\\top$ of $X$ put $H=\\operatorname{diag}(y)XX^\\top\\operatorname{diag}(y)$. Maximize $\\mathbf1^\\top\\alpha-\\frac12\\alpha^\\top H\\alpha$ subject to $\\alpha\\ge0$ and $y^\\top\\alpha=0$. Equivalently minimize its negative."
+        }
+      ],
+      "traps": [
+        "The intercept condition comes from minimization over a free scalar. Dropping it changes the model."
+      ]
+    },
+    {
+      "id": "ex09-p02-penalty",
+      "moduleId": "ch07-svm",
+      "topic": "SVM and kernels",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Exercise 09 · Problem 2 (WS25/26)",
+      "title": "Changing the soft-margin penalty",
+      "prompt": "On separable data minimize $\\frac12\\|w\\|^2+C\\sum_i[1-y_i(w^\\top x_i+b)]_+$, where $[u]_+=\\max(0,u)$. **(a)** Are training labels necessarily correct? **(b)** If an optimum at $C_0\\ge0$ classifies every point correctly with margin scores at least one, prove the property for every larger penalty.",
+      "givens": [
+        "Separability describes a feasible classifier. The objective also charges for its norm. Check whether both goals are always aligned.",
+        "For a concrete test, use unequal class sizes on a line and inspect the loss for a nearly constant classifier.",
+        "For (b), write the cost at the new penalty as the old cost plus an increment. Evaluate the increment at the given solution."
+      ],
+      "atomRefs": [
+        "S18",
+        "S19"
+      ],
+      "formulaRefs": [
+        "F7.2",
+        "F7.4"
+      ],
+      "steps": [
+        {
+          "label": "Test separable data",
+          "content": "Take two positives at $x=1$ and one negative at $x=-1$, with $C=0.1$. The hinge sum is $2[1-w-b]_++[1-w+b]_+$. For $w\\le1$ it is minimized at $b=1-w$, giving $2(1-w)$."
+        },
+        {
+          "label": "Minimize the remaining cost",
+          "content": "The minimum of $w^2/2+0.2(1-w)$ is at $w=0.2$, giving $b=0.8$ and cost $0.18$. For $w>1$ the norm cost alone exceeds $0.5$. The negative point has score $0.6$, so (a) fails."
+        },
+        {
+          "label": "Compare penalties",
+          "content": "Write $J_C=J_{C_0}+(C-C_0)H$ for nonnegative hinge sum $H$. Every candidate costs at least $\\min J_{C_0}$. The old optimum attains that bound since $H=0$. Every new optimizer must have $H=0$, which proves (b)."
+        }
+      ],
+      "traps": [
+        "Correct signs alone allow positive hinge loss. Part (b) uses the stronger margin condition."
+      ]
+    },
+    {
+      "id": "ex09-p03-sketch",
+      "moduleId": "ch07-svm",
+      "topic": "SVM and kernels",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 09 · Problem 3 (WS25/26)",
+      "title": "Sketching two quadratic decision boundaries",
+      "prompt": "Use the crosses and dots in the plot. Sketch a plausible degree-two SVM boundary for **(a)** $C=10^{10}$ and **(b)** $C=10^{-10}$. Explain how the isolated crosses affect the sketches.",
+      "givens": [
+        "The kernel fixes which curves are possible. Only the price of a margin violation changes.",
+        "Locate the two main clouds first. Which crosses sit nearest the dots?",
+        "Compare the cost of bending the boundary around those points with leaving some signed scores below one."
+      ],
+      "atomRefs": [
+        "S22",
+        "S18"
+      ],
+      "formulaRefs": [
+        "F7.2",
+        "F7.5"
+      ],
+      "steps": [
+        {
+          "label": "Draw the expensive-error case",
+          "content": "At large $C$, draw a right-opening curved boundary around the dot cloud. Place its left tip between the low crosses near $x_1=-0.65$ and the leftmost dots. Let the upper branch pass below the isolated cross near $(-0.4,0.25)$."
+        },
+        {
+          "label": "Relax the penalty",
+          "content": "At small $C$, a broad, gently rising boundary between the two dense regions is a reasonable sketch. The low crosses can fall on the dot side. These drawings illustrate the tradeoff. Exact coefficients depend on kernel parameters and the fitted intercept."
+        }
+      ],
+      "traps": [
+        "A quadratic kernel allows many conics. A penalty value alone cannot determine the exact curve."
+      ],
+      "figureId": "fig-ex09-margin"
+    },
+    {
+      "id": "ex09-p04-gaussian",
+      "moduleId": "ch07-svm",
+      "topic": "SVM and kernels",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Exercise 09 · Problem 4 (WS25/26)",
+      "title": "Gaussian similarities without explicit features",
+      "prompt": "Let $k(u,v)=\\theta(u)^\\top\\theta(v)$ be cheap to evaluate and $k_G(u,v)=\\exp(-\\|u-v\\|^2/(2\\sigma^2))$. **(a)** Evaluate $k_G(\\theta(u),\\theta(v))$ using only $k$. **(b)** Prove Gaussian kernel validity using closure rules and a Taylor series. **(c)** Can you separate arbitrary binary labels on any finite set by choosing the bandwidth?",
+      "givens": [
+        "An expensive feature vector appears only inside a squared difference. Expand that expression before choosing a representation.",
+        "Separate factors depending on one input from the factor coupling both inputs. Inspect the signs in its series.",
+        "For a finite set, compare self-similarity with cross-similarity as bandwidth shrinks. Check coincident inputs separately."
+      ],
+      "atomRefs": [
+        "S5",
+        "M5",
+        "S18"
+      ],
+      "formulaRefs": [
+        "F7.5"
+      ],
+      "steps": [
+        {
+          "label": "Use three evaluations",
+          "content": "The squared distance is $k(u,u)+k(v,v)-2k(u,v)$. Insert it into the exponent and divide by $-2\\sigma^2$."
+        },
+        {
+          "label": "Prove closure",
+          "content": "Let $h(u)=\\exp(-\\|u\\|^2/(2\\sigma^2))$. Then $k_G=h(u)h(v)\\sum_{r\\ge0}(u^\\top v)^r/(r!\\sigma^{2r})$. The first factor is a scalar feature product. Each partial sum is a nonnegative sum of kernel products. The limit preserves nonnegative Gram quadratic forms."
+        },
+        {
+          "label": "Construct a separator",
+          "content": "For finitely many distinct inputs choose $\\sigma$ so small that the sum of off-diagonal similarities in each row is below 1. Then $f(x)=\\sum_j y_j k_G(x_j,x)$ satisfies $y_i f(x_i)>0$. Identical inputs with contradictory labels cannot be separated."
+        }
+      ],
+      "traps": [
+        "The limit motivates a finite positive bandwidth. Setting the bandwidth to zero makes the formula undefined."
+      ]
+    },
+    {
+      "id": "ex09-p05-rank",
+      "moduleId": "ch07-svm",
+      "topic": "SVM and kernels",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 09 · Problem 5 (WS25/26)",
+      "title": "Similarity between matrices of unequal sizes",
+      "prompt": "For arbitrary real matrices, including different shapes, prove $k(X,Y)=\\min(\\operatorname{rank}X,\\operatorname{rank}Y)$ is a valid kernel.",
+      "givens": [
+        "The kernel sees each matrix through one nonnegative integer. A common feature space must work for all shapes.",
+        "Try three small ranks, including zero. Fill a table of pairwise values. What changes when only the larger rank grows?",
+        "A kernel proof must work for any finite collection of matrices. Decide whether to construct an inner product or test a general Gram quadratic form."
+      ],
+      "atomRefs": [
+        "S5",
+        "M5"
+      ],
+      "formulaRefs": [
+        "F7.5"
+      ],
+      "steps": [
+        {
+          "label": "Encode a rank",
+          "content": "Define $\\phi_j(X)=\\mathbf1\\{j\\le\\operatorname{rank}X\\}$ for positive integer $j$. Exactly $\\operatorname{rank}X$ entries equal one, so $\\phi(X)\\in\\ell^2$."
+        },
+        {
+          "label": "Count matching coordinates",
+          "content": "The product $\\phi_j(X)\\phi_j(Y)$ equals one up to the smaller rank. Summing gives the desired minimum, an inner product and therefore a valid kernel."
+        }
+      ],
+      "traps": [
+        "Multiplying the original matrices is unnecessary and may be undefined for different shapes."
+      ]
+    },
+    {
+      "id": "ex09-p06-perceptron",
+      "moduleId": "ch07-svm",
+      "topic": "SVM and kernels",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "easy",
+      "source": "Exercise 09 · Problem 6 (WS25/26)",
+      "title": "Perceptron and SVM classification",
+      "prompt": "How do a linear perceptron and a linear SVM classify an input? Compare their training criteria, the separators they choose and their behavior when classes overlap.",
+      "givens": [
+        "Distinguish evaluating a fixed classifier from learning its parameters.",
+        "Draw several valid separators for two separated clouds. What does each training procedure require before it can stop?",
+        "Move one point into the other class and reconsider those requirements."
+      ],
+      "atomRefs": [
+        "S18",
+        "S22"
+      ],
+      "formulaRefs": [
+        "F7.1",
+        "F7.2"
+      ],
+      "steps": [
+        {
+          "label": "Compare prediction",
+          "content": "Both use the sign of $w^\\top x+b$. Rescaling both parameters by a positive factor preserves predictions."
+        },
+        {
+          "label": "Compare fitting",
+          "content": "The perceptron updates on mistakes, adding a multiple of $y_ix_i$ to the normal and $y_i$ to the bias. On separable data it can stop at different separators depending on order. The hard-margin SVM chooses a maximum-margin separator."
+        },
+        {
+          "label": "Allow overlap",
+          "content": "A standard perceptron may keep updating. Hard-margin constraints become infeasible, while a soft-margin SVM trades hinge loss against norm cost."
+        }
+      ],
+      "traps": [
+        "A shared prediction rule says little about the training objective."
+      ]
+    },
+    {
+      "id": "ex09-p07-logistic",
+      "moduleId": "ch07-svm",
+      "topic": "SVM and kernels",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 09 · Problem 7 (WS25/26)",
+      "title": "Comparing two margin losses",
+      "prompt": "Explain the connection between soft-margin SVM and logistic regression. Use a common binary score, compare per-example losses and describe what predictions each model supplies.",
+      "givens": [
+        "Encode the labels as signs and combine the label and score into one signed margin.",
+        "Evaluate both losses at a wrong prediction, at the boundary and far into the correct region.",
+        "Distinguish a real-valued decision score from a probability model."
+      ],
+      "atomRefs": [
+        "S18",
+        "S19"
+      ],
+      "formulaRefs": [
+        "F7.2"
+      ],
+      "steps": [
+        {
+          "label": "Write one variable",
+          "content": "Let $m=y(w^\\top x+b)$. Up to scaling, both models can minimize a sum of losses plus an $L_2$ weight penalty. The SVM uses $[1-m]_+$ and logistic regression uses $\\log(1+e^{-m})$."
+        },
+        {
+          "label": "Inspect the tails",
+          "content": "At $m=0$ the losses are 1 and $\\log2$. Hinge loss vanishes from 1 onward. Logistic loss decreases smoothly and stays positive at finite margins. Both penalize large negative margins roughly linearly."
+        },
+        {
+          "label": "Interpret the output",
+          "content": "Both predict by score sign at the usual threshold. Logistic regression maps the score through a sigmoid to model a class probability. A raw SVM score has no such probability interpretation."
+        }
+      ],
+      "traps": [
+        "Comparing regularization strengths requires a common convention for summing or averaging losses."
+      ]
+    },
+    {
+      "id": "ex09-p08-concavity",
+      "moduleId": "ch07-svm",
+      "topic": "SVM and kernels",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Exercise 09 · Problem 8 (WS25/26)",
+      "title": "The curvature of the SVM dual",
+      "prompt": "Using $X$ with training rows and label vector $y$, write the matrix $Q$ in $g(\\alpha)=\\frac12\\alpha^\\top Q\\alpha+\\alpha^\\top\\mathbf1$. Prove that a local maximizer of the feasible dual is global, justifying the matrix properties you use.",
+      "givens": [
+        "The quadratic enters with a plus sign here. Match its coefficients to the expanded dual carefully.",
+        "Test the matrix on an arbitrary vector. Can the resulting scalar be rewritten using a squared length?",
+        "Check both curvature and the shape of the feasible set before drawing a local-to-global conclusion."
+      ],
+      "atomRefs": [
+        "S5",
+        "M5",
+        "M8"
+      ],
+      "formulaRefs": [
+        "F7.3"
+      ],
+      "steps": [
+        {
+          "label": "Identify the matrix",
+          "content": "With $D=\\operatorname{diag}(y)$, $Q=-DXX^\\top D=-(yy^\\top)\\odot(XX^\\top)$. The leading sign comes from minimizing the Lagrangian in $w$."
+        },
+        {
+          "label": "Test curvature",
+          "content": "The matrix is symmetric and $v^\\top Qv=-\\|X^\\top Dv\\|^2\\le0$. Hence the Hessian of $g$ is negative semidefinite."
+        },
+        {
+          "label": "Use a segment",
+          "content": "The balance equality and multiplier bounds form a convex set. If a better feasible point existed, concavity along the segment toward it would give better points arbitrarily close to the local maximizer. This contradicts local optimality."
+        }
+      ],
+      "traps": [
+        "Semidefinite curvature permits multiple maximizers. The argument establishes global optimality."
+      ]
+    },
+    {
+      "id": "ex09-p09-loo",
+      "moduleId": "ch07-svm",
+      "topic": "SVM and kernels",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Exercise 09 · Problem 9 (WS25/26)",
+      "title": "Leave-one-out error for a hard-margin SVM",
+      "prompt": "A separable training set of $N$ observations yields $s$ support vectors. Explain why the leave-one-out misclassification rate satisfies $\\epsilon\\le s/N$. Assume the usual well-defined hard-margin fits.",
+      "givens": [
+        "Every fold removes exactly one constraint. Classify the removed constraint by its multiplier in the full fit.",
+        "Can the original primal solution and the remaining dual coefficients still certify the same objective after removal?",
+        "Only count folds that could possibly change a correct prediction. What is the denominator of the error rate?"
+      ],
+      "atomRefs": [
+        "S17",
+        "S10"
+      ],
+      "formulaRefs": [
+        "F7.1",
+        "F7.4"
+      ],
+      "steps": [
+        {
+          "label": "Remove an inactive row",
+          "content": "For a nonsupport point, $\\alpha_i=0$. Removing it preserves dual balance and the dual objective. The old separator remains feasible for the reduced primal."
+        },
+        {
+          "label": "Certify the solution",
+          "content": "The reduced primal and dual candidates attain the same value, so they remain optimal. For the standard two-class hard-margin fit the separating hyperplane remains fixed and correctly classifies the omitted row."
+        },
+        {
+          "label": "Count possible errors",
+          "content": "Only deletion of a support vector can produce an error. At most $s$ of $N$ folds fail, giving $\\epsilon\\le s/N$."
+        }
+      ],
+      "traps": [
+        "A support vector may still be classified correctly when omitted. The bound need not be attained."
+      ]
+    },
+    {
+      "id": "ex09-p10-solver",
+      "moduleId": "ch07-svm",
+      "topic": "SVM and kernels",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Exercise 09 · Problem 10 (WS25/26)",
+      "title": "Implementing the hard-margin quadratic program",
+      "prompt": "In `exercise_09_notebook.ipynb` implement `solve_dual_svm(X, y)` using the supplied CVXOPT interface. Recover the weights and bias, then run the visualization and export the evaluated notebook. Explain how to check the solution.",
+      "givens": [
+        "The solver minimizes a quadratic with inequalities written as upper bounds. Translate the dual into that convention.",
+        "Use one row per observation. Which constraint is scalar and which has one entry per example?",
+        "Before solving for an intercept, identify the rows whose margin constraints are active up to numerical precision."
+      ],
+      "atomRefs": [
+        "S10",
+        "S9"
+      ],
+      "formulaRefs": [
+        "F7.1",
+        "F7.3",
+        "F7.4"
+      ],
+      "steps": [
+        {
+          "label": "Set the objective",
+          "content": "For $N$ training rows let $Z$ have rows $y_i x_i^\\top$. Use $P=ZZ^\\top$ and $q=-\\mathbf1_N$ in the minimizing solver."
+        },
+        {
+          "label": "Encode feasibility",
+          "content": "Use $G=-I_N$, $h=0_N$, $A=y^\\top$ as one row and $b=0$ as a scalar. Convert to double matrices, verify optimal status and flatten the result."
+        },
+        {
+          "label": "Recover the classifier",
+          "content": "Compute $w=Z^\\top\\alpha$. Average $y_i-x_i^\\top w$ over $\\alpha_i$ above a small tolerance. Verify $y^\\top\\alpha\\approx0$ and all signed scores at least $1$ up to solver tolerance."
+        }
+      ],
+      "traps": [
+        "An exact floating-point comparison to zero can include inactive rows when estimating the intercept."
+      ]
+    },
+    {
+      "id": "ex09-p11-polynomial",
+      "moduleId": "ch07-svm",
+      "topic": "SVM and kernels",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 09 · Problem 11 (WS25/26)",
+      "title": "A polynomial with arbitrary nonnegative coefficients",
+      "prompt": "Prove that $k(x,z)=a_0+\\sum_{i=1}^N a_i(x^\\top z)^i$ is a valid kernel on $\\mathbb R^d$ when every coefficient is nonnegative.",
+      "givens": [
+        "The exponent is an integer and the number of terms is finite. Identify a simpler kernel inside each power.",
+        "Ask how to construct one power using a kernel-preserving operation. Treat the constant term explicitly.",
+        "Check which assumption lets you combine terms without losing positive semidefiniteness."
+      ],
+      "atomRefs": [
+        "S5",
+        "M5"
+      ],
+      "formulaRefs": [
+        "F7.5"
+      ],
+      "steps": [
+        {
+          "label": "Build one degree",
+          "content": "The linear kernel is an inner product. Multiplying it pointwise by itself $i$ times gives the degree-$i$ kernel. The constant 1 is the inner product of identical scalar features."
+        },
+        {
+          "label": "Combine the degrees",
+          "content": "For any finite sample the resulting Gram quadratic form is a sum of nonnegative quadratic forms weighted by $a_i\\ge0$. It is therefore nonnegative, including when some coefficients vanish."
+        }
+      ],
+      "traps": [
+        "Powers are entrywise on the Gram matrix. Ordinary matrix powers describe a different operation."
+      ]
+    },
+    {
+      "id": "ex09-p12-series",
+      "moduleId": "ch07-svm",
+      "topic": "SVM and kernels",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 09 · Problem 12 (WS25/26)",
+      "title": "An infinite-dimensional feature transformation",
+      "prompt": "Find a feature map for $k(x,z)=1/(1-xz)$ on $0<x,z<1$. Verify the inner product and that each mapped input has finite squared norm.",
+      "givens": [
+        "A denominator of the form one minus a product suggests a series. Check its convergence condition first.",
+        "Can each term be separated into matching functions of the two inputs?",
+        "A proposed infinite vector must have a finite inner product with itself. Check that case explicitly."
+      ],
+      "atomRefs": [
+        "S5",
+        "M5"
+      ],
+      "formulaRefs": [
+        "F7.5"
+      ],
+      "steps": [
+        {
+          "label": "Expand the denominator",
+          "content": "Since $|xz|<1$, $1/(1-xz)=\\sum_{j=0}^\\infty x^j z^j$."
+        },
+        {
+          "label": "Read off the coordinates",
+          "content": "Take $\\phi(x)=(1,x,x^2,\\ldots)$. Its squared norm is $1/(1-x^2)<\\infty$, and the series is precisely $\\langle\\phi(x),\\phi(z)\\rangle$."
+        }
+      ],
+      "traps": [
+        "Starting at degree one drops the constant term."
+      ]
+    },
     {
       "id": "r26-p7-svm-aon",
       "moduleId": "ch07-svm",

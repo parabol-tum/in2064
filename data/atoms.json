@@ -94,6 +94,7 @@
     "microExample": "For $A=(1,2)$ and $B=A^\\top$, both traces equal $5$.",
     "usedIn": [
       "Module 03",
+      "Module 04",
       "Module 08"
     ],
     "latex": "\\begin{gathered}\\operatorname{tr}(AB)=\\operatorname{tr}(BA)\\\\x^\\top Ax=\\operatorname{tr}(x^\\top Ax)\\\\=\\operatorname{tr}(Axx^\\top)\\end{gathered}"
@@ -124,6 +125,7 @@
     "usedIn": [
       "Module 03",
       "Module 05",
+      "Module 06",
       "Module 08"
     ],
     "latex": "\\nabla_w\\|Xw-y\\|_2^2=2X^\\top(Xw-y)"
@@ -137,6 +139,7 @@
     "microExample": "$\\delta=(1,-1)^\\top,\\ x=(2,3)^\\top$ give $\\partial J/\\partial W_{21}=-2$.",
     "usedIn": [
       "Module 04",
+      "Module 05",
       "Module 06"
     ],
     "latex": "\\begin{gathered}D_x(Wx)=W,\\quad D_x f(x)=\\operatorname{diag}(f^\\prime(x))\\\\z=Wx,\\quad\\delta=\\nabla_z J\\\\\\nabla_W J=\\delta x^\\top\\\\\\nabla_\\theta J_{\\rm CE}=\\hat y-y,\\quad\\hat y=\\operatorname{softmax}(\\theta)\\end{gathered}"
@@ -166,6 +169,7 @@
       "Module 02",
       "Module 03",
       "Module 04",
+      "Module 06",
       "Module 09"
     ],
     "latex": "\\begin{gathered}\\log\\prod_i p_i=\\sum_i\\log p_i\\\\p(x)=\\sum_z p(x,z)\\\\p(a\\mid b)=\\frac{p(b\\mid a)p(a)}{p(b)}\\end{gathered}"
@@ -208,6 +212,7 @@
     "microExample": "For $x=(a,b)$, prove $\\|x\\|^2=0\\iff a=b=0$ in both directions.",
     "usedIn": [
       "Module 00",
+      "Module 02",
       "Module 03",
       "Module 05",
       "Module 08"
@@ -240,7 +245,8 @@
     "usedIn": [
       "Module 00",
       "Module 05",
-      "Module 08"
+      "Module 08",
+      "Module 09"
     ],
     "latex": "A=Q\\Lambda Q^\\top,\\qquad Q^\\top Q=I",
     "trigger": "“symmetric matrix”"
@@ -287,6 +293,7 @@
       "Module 00",
       "Module 01",
       "Module 03",
+      "Module 04",
       "Module 05",
       "Module 08"
     ],
@@ -317,6 +324,7 @@
       "Module 00",
       "Module 02",
       "Module 03",
+      "Module 04",
       "Module 09"
     ],
     "latex": "\\ell(\\theta)=\\sum_i\\log p(x_i\\mid\\theta)",
@@ -333,7 +341,9 @@
       "Module 00",
       "Module 03",
       "Module 04",
+      "Module 05",
       "Module 06",
+      "Module 07",
       "Module 08"
     ],
     "latex": "(\\nabla_W J)_{ij}=\\frac{\\partial J}{\\partial W_{ij}}",
@@ -347,8 +357,10 @@
     "plainEnglish": "Under the usual constraint qualifications, check stationarity, the original constraints, multiplier signs and complementary slackness. Equality multipliers may have either sign.",
     "microExample": "Minimizing $x^2$ with $1-x\\le0$ gives $x=1,\\ \\lambda=2$.",
     "usedIn": [
+      "Module 04",
       "Module 05",
-      "Module 07"
+      "Module 07",
+      "Module 09"
     ],
     "latex": "\\begin{gathered}\\mathcal L=f+\\lambda^\\top g+\\nu^\\top h\\\\\\nabla_x\\mathcal L=0,\\quad g\\le0,\\quad h=0\\\\\\lambda_i\\ge0,\\quad\\lambda_i g_i=0\\end{gathered}",
     "trigger": "“minimize subject to g(x) ≤ 0 or h(x) = 0”"
@@ -394,6 +406,7 @@
     "usedIn": [
       "Module 00",
       "Module 02",
+      "Module 03",
       "Module 04",
       "Module 09"
     ],
@@ -410,6 +423,7 @@
     "usedIn": [
       "Module 00",
       "Module 03",
+      "Module 04",
       "Module 08",
       "Module 09"
     ],
@@ -449,7 +463,13 @@
     "microExample": "In a four-row leave-one-out fold, fit on three rows and score the fourth.",
     "usedIn": [
       "Module 01",
-      "Module 02"
+      "Module 02",
+      "Module 03",
+      "Module 05",
+      "Module 06",
+      "Module 07",
+      "Module 08",
+      "Module 09"
     ]
   },
   {
@@ -462,11 +482,13 @@
     "microExample": "For costs $5+2t$ and $7+t$, compare their difference at small and large $t$.",
     "usedIn": [
       "Module 01",
+      "Module 02",
       "Module 03",
       "Module 04",
       "Module 05",
       "Module 06",
       "Module 07",
+      "Module 08",
       "Module 09"
     ]
   },
@@ -501,6 +523,9 @@
     "usedIn": [
       "Module 01",
       "Module 02",
+      "Module 04",
+      "Module 06",
+      "Module 08",
       "Module 09"
     ]
   },
@@ -513,6 +538,7 @@
     "plainEnglish": "Choose a basis in which the operation is simple. Track one coefficient and then compare what happens in other directions.",
     "microExample": "A diagonal matrix with entries $3$ and $1$ stretches one coordinate while leaving the other unchanged.",
     "usedIn": [
+      "Module 04",
       "Module 05",
       "Module 08"
     ]
@@ -527,7 +553,10 @@
     "microExample": "A split at $x_1=3$ must send two observations with the same first coordinate to the same side.",
     "usedIn": [
       "Module 01",
+      "Module 04",
+      "Module 05",
       "Module 07",
+      "Module 08",
       "Module 09"
     ]
   },
@@ -554,6 +583,7 @@
     "microExample": "A row sum of a $3\\times 5$ array uses five entries and returns one value per row.",
     "usedIn": [
       "Module 01",
+      "Module 05",
       "Module 06"
     ]
   }

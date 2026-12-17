@@ -39,7 +39,12 @@
           "**Assignment:** $z_{ik} = 1$ iff $k = \\arg\\min_j \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_j\\|_2^2$",
           "**Update:** $\\boldsymbol{\\mu}_k = \\frac{1}{|C_k|}\\sum_{i \\in C_k} \\mathbf{x}_i$ (exact minimizer of squared error)"
         ]
-      }
+      },
+      "prose": "Suppose one group contains the values $1,2,9$. A center at 2 gives squared error $1+0+49=50$. A center at 4 gives $9+4+25=38$. Under absolute error the same two centers cost 8 and 10. The right representative depends on the loss.\n\nIn Lloyd’s algorithm, freeze the centers while assigning observations, then freeze those assignments while fitting centers. Each move must improve or preserve the same objective. This explains descent, without promising a globally best partition.",
+      "atomRefs": [
+        "S18",
+        "M13"
+      ]
     },
     {
       "id": "sec-gmm-em",
@@ -78,7 +83,12 @@
         "tone": "neutral",
         "title": "Guided Exploration",
         "body": "Step through E- and M-iterations in the interactive GMM/EM lab above. Toggle between **isotropic**, **diagonal**, and **full** covariances on tilted ellipses to see why isotropic models slice diagonal clusters in half, and watch the log-likelihood climb monotonically after every single EM iteration."
-      }
+      },
+      "prose": "Two machines produce the same kind of part. Machine A supplies a quarter of production. At a particular measurement its density is three times that of B. The measurement favors A, but B starts with three times the share. Multiplying density by share gives equal weights, so each machine gets half the responsibility for this part.\n\nThe E-step repeats this comparison for every observation. The M-step treats these fractions as counts. A point with responsibility 0.2 for A contributes one fifth of an observation to the next estimate for A.",
+      "atomRefs": [
+        "S23",
+        "S20"
+      ]
     },
     {
       "id": "sec-geometry",
@@ -116,7 +126,12 @@
         "tone": "rose",
         "title": "Why Single-Gaussian MLE Never Blows Up, Yet GMM MLE Does",
         "body": "For a single Gaussian ($K=1$), shrinking $\\Sigma$ toward $0$ on one point drives the likelihood of all other points to $0$ exponentially faster than $\\det(\\Sigma)^{-1/2}$ grows. In a $K \\ge 2$ GMM, a **second component** keeps finite variance for all other points, leaving the collapsing component free to spike to $+\\infty$! Fix in practice by adding regularization $+\\epsilon I$ to $\\Sigma_k$ or using a Bayesian prior."
-      }
+      },
+      "prose": "An isotropic covariance gives equal spread in all directions. A diagonal covariance can stretch the axes by different amounts. To tilt the ellipse away from the coordinate axes you need a nonzero cross-covariance.\n\nSeparate variation within one component from variation between component means. Even tight clusters can form a widely spread dataset if their centers are far apart.",
+      "atomRefs": [
+        "M13",
+        "S3"
+      ]
     },
     {
       "id": "sec-playbook",
@@ -199,10 +214,421 @@
             ]
           ]
         }
+      ],
+      "prose": "Before interpreting convergence, name what changed in one iteration. A partition can stabilize at a poor local fit. A mixture can raise likelihood by concentrating on an individual point. Track the objective, group sizes and covariance scales together.\n\nTo compare starts, use the same observations, preprocessing and objective. For a held-out point keep the fitted centers fixed. Refitting with that point would answer a different question.",
+      "atomRefs": [
+        "S19",
+        "S17"
       ]
     }
   ],
   "questions": [
+    {
+      "id": "ex12-p01-medians",
+      "moduleId": "ch09-cluster",
+      "topic": "Clustering and mixtures",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 12 · Problem 1 (WS25/26)",
+      "title": "Lloyd updates under absolute distance",
+      "prompt": "For one-hot assignments $z_{ik}$ and centers $\\mu_k$, derive alternating updates minimizing $J=\\sum_{i,k}z_{ik}\\|x_i-\\mu_k\\|_1$. Treat ties and even cluster sizes explicitly.",
+      "givens": [
+        "There are two groups of unknowns. Freeze one group and identify which remaining decisions are independent.",
+        "Expand a single point’s distance as a sum over coordinates. Does choosing one center coordinate affect another?",
+        "For one coordinate, sort the values and move the candidate center slightly. Count increasing and decreasing absolute deviations."
+      ],
+      "atomRefs": [
+        "S18",
+        "S20"
+      ],
+      "formulaRefs": [
+        "F9.1"
+      ],
+      "steps": [
+        {
+          "label": "Assign the rows",
+          "content": "With centers fixed, set the indicator for a closest center under $L_1$ to one and the others to zero. Use a consistent rule among tied minima."
+        },
+        {
+          "label": "Optimize a coordinate",
+          "content": "For a fixed nonempty cluster and coordinate, minimize $\\sum_i |x_{id}-u|$ over its members. Between data values the slope equals the number below $u$ minus the number above it. The minimum occurs where the one-sided slopes straddle zero."
+        },
+        {
+          "label": "Assemble a center",
+          "content": "Use a coordinatewise median. For an even count any value between the two central order statistics minimizes that coordinate. Keep an empty center fixed or explicitly reinitialize it. Repeat until assignments stabilize."
+        }
+      ],
+      "traps": [
+        "The absolute value has a kink at zero. Use one-sided slopes or a subgradient there."
+      ]
+    },
+    {
+      "id": "ex12-p02-estep",
+      "moduleId": "ch09-cluster",
+      "topic": "Clustering and mixtures",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 12 · Problem 2 (WS25/26)",
+      "title": "Inferring membership in a Gaussian mixture",
+      "prompt": "For mixture weights $\\pi_k$ and component densities $\\mathcal N(x\\mid\\mu_k,\\Sigma_k)$, derive the E-step for each observation $x_i$. State which parameters are held fixed.",
+      "givens": [
+        "The model gives a density conditional on a component. The target reverses this conditioning after observing a row.",
+        "Write the joint weight for one component and the observed row. Which alternatives explain that same row?",
+        "Check the direction in which your probabilities must sum to one. Are the model parameters changing during this calculation?"
+      ],
+      "atomRefs": [
+        "S13",
+        "S20",
+        "M12"
+      ],
+      "formulaRefs": [
+        "F9.3",
+        "F9.4"
+      ],
+      "steps": [
+        {
+          "label": "Fix the current parameters",
+          "content": "At iteration $t$ the joint contribution is $a_{ik}=\\pi_k^{(t)}\\mathcal N(x_i\\mid\\mu_k^{(t)},\\Sigma_k^{(t)})$."
+        },
+        {
+          "label": "Condition on the row",
+          "content": "Marginalizing the hidden label gives $p(x_i)=\\sum_j a_{ij}$. Bayes’ rule yields $\\gamma_{ik}=a_{ik}/\\sum_j a_{ij}$. Each row sums to one and equals the conditional expectation of its one-hot indicators."
+        }
+      ],
+      "traps": [
+        "Summing down a component column gives an effective sample count. It need not equal one."
+      ]
+    },
+    {
+      "id": "ex12-p03-mstep",
+      "moduleId": "ch09-cluster",
+      "topic": "Clustering and mixtures",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Exercise 12 · Problem 3 (WS25/26)",
+      "title": "Refitting a Gaussian mixture from responsibilities",
+      "prompt": "Derive the M-step for weights, means and full covariances of a Gaussian mixture. Assume positive effective counts and nonsingular weighted scatter matrices. Enforce $\\sum_k\\pi_k=1$.",
+      "givens": [
+        "You know the membership probabilities from the preceding step. Freeze them while choosing new parameters.",
+        "Separate the logarithm of the component weight from the Gaussian log density. Which parameters couple different components?",
+        "For a mean, collect the weighted residuals. For a covariance, express the quadratic term as a trace and choose a convenient matrix variable."
+      ],
+      "atomRefs": [
+        "S10",
+        "M13",
+        "S14"
+      ],
+      "formulaRefs": [
+        "F9.3",
+        "F9.4"
+      ],
+      "steps": [
+        {
+          "label": "Collect effective counts",
+          "content": "Let $N_k=\\sum_i\\gamma_{ik}$. The weight term is $\\sum_k N_k\\log\\pi_k$. Adding $\\lambda(1-\\sum_k\\pi_k)$ gives $N_k/\\pi_k=\\lambda$. Summing yields $\\lambda=N$, so $\\pi_k=N_k/N$."
+        },
+        {
+          "label": "Solve for the mean",
+          "content": "Differentiating in $\\mu_k$ gives $\\Sigma_k^{-1}\\sum_i\\gamma_{ik}(x_i-\\mu_k)=0$. Thus $\\mu_k=\\sum_i\\gamma_{ik}x_i/N_k$."
+        },
+        {
+          "label": "Use the precision matrix",
+          "content": "Let $S_k=\\sum_i\\gamma_{ik}(x_i-\\mu_k)(x_i-\\mu_k)^\\top$ at the new mean and $B=\\Sigma_k^{-1}$. The objective in $B$ is $(N_k\\log\\det B-\\operatorname{tr}(BS_k))/2$. Stationarity gives $N_kB^{-1}=S_k$, hence $\\Sigma_k=S_k/N_k$."
+        }
+      ],
+      "traps": [
+        "The covariance uses the newly fitted mean and an effective count. No sample-variance correction belongs in this likelihood update."
+      ]
+    },
+    {
+      "id": "ex12-p04-bernoulli",
+      "moduleId": "ch09-cluster",
+      "topic": "Clustering and mixtures",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Exercise 12 · Problem 4 (WS25/26)",
+      "title": "EM for binary images",
+      "prompt": "A binary image $x_i\\in\\{0,1\\}^D$ has a uniformly chosen latent component $k$. Given $k$, pixels are independent Bernoulli variables with probabilities $\\theta_{kd}$. Derive EM for these parameters with component weights fixed at $1/K$.",
+      "givens": [
+        "The component is drawn once per image. Given that component, how do you combine the evidence from its pixels?",
+        "For the E-step, compare whole-image likelihoods across components. Which common factor can cancel?",
+        "For the M-step, isolate one pixel in one component. What plays the role of its success count and trial count?"
+      ],
+      "atomRefs": [
+        "S23",
+        "S20",
+        "M12"
+      ],
+      "formulaRefs": [
+        "F9.4",
+        "F9.5"
+      ],
+      "steps": [
+        {
+          "label": "Compute image weights",
+          "content": "For each image and component form $a_{ik}=\\prod_d\\theta_{kd}^{x_{id}}(1-\\theta_{kd})^{1-x_{id}}$. The common prior cancels, so $\\gamma_{ik}=a_{ik}/\\sum_j a_{ij}$."
+        },
+        {
+          "label": "Collect a pixel’s contribution",
+          "content": "Write $s=\\sum_i\\gamma_{ik}x_{id}$ and $N_k=\\sum_i\\gamma_{ik}$. The relevant term is $s\\log\\theta+(N_k-s)\\log(1-\\theta)$."
+        },
+        {
+          "label": "Refit the pixel",
+          "content": "For an interior optimum $s/\\theta=(N_k-s)/(1-\\theta)$, hence $\\theta_{kd}=s/N_k$. With positive $N_k$ the same formula gives the endpoints for all-zero or all-one weighted outcomes. Keep the prior fixed and repeat."
+        }
+      ],
+      "traps": [
+        "Normalizing separately for each pixel would assign multiple hidden labels to one image."
+      ]
+    },
+    {
+      "id": "ex12-p05-moments",
+      "moduleId": "ch09-cluster",
+      "topic": "Clustering and mixtures",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 12 · Problem 5 (WS25/26)",
+      "title": "Mean and covariance of a mixture",
+      "prompt": "For $p(x)=\\sum_k\\pi_k\\mathcal N(x\\mid\\mu_k,\\Sigma_k)$ derive $\\mathbb E[x]$ and $\\operatorname{Cov}(x)$. Distinguish variation within and between components.",
+      "givens": [
+        "Condition on a single latent component. Its own mean and covariance are known.",
+        "For the matrix second moment use an outer product. What term must be added to a component covariance to recover this moment?",
+        "After averaging over labels, subtract the outer product of the overall mean. Check a case with identical means."
+      ],
+      "atomRefs": [
+        "S23",
+        "M13"
+      ],
+      "formulaRefs": [
+        "F9.3"
+      ],
+      "steps": [
+        {
+          "label": "Average conditional means",
+          "content": "The law of total expectation gives $m=\\sum_k\\pi_k\\mu_k$."
+        },
+        {
+          "label": "Average second moments",
+          "content": "Within component $k$, $\\mathbb E[xx^\\top\\mid k]=\\Sigma_k+\\mu_k\\mu_k^\\top$. Weight these by $\\pi_k$ and sum."
+        },
+        {
+          "label": "Center the result",
+          "content": "Subtract $mm^\\top$ to obtain $\\operatorname{Cov}(x)=\\sum_k\\pi_k\\Sigma_k+\\sum_k\\pi_k(\\mu_k-m)(\\mu_k-m)^\\top$. The second term disappears if all means coincide."
+        }
+      ],
+      "traps": [
+        "Averaging only component covariances misses dispersion of the centers."
+      ]
+    },
+    {
+      "id": "ex12-p06-limit",
+      "moduleId": "ch09-cluster",
+      "topic": "Clustering and mixtures",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Exercise 12 · Problem 6 (WS25/26)",
+      "title": "A shared variance approaching zero",
+      "prompt": "A Gaussian mixture uses a shared known covariance $\\sigma^2 I$. Derive the limiting E- and M-steps as $\\sigma^2\\to0^+$ and compare them with Lloyd’s algorithm. Address ties and empty clusters.",
+      "givens": [
+        "Cancel all common density factors for one fixed observation. Keep the mixing weights until the limit is taken.",
+        "Compare two candidate centers by the difference of their squared distances. What happens if that difference vanishes?",
+        "Insert the limiting responsibilities into the update for a center. When is its denominator defined?"
+      ],
+      "atomRefs": [
+        "S18",
+        "S20",
+        "M12"
+      ],
+      "formulaRefs": [
+        "F9.1",
+        "F9.4",
+        "F9.5"
+      ],
+      "steps": [
+        {
+          "label": "Express the ratios",
+          "content": "Let $d_k=\\|x_i-\\mu_k\\|^2$ and let $r$ minimize $d_k$. For fixed positive weights, $\\gamma_{ik}/\\gamma_{ir}=(\\pi_k/\\pi_r)\\exp(-(d_k-d_r)/(2\\sigma^2))$."
+        },
+        {
+          "label": "Take the limit",
+          "content": "Every strictly more distant component has limiting ratio zero. A unique nearest center therefore receives probability one. Tied minima share mass in proportion to their weights, unless an explicit hard tie rule is imposed."
+        },
+        {
+          "label": "Update the parameters",
+          "content": "With unique nearest centers or explicit hard tie breaking, $\\mu_k^{new}=\\sum_i\\gamma_{ik}x_i/\\sum_i\\gamma_{ik}$ becomes the arithmetic mean of each nonempty group. These assignments and means are Lloyd’s updates. If ties keep fractional responsibilities, use the weighted mean instead. When weights are learned, $\\pi_k^{new}=\\sum_i\\gamma_{ik}/N$. A group of zero mass needs a separate rule."
+        }
+      ],
+      "traps": [
+        "Take the limit through positive variances. A zero covariance is not a nonsingular Gaussian density."
+      ]
+    },
+    {
+      "id": "ex12-p07-sum",
+      "moduleId": "ch09-cluster",
+      "topic": "Clustering and mixtures",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 12 · Problem 7 (WS25/26)",
+      "title": "Adding two mixture-distributed vectors",
+      "prompt": "Let $x$ and $y$ be independent draws from Gaussian mixtures with $K_x,K_y$ components and parameters $(\\pi^x_k,\\mu^x_k,\\Sigma^x_k)$ and $(\\pi^y_l,\\mu^y_l,\\Sigma^y_l)$. Describe how to sample $z=x+y$, explain its family and give its density. Why is independence relevant?",
+      "givens": [
+        "One output draw involves two hidden choices. Make a grid with a row per component of the first mixture and a column per component of the second.",
+        "Freeze a pair of labels. Which distribution describes each summand now?",
+        "For the unconditional density, weight every pair and check the weights sum to one."
+      ],
+      "atomRefs": [
+        "S23",
+        "M13"
+      ],
+      "formulaRefs": [
+        "F9.3"
+      ],
+      "steps": [
+        {
+          "label": "Sample both labels",
+          "content": "Choose $k$ and $l$ independently with probabilities $\\pi^x_k$ and $\\pi^y_l$. Draw from the corresponding Gaussians independently and add the samples."
+        },
+        {
+          "label": "Condition on a pair",
+          "content": "The sum of independent Gaussian vectors is Gaussian with mean $\\mu^x_k+\\mu^y_l$ and covariance $\\Sigma^x_k+\\Sigma^y_l$. The cross-covariances vanish."
+        },
+        {
+          "label": "Marginalize",
+          "content": "$p(z)=\\sum_{k,l}\\pi^x_k\\pi^y_l\\mathcal N(z\\mid\\mu^x_k+\\mu^y_l,\\Sigma^x_k+\\Sigma^y_l)$. The weights sum to one. Without a joint sampling assumption, the two marginals alone do not determine the law of the sum."
+        }
+      ],
+      "traps": [
+        "There are up to $K_xK_y$ pair components. Components with identical parameters can be combined."
+      ]
+    },
+    {
+      "id": "ex12-p08-grid",
+      "moduleId": "ch09-cluster",
+      "topic": "Clustering and mixtures",
+      "tier": "textbook-exercise",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "source": "Exercise 12 · Problem 8 (WS25/26)",
+      "title": "Two starts for the same fourteen points",
+      "prompt": "The grid has both heights $0.5,1.5$ at each horizontal coordinate $0.5,1.5,\\ldots,6.5$. **(a)** Run Lloyd’s algorithm with $K=2$ from $(3.5,1.5)$ and $(4.5,1.5)$. Mark the final groups, centers and iteration count. **(b)** Choose another pair of grid points that reaches the same result in more iterations without ties. Count updates that change centers.",
+      "givens": [
+        "Start with squared distances. Which terms cancel when both starting centers have the same height?",
+        "After fitting the two means, compare the old and new bisectors with the grid. Does any point switch sides?",
+        "For the second start, what must happen between successive partitions to require an additional update? Check the distance differences for zero before accepting a candidate."
+      ],
+      "atomRefs": [
+        "S22",
+        "S18"
+      ],
+      "formulaRefs": [
+        "F9.1"
+      ],
+      "steps": [
+        {
+          "label": "Assign the original grid",
+          "content": "The first bisector is $x_1=4$. The first four columns form the left box and the last three the right box. Their means are $(2,1)$ and $(5.5,1)$."
+        },
+        {
+          "label": "Check the stopping rule",
+          "content": "The new bisector is $x_1=3.75$, still between 3.5 and 4.5. No point changes sides. This takes one center-changing update plus the stability check."
+        },
+        {
+          "label": "Try an asymmetric start",
+          "content": "Use $(3.5,1.5)$ and $(5.5,0.5)$. The initial bisector is $x_1=4.5+(x_2-1)/2$. Only the upper point at $x_1=4.5$ joins the left group from the right. The new means are $(20.5/9,9.5/9)$ and $(28.5/5,4.5/5)$."
+        },
+        {
+          "label": "Reassign and verify",
+          "content": "At each height the next bisector lies strictly between 3.5 and 4.5. The extra point moves right and the second update gives the original final centers. Neither start has a tie."
+        }
+      ],
+      "traps": [
+        "Count the last unchanged assignment separately if your implementation includes a final verification pass."
+      ],
+      "figureId": "fig-ex12-grid",
+      "numericChecks": [
+        {
+          "label": "Left centroid horizontal coordinate",
+          "expected": 2,
+          "tolerance": 0,
+          "displayExpected": "2",
+          "placeholder": "Enter an integer"
+        },
+        {
+          "label": "Right centroid horizontal coordinate (4 d.p.)",
+          "expected": 5.5,
+          "tolerance": 5e-05,
+          "displayExpected": "5.5000",
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "Center-changing updates for the given start",
+          "expected": 1,
+          "tolerance": 0,
+          "displayExpected": "1",
+          "placeholder": "Enter an integer"
+        }
+      ]
+    },
+    {
+      "id": "ex12-p09-notebook",
+      "moduleId": "ch09-cluster",
+      "topic": "Clustering and mixtures",
+      "tier": "textbook-exercise",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "source": "Exercise 12 · Problem 9 (WS25/26) ? Notebook companion",
+      "title": "Clustering notebook and a one-step check",
+      "prompt": "Complete and run `exercise_12_clustering.ipynb` as directed on the sheet. **Companion practice** uses observations $0,2,8,10$ and initial centers $0,8$. Perform one Lloyd update, compute the new squared error and compare with a soft update whose first-component responsibilities are $(0.9,0.8,0.2,0.1)$.",
+      "givens": [
+        "For hard assignments, locate the midpoint of the old centers before fitting new ones.",
+        "For the soft update, use the supplied memberships directly. What belongs in the second component’s column?",
+        "Check that the two effective counts sum to four. Keep the two update rules separate."
+      ],
+      "atomRefs": [
+        "S20",
+        "M13"
+      ],
+      "formulaRefs": [
+        "F9.1",
+        "F9.4"
+      ],
+      "steps": [
+        {
+          "label": "Update the hard partition",
+          "content": "The midpoint is 4. The pairs $(0,2)$ and $(8,10)$ have means 1 and 9. Each residual has magnitude 1 so the squared error is 4."
+        },
+        {
+          "label": "Compute weighted centers",
+          "content": "The first effective count is 2. Its mean is $(0+1.6+1.6+1)/2=2.1$. The complementary weights also sum to 2 and give $(20-4.2)/2=7.9$."
+        }
+      ],
+      "traps": [
+        "These values check a small independent example. They are not reported training results from the Moodle notebook."
+      ],
+      "numericChecks": [
+        {
+          "label": "Companion hard squared error",
+          "expected": 4,
+          "tolerance": 0,
+          "displayExpected": "4",
+          "placeholder": "Enter an integer"
+        },
+        {
+          "label": "Companion first soft center (4 d.p.)",
+          "expected": 2.1,
+          "tolerance": 5e-05,
+          "displayExpected": "2.1000",
+          "placeholder": "Enter a fraction or decimal"
+        }
+      ]
+    },
     {
       "id": "r26-p9-gmm-kmeans-limit",
       "moduleId": "ch09-cluster",
