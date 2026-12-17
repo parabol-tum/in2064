@@ -3,10 +3,10 @@
   "number": "00",
   "code": "Refresher",
   "title": "Math Refresher & Proof Playbook",
-  "lead": "What can you write on the first line of a proof? Start with a two-dimensional transformation, follow an error back to a weight, and learn to read the clues in an exam question.",
+  "lead": "When does a matrix equation have exactly one solution? Can knowing more make two independent outcomes dependent? Work through all 14 problems from Exercise Sheet 1 (WS25/26), with each solution presented one step at a time.",
   "examStat": "Preparation for Modules 01–09",
   "reading": "IN2064 Exercise 1 and Refresher of Matrix Derivatives · CS229 Linear Algebra and Probability reviews · The Matrix Cookbook, Chapter 2",
-  "tutorSummary": "Practice spectral decomposition, positive semidefiniteness, gradient shapes, backpropagation, conditional probability and Jensen’s inequality. Connect each assumption to the first step it justifies.",
+  "tutorSummary": "Work through all 14 problems from Exercise Sheet 1 (WS25/26). Start with matrix dimensions and linear systems, then study quadratic minima, independence, Bayes’ rule and Gaussian moments.",
   "sections": [
     {
       "id": "sec-linalg",
@@ -47,7 +47,7 @@
         "M13",
         "M14"
       ],
-      "prose": "Of 100 parts, 10 have a defect. A sensor flags 8 defective parts and 9 good ones. If you pick a flagged part, which group should you count?\n### Conditioning changes the denominator\nThere are $8+9=17$ flagged parts. The probability of a defect given a flag is $8/17$. The probability of a flag given a defect is $8/10$. Bayes’ rule connects the two by counting the same eight parts in two ways.\n$$p(D\\mid F)=\\frac{p(F\\mid D)p(D)}{p(F)}=\\frac{(8/10)(10/100)}{17/100}.$$\nAdding the flagged parts across the two possible states is **marginalization**. For a continuous hidden value, integrate instead of summing.\n### How much do readings vary together?\nFor three equally likely readings $1,2,3$, the mean is $2$. The deviations are $-1,0,1$, so the variance is $(1+0+1)/3=2/3$. You can also compute $(1+4+9)/3-2^2$.\nNow a second sensor reads $4,2,0$ on the same trials. Subtract each column mean and average the products of matching deviations.\n$$X_c=\\begin{pmatrix}-1&2\\\\0&0\\\\1&-2\\end{pmatrix},\\qquad \\Sigma=\\frac{X_c^\\top X_c}{3}=\\frac13\\begin{pmatrix}2&-4\\\\-4&8\\end{pmatrix}.$$\nThe off-diagonal entry is negative because the readings move in opposite directions. The diagonal entries are variances. Here we divide by $N$ for the empirical distribution. The usual unbiased sample covariance uses $N-1$.\n### When can a logarithm move inside?\nIndependent observations give a product of likelihoods. Taking logs turns that product into a sum without changing which parameter maximizes it on the positive region. For example, the likelihood of the sequence heads, heads, tails becomes $2\\log p+\\log(1-p)$ on $0<p<1$.\nA sum inside a log needs different reasoning. For equally likely values $1$ and $9$, the log of the mean is $\\log 5$, while the mean of the logs is $\\log 3$. Jensen’s inequality explains the gap: the log curve bends down, so the average height lies below the curve at the average input.\nIn Module 09, choose positive weights $q(z)$ summing to one over the possible hidden states. Multiply and divide each joint probability by its weight. Now Jensen gives a lower bound on the log likelihood, called the ELBO.\n$$\\log \\sum_z q(z)\\frac{p(x,z)}{q(z)}\\ge\\sum_z q(z)\\log\\frac{p(x,z)}{q(z)}.$$\n### Which distribution fits the observation?\nStart with the possible values, called the support. The first three rows give probabilities at individual values. The remaining rows give densities, which you integrate over an interval. Use $0<p<1$, a positive integer $n$, positive shape parameters $\\alpha,\\beta$, positive rate $\\lambda$ and $\\sigma>0$.",
+      "prose": "Of 100 parts, 10 have a defect. A sensor flags 8 defective parts and 9 good ones. If you pick a flagged part, which group should you count?\n### Conditioning changes the denominator\nThere are $8+9=17$ flagged parts. The probability of a defect given a flag is $8/17$. The probability of a flag given a defect is $8/10$. Bayes’ rule connects the two by counting the same eight parts in two ways.\n$$p(D\\mid F)=\\frac{p(F\\mid D)p(D)}{p(F)}=\\frac{(8/10)(10/100)}{17/100}.$$\nAdding the flagged parts across the two possible states is **marginalization**. For a continuous hidden value, integrate instead of summing.\n### Does independence survive a change in information?\nIn Problem 9, toss the same coin twice. If you know which coin was chosen, the first toss tells you nothing more about the second. This is **conditional independence**. If the coin is hidden, a tail suggests that you picked the coin that always lands tails. The two tosses are dependent when you average over the coin choice.\nProblem 10 reverses the question. Two dice are independent before you know their sum. This is **marginal independence**. Once you know the sum, a larger roll on one die forces a smaller roll on the other. Conditioning on a shared outcome can create dependence, an effect called **explaining away**. Selecting only rolls with a particular sum illustrates **Berkson’s paradox**. Neither form of independence implies the other.\n### How much do readings vary together?\nFor three equally likely readings $1,2,3$, the mean is $2$. The deviations are $-1,0,1$, so the variance is $(1+0+1)/3=2/3$. You can also compute $(1+4+9)/3-2^2$.\nNow a second sensor reads $4,2,0$ on the same trials. Subtract each column mean and average the products of matching deviations.\n$$X_c=\\begin{pmatrix}-1&2\\\\0&0\\\\1&-2\\end{pmatrix},\\qquad \\Sigma=\\frac{X_c^\\top X_c}{3}=\\frac13\\begin{pmatrix}2&-4\\\\-4&8\\end{pmatrix}.$$\nThe off-diagonal entry is negative because the readings move in opposite directions. The diagonal entries are variances. Here we divide by $N$ for the empirical distribution. The usual unbiased sample covariance uses $N-1$.\n### When can a logarithm move inside?\nIndependent observations give a product of likelihoods. Taking logs turns that product into a sum without changing which parameter maximizes it on the positive region. For example, the likelihood of the sequence heads, heads, tails becomes $2\\log p+\\log(1-p)$ on $0<p<1$.\nA sum inside a log needs different reasoning. For equally likely values $1$ and $9$, the log of the mean is $\\log 5$, while the mean of the logs is $\\log 3$. Jensen’s inequality explains the gap: the log curve bends down, so the average height lies below the curve at the average input.\nIn Module 09, choose positive weights $q(z)$ summing to one over the possible hidden states. Multiply and divide each joint probability by its weight. Now Jensen gives a lower bound on the log likelihood, called the ELBO.\n$$\\log \\sum_z q(z)\\frac{p(x,z)}{q(z)}\\ge\\sum_z q(z)\\log\\frac{p(x,z)}{q(z)}.$$\n### Which distribution fits the observation?\nStart with the possible values, called the support. The first three rows give probabilities at individual values. The remaining rows give densities, which you integrate over an interval. Use $0<p<1$, a positive integer $n$, positive shape parameters $\\alpha,\\beta$, positive rate $\\lambda$ and $\\sigma>0$.",
       "tables": [
         {
           "heading": "7 Essential Exam Distributions",
@@ -127,293 +127,559 @@
         "S7",
         "S8",
         "S9",
-        "S10"
+        "S10",
+        "S11",
+        "S12"
       ],
-      "prose": "### How to Read a TUM Exam Prompt\nSuppose the question begins, “Let $A$ be a real symmetric matrix. Show that $A$ is PSD if and only if all its eigenvalues are nonnegative.” Before calculating anything, draw two arrows. Each arrow needs its own starting assumption.\n#### Start from what the question gives you\n- **PSD implies nonnegative eigenvalues.** Take an eigenvector $v\\ne0$ and substitute $Av=\\lambda v$ into the PSD test. Which positive quantity can you divide by?\n- **Nonnegative eigenvalues imply PSD.** Start with an arbitrary vector. Symmetry lets you choose orthonormal eigenvectors. Express the vector in those coordinates and inspect each term.\nThe switch from an eigenvector to an arbitrary vector matters. Testing only the coordinate axes would miss negative directions. For example, $\\begin{pmatrix}1&2\\\\2&1\\end{pmatrix}$ gives positive values on both axes but gives $-2$ on $(1,-1)^\\top$.\n### Choose the first line before doing algebra\nIf the question says **orthogonal**, write $Q^\\top Q=I$ beside the expression. For **convexity**, first check the domain is convex, then look for a Hessian you can write as a sum of squares. For **unique solution**, try to find a nonzero vector the matrix sends to zero.\nIn an **i.i.d. MLE** problem, inspect the support before taking logs. For three observations $2,5,3$ from $U[0,b]$, the indicator requires $b\\ge5$. On that interval the likelihood $b^{-3}$ decreases, so the maximum occurs at $5$. No derivative vanishes there.\nFor a **constrained minimum**, put each inequality in the form $g(x)\\le0$ before assigning a multiplier. To minimize $x^2$ with $x\\ge1$, write $\\mathcal L=x^2+\\lambda(1-x)$. The unconstrained minimum is infeasible. At the boundary $x=1$, stationarity gives $\\lambda=2$, which has the required sign."
+      "prose": "### How to Read a TUM Exam Prompt\nSuppose the question begins, “Let $A$ be a real symmetric matrix. Show that $A$ is PSD if and only if all its eigenvalues are nonnegative.” Before calculating anything, draw two arrows. Each arrow needs its own starting assumption.\n#### Start from what the question gives you\n- **PSD implies nonnegative eigenvalues.** Take an eigenvector $v\\ne0$ and substitute $Av=\\lambda v$ into the PSD test. Which positive quantity can you divide by?\n- **Nonnegative eigenvalues imply PSD.** Start with an arbitrary vector. Symmetry lets you choose orthonormal eigenvectors. Express the vector in those coordinates and inspect each term.\nThe switch from an eigenvector to an arbitrary vector matters. Testing only the coordinate axes would miss negative directions. For example, $\\begin{pmatrix}1&2\\\\2&1\\end{pmatrix}$ gives positive values on both axes but gives $-2$ on $(1,-1)^\\top$.\n### Choose the first line before doing algebra\nIf the question says **orthogonal**, write $Q^\\top Q=I$ beside the expression. For **convexity**, first check the domain is convex, then look for a Hessian you can write as a sum of squares. For **unique solution**, try to find a nonzero vector the matrix sends to zero.\nIn an **i.i.d. MLE** problem, inspect the support before taking logs. For three observations $2,5,3$ from $U[0,b]$, the indicator requires $b\\ge5$. On that interval the likelihood $b^{-3}$ decreases, so the maximum occurs at $5$. No derivative vanishes there.\nFor a **constrained minimum**, put each inequality in the form $g(x)\\le0$ before assigning a multiplier. To minimize $x^2$ with $x\\ge1$, write $\\mathcal L=x^2+\\lambda(1-x)$. The unconstrained minimum is infeasible. At the boundary $x=1$, stationarity gives $\\lambda=2$, which has the required sign.\nFor **prove or disprove**, try a small example first. A single case where the assumption holds and the conclusion fails is a **counterexample**. If the question asks why a condition is **necessary**, prove the **contrapositive**. Assume the condition fails and show why the desired result must then fail. In Problem 8(b), one direction of negative curvature lets the objective fall without bound."
     }
   ],
   "questions": [
     {
-      "id": "ref-p1-iff-psd-eigenvalues",
+      "id": "ex01-p01-matrix-shapes",
+      "moduleId": "ch00-math-refresher",
+      "topic": "Linear Algebra",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "easy",
+      "source": "Exercise 01 · Problem 1 (WS25/26)",
+      "title": "Dimensions in a scalar expression",
+      "prompt": "Let $\\mathbf{x}\\in\\mathbb R^M$, $\\mathbf{y}\\in\\mathbb R^N$ and $Z\\in\\mathbb R^{P\\times Q}$. The function below returns a real number.\n$$f(\\mathbf{x},\\mathbf{y},Z)=\\mathbf{x}^\\top A\\mathbf{y}+B\\mathbf{x}-\\mathbf{y}^\\top CZD-\\mathbf{y}^\\top E^\\top\\mathbf{y}+F.$$\nWhat dimensions must $A,B,C,D,E,F$ have for this expression to be valid?",
+      "givens": [
+        "Vectors are columns unless transposed."
+      ],
+      "formulaRefs": [],
+      "atomRefs": [
+        "M1",
+        "S9"
+      ],
+      "steps": [
+        {
+          "label": "Start with the first two products",
+          "content": "The row $\\mathbf{x}^\\top$ has $M$ entries, so $A$ needs $M$ rows. Its columns must match the $N$ entries of $\\mathbf{y}$. Thus $A$ is $M\\times N$. To turn $\\mathbf{x}$ into a scalar, $B$ must be $1\\times M$."
+        },
+        {
+          "label": "Work outwards from the known matrix",
+          "content": "In $\\mathbf{y}^\\top CZD$, the row $\\mathbf{y}^\\top C$ needs $P$ entries to multiply $Z$. Hence $C$ is $N\\times P$. The product through $Z$ is then $1\\times Q$, so $D$ is $Q\\times1$."
+        },
+        {
+          "label": "Check the remaining terms",
+          "content": "Both vectors around $E^\\top$ have $N$ entries. Thus $E^\\top$ and $E$ are both $N\\times N$. Each term is now a scalar, so $F$ is $1\\times1$."
+        }
+      ],
+      "traps": [
+        "Choosing $D$ as a row leaves two rows next to each other when $Q>1$."
+      ]
+    },
+    {
+      "id": "ex01-p02-double-sum-quad",
+      "moduleId": "ch00-math-refresher",
+      "topic": "Linear Algebra",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "easy",
+      "source": "Exercise 01 · Problem 2 (WS25/26)",
+      "title": "A double sum in matrix notation",
+      "prompt": "Let $\\mathbf{x}\\in\\mathbb R^N$ and $M\\in\\mathbb R^{N\\times N}$. Express the following function using only matrix and vector products.\n$$f(\\mathbf{x})=\\sum_{i=1}^N\\sum_{j=1}^N x_i x_j M_{ij}.$$",
+      "givens": [
+        "The entries of the matrix are arbitrary."
+      ],
+      "formulaRefs": [],
+      "atomRefs": [
+        "M11",
+        "M8"
+      ],
+      "steps": [
+        {
+          "label": "Hold the row index fixed",
+          "content": "For a fixed $i$, take $x_i$ outside the inner sum. The remaining sum $\\sum_{j=1}^N M_{ij}x_j$ is entry $i$ of $M\\mathbf{x}$."
+        },
+        {
+          "label": "Read the outer sum",
+          "content": "Multiply each entry by the matching $x_i$ and add. This is the dot product $f(\\mathbf{x})=\\sum_i x_i(M\\mathbf{x})_i=\\mathbf{x}^\\top M\\mathbf{x}$."
+        }
+      ],
+      "traps": [
+        "$\\mathbf{x}\\mathbf{x}^\\top M$ is a matrix. Check that the final product has just one entry."
+      ]
+    },
+    {
+      "id": "ex01-p03-linear-system-unique",
       "moduleId": "ch00-math-refresher",
       "topic": "Linear Algebra",
       "tier": "textbook-exercise",
       "kind": "derivation",
       "difficulty": "medium",
-      "source": "Module 00 · Original warm-up 1",
-      "title": "Two tests for positive semidefiniteness",
-      "prompt": "Let $A$ be a real symmetric matrix. Prove that $A$ is positive semidefinite if and only if all its eigenvalues are nonnegative.",
+      "source": "Exercise 01 · Problem 3 (WS25/26)",
+      "title": "A unique solution for every right-hand side",
+      "prompt": "Consider $A\\mathbf{x}=\\mathbf{b}$ with $A\\in\\mathbb R^{M\\times N}$, $\\mathbf{x}\\in\\mathbb R^N$ and $\\mathbf{b}\\in\\mathbb R^M$.\n\n**(a)** Under what conditions is there exactly one solution for every $\\mathbf{b}$?\n\n**(b)** Suppose $M=N=5$ and the eigenvalues of $A$ are $\\{-5,0,1,1,3\\}$. Does the system have this property? Justify your answer.",
       "givens": [
-        "$A^\\top=A$.",
-        "PSD means $x^\\top Ax\\ge0$ for every real vector $x$."
+        "The matrix $A$ stays fixed as $\\mathbf{b}$ varies."
+      ],
+      "formulaRefs": [],
+      "atomRefs": [
+        "M1",
+        "M2",
+        "M6",
+        "S6"
+      ],
+      "steps": [
+        {
+          "label": "(a) Check existence",
+          "content": "Every possible $\\mathbf{b}$ must be a combination of the columns of $A$. The columns must therefore span $\\mathbb R^M$, so $\\operatorname{rank}(A)=M$."
+        },
+        {
+          "label": "(a) Check uniqueness",
+          "content": "If $A\\mathbf{v}=0$ for some $\\mathbf{v}\\ne0$, adding $\\mathbf{v}$ to any solution gives another one. Ruling this out requires independent columns, so $\\operatorname{rank}(A)=N$."
+        },
+        {
+          "label": "(a) Combine the conditions",
+          "content": "Together these conditions give $M=N=\\operatorname{rank}(A)$. Conversely, such a matrix has an inverse, so $\\mathbf{x}=A^{-1}\\mathbf{b}$ exists and is unique for every right-hand side."
+        },
+        {
+          "label": "(b) Inspect the eigenvalues",
+          "content": "The answer is no. The zero eigenvalue gives a nonzero $\\mathbf{v}$ with $A\\mathbf{v}=0$. For $\\mathbf{b}=0$, both $\\mathbf{v}$ and the zero vector solve the system."
+        }
+      ],
+      "traps": [
+        "Neither the negative eigenvalue nor the repeated $1$ prevents invertibility. A zero eigenvalue does."
+      ]
+    },
+    {
+      "id": "ex01-p04-inverse-eigenvalues",
+      "moduleId": "ch00-math-refresher",
+      "topic": "Linear Algebra",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "easy",
+      "source": "Exercise 01 · Problem 4 (WS25/26)",
+      "title": "What does a two-sided inverse tell us?",
+      "prompt": "Let $A,B\\in\\mathbb R^{N\\times N}$ satisfy $BA=AB=I$. What can you conclude about the eigenvalues of $A$? Justify your answer.",
+      "givens": [
+        "$I$ denotes the identity matrix."
+      ],
+      "formulaRefs": [],
+      "atomRefs": [
+        "M1",
+        "M2",
+        "S2",
+        "S6"
+      ],
+      "steps": [
+        {
+          "label": "Use the inverse on a vector",
+          "content": "Suppose $A\\mathbf{v}=0$. Multiplication by $B$ gives $\\mathbf{v}=BA\\mathbf{v}=0$."
+        },
+        {
+          "label": "Apply the eigenvalue equation",
+          "content": "A zero eigenvalue would require $A\\mathbf{v}=0$ for a nonzero eigenvector. This is impossible. Equivalently, $B=A^{-1}$ means $\\det A=\\prod_i\\lambda_i\\ne0$, so every eigenvalue is nonzero."
+        }
+      ],
+      "traps": [
+        "Invertibility alone gives no positivity guarantee. For example, $A=-I$ is its own inverse."
+      ]
+    },
+    {
+      "id": "ex01-p05-psd-iff-eigenvalues",
+      "moduleId": "ch00-math-refresher",
+      "topic": "Linear Algebra",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Exercise 01 · Problem 5 (WS25/26)",
+      "title": "Two equivalent tests for positive semidefiniteness",
+      "prompt": "Let $A\\in\\mathbb R^{N\\times N}$ be symmetric. Prove that $A$ is positive semidefinite (PSD) if and only if it has no negative eigenvalues.",
+      "givens": [
+        "By definition, $A$ is PSD when $\\mathbf{x}^\\top A\\mathbf{x}\\ge0$ for every $\\mathbf{x}\\in\\mathbb R^N$."
       ],
       "formulaRefs": [],
       "atomRefs": [
         "S1",
         "S2",
-        "M3",
+        "S3",
         "M5"
       ],
       "steps": [
         {
-          "label": "Separate the implications",
-          "content": "First assume PSD and take an arbitrary eigenpair $(\\lambda,v)$. The spectral theorem guarantees that we can choose a real eigenvector $v\\ne0$."
+          "label": "Start with nonnegative eigenvalues",
+          "content": "By the spectral theorem, symmetry gives an orthonormal basis of eigenvectors $\\mathbf{v}_i$. These are mutually perpendicular unit vectors with $A\\mathbf{v}_i=\\lambda_i\\mathbf{v}_i$. Write any vector as $\\mathbf{x}=\\sum_i w_i\\mathbf{v}_i$."
         },
         {
-          "label": "Test an eigenvector",
-          "content": "$0\\le v^\\top Av=\\lambda v^\\top v$. Since $v^\\top v>0$, division gives $\\lambda\\ge0$. This applies to each eigenvalue."
+          "label": "Expand the quadratic form",
+          "content": "Substitute the eigenvalue equation for the second vector in each pair.\n$$\\mathbf{x}^\\top A\\mathbf{x}=\\sum_{i,j}w_iw_j\\mathbf{v}_i^\\top A\\mathbf{v}_j=\\sum_{i,j}w_iw_j\\lambda_j\\delta_{ij}.$$\nHere $\\delta_{ij}=\\mathbf{v}_i^\\top\\mathbf{v}_j$ is the Kronecker delta. It equals one for $i=j$ and zero otherwise."
         },
         {
-          "label": "Reverse the argument",
-          "content": "Now assume all $\\lambda_i\\ge0$. Use $A=Q\\Lambda Q^\\top$ and take **any** $x$. Write $u=Q^\\top x$. Then $x^\\top Ax=u^\\top\\Lambda u=\\sum_i\\lambda_i u_i^2\\ge0$, proving PSD."
+          "label": "Collect the surviving terms",
+          "content": "Only matching indices remain, so $\\mathbf{x}^\\top A\\mathbf{x}=\\sum_i w_i^2\\lambda_i\\ge0$. This proves the PSD condition for every vector."
+        },
+        {
+          "label": "Prove the reverse implication",
+          "content": "Now assume $A$ is PSD. For any eigenvalue $\\lambda$, choose a corresponding real eigenvector $\\mathbf{v}\\ne0$. Then $0\\le\\mathbf{v}^\\top A\\mathbf{v}=\\lambda\\|\\mathbf{v}\\|_2^2$. Its squared length is strictly positive, so division gives $\\lambda\\ge0$."
         }
       ],
       "traps": [
-        "Proving only the forward implication leaves the converse open.",
-        "Testing only the basis vectors without controlling cross terms is insufficient."
+        "Testing individual eigenvectors alone leaves the first implication incomplete. Orthogonality explains what happens to the mixed terms."
       ]
     },
     {
-      "id": "ref-p2-ata-psd-rank",
+      "id": "ex01-p06-ata-psd",
       "moduleId": "ch00-math-refresher",
       "topic": "Linear Algebra",
       "tier": "textbook-exercise",
       "kind": "derivation",
-      "difficulty": "medium",
-      "source": "Module 00 · Original warm-up 2",
-      "title": "When does the Gram matrix have an inverse?",
-      "prompt": "For $A\\in\\mathbb R^{m\\times n}$, show that $G=A^\\top A$ is symmetric and PSD. Give a necessary and sufficient condition on the columns of $A$ for $G$ to be invertible.",
+      "difficulty": "easy",
+      "source": "Exercise 01 · Problem 6 (WS25/26)",
+      "title": "A matrix multiplied on the left by its transpose",
+      "prompt": "For any $A\\in\\mathbb R^{M\\times N}$, prove that $B=A^\\top A$ is positive semidefinite.",
       "givens": [
-        "$A$ may be rectangular.",
-        "$G$ is square of size $n$."
+        "$A$ may be rectangular."
       ],
       "formulaRefs": [],
       "atomRefs": [
         "S5",
-        "S6",
-        "M5",
-        "M6"
+        "M5"
       ],
       "steps": [
         {
-          "label": "Transpose the product",
-          "content": "$G^\\top=A^\\top(A^\\top)^\\top=A^\\top A=G$."
+          "label": "Check symmetry",
+          "content": "$B$ is $N\\times N$ and $B^\\top=(A^\\top A)^\\top=A^\\top A=B$."
         },
         {
-          "label": "Test a vector",
-          "content": "For every $v$, $v^\\top Gv=(Av)^\\top Av=\\|Av\\|_2^2\\ge0$."
-        },
-        {
-          "label": "Identify every lost direction",
-          "content": "If $Av=0$, then $Gv=0$. Conversely, $Gv=0$ forces $\\|Av\\|_2^2=0$, hence $Av=0$. The two matrices have the same null space."
-        },
-        {
-          "label": "Apply the square matrix test",
-          "content": "$G$ is invertible exactly when this null space contains only zero, equivalently when $\\operatorname{rank}A=n$ and the columns are independent."
+          "label": "Test an arbitrary vector",
+          "content": "For any $\\mathbf{x}\\in\\mathbb R^N$, group the factors as $\\mathbf{x}^\\top B\\mathbf{x}=(A\\mathbf{x})^\\top(A\\mathbf{x})=\\|A\\mathbf{x}\\|_2^2$. This sum of squares is nonnegative, proving the claim."
         }
       ],
       "traps": [
-        "PSD permits zero eigenvalues.",
-        "Having at least as many rows as columns is necessary but does not guarantee independence."
+        "The squared length can vanish for a nonzero input. Take $A=0$, for example."
       ]
     },
     {
-      "id": "ref-p3-orthogonal-trace",
-      "moduleId": "ch00-math-refresher",
-      "topic": "Linear Algebra",
-      "tier": "textbook-exercise",
-      "kind": "numeric",
-      "difficulty": "easy",
-      "source": "Module 00 · Original warm-up 3",
-      "title": "A quarter turn and two matrix products",
-      "prompt": "Take $Q=\\begin{pmatrix}0&-1\\\\1&0\\end{pmatrix}$, $x=(3,4)^\\top$, $A=\\begin{pmatrix}1&2\\\\0&1\\end{pmatrix}$ and $B=\\begin{pmatrix}2&0\\\\3&1\\end{pmatrix}$.\nCompute $\\|Qx\\|_2$ and the traces of $AB$ and $BA$. Explain why the length is unchanged and why the traces agree even if the products differ.",
-      "givens": [
-        "$Q$ is a rotation.",
-        "The trace adds the diagonal entries."
-      ],
-      "formulaRefs": [],
-      "atomRefs": [
-        "S4",
-        "M4",
-        "M7"
-      ],
-      "steps": [
-        {
-          "label": "Rotate the vector",
-          "content": "$Qx=(-4,3)^\\top$, so the length is $\\sqrt{16+9}=5$. In general $\\|Qx\\|^2=x^\\top Q^\\top Qx=x^\\top x$."
-        },
-        {
-          "label": "Multiply in both orders",
-          "content": "$AB=\\begin{pmatrix}8&2\\\\3&1\\end{pmatrix}$ and $BA=\\begin{pmatrix}2&4\\\\3&7\\end{pmatrix}$. Both diagonal sums are $9$."
-        },
-        {
-          "label": "Account for the equality",
-          "content": "$\\operatorname{tr}(AB)=\\sum_{i,j}A_{ij}B_{ji}=\\sum_{j,i}B_{ji}A_{ij}=\\operatorname{tr}(BA)$. Each product of two entries occurs once in either order."
-        }
-      ],
-      "traps": [
-        "Distinguish length from squared length.",
-        "Equal traces do not imply equal matrices."
-      ],
-      "numericChecks": [
-        {
-          "label": "Length after rotation",
-          "expected": 5,
-          "tolerance": 1e-06,
-          "displayExpected": "5",
-          "placeholder": "Enter integer or decimal"
-        },
-        {
-          "label": "Trace of AB",
-          "expected": 9,
-          "tolerance": 1e-06,
-          "displayExpected": "9",
-          "placeholder": "Enter integer or decimal"
-        },
-        {
-          "label": "Trace of BA",
-          "expected": 9,
-          "tolerance": 1e-06,
-          "displayExpected": "9",
-          "placeholder": "Enter integer or decimal"
-        }
-      ]
-    },
-    {
-      "id": "ref-p4-quad-gradient",
+      "id": "ex01-p07-1d-quadratic-min",
       "moduleId": "ch00-math-refresher",
       "topic": "Matrix Calculus",
       "tier": "textbook-exercise",
       "kind": "derivation",
       "difficulty": "medium",
-      "source": "Module 00 · Original warm-up 4",
-      "title": "Differentiate a quadratic loss",
-      "prompt": "Let $J(w)=\\frac12 w^\\top Aw-b^\\top w$ for a fixed real square matrix $A$ and fixed vector $b$. Find the gradient without assuming symmetry. How does it simplify for symmetric $A$?",
+      "source": "Exercise 01 · Problem 7 (WS25/26)",
+      "title": "Minimizing a quadratic in one variable",
+      "prompt": "Consider $f(x)=\\tfrac12 ax^2+bx+c$ on $\\mathbb R$.\n\n**(a)** For which coefficients does $\\min_{x\\in\\mathbb R} f(x)$ have (i) a unique solution, (ii) infinitely many solutions or (iii) no solution? Justify each case.\n\n**(b)** Assuming the solution is unique, find a closed form for $x^\\star$.",
       "givens": [
-        "$w,b\\in\\mathbb R^n$.",
-        "$J$ is scalar."
+        "$a,b,c$ are real constants."
       ],
       "formulaRefs": [],
       "atomRefs": [
-        "S9",
+        "S5",
+        "M8"
+      ],
+      "steps": [
+        {
+          "label": "(a) Examine the curvature",
+          "content": "The derivatives are $f^\\prime(x)=ax+b$ and $f^{\\prime\\prime}(x)=a$. If $a>0$, the slope crosses zero once from negative to positive, giving a unique minimum. If $a<0$, the quadratic term sends $f(x)$ to $-\\infty$ as $|x|$ grows. There is no minimum."
+        },
+        {
+          "label": "(a) Handle zero curvature",
+          "content": "If $a=0$, then $f(x)=bx+c$. For $b=0$ every real number minimizes this constant function. For $b>0$ let $x\\to-\\infty$, and for $b<0$ let $x\\to+\\infty$. Either way a nonzero slope leaves no minimum."
+        },
+        {
+          "label": "(b) Solve in the unique case",
+          "content": "We now know $a>0$, so we may divide by $a$. Setting $ax^\\star+b=0$ gives $x^\\star=-b/a$."
+        }
+      ],
+      "traps": [
+        "Solving for zero slope before checking $a$ misses the constant case and can mistake a maximum for a minimum."
+      ]
+    },
+    {
+      "id": "ex01-p08-nd-quadratic-hessian",
+      "moduleId": "ch00-math-refresher",
+      "topic": "Matrix Calculus",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Exercise 01 · Problem 8 (WS25/26)",
+      "title": "Minimizing a quadratic in several variables",
+      "prompt": "Let $A\\in\\mathbb R^{N\\times N}$ be symmetric and positive semidefinite (PSD), $\\mathbf{b}\\in\\mathbb R^N$ and $c\\in\\mathbb R$. Consider minimizing\n$$g(\\mathbf{x})=\\tfrac12\\mathbf{x}^\\top A\\mathbf{x}+\\mathbf{b}^\\top\\mathbf{x}+c,\\qquad \\mathbf{x}\\in\\mathbb R^N.$$\n**(a)** Compute the Hessian $\\nabla^2 g(\\mathbf{x})$ and determine when the minimum is unique.\n\n**(b)** Why must $A$ be PSD for a minimum to exist? Consider what happens if a symmetric matrix has a negative eigenvalue.\n\n**(c)** Assume $A$ is positive definite. Find a closed form for the minimizer $\\mathbf{x}^\\star$.",
+      "givens": [
+        "The Hessian is the matrix of second partial derivatives."
+      ],
+      "formulaRefs": [],
+      "atomRefs": [
         "M8",
-        "M11"
+        "M11",
+        "S12",
+        "S2"
       ],
       "steps": [
         {
-          "label": "Expand both terms",
-          "content": "$J=\\frac12\\sum_{i,j}A_{ij}w_iw_j-\\sum_i b_iw_i$."
+          "label": "(a) Track both occurrences of each coordinate",
+          "content": "Write $g=\\tfrac12\\sum_{i,j}x_i A_{ij}x_j+\\sum_i b_i x_i+c$. Differentiating the first factor $x_i$ selects row $k$, and differentiating $x_j$ selects column $k$.\n$$\\frac{\\partial g}{\\partial x_k}=\\tfrac12\\sum_j A_{kj}x_j+\\tfrac12\\sum_i A_{ik}x_i+b_k.$$"
         },
         {
-          "label": "Differentiate one coordinate",
-          "content": "$\\partial J/\\partial w_k=\\frac12(\\sum_j A_{kj}w_j+\\sum_i A_{ik}w_i)-b_k$. The two sums come from the two appearances of $w$."
+          "label": "(a) Use symmetry and differentiate again",
+          "content": "Since $A_{ik}=A_{ki}$, the two half sums combine into $\\sum_j A_{kj}x_j$. Thus $\\nabla g=A\\mathbf{x}+\\mathbf{b}$. Differentiating entry $k$ with respect to $x_\\ell$ gives $A_{k\\ell}$, so $\\nabla^2 g(\\mathbf{x})=A$."
         },
         {
-          "label": "Stack the derivatives",
-          "content": "$\\nabla_w J=\\frac12(A+A^\\top)w-b$. With symmetry, $A^\\top=A$, so this becomes $Aw-b$."
+          "label": "(a) Check uniqueness in every direction",
+          "content": "For this quadratic the minimum is unique exactly when $A$ is positive definite, meaning $\\mathbf{v}^\\top A\\mathbf{v}>0$ for every nonzero $\\mathbf{v}$. Indeed, at any point $\\mathbf{u}$ with zero gradient, $g(\\mathbf{u}+\\mathbf{v})-g(\\mathbf{u})=\\tfrac12\\mathbf{v}^\\top A\\mathbf{v}$. Part (c) gives such a point for positive definite $A$."
+        },
+        {
+          "label": "(a) Examine a zero eigenvalue",
+          "content": "If the PSD matrix is singular, choose $\\mathbf{v}\\ne0$ with $A\\mathbf{v}=0$. Every minimum on $\\mathbb R^N$ must have zero gradient, so the difference above vanishes along this direction at any minimum. A minimum, if it exists, cannot be unique."
+        },
+        {
+          "label": "(b) Prove the contrapositive",
+          "content": "Drop the PSD assumption. By Problem 5, a symmetric matrix that fails the PSD test has an eigenvector $\\mathbf{v}$ with eigenvalue $\\lambda<0$. Restrict the objective to the line $\\mathbf{x}=a\\mathbf{v}$.\n$$g(a\\mathbf{v})=\\tfrac12 a^2\\lambda\\|\\mathbf{v}\\|_2^2+a\\mathbf{b}^\\top\\mathbf{v}+c.$$\nAs $a\\to\\infty$, the negative quadratic term dominates the linear term, so $g(a\\mathbf{v})\\to-\\infty$. No minimum exists. Thus existence requires $A$ to be PSD."
+        },
+        {
+          "label": "(c) Solve the gradient equation",
+          "content": "Positive definiteness makes every eigenvalue positive, so $A$ has an inverse. Solving $A\\mathbf{x}^\\star+\\mathbf{b}=0$ gives $\\mathbf{x}^\\star=-A^{-1}\\mathbf{b}$. Part (a) shows every nonzero displacement increases the objective."
         }
       ],
       "traps": [
-        "The factor $1/2$ cancels a factor of two only when the two matrix contributions agree."
+        "Positive semidefiniteness alone does not guarantee a minimum. If $A=0$ and $\\mathbf{b}\\ne0$, moving along $-\\mathbf{b}$ lowers the objective without bound.",
+        "The factor $1/2$ cancels when differentiating. Keep it when evaluating $g$ along a line."
       ]
     },
     {
-      "id": "ref-p5-backprop-outer",
-      "moduleId": "ch00-math-refresher",
-      "topic": "Matrix Calculus",
-      "tier": "textbook-exercise",
-      "kind": "derivation",
-      "difficulty": "medium",
-      "source": "Module 00 · Original warm-up 5",
-      "title": "Backpropagate through a linear layer",
-      "prompt": "Let $z=Wx$ with $W\\in\\mathbb R^{m\\times n}$ and $x\\in\\mathbb R^n$. A scalar loss $J$ depends on $W$ and $x$ only through $z$. Given $\\delta=\\nabla_zJ$, derive the Jacobian of $z$ with respect to $x$ and the gradients of $J$ with respect to $W$ and $x$.",
-      "givens": [
-        "$z_i=\\sum_j W_{ij}x_j$.",
-        "Gradients of vectors are columns here."
-      ],
-      "formulaRefs": [],
-      "atomRefs": [
-        "S9",
-        "M10"
-      ],
-      "steps": [
-        {
-          "label": "Read off the Jacobian",
-          "content": "$\\partial z_i/\\partial x_j=W_{ij}$, so $D_x z=W$."
-        },
-        {
-          "label": "Follow one weight",
-          "content": "Only $z_i$ depends on $W_{ij}$. Thus $\\partial J/\\partial W_{ij}=\\delta_i x_j$."
-        },
-        {
-          "label": "Assemble the gradients",
-          "content": "The $m\\times n$ grid is $\\nabla_W J=\\delta x^\\top$. Each input reaches all outputs, so $\\partial J/\\partial x_j=\\sum_i W_{ij}\\delta_i$, or $\\nabla_x J=W^\\top\\delta$."
-        }
-      ],
-      "traps": [
-        "$x\\delta^\\top$ reverses the roles of inputs and outputs. Even a square layer can hide this error."
-      ]
-    },
-    {
-      "id": "ref-p6-jensen-loglik",
+      "id": "ex01-p09-cond-indep-counterexample",
       "moduleId": "ch00-math-refresher",
       "topic": "Probability",
       "tier": "textbook-exercise",
-      "kind": "all-or-nothing",
-      "difficulty": "easy",
-      "source": "Module 00 · Original warm-up 6",
-      "title": "A product, a mean and a logarithm",
-      "prompt": "Let $X$ take values $1$ and $4$ with equal probability. Separately, three independent flips of a coin with head probability $0<p<1$ give the ordered sequence heads, tails, heads. Select every true statement.",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 01 · Problem 9 (WS25/26)",
+      "title": "From conditional to marginal independence",
+      "prompt": "Prove or disprove the following implication.\n$$p(a\\mid b,c)=p(a\\mid c)\\quad\\Rightarrow\\quad p(a\\mid b)=p(a).$$",
       "givens": [
-        "Use natural logarithms.",
-        "The coin has the same head probability on each flip."
+        "$a,b,c$ denote outcomes of $A,B,C$. Consider conditional probabilities wherever they are defined."
       ],
       "formulaRefs": [],
       "atomRefs": [
-        "S8",
-        "M12",
-        "M13",
-        "M14"
+        "S11",
+        "M12"
       ],
       "steps": [
         {
-          "label": "Compute the moments",
-          "content": "$\\mathbb E[X]=5/2$ and $\\mathbb E[X^2]=17/2$, so $\\operatorname{Var}(X)=17/2-25/4=9/4$."
+          "label": "Choose one coin for both tosses",
+          "content": "Choose a fair coin ($C=F$) or a coin that always lands tails ($C=U$), each with probability $1/2$. Toss the chosen coin twice independently, recording $A$ and $B$. Given the coin, learning $B$ adds nothing about $A$, so the premise holds."
         },
         {
-          "label": "Compare the two logarithms",
-          "content": "$\\mathbb E[\\log X]=(\\log 1+\\log 4)/2=\\log 2<\\log(5/2)$. The inequality is strict because $X$ varies and log is strictly concave."
+          "label": "Average over the hidden coin",
+          "content": "Write $T$ for tails. Each toss has probability $p(A=T)=p(B=T)=\\tfrac12\\cdot\\tfrac12+\\tfrac12\\cdot1=\\tfrac34$ of landing tails."
         },
         {
-          "label": "Write the likelihood",
-          "content": "The probability of this order is $p(1-p)p$. Taking logs gives $2\\log p+\\log(1-p)$."
+          "label": "Count pairs of tails",
+          "content": "For the fair coin, two tails have probability $1/4$. For the other coin they are certain. Thus $p(A=T,B=T)=\\tfrac12\\cdot\\tfrac14+\\tfrac12\\cdot1=\\tfrac58$."
+        },
+        {
+          "label": "Compare before and after observing a tail",
+          "content": "$p(A=T\\mid B=T)=\\frac{5/8}{3/4}=\\tfrac56\\ne\\tfrac34$. Observing tails makes the always-tails coin more likely. The conclusion fails, disproving the implication."
         }
       ],
       "traps": [
-        "The binomial coefficient counts several orders. Here only one sequence was observed.",
-        "A logarithm distributes over a product, not a sum."
+        "Choosing a fresh coin for each toss would remove the shared uncertainty that connects the outcomes."
+      ]
+    },
+    {
+      "id": "ex01-p10-explaining-away",
+      "moduleId": "ch00-math-refresher",
+      "topic": "Probability",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 01 · Problem 10 (WS25/26)",
+      "title": "From marginal to conditional independence",
+      "prompt": "Prove or disprove the following implication.\n$$p(a\\mid b)=p(a)\\quad\\Rightarrow\\quad p(a\\mid b,c)=p(a\\mid c).$$",
+      "givens": [
+        "$a,b,c$ denote outcomes of $A,B,C$. Consider conditional probabilities wherever they are defined."
       ],
-      "options": [
+      "formulaRefs": [],
+      "atomRefs": [
+        "S11",
+        "M12"
+      ],
+      "steps": [
         {
-          "text": "$\\operatorname{Var}(X)=9/4$.",
-          "correct": true,
-          "why": "Each deviation has magnitude $3/2$."
+          "label": "Start with independent observations",
+          "content": "Roll two fair six-sided dice independently. Let $A$ and $B$ be the rolls and let $C=A+B$. Before observing the sum, $p(a\\mid b)=p(a)$ for every pair of faces."
         },
         {
-          "text": "$\\log\\mathbb E[X]=\\mathbb E[\\log X]$.",
-          "correct": false,
-          "why": "The two sides are $\\log(5/2)$ and $\\log 2$."
+          "label": "Fix the sum",
+          "content": "Given $C=3$, only $(1,2)$ and $(2,1)$ remain. They are equally likely, so $p(A=1\\mid C=3)=1/2$."
         },
         {
-          "text": "The expected log is a lower bound on the log of the mean.",
-          "correct": true,
-          "why": "This is Jensen’s inequality for a concave function."
-        },
-        {
-          "text": "The exact log likelihood of the ordered flips is $\\log 3+2\\log p+\\log(1-p)$.",
-          "correct": false,
-          "why": "The extra factor of three would count all orders with two heads."
+          "label": "Reveal the second die",
+          "content": "Knowing $B=2$ leaves only $(1,2)$. Thus $p(A=1\\mid B=2,C=3)=1\\ne1/2$. The implication is false. This dependence after observing a common outcome is called explaining away. Restricting the sample by the sum illustrates Berkson’s paradox."
         }
+      ],
+      "traps": [
+        "Keep $C=3$ in both probabilities you compare. The unconditional probability $p(A=1)=1/6$ answers a different question."
+      ]
+    },
+    {
+      "id": "ex01-p11-joint-pdf-marginals",
+      "moduleId": "ch00-math-refresher",
+      "topic": "Probability",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exercise 01 · Problem 11 (WS25/26)",
+      "title": "Marginal and conditional densities",
+      "prompt": "You are given the joint probability density function $p(a,b,c)$ of three continuous random variables. Using the rules of probability, express (i) $p(a)$, (ii) $p(c\\mid a,b)$ and (iii) $p(b\\mid c)$ in terms of the joint density.",
+      "givens": [
+        "Integrate over the full range of each variable. Use conditional densities where the denominator is positive."
+      ],
+      "formulaRefs": [],
+      "atomRefs": [
+        "M12",
+        "M13"
+      ],
+      "steps": [
+        {
+          "label": "(i) Keep only the first variable",
+          "content": "For a fixed $a$, add up the density over both other variables by integration. This gives $p(a)=\\iint p(a,b,c)\\,db\\,dc$."
+        },
+        {
+          "label": "(ii) Fix the first two variables",
+          "content": "At fixed $a,b$, divide by the total density across the possible values of the third variable. Use $t$ for the integration variable so that $c$ remains the value being evaluated.\n$$p(c\\mid a,b)=\\frac{p(a,b,c)}{p(a,b)}=\\frac{p(a,b,c)}{\\int p(a,b,t)\\,dt}.$$"
+        },
+        {
+          "label": "(iii) Remove the first variable before conditioning",
+          "content": "Integrate out $a$ to find $p(b,c)$. Then integrate over the second variable as well to find $p(c)$.\n$$p(b\\mid c)=\\frac{p(b,c)}{p(c)}=\\frac{\\int p(a,b,c)\\,da}{\\iint p(a,t,c)\\,da\\,dt}.$$"
+        },
+        {
+          "label": "Check the total mass",
+          "content": "For any fixed $c$ with $p(c)>0$, the conditional expectation of the constant one must be one. Indeed, integrating $p(b\\mid c)$ over $b$ gives $p(c)/p(c)=1$."
+        }
+      ],
+      "traps": [
+        "Dividing $p(a,b,c)$ directly by $p(c)$ gives the joint density of $A,B$ given $C$. The numerator for $p(b\\mid c)$ must no longer depend on $a$."
+      ]
+    },
+    {
+      "id": "ex01-p12-rare-disease-bayes",
+      "moduleId": "ch00-math-refresher",
+      "topic": "Probability",
+      "tier": "textbook-exercise",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "source": "Exercise 01 · Problem 12 (WS25/26)",
+      "title": "Interpreting a positive test for a rare disease",
+      "prompt": "A disease affects $1$ in $1000$ people. The test is positive for $95\\%$ of people who have the disease and negative for $95\\%$ of healthy people. A person chosen uniformly at random from the population tests positive. What is the probability that this person has the disease?",
+      "givens": [
+        "Let $D$ denote having the disease and $T$ a positive test."
+      ],
+      "formulaRefs": [],
+      "atomRefs": [
+        "M12",
+        "M13"
+      ],
+      "steps": [
+        {
+          "label": "Identify the two routes to a positive test",
+          "content": "We have $p(D)=0.001$ and $p(\\neg D)=0.999$. Among people with the disease, $p(T\\mid D)=0.95$. Among healthy people, $p(T\\mid\\neg D)=1-0.95=0.05$."
+        },
+        {
+          "label": "Find the overall positive rate",
+          "content": "Take the weighted mean of the two positive rates, using the population share of each group as its weight. This gives $p(T)=0.95\\cdot0.001+0.05\\cdot0.999=0.0509$."
+        },
+        {
+          "label": "Restrict the calculation to positive tests",
+          "content": "Bayes’ rule gives the share of positive tests that come from people with the disease.\n$$p(D\\mid T)=\\frac{p(T\\mid D)p(D)}{p(T)}=\\frac{0.00095}{0.0509}\\approx0.0187.$$\nAbout $1.87\\%$ of positive tests are true positives. The healthy group is large enough to account for most positive tests even with a low false positive rate."
+        }
+      ],
+      "traps": [
+        "The given $95\\%$ positive rate among people with the disease is $p(T\\mid D)$. Reversing the condition changes the group you count."
+      ],
+      "numericChecks": [
+        {
+          "label": "Posterior probability p(D | T) (decimal, 4 d.p.)",
+          "expected": 0.0187,
+          "tolerance": 0.001,
+          "displayExpected": "0.0187",
+          "placeholder": "Enter decimal"
+        }
+      ]
+    },
+    {
+      "id": "ex01-p13-gaussian-quad-expectation",
+      "moduleId": "ch00-math-refresher",
+      "topic": "Probability",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "easy",
+      "source": "Exercise 01 · Problem 13 (WS25/26)",
+      "title": "The mean of a quadratic of a Gaussian variable",
+      "prompt": "Let $X\\sim\\mathcal N(\\mu,\\sigma^2)$ and $f(x)=ax+bx^2+c$. What is $\\mathbb E[f(X)]$?",
+      "givens": [
+        "$a,b,c$ are constants."
+      ],
+      "formulaRefs": [],
+      "atomRefs": [
+        "M13",
+        "M12"
+      ],
+      "steps": [
+        {
+          "label": "Separate the terms",
+          "content": "Integrate each term against the density $p(x)$. Since $\\int p(x)\\,dx=1$, the constant contributes $c$. Linearity gives $\\mathbb E[f(X)]=a\\mathbb E[X]+b\\mathbb E[X^2]+c$."
+        },
+        {
+          "label": "Recover the second moment",
+          "content": "The variance satisfies $\\sigma^2=\\mathbb E[X^2]-(\\mathbb E[X])^2$. Since $\\mathbb E[X]=\\mu$, the second moment is $\\mathbb E[X^2]=\\sigma^2+\\mu^2$."
+        },
+        {
+          "label": "Substitute both moments",
+          "content": "Putting these together gives $\\mathbb E[f(X)]=a\\mu+b(\\sigma^2+\\mu^2)+c$."
+        }
+      ],
+      "traps": [
+        "Evaluating $f(\\mu)$ misses the contribution $b\\sigma^2$ from the spread of $X$."
+      ]
+    },
+    {
+      "id": "ex01-p14-gaussian-affine-trace",
+      "moduleId": "ch00-math-refresher",
+      "topic": "Probability",
+      "tier": "textbook-exercise",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Exercise 01 · Problem 14 (WS25/26)",
+      "title": "Moments and covariance of a transformed Gaussian vector",
+      "prompt": "Let $p(\\mathbf{x})=\\mathcal N(\\mathbf{x}\\mid\\boldsymbol{\\mu},\\Sigma)$ and $g(\\mathbf{x})=A\\mathbf{x}$ with $A\\in\\mathbb R^{N\\times N}$. Compute the following quantities.\n\n1. $\\mathbb E[g(\\mathbf{x})]$\n2. $\\mathbb E[g(\\mathbf{x})g(\\mathbf{x})^\\top]$\n3. $\\mathbb E[g(\\mathbf{x})^\\top g(\\mathbf{x})]$\n4. $\\operatorname{Cov}[g(\\mathbf{x})]$",
+      "givens": [
+        "$\\boldsymbol{\\mu}$ is the mean vector and $\\Sigma$ is the covariance matrix of $\\mathbf{x}$."
+      ],
+      "formulaRefs": [],
+      "atomRefs": [
+        "M7",
+        "M13"
+      ],
+      "steps": [
+        {
+          "label": "1. Find the transformed mean",
+          "content": "Write $\\mathbf{y}=g(\\mathbf{x})$. Since $A$ is fixed, $\\mathbb E[\\mathbf{y}]=A\\mathbb E[\\mathbf{x}]=A\\boldsymbol{\\mu}$."
+        },
+        {
+          "label": "2. Expand the outer product",
+          "content": "The covariance definition gives $\\mathbb E[\\mathbf{x}\\mathbf{x}^\\top]=\\Sigma+\\boldsymbol{\\mu}\\boldsymbol{\\mu}^\\top$. Keep the order of the factors when taking the expectation.\n$$\\mathbb E[\\mathbf{y}\\mathbf{y}^\\top]=A\\mathbb E[\\mathbf{x}\\mathbf{x}^\\top]A^\\top=A(\\Sigma+\\boldsymbol{\\mu}\\boldsymbol{\\mu}^\\top)A^\\top.$$"
+        },
+        {
+          "label": "3. Write the scalar as its own trace",
+          "content": "The inner product has one entry, so taking its trace leaves it unchanged. The cyclic property of the trace lets us move the final factor to the front.\n$$\\mathbf{y}^\\top\\mathbf{y}=\\operatorname{tr}(\\mathbf{y}^\\top\\mathbf{y})=\\operatorname{tr}(\\mathbf{y}\\mathbf{y}^\\top)=\\operatorname{tr}(A\\mathbf{x}\\mathbf{x}^\\top A^\\top).$$"
+        },
+        {
+          "label": "3. Average the diagonal entries",
+          "content": "The trace is a finite sum, so expectation passes through it. Use the matrix from part 2.\n$$\\mathbb E[\\mathbf{y}^\\top\\mathbf{y}]=\\operatorname{tr}(\\mathbb E[\\mathbf{y}\\mathbf{y}^\\top])=\\operatorname{tr}\\!\\left(A(\\Sigma+\\boldsymbol{\\mu}\\boldsymbol{\\mu}^\\top)A^\\top\\right).$$"
+        },
+        {
+          "label": "4. Subtract the contribution of the mean",
+          "content": "Subtract the outer product of the transformed mean from the second moment.\n$$\\operatorname{Cov}[\\mathbf{y}]=A(\\Sigma+\\boldsymbol{\\mu}\\boldsymbol{\\mu}^\\top)A^\\top-A\\boldsymbol{\\mu}\\boldsymbol{\\mu}^\\top A^\\top=A\\Sigma A^\\top.$$"
+        }
+      ],
+      "traps": [
+        "$\\mathbf{y}\\mathbf{y}^\\top$ is a matrix, while $\\mathbf{y}^\\top\\mathbf{y}$ is a scalar. Only their traces must agree.",
+        "The second moment includes the mean term even when the covariance is small."
       ]
     }
   ]

@@ -6,9 +6,11 @@ import { ROADMAP_MODULES, getAllChapters, renderAtoms, renderFormulas } from "..
 import { url } from "../lib/paths";
 
 const atoms = renderAtoms();
+const theorems = atoms.filter((a) => a.kind === "theorem");
+const moves = atoms.filter((a) => a.kind === "move");
 const decks = [
-  { id: "math", heading: "Math Theorems M1–M14", cards: atoms.filter((a) => a.kind === "theorem") },
-  { id: "moves", heading: "Prompt Proof Moves S1–S10", cards: atoms.filter((a) => a.kind === "move") },
+  { id: "math", heading: `Math Theorems M1–M${theorems.length}`, cards: theorems },
+  { id: "moves", heading: `Prompt Proof Moves S1–S${moves.length}`, cards: moves },
 ];
 const formulas = renderFormulas();
 const chapters = await getAllChapters();
@@ -39,7 +41,7 @@ const grouped = ROADMAP_MODULES.map((m) => ({
           <span class="pill pill-blue">A4 Crib Sheet Builder · TUM IN2064</span>
           <h1 class="cs-title">Build your A4 cheat sheet</h1>
           <p class="cs-sub">
-            Choose from {formulas.length} course formulas, 14 math theorems and 10 proof moves.
+            Choose from {formulas.length} course formulas, {theorems.length} math theorems and {moves.length} proof moves.
             Print your saved cards or focus on questions in your Wrong Book.
           </p>
         </div>

@@ -11,7 +11,7 @@
     "examSlot": "Used across P2–P9",
     "examFrequency": "Every exam",
     "prerequisites": [],
-    "summary": "Matrix derivatives, symmetric PSD matrices, spectral theorem, discrete & continuous distributions, and conditioning rules that power every derivation in IN2064.",
+    "summary": "Work through all 14 problems from Exercise Sheet 1 (WS25/26). Start with matrix dimensions and linear systems, then study quadratic minima, independence, Bayes’ rule and Gaussian moments.",
     "visualLabs": [],
     "readingMaterials": [
       {
@@ -26,8 +26,10 @@
       }
     ],
     "keyPatterns": [
-      "Quadratic gradients, eigenvalues and proofs of positive semidefiniteness",
-      "Bayes rule, marginalization & i.i.d. log-likelihood factorization"
+      "Problems 1–4 · Check matrix dimensions, rewrite double sums and use rank and eigenvalues to test invertibility.",
+      "Problems 5–8 · Prove positive semidefiniteness and decide when a quadratic has a unique minimum.",
+      "Problems 9–12 · Test independence claims, integrate joint densities and interpret a positive test.",
+      "Problems 13–14 · Compute Gaussian expectations and covariance using second moments and the trace."
     ]
   },
   {

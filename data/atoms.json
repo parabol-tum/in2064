@@ -347,5 +347,33 @@
     ],
     "latex": "\\begin{gathered}\\mathcal L=f+\\lambda^\\top g+\\nu^\\top h\\\\\\nabla_x\\mathcal L=0,\\quad g\\le0,\\quad h=0\\\\\\lambda_i\\ge0,\\quad\\lambda_i g_i=0\\end{gathered}",
     "trigger": "“minimize subject to g(x) ≤ 0 or h(x) = 0”"
+  },
+  {
+    "id": "S11",
+    "kind": "move",
+    "category": "Proof Signals",
+    "title": "Test with a Minimal Counterexample First",
+    "plainEnglish": "One counterexample disproves a claim that must hold in every case. Before trying a general proof, test two coin tosses, two dice or a $2\\times2$ diagonal or zero matrix. Check that the assumptions hold and the conclusion fails.",
+    "microExample": "In Exercise 01, Problem 10, two independent fair dice satisfy $p(a\\mid b)=p(a)$. Given their sum $C=A+B=3$, the chance that $A=1$ is $1/2$. Learning that $B=2$ raises it to $1$, so $p(a\\mid b,c)=p(a\\mid c)$ fails.",
+    "usedIn": [
+      "Module 00",
+      "Module 02",
+      "Module 05"
+    ],
+    "trigger": "See \"Prove or disprove\""
+  },
+  {
+    "id": "S12",
+    "kind": "move",
+    "category": "Proof Signals",
+    "title": "Flip to the Contrapositive (a ⇒ b ⟺ ¬b ⇒ ¬a)",
+    "plainEnglish": "To prove that a solution requires a condition, assume the condition fails. Then show exactly why there can be no solution. This equivalent implication is called the contrapositive.",
+    "microExample": "In Exercise 01, Problem 8(b), if symmetric $A$ fails to be positive semidefinite, choose an eigenvector $\\mathbf{v}$ with $\\lambda<0$. Along this line, $g(a\\mathbf{v})=\\tfrac12 a^2\\lambda\\|\\mathbf{v}\\|_2^2+a\\mathbf{b}^\\top\\mathbf{v}+c\\to-\\infty$ as $a\\to\\infty$. No minimum exists.",
+    "usedIn": [
+      "Module 00",
+      "Module 05",
+      "Module 07"
+    ],
+    "trigger": "See \"Why is condition X necessary?\""
   }
 ]

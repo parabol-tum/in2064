@@ -19,7 +19,7 @@ export const FORMULAS = formulasData as FormulaCard[];
 export const UPDATES = updatesData as UpdateItem[];
 
 const atom = z.object({
-  id: z.string().regex(/^(M([1-9]|1[0-4])|S([1-9]|10))$/),
+  id: z.string().regex(/^[MS][1-9]\d*$/),
   kind: z.enum(["theorem", "move"]),
   category: z.enum(["Linear Algebra", "Matrix Calculus", "Probability", "Proof Signals"]),
   title: z.string().min(1),
@@ -32,8 +32,11 @@ const atom = z.object({
   ? a.id.startsWith("S") && a.category === "Proof Signals" && !!a.trigger
   : a.id.startsWith("M") && a.category !== "Proof Signals" && !!a.latex);
 
-export const ATOMS: KnowledgeAtom[] = z.array(atom).length(24)
-  .refine((items) => new Set(items.map((a) => a.id)).size === items.length)
+export const ATOMS: KnowledgeAtom[] = z.array(atom)
+  .refine((items) => ["M", "S"].every((prefix) => {
+    const group = items.filter((a) => a.id.startsWith(prefix));
+    return group.length > 0 && group.every((a, i) => a.id === `${prefix}${i + 1}`);
+  }), "Theorem and proof move IDs must be consecutive from M1 and S1")
   .parse(atomsData);
 
 export function renderAtoms(list: KnowledgeAtom[] = ATOMS): RenderedAtom[] {

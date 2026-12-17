@@ -29,7 +29,7 @@
       </div>
 
       <ul v-else class="gs-list">
-        <li v-for="item in matches.slice(0, 12)" :key="item.href + item.id">
+        <li v-for="item in matches" :key="item.href + item.id">
           <a :href="item.href" class="gs-row">
             <span class="gs-kind" :class="item.kind">{{ item.badge }}</span>
             <div class="gs-text">
@@ -73,7 +73,7 @@ const matches = computed(() => {
     .filter(Boolean);
   if (!tokens.length) return [];
   return props.items.filter((item) => {
-    const hay = `${item.badge} ${item.title} ${item.meta} ${item.searchText}`.toLowerCase();
+    const hay = `${item.id} ${item.badge} ${item.title} ${item.meta} ${item.searchText}`.toLowerCase();
     return tokens.every((t) => hay.includes(t));
   });
 });
