@@ -43,6 +43,14 @@ const {
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
       rel="stylesheet"
     />
+    {APP_CONFIG.analytics.cloudflareToken && (
+      <script
+        is:inline
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: APP_CONFIG.analytics.cloudflareToken })}
+      ></script>
+    )}
   </head>
   <body>
     <!-- Live Firebase Online Presence Strip (auto-hides until connected) -->
@@ -69,28 +77,28 @@ const {
                 </div>
                 <span class="cs-cur-dot">Active</span>
               </a>
-              <a href="https://parabol-tum.github.io/i2dl-exam-qa/" class="cs-menu-item" target="_blank" rel="noopener">
+              <a href="https://parabol-tum.github.io/i2dl-exam-qa/" class="cs-menu-item" target="_blank" rel="noopener" data-course-target="i2dl">
                 <div>
                   <strong>IN2346 · Intro to Deep Learning</strong>
                   <span>I2DL · 492 questions across 12 exams</span>
                 </div>
                 <span class="cs-ext">↗</span>
               </a>
-              <a href="https://parabol-tum.github.io/3dcv-exam-qa/" class="cs-menu-item" target="_blank" rel="noopener">
+              <a href="https://parabol-tum.github.io/3dcv-exam-qa/" class="cs-menu-item" target="_blank" rel="noopener" data-course-target="3dcv">
                 <div>
                   <strong>IN2228 · 3D Computer Vision</strong>
                   <span>Prof. Cremers · 12 past papers &amp; 8 ex</span>
                 </div>
                 <span class="cs-ext">↗</span>
               </a>
-              <a href="https://parabol-tum.github.io/fofm-exam-qa/" class="cs-menu-item" target="_blank" rel="noopener">
+              <a href="https://parabol-tum.github.io/fofm-exam-qa/" class="cs-menu-item" target="_blank" rel="noopener" data-course-target="fofm">
                 <div>
                   <strong>FoFM · Foundation Models</strong>
                   <span>LLMs, RLHF, FSDP, FlashAttn &amp; Diffusion</span>
                 </div>
                 <span class="cs-ext">↗</span>
               </a>
-              <a href="https://parabol-tum.github.io/" class="cs-menu-item cs-hub-link" target="_blank" rel="noopener">
+              <a href="https://parabol-tum.github.io/" class="cs-menu-item cs-hub-link" target="_blank" rel="noopener" data-course-target="hub">
                 <div>
                   <strong>Parabol Hub · All 4 Courses</strong>
                   <span>Open TUM Garching course directory</span>
@@ -137,15 +145,138 @@ const {
           {APP_CONFIG.supportUrl && (
             <>
               <span class="brand-sep" aria-hidden="true"></span>
-              <a href={APP_CONFIG.supportUrl} target="_blank" rel="noopener" class="support-link">
+              <a
+                href={APP_CONFIG.supportUrl}
+                target="_blank"
+                rel="noopener"
+                class="support-link"
+                data-support-loc="footer"
+              >
                 🥙 Buy me a Döner
               </a>
             </>
           )}
+          <span class="brand-sep" aria-hidden="true"></span>
+          <button type="button" class="footer-privacy-btn" data-privacy-trigger>
+            Privacy
+          </button>
         </div>
         <span>Built for TUM Garching · Astro 6 · Vue 3 · KaTeX · Snap-to-Grade AI Tutor</span>
       </div>
     </footer>
+
+    <!-- Optional GA4 Consent Banner (strictly hidden unless GA4 is configured & choice is unset) -->
+    <aside
+      id="consent-banner"
+      class="consent-banner no-print"
+      role="region"
+      aria-label="Analytics consent"
+      hidden
+    >
+      <div class="consent-copy">
+        <strong class="consent-title">Optional Analytics</strong>
+        <p class="consent-text">
+          Allow optional Google Analytics 4 cookies to help improve IN2064 visual labs and mock exams?
+          <button type="button" class="consent-details-btn" data-privacy-trigger>
+            Privacy &amp; Analytics
+          </button>
+        </p>
+      </div>
+      <div class="consent-actions">
+        <button type="button" class="btn consent-btn" data-consent-reject>Reject</button>
+        <button type="button" class="btn consent-btn" data-consent-accept>Accept</button>
+      </div>
+    </aside>
+
+    <!-- Accessible Privacy & Analytics Modal -->
+    <div
+      id="privacy-modal"
+      class="privacy-modal no-print"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="privacy-modal-title"
+      hidden
+    >
+      <div class="privacy-dialog">
+        <div class="privacy-head">
+          <div>
+            <span class="privacy-eyebrow">GDPR &amp; § 25 TDDDG</span>
+            <h2 id="privacy-modal-title" class="privacy-title">Privacy &amp; Analytics</h2>
+          </div>
+          <button
+            type="button"
+            class="privacy-close"
+            data-privacy-close
+            aria-label="Close privacy settings"
+          >
+            ✕
+          </button>
+        </div>
+
+        <p class="privacy-intro">
+          Parabol is designed to be calm and privacy-first for TUM students. You can inspect every
+          data channel below and change optional analytics consent at any time.
+        </p>
+
+        <div class="privacy-list">
+          <section class="privacy-item">
+            <div class="privacy-item-head">
+              <strong>1. Cookieless Traffic Analytics (Cloudflare Web Analytics)</strong>
+              <span class="privacy-badge" data-privacy-cf-status data-state="inactive">Not configured</span>
+            </div>
+            <p>
+              Aggregated, cookieless pageview and performance counts without cross-site tracking or
+              personal storage (exempt under German § 25 TDDDG).
+            </p>
+          </section>
+
+          <section class="privacy-item">
+            <div class="privacy-item-head">
+              <strong>2. Optional Event Analytics (Google Analytics 4)</strong>
+              <span class="privacy-badge" data-privacy-ga-status data-state="inactive">Not configured</span>
+            </div>
+            <p>
+              Strictly opt-in anonymous usage events (such as Mock Exam completions, A4 Cheat Sheet
+              prints, and AI Tutor triggers) with Consent Mode v2 and IP anonymization. Zero
+              requests or cookies are sent unless you explicitly choose Accept.
+            </p>
+            <div class="privacy-ga-controls" data-privacy-ga-controls hidden>
+              <button type="button" class="btn consent-btn" data-consent-reject>Reject</button>
+              <button type="button" class="btn consent-btn" data-consent-accept>Accept</button>
+            </div>
+          </section>
+
+          <section class="privacy-item">
+            <div class="privacy-item-head">
+              <strong>3. Local Study Storage &amp; Optional Google Cloud Sync</strong>
+              <span class="privacy-badge" data-state="local">Local-first</span>
+            </div>
+            <p>
+              Reviewed problems, Wrong Book flags, flashcard intervals, and notes stay in your
+              browser's <code>localStorage</code> by default. Signing in with Google is optional and
+              syncs progress via Firebase Auth, Firestore, and Realtime Database (retained 180 days
+              after last sync).
+            </p>
+          </section>
+
+          <section class="privacy-item">
+            <div class="privacy-item-head">
+              <strong>4. Bring-Your-Own-Key AI Tutor</strong>
+              <span class="privacy-badge" data-state="local">Browser-only</span>
+            </div>
+            <p>
+              Your API key (Gemini, DeepSeek, Qwen, OpenRouter, or custom proxy) stays strictly in
+              your browser's <code>localStorage</code> and is sent only to the provider endpoint you
+              configure when you submit a question.
+            </p>
+          </section>
+        </div>
+
+        <div class="privacy-foot">
+          <button type="button" class="btn" data-privacy-close>Close</button>
+        </div>
+      </div>
+    </div>
 
     <button id="toTop" type="button" class="to-top no-print" aria-label="Back to top" hidden>
       ↑
@@ -155,7 +286,24 @@ const {
 
     <script>
       import { bootCloudAndPresence } from "../lib/client/cloud";
+      import { initAnalytics, trackEvent } from "../lib/client/analytics";
+
       bootCloudAndPresence();
+      initAnalytics();
+
+      const footerSupport = document.querySelector<HTMLAnchorElement>('[data-support-loc="footer"]');
+      footerSupport?.addEventListener("click", () => {
+        trackEvent("support_click", { location: "footer" });
+      });
+
+      document.querySelectorAll<HTMLAnchorElement>(".cs-menu a[data-course-target]").forEach((link) => {
+        link.addEventListener("click", () => {
+          const target = link.dataset.courseTarget;
+          if (target) {
+            trackEvent("course_switch", { target });
+          }
+        });
+      });
 
       const topBtn = document.getElementById("toTop");
       if (topBtn) {

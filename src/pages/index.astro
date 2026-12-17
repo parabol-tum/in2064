@@ -110,6 +110,7 @@ const allQIdsJson = JSON.stringify(chapters.flatMap((c) => c.data.questions.map(
             target="_blank"
             rel="noopener"
             class="btn doner-btn"
+            id="heroDonerBtn"
           >
             <span aria-hidden="true">🥙</span>
             <span>Buy me a Döner</span>
@@ -162,6 +163,7 @@ const allQIdsJson = JSON.stringify(chapters.flatMap((c) => c.data.questions.map(
 
 <script>
   import { loadStore } from "../lib/sm2";
+  import { trackEvent } from "../lib/client/analytics";
 
   function updateHomeProgress() {
     const strip = document.getElementById("homeProgress");
@@ -190,6 +192,11 @@ const allQIdsJson = JSON.stringify(chapters.flatMap((c) => c.data.questions.map(
       const text = `Check out Parabol for TUM IN2064 Machine Learning (interactive visual labs, 2018–2026 past exams & Exam-Grounded AI Tutor): ${window.location.origin}${window.location.pathname}`;
       try {
         await navigator.clipboard.writeText(text);
+        trackEvent("share", {
+          method: "copy_link",
+          content_type: "website",
+          item_id: "share-with-a-friend",
+        });
         shareBtn.textContent = "Copied link!";
         window.setTimeout(() => {
           shareBtn.textContent = "Share with a friend";
@@ -199,6 +206,11 @@ const allQIdsJson = JSON.stringify(chapters.flatMap((c) => c.data.questions.map(
       }
     });
   }
+
+  const heroDonerBtn = document.getElementById("heroDonerBtn");
+  heroDonerBtn?.addEventListener("click", () => {
+    trackEvent("support_click", { location: "hero" });
+  });
 </script>
 
 <style>

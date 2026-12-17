@@ -13,8 +13,14 @@ export interface FirebaseConfig {
   databaseURL?: string;
 }
 
+export interface AnalyticsConfig {
+  cloudflareToken: string;
+  ga4MeasurementId: string;
+}
+
 export const APP_CONFIG: {
   firebase: FirebaseConfig;
+  analytics: AnalyticsConfig;
   presencePath: string;
   firestoreField: string;
   repoUrl: string;
@@ -29,6 +35,14 @@ export const APP_CONFIG: {
     messagingSenderId: "556393668021",
     appId: "1:556393668021:web:70ad506d30691180880dfc",
     databaseURL: "https://i2dl-c79f8-default-rtdb.europe-west1.firebasedatabase.app",
+  },
+  analytics: {
+    // Track A — Cloudflare Web Analytics cookieless beacon (GDPR / German § 25 TDDDG exempt,
+    // no consent banner required; one token for `parabol-tum.github.io` aggregates all 5 sites).
+    cloudflareToken: "",
+    // Track B — Google Analytics 4 (`G-...`), strictly gated behind explicit German § 25 TDDDG /
+    // Consent Mode v2 opt-in (zero requests/cookies until Accept).
+    ga4MeasurementId: "",
   },
   // Matches existing database.rules.json `/presence` rule (indexed by `t`).
   presencePath: "presence",

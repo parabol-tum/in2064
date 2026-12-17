@@ -58,6 +58,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted } from "vue";
 import { loadStore } from "../lib/sm2";
+import { trackEvent } from "../lib/client/analytics";
 
 export interface FormulaMeta {
   id: string;
@@ -136,6 +137,11 @@ function clearPinned() {
 }
 
 function printSheet() {
+  trackEvent("cheatsheet_print", {
+    mode: mode.value,
+    visible_count: visibleCount.value,
+    compact_a4: compactPrint.value,
+  });
   window.print();
 }
 

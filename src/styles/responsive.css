@@ -138,6 +138,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
+  flex-wrap: wrap;
   color: var(--ink-secondary);
   font-weight: 500;
 }
@@ -482,6 +483,18 @@ body {
     bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
     padding: 0.55rem 0.9rem !important;
     font-size: 0.8rem !important;
+  }
+
+  /* Keep optional consent banner cleanly above both mobile dock & AI Tutor FAB */
+  .consent-banner {
+    left: 12px;
+    right: 12px;
+    bottom: calc(118px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+  }
+
+  .privacy-dialog {
+    padding: 1.1rem 1.15rem;
   }
 
   .ai-drawer {

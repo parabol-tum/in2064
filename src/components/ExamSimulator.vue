@@ -273,6 +273,7 @@
               target="_blank"
               rel="noopener"
               class="btn btn-ghost doner-inline"
+              @click="onSupportClick"
             >
               🥙 Buy me a Döner
             </a>
@@ -384,6 +385,7 @@ import { ref, reactive, computed, onMounted, onUnmounted, watch, nextTick } from
 import type { NumericCheck, RenderedFormula, RenderedQuestion } from "../lib/types";
 import { loadStore, saveStore, parseNumericInput, type StudyStoreData } from "../lib/sm2";
 import { APP_CONFIG } from "../lib/config";
+import { trackEvent } from "../lib/client/analytics";
 
 const supportUrl = APP_CONFIG.supportUrl;
 
@@ -409,6 +411,7 @@ const store = ref<StudyStoreData>({
 });
 
 const phase = ref<"setup" | "running" | "results">("setup");
+const currentMode = ref<"full" | "past" | "sprint" | "wrong">("full");
 const paperTitle = ref("");
 const paper = ref<RenderedQuestion[]>([]);
 const curIdx = ref(0);
@@ -496,6 +499,7 @@ function clearAnswers() {
 
 function startExam(mode: "full" | "past" | "sprint" | "wrong") {
   clearAnswers();
+  currentMode.value = mode;
   let chosen: RenderedQuestion[] = [];
 
   if (mode === "full" || mode === "past") {
@@ -524,6 +528,7 @@ function startExam(mode: "full" | "past" | "sprint" | "wrong") {
   secondsLeft.value = totalSeconds.value;
   paused.value = false;
   phase.value = "running";
+  trackEvent("mock_exam_start", { mode });
 
   if (timerHandle !== undefined) window.clearInterval(timerHandle);
   timerHandle = window.setInterval(() => {
@@ -578,7 +583,16 @@ function abortExam() {
 function submitExam() {
   if (timerHandle !== undefined) window.clearInterval(timerHandle);
   phase.value = "results";
+  trackEvent("mock_exam_finish", {
+    mode: currentMode.value,
+    score_pct: scorePct.value,
+    bavarian_grade: tumGradeInfo.value.grade,
+  });
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function onSupportClick() {
+  trackEvent("support_click", { location: "simulator" });
 }
 
 function aonIsExact(q: RenderedQuestion): boolean {

@@ -74,6 +74,14 @@ Run `npm run check` to validate every JSON file against the Zod schema in `src/c
 
 ---
 
+## Analytics Setup (Dual-Track A + B)
+Analytics is configured in `src/lib/config.ts` under `APP_CONFIG.analytics` (both keys default to `""`, so zero external analytics requests fire out of the box):
+
+- **Track A — Cloudflare Web Analytics (`cloudflareToken`)**: Cookieless, GDPR & German § 25 TDDDG exempt (no consent banner required). Create one site for `parabol-tum.github.io` in Cloudflare Web Analytics and paste the token into `APP_CONFIG.analytics.cloudflareToken` (and uncomment the matching `<script>` block in `parabol-hub/index.html`) to aggregate traffic across all Parabol studios.
+- **Track B — Google Analytics 4 (`ga4MeasurementId`, e.g. `G-XXXXXXXXXX`)**: Strictly opt-in under German § 25 TDDDG & Google Consent Mode v2. When populated, visitors see a calm, equal-prominence `Reject / Accept` banner and can update consent anytime via **Privacy** in the footer; `gtag.js` and cookies are never loaded unless explicitly accepted.
+
+---
+
 ## Local Development & Deployment
 ```bash
 npm install
