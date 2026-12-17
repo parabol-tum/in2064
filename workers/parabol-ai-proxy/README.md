@@ -1,8 +1,12 @@
 # Parabol AI Proxy (Cloudflare Worker)
 
-Serverless OpenAI-compatible streaming & multimodal (**Snap & Grade**) proxy for launching a paid **Parabol Exam Pass** (€5.99 single course / €9.99 all 4 TUM courses) with **€0 fixed server cost** (Cloudflare Workers free tier = 100,000 requests/day).
+Experimental proxy for local tests. Do not connect a live checkout. The sample webhook assumes
+a custom shared header and never validates a Polar order, refund, product or duplicate event.
+KV read-modify-write cannot reliably meter concurrent requests. Usage is deducted before
+upstream success and model costs are uncapped. Chat requires a configured PASS_KV binding.
+The separate offline ML Pairs product uses hosted file fulfilment and does not use this Worker.
 
-## 5-Minute Deploy
+## Prototype configuration
 ```bash
 cd workers/parabol-ai-proxy
 npx wrangler login
@@ -10,7 +14,7 @@ npx wrangler kv namespace create PASS_KV
 # Paste the returned KV ID into wrangler.toml
 npx wrangler secret put GEMINI_API_KEY
 npx wrangler secret put DEEPSEEK_API_KEY
-npx wrangler deploy
+npx wrangler dev
 ```
 
 ## Connect to Parabol Frontend

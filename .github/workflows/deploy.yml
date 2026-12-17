@@ -32,6 +32,7 @@ jobs:
       - name: Build static site
         env:
           GITHUB_PAGES: "true"
+          PUBLIC_PAIRS_SAMPLE_URL: ${{ vars.PUBLIC_PAIRS_SAMPLE_URL }}
         run: npm run build
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Parabol · ML Pairs</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f7f2;color:#172d40;font:16px/1.5 "Segoe UI",system-ui,sans-serif;--blue:#1658b1;--line:#d8e0e3;--muted:#506273}
+main{max-width:966px;margin:auto;padding:0 28px 30px}header,.row,.brand,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{padding:22px 0;border-bottom:1px solid #cdd6dc}.brand{font-size:20px;font-weight:700;letter-spacing:-.6px;gap:10px}
+small,.tag,.label,summary{font:600 12px/1.5 Consolas,monospace;letter-spacing:1.2px;text-transform:uppercase}
+.tag,.label{color:var(--blue)}.hero{display:flex;justify-content:space-between;align-items:center;padding:28px 0}
+h1,h2,h3,p{margin:0}h1,h2,h3{font:normal 50px/1.1 Georgia,serif;letter-spacing:-1.5px}h2{font-size:32px;letter-spacing:-.6px;margin:8px 0 10px}h3{font-size:27px;letter-spacing:-.4px}
+.hero p{margin-top:9px;color:var(--muted)}.art{width:180px;flex-shrink:0;margin-left:24px}
+nav{margin-bottom:12px;flex-wrap:wrap}#meter{height:5px;background:#dce3ea;border-radius:8px;overflow:hidden;margin-bottom:16px}#fill{background:var(--blue);height:100%;transition:width .3s}
+article{background:white;border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:0 4px 14px #19355405}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0 16px}.case{display:flex;flex-direction:column;padding:18px;gap:14px;background:#f1f5fc;border-radius:12px;min-width:0}.case:nth-child(2){background:#eaf6f1}
+.case div{display:flex;gap:12px;align-items:baseline;flex:1}.case b{font:italic bold 21px Georgia;color:var(--blue)}.case:nth-child(2) b{color:#087257}
+input,select,button,.btn{font:inherit;color:inherit;border:1px solid #c5d1dc;border-radius:9px;background:white;padding:11px 15px;min-height:46px;max-width:100%}input{width:100%;font-variant-numeric:tabular-nums}
+button,.btn{cursor:pointer;font-weight:600;text-decoration:none;display:inline-block}button:hover{border-color:var(--blue);color:var(--blue)}.primary,.primary:hover{background:var(--blue);color:white;border-color:transparent}.primary:hover{background:#103f87}
+:focus-visible{outline:3px solid #efae4c;outline-offset:3px}.row{flex-wrap:wrap}.fine,footer{font-size:14px;color:var(--muted)}
+#feedback:not(:empty){border-top:1px solid var(--line);margin-top:20px;padding-top:20px}#feedback p{margin:8px 0}.ok{color:#006246}.miss{color:#a24212}.step{padding:12px 0;border-bottom:1px solid var(--line)}
+#offer{background:#122e4b;color:white;border-radius:16px;padding:25px 28px;margin-top:22px}#offer p{max-width:600px;margin:10px 0;color:#dbe6f5}#offer .tag{color:#a1c6ff}#offer .btn{color:#102f53;border:0}#offer h3{margin-top:8px}
+footer{align-items:flex-start;margin:20px 0;flex-wrap:wrap}footer a{color:inherit}details{margin-top:18px}summary{cursor:pointer}li{margin:6px 0}
+@media(max-width:680px){main{padding:0 15px 20px}header{padding:14px 0}.hero{padding:21px 0}.art{display:none}h1{font-size:37px}h2{font-size:27px}article,#offer{padding:17px}.grid{grid-template-columns:1fr;gap:10px;margin:16px 0}.case{padding:12px;gap:10px}.brand{font-size:17px}small,.tag{font-size:11px}nav{gap:9px}.row{gap:10px}button{padding:10px 12px}.fine{font-size:13px}}
+[hidden]{display:none!important}
+</style>
+<main>
+<header><div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1658b1"/><path d="M6 8Q16 40 26 8M9 24L23 7" stroke="white" stroke-width="2" fill="none"/></svg> Parabol <span style="font-weight:400">ML Pairs</span></div><small id="edition"></small></header>
+<div class="hero"><div><h1>One change. <i>Two answers.</i></h1><p>Work out both cases on paper. Find the step that changes.</p></div>
+<svg class="art" viewBox="0 0 180 88" aria-hidden="true"><defs><pattern id="p" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#bacbd8"/></pattern></defs><rect width="180" height="88" fill="url(#p)"/><path d="M0 74H180 M88 0V88" stroke="#b7c6d4"/><path d="M9 9Q65 139 121 9" stroke="#1658b1" stroke-width="2.7" fill="none"/><path d="M70 9Q105 139 140 9" stroke="#11876c" stroke-width="2.7" fill="none"/><circle cx="65" cy="74" r="4" fill="#1658b1"/><circle cx="105" cy="74" r="4" fill="#11876c"/></svg></div>
+<nav><select id="deck" aria-label="Practice set" hidden></select><span id="count" class="label"></span><button id="retry" hidden></button></nav>
+<div id="meter"><div id="fill"></div></div>
+<article id="practice">
+<div class="tag" id="topic"></div>
+<h2 id="title" tabindex="-1"></h2>
+<p id="given"></p>
+<form id="work">
+<div class="grid">
+<label class="case"><div><b>A</b><span id="caseA"></span></div><input id="a" placeholder="Your answer" autocomplete="off" maxlength="32" required></label>
+<label class="case"><div><b>B</b><span id="caseB"></span></div><input id="b" placeholder="Your answer" autocomplete="off" maxlength="32" required></label>
+</div>
+<div class="row"><p class="fine">Enter fractions or decimals rounded to 4 places.</p><button type="button" id="reveal">Show solution</button><button class="primary" id="check">Check both →</button></div>
+</form>
+<div id="feedback" role="status"></div>
+<div class="row" id="actions" hidden style="margin-top:18px"><button id="again">Try again</button><button id="next" class="primary">Next pair →</button></div>
+</article>
+<article hidden id="summary"></article>
+<section id="offer" hidden>
+<div class="tag">Full edition &nbsp; / &nbsp; €4.99 total · one-time</div>
+<h3>Can you do it again with fresh numbers?</h3>
+<p>54 pairs across 9 ML topics. Practise 18 exercise types with 3 numerical versions each. Retry the ones you missed in the offline browser trainer or work through the printable A4 workbook with a separate answer section.</p>
+<div class="row"><span>English · ZIP for desktop · No subscription</span><span id="checkout"></span></div>
+<details><summary>Explore the nine topics</summary><p>k-NN &amp; trees · Inference · Ridge regression · Classification · Optimisation · Neural nets · SVM · PCA · Clustering</p></details>
+</section>
+<footer><span id="note"></span><span id="contact"></span></footer>
+</main>
+<script>
+const {cards, demo, url, legal, sandbox} = {"cards":[{"skill":4,"topic":"Regression","r":3,"title":"The factor of two","given":"Fit a scalar weight w without an intercept. Σx² = 8, Σxy = 20. Let S(w) = Σ(y − wx)². Find the minimiser in each case.","a":"Minimise S(w)/2 + 5w²/2.","b":"Minimise S(w)/2 + 5w².","answers":[1.5384615384615385,1.1111111111111112],"steps":["The data gradient is 8w − 20. Add 5w and set the sum to zero. Thus w = 20/13.","The penalty now adds 10w. Solve 18w = 20, giving w = 20/18."],"trap":"Only the penalty changed. Its derivative doubled, so the second coefficient must shrink towards zero."},{"skill":12,"topic":"Support vectors","r":3,"title":"A flipped label","given":"A classifier outputs f(x) = 5/6. Compute the hinge loss max(0, 1 − y f(x)) for the same input.","a":"The true label is +1.","b":"The true label is −1.","answers":[0.16666666666666666,1.8333333333333333],"steps":["Subtract 5/6 from 1. The result is still positive, so the hinge returns 1/6.","The margin changes sign. Now 1 + 5/6 = 11/6."],"trap":"Correct classification alone does not give zero hinge loss. The signed margin must be at least one."},{"skill":16,"topic":"Clustering","r":3,"title":"From density to membership","given":"At one point, two mixture components have likelihood ratio p(x|1) / p(x|2) = 5. Compute the posterior probability of component 1.","a":"Use equal mixing weights.","b":"Use mixing weights in the ratio 1 to 6 for components 1 and 2.","answers":[0.8333333333333334,0.45454545454545453],"steps":["Equal weights leave odds of 5 to 1. Normalisation gives 5/6.","Multiply the likelihood ratio by the prior odds 1/6. The two masses are proportional to 5 and 6, so the first share is 5/11."],"trap":"A larger density need not imply higher membership. Apply the prior once, then normalise across components."}],"demo":true,"url":"","legal":"","sandbox":false};
+const el = id => document.getElementById(id)
+const all = cards.map((_,i)=>i)
+const key = 'parabol.pairs.v1'
+const fmt = x => Number(x.toFixed(5))
+let seen = {}, list = all, pos = 0, retrying = false
+el('edition').textContent = demo ? 'Free diagnostic' : 'Offline edition'
+el('note').textContent = demo ? 'Independent study tool · No sign-in · Answers stay in this tab.' : 'Personal study · Progress saved in this browser when available.'
+if (demo) {
+  el('offer').hidden = false
+  if (url) {
+    const buy = document.createElement('a')
+    buy.className = 'btn'; buy.href = url; buy.rel='noreferrer'
+    buy.textContent = sandbox ? 'Test checkout ↗' : 'Buy for €4.99 ↗'
+    el('checkout').append(buy)
+  } else el('checkout').textContent = 'Preview only · Sales closed'
+  if (legal) {
+    const a = document.createElement('a')
+    a.href = legal; a.textContent = 'Publisher, support & privacy'
+    el('contact').append(a)
+  }
+} else {
+  try { seen = JSON.parse(localStorage.getItem(key)) || {} } catch {}
+  el('deck').hidden = false
+  el('deck').add(new Option('All 54 pairs','all'))
+  for (let r=0;r<3;r++) el('deck').add(new Option('Round '+(r+1)+' · 18 pairs','r'+r))
+  for (const t of new Set(cards.map(c=>c.topic))) el('deck').add(new Option(t+' · 6 pairs',t))
+  el('deck').onchange = () => {retrying=false; start(selected())}
+  const reset=document.createElement('button')
+  reset.textContent='Clear progress'
+  reset.onclick=()=>{if(confirm('Clear all attempts on this device?')){seen={};save();retrying=false;start(selected())}}
+  el('contact').append(reset)
+}
+function selected(){
+  const v=el('deck').value
+  return all.filter(i=>demo || v==='all' || v==='r'+cards[i].r || v===cards[i].topic)
+}
+function save(){
+  if (!demo) try{localStorage.setItem(key,JSON.stringify(seen))}catch{el('note').textContent='Session only · Browser storage unavailable.'}
+}
+function missed(){return selected().filter(i=>seen[i] && !seen[i].pass)}
+function progress(){
+  const count=selected().filter(i=>seen[i]?.pass).length
+  el('count').textContent=count+' / '+selected().length+' pairs correct'
+  el('fill').style.width=(100*count/selected().length)+'%'
+  el('retry').hidden=!missed().length || retrying
+  el('retry').textContent='Retry missed ('+missed().length+')'
+}
+function start(ids){
+  list=ids; pos=0; show()
+}
+el('retry').onclick=()=>{retrying=true; start(missed())}
+function show(){
+  progress()
+  const c=cards[list[pos]]
+  el('practice').hidden=!c; el('summary').hidden=!!c
+  if(!c){
+    const ids=selected(), attempted=ids.filter(i=>seen[i])
+    el('summary').innerHTML=`<div class="tag">Set complete</div><h2>${attempted.filter(i=>seen[i].first).length} of ${attempted.length} right on the first try</h2><p>${missed().length?'Go back to the step that changed. Retry these pairs without looking at the answers.':'Explain the difference between each pair from memory.'}</p><ul>${missed().map(i=>'<li>'+cards[i].title+' · '+cards[i].topic+'</li>').join('')}</ul><button id="repeat">Repeat set</button>`
+    el('repeat').onclick=()=>{retrying=false;start(ids)}
+    retrying=false; progress()
+    el('summary').scrollIntoView({block:'nearest'})
+    return
+  }
+  el('topic').textContent=`${retrying?'Retry · ':''}${pos+1} / ${list.length}   ·   ${c.topic}${demo?'':'   ·   R'+(c.r+1)+' / '+String(c.skill+1).padStart(2,'0')}`
+  for(const k of ['title','given']) el(k).textContent=c[k]
+  for(const k of ['a','b']){
+    el('case'+k.toUpperCase()).textContent=c[k]
+    el(k).value=''; el(k).disabled=false
+  }
+  el('feedback').textContent=''; el('actions').hidden=true; el('check').hidden=el('reveal').hidden=false
+  el('next').textContent=pos===list.length-1?'See results →':'Next pair →'
+}
+function parse(s){
+  const parts=s.replaceAll('−','-').replaceAll(',','.').split('/').map(v=>v.trim())
+  if(parts.length>2 || parts.some(v=>!/^[-+]?(?:\d+\.?\d*|\.\d+)$/.test(v)))return NaN
+  return Number(parts[0])/Number(parts[1]??1)
+}
+el('work').onsubmit=e=>{e.preventDefault();grade(false)}
+el('reveal').onclick=()=>grade(true)
+function grade(reveal){
+  const i=list[pos], c=cards[i]
+  const values=reveal?[0,0]:['a','b'].map(k=>parse(el(k).value))
+  if(!values.every(Number.isFinite)){el('feedback').textContent='Use a number or a fraction with a nonzero denominator.';return}
+  const hits=values.map((v,j)=>!reveal && Math.abs(v-c.answers[j])<=0.000050001)
+  const pass=hits.every(Boolean)
+  seen[i]={first:seen[i]?.first??pass,pass};save();progress()
+  el('a').disabled=el('b').disabled=true
+  el('check').hidden=el('reveal').hidden=true
+  el('feedback').innerHTML=`<h3 class="${pass?'ok':'miss'}">${pass?'Both correct.':hits.some(Boolean)?'One step to revisit.':'Let’s work through both.'}</h3>`+
+    c.steps.map((s,j)=>`<div class="step"><strong class="${hits[j]?'ok':'miss'}">${j?'B':'A'} · ${hits[j]?'Correct':'Review'} &nbsp; ${fmt(c.answers[j])}</strong><p>${s}</p></div>`).join('')+
+    `<p><b>What changed?</b> ${c.trap}</p>`
+  if(!pass && !reveal){
+    const msg=document.createElement('p')
+    const same=(a,b)=>Math.abs(a-b)<=0.000050001
+    if(same(values[0],c.answers[1]) && same(values[1],c.answers[0]))msg.textContent='Your two answers are reversed. Match each calculation to its condition.'
+    else if(same(values[0],values[1]))msg.textContent='You gave the same number twice. Find the term affected by the change in B.'
+    else if(c.skill===4 && same(values[1],c.answers[0]))msg.textContent='Your B matches the half-penalty solution. Differentiate the full squared term again.'
+    if(msg.textContent)el('feedback').firstElementChild.after(msg)
+  }
+  el('actions').hidden=false
+  el('actions').scrollIntoView({block:'nearest'})
+}
+el('next').onclick=()=>{pos++;show();if(pos<list.length)el('title').focus()}
+el('again').onclick=()=>{show();el('a').focus()}
+show()
+</script>
+</html>

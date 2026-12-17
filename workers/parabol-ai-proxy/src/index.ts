@@ -92,8 +92,11 @@ export default {
         const auth = request.headers.get("Authorization") ?? "";
         const passToken = auth.replace(/^Bearer\s+/i, "").trim();
 
-        // If PASS_KV is bound, enforce Parabol Pass validation & credit metering
-        if (env.PASS_KV) {
+        // A missing binding must never expose the operator's upstream budget.
+        if (!env.PASS_KV) {
+          return Response.json({ error: "Pass service unavailable" }, { status: 503, headers: cors });
+        }
+        {
           if (!passToken) {
             return Response.json(
               { error: "Missing Parabol Pass key. Paste your Pass key in AI Tutor Settings." },
@@ -108,6 +111,9 @@ export default {
             );
           }
           const rec = JSON.parse(raw) as PassRecord;
+          if (!Number.isFinite(rec?.expiresAt) || !Number.isSafeInteger(rec?.creditsRemaining)) {
+            return Response.json({ error: "Invalid Pass record" }, { status: 403, headers: cors });
+          }
           if (Date.now() > rec.expiresAt) {
             return Response.json(
               { error: "This semester Parabol Pass has expired." },

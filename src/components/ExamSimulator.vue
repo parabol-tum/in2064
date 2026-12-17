@@ -10,10 +10,10 @@
             <span class="pill pill-blue">90 min · 9 Problems</span>
             <span class="p-tag">Recommended</span>
           </div>
-          <h3>Full TUM IN2064 Mock Exam</h3>
+          <h3>IN2064 Practice Mix</h3>
           <p>
             Draws 1 problem from every exam slot (Problem 1 k-NN/DT through Problem 9 Clustering/EM),
-            enforcing strict TUM All-or-Nothing grading with hints locked until submission.
+            with all-or-nothing multiple choice and hints locked until submission.
           </p>
           <button type="button" class="btn btn-primary p-btn" @click="startExam('full')">
             Start 90-Min Full Mock →
@@ -25,10 +25,9 @@
             <span class="pill pill-blue">90 min · 9 Problems</span>
             <span class="p-tag">Altklausuren</span>
           </div>
-          <h3>Authentic Past-Exam Paper</h3>
+          <h3>Past-Exam Practice Mix</h3>
           <p>
-            Samples exclusively from real 2018–2026 TUM IN2064 Exams &amp; Retakes across all 9
-            syllabus modules for true exam-day difficulty.
+            Draws one problem per topic, prioritising past-exam questions when available.
           </p>
           <button type="button" class="btn p-btn" @click="startExam('past')">
             Start Past-Exam Mock →
@@ -198,7 +197,7 @@
         <!-- Written Scratchpad -->
         <div class="es-scratch">
           <label class="es-sec-lbl">
-            {{ activeQ.kind === "derivation" ? "Derivation Scratchpad (or work on paper — you will grade against the TUM rubric on submit):" : "Optional Working Notes:" }}
+            {{ activeQ.kind === "derivation" ? "Derivation scratchpad (or work on paper and compare your steps after submission):" : "Optional Working Notes:" }}
           </label>
           <textarea
             v-model="scratchAns[activeQ.id]"
@@ -233,19 +232,22 @@
     <div v-else class="sim-results">
       <section class="grade-hero surface-card">
         <div class="gh-score">
-          <span class="gh-lbl">Estimated TUM Grade</span>
-          <strong class="gh-grade" :class="tumGradeInfo.pass ? 'pass' : 'fail'">
-            {{ tumGradeInfo.grade }}
+          <span class="gh-lbl">Practice grade</span>
+          <strong class="gh-grade" :class="ungradedCount ? '' : tumGradeInfo.pass ? 'pass' : 'fail'">
+            {{ ungradedCount ? "—" : tumGradeInfo.grade }}
           </strong>
-          <span class="gh-verdict">{{ tumGradeInfo.label }}</span>
+          <span class="gh-verdict">{{ ungradedCount ? "Finish self-checks below" : tumGradeInfo.label }}</span>
         </div>
 
         <div class="gh-meta">
           <h3>{{ paperTitle }} — Complete</h3>
+          <p>Each problem counts for 6 practice points regardless of step labels.
+            The grade uses a 45% practice cutoff and does not predict your TUM grade.</p>
           <div class="gh-stats">
             <div class="cs-stat">
               <span>Score</span>
-              <strong>{{ totalEarned.toFixed(1) }} / {{ paper.length * 6 }} pts ({{ scorePct }}%)</strong>
+              <strong v-if="ungradedCount">Pending</strong>
+              <strong v-else>{{ totalEarned.toFixed(1) }} / {{ paper.length * 6 }} pts ({{ scorePct }}%)</strong>
             </div>
             <div class="cs-stat">
               <span>Time Used</span>
@@ -258,10 +260,10 @@
           </div>
 
           <div class="gh-actions">
-            <button type="button" class="btn btn-primary" @click="syncResultsToStudyStore">
+            <button type="button" class="btn btn-primary" :disabled="!!ungradedCount" @click="syncResultsToStudyStore">
               {{ syncedDone ? "✓ Synced to Wrong Book & Progress" : "Save Missed to Wrong Book & Sync" }}
             </button>
-            <button type="button" class="btn" @click="downloadReadinessCard(tumGradeInfo.grade)">
+            <button type="button" class="btn" :disabled="!!ungradedCount" @click="downloadReadinessCard(tumGradeInfo.grade)">
               Download Grade Card (PNG)
             </button>
             <button type="button" class="btn btn-ghost" @click="phase = 'setup'">
@@ -281,6 +283,11 @@
         </div>
       </section>
 
+      <p v-if="!ungradedCount">
+        <a :href="pairsSampleUrl" target="_blank" rel="noopener noreferrer" @click="trackEvent('pairs_sample_open')">
+          Try 3 free ML Pairs on ridge regression, hinge loss and mixture models ↗
+        </a>
+      </p>
       <!-- Per-Problem Grading Cards -->
       <div class="res-list">
         <article v-for="(q, idx) in paper" :key="q.id" class="res-card surface-card">
@@ -288,7 +295,8 @@
             <div class="res-badges">
               <span class="pill pill-blue">P{{ idx + 1 }} · {{ moduleName(q.moduleId) }}</span>
               <span class="es-src">{{ q.source }}</span>
-              <span class="res-pts" :class="scoreClass(problemScore(q))">
+              <span v-if="pending(q)" class="res-pts">Awaiting self-check</span>
+              <span v-else class="res-pts" :class="scoreClass(problemScore(q))">
                 {{ problemScore(q).toFixed(1) }} / 6.0 pts
               </span>
             </div>
@@ -330,7 +338,7 @@
 
           <!-- Self-grade selector for derivation problems -->
           <div v-if="needsSelfGrade(q)" class="self-grade-bar">
-            <span>Compare your derivation with the TUM rubric below &amp; pick your score:</span>
+            <span>Compare your derivation with the worked steps and choose a practice score:</span>
             <div class="sg-btns">
               <button
                 v-for="opt in [
@@ -343,7 +351,7 @@
                 type="button"
                 class="sg-btn"
                 :class="{ active: selfScores[q.id] === opt.v }"
-                @click="selfScores[q.id] = opt.v"
+                @click="selfScores[q.id] = opt.v; syncedDone = false"
               >
                 {{ opt.lbl }}
               </button>
@@ -357,7 +365,7 @@
 
           <!-- Official Rubric Steps -->
           <details class="rubric-det" :open="needsSelfGrade(q) || problemScore(q) < 6">
-            <summary>Official TUM Grading Steps &amp; Exam Traps</summary>
+            <summary>Worked Steps &amp; Common Traps</summary>
             <div class="rubric-steps">
               <div v-for="(st, si) in q.steps" :key="si" class="r-step">
                 <div class="r-step-head">
@@ -385,6 +393,7 @@ import { ref, reactive, computed, onMounted, onUnmounted, watch, nextTick } from
 import type { NumericCheck, RenderedFormula, RenderedQuestion } from "../lib/types";
 import { loadStore, saveStore, parseNumericInput, emptyStore } from "../lib/sm2";
 import { APP_CONFIG } from "../lib/config";
+import { pairsSampleUrl } from "../lib/paths";
 import { trackEvent } from "../lib/client/analytics";
 
 const supportUrl = APP_CONFIG.supportUrl;
@@ -503,7 +512,7 @@ function startExam(mode: "full" | "past" | "sprint" | "wrong") {
       const src = preferred.length ? preferred : pool;
       if (src.length) chosen.push(shuffle(src)[0]);
     }
-    paperTitle.value = mode === "past" ? "Authentic TUM Past-Exam Mock (90 min)" : "Full TUM IN2064 Mock Exam (90 min)";
+    paperTitle.value = mode === "past" ? "Past-Exam Practice Mix (90 min)" : "IN2064 Practice Mix (90 min)";
     totalSeconds.value = 90 * 60;
   } else if (mode === "sprint") {
     const hardPool = props.questions.filter((q) => q.tier === "prediction" || q.difficulty === "hard");
@@ -579,8 +588,8 @@ function submitExam() {
   phase.value = "results";
   trackEvent("mock_exam_finish", {
     mode: currentMode.value,
-    score_pct: scorePct.value,
-    bavarian_grade: tumGradeInfo.value.grade,
+    pending_checks: ungradedCount.value,
+    ...(!ungradedCount.value && { score_pct: scorePct.value }),
   });
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -615,9 +624,10 @@ function problemScore(q: RenderedQuestion): number {
   return selfScores[q.id] ?? 0;
 }
 
-const ungradedCount = computed(
-  () => paper.value.filter((q) => needsSelfGrade(q) && selfScores[q.id] === undefined).length
-);
+function pending(q: RenderedQuestion) {
+  return needsSelfGrade(q) && selfScores[q.id] === undefined;
+}
+const ungradedCount = computed(() => paper.value.filter(pending).length);
 
 const totalEarned = computed(() =>
   paper.value.reduce((acc, q) => acc + problemScore(q), 0)
@@ -687,7 +697,7 @@ function askAiOnResult(q: RenderedQuestion) {
     }));
 
   const attempt = [
-    `Mock exam score on this problem: ${problemScore(q).toFixed(1)} / 6.0 pts.`,
+    pending(q) ? "No self-check yet." : `Practice score: ${problemScore(q).toFixed(1)} / 6.0 pts.`,
     scratchAns[q.id]?.trim() ? `Student scratchpad:\n${scratchAns[q.id].trim()}` : "",
   ]
     .filter(Boolean)
@@ -789,7 +799,7 @@ function renderCardCanvas(canvas: HTMLCanvasElement | null, mockGrade: string | 
   ctx.fillStyle = "#141413";
   ctx.font = "500 32px Georgia, serif";
   if (mockGrade) {
-    ctx.fillText(`Mock Exam Grade: ${mockGrade}`, 30, 108);
+    ctx.fillText(`Practice grade: ${mockGrade}`, 30, 108);
   } else {
     ctx.fillText(`Exam Readiness: ${overallPct.value}%`, 30, 108);
   }

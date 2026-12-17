@@ -11,7 +11,7 @@ import {
   getAllChapters,
 } from "../lib/content";
 import { APP_CONFIG } from "../lib/config";
-import { url } from "../lib/paths";
+import { pairsSampleUrl, url } from "../lib/paths";
 
 const chapters = await getAllChapters();
 const statsByModule: Record<string, ModuleStat> = {};
@@ -107,6 +107,9 @@ const allQIdsJson = JSON.stringify(chapters.flatMap((c) => c.data.questions.map(
         </a>
         <a href={url("/simulator")} class="btn">
           90-Min Mock Exam
+        </a>
+        <a href={pairsSampleUrl} class="btn" rel="noreferrer">
+          Try 3 free ML Pairs
         </a>
         <a href={url("/exams")} class="btn">
           Past Exams (2018–2026)

@@ -23,7 +23,7 @@ const questions = (await getAllRenderedQuestions()).filter((q) =>
 const tutorContext = {
   pageTitle: "Parabol · 90-Min TUM IN2064 Exam Simulator",
   moduleSummary:
-    "Full-length timed mock exam simulator covering all 9 TUM IN2064 exam slots with Bavarian 1.0–5.0 grade estimation, rubric review, and shareable readiness cards.",
+    "Independent timed practice across 9 topics. Scores use a six-point scale per task and a practice-only grade conversion.",
   formulas: FORMULAS.map((f) => ({
     id: f.id,
     title: f.title,
@@ -42,11 +42,11 @@ const tutorContext = {
   <section class="sim-hero">
     <div class="container">
       <span class="pill pill-blue">Exam Pressure Mode · TUM IN2064</span>
-      <h1 class="sim-title">90-Minute TUM Mock Exam Simulator</h1>
+      <h1 class="sim-title">90-Minute ML Practice Exam</h1>
       <p class="sim-sub">
-        Simulate real exam pressure across all 9 problem slots (k-NN/DT through GMM/EM) with hints
-        locked until submission, strict All-or-Nothing grading, estimated Bavarian 1.0–5.0 grade,
-        and a downloadable Readiness Card.
+        Practise all 9 topics with hints locked until submission. Parabol sets the timer and
+        scoring scale for practice. Check your course announcement for exam length, permitted
+        materials and grading rules.
       </p>
     </div>
   </section>
