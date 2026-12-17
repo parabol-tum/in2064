@@ -60,7 +60,18 @@
       <!-- Collapsible Provider & Model Config (DeepSeek / Qwen / OpenRouter / Ollama / Custom) -->
       <div v-if="showSettings" class="ai-settings">
         <div class="set-row">
-          <label class="set-lbl">Provider Preset (OpenAI-Compatible)</label>
+          <div class="set-lbl-row">
+            <label class="set-lbl">Provider Preset (OpenAI-Compatible)</label>
+            <a
+              v-if="activePreset?.keyUrl"
+              :href="activePreset.keyUrl"
+              target="_blank"
+              rel="noopener"
+              class="key-help-link"
+            >
+              Get {{ activePreset.name }} API key ↗
+            </a>
+          </div>
           <div class="preset-pills">
             <button
               v-for="p in PROVIDER_PRESETS"
@@ -75,14 +86,30 @@
           </div>
         </div>
 
+        <div v-if="activePreset?.models?.length" class="set-row">
+          <label class="set-lbl">Quick Model Pick <span class="set-hint">(or type any model ID below)</span></label>
+          <div class="preset-pills">
+            <button
+              v-for="m in activePreset.models"
+              :key="m.id"
+              type="button"
+              class="p-pill model-pill"
+              :class="{ active: cfg.model === m.id }"
+              @click="cfg.model = m.id"
+            >
+              {{ m.label }}
+            </button>
+          </div>
+        </div>
+
         <div class="set-grid">
           <div class="set-row">
             <label class="set-lbl">Endpoint URL</label>
-            <input v-model="cfg.endpoint" type="url" class="set-input" placeholder="https://api.deepseek.com/v1/chat/completions" />
+            <input v-model="cfg.endpoint" type="url" class="set-input" placeholder="https://generativelanguage.googleapis.com/v1beta/openai/chat/completions" />
           </div>
           <div class="set-row">
-            <label class="set-lbl">Model</label>
-            <input v-model="cfg.model" type="text" class="set-input" placeholder="deepseek-chat or qwen-plus" />
+            <label class="set-lbl">Model ID</label>
+            <input v-model="cfg.model" type="text" class="set-input" placeholder="gemini-2.5-flash or deepseek-chat" />
           </div>
         </div>
 
@@ -95,18 +122,27 @@
             v-model="cfg.apiKey"
             type="password"
             class="set-input"
-            :placeholder="cfg.provider === 'ollama' ? 'Optional for Ollama' : 'sk-...'"
+            :placeholder="activePreset?.keyPlaceholder ?? 'sk-...'"
           />
+        </div>
+
+        <div v-if="testStatus" class="test-banner" :class="testStatus.ok ? 'ok' : 'bad'">
+          {{ testStatus.msg }}
         </div>
 
         <div class="set-foot">
           <label class="lang-toggle">
             <input v-model="cfg.bilingual" type="checkbox" />
-            <span>English + 中文点拨 (default: 100% English)</span>
+            <span>English + 中文点拨</span>
           </label>
-          <button type="button" class="btn btn-primary set-save" @click="saveConfig">
-            Save
-          </button>
+          <div class="set-btns">
+            <button type="button" class="btn set-test" :disabled="testing" @click="testConnection">
+              {{ testing ? "Testing…" : "Test" }}
+            </button>
+            <button type="button" class="btn btn-primary set-save" @click="saveConfig">
+              Save
+            </button>
+          </div>
         </div>
       </div>
 
@@ -149,6 +185,9 @@
           Injected: full prompt · {{ focusedFormulas.length }} exact formula{{ focusedFormulas.length === 1 ? "" : "s" }} · TUM grading rubric · {{ focusedProblem.traps.length }} traps{{ focusedProblem.studentAttempt ? " · your attempt" : "" }}
         </div>
         <div class="focus-chips">
+          <button type="button" class="f-chip f-chip-snap" @click="triggerPhotoPicker">
+            📷 Snap &amp; Grade Handwritten
+          </button>
           <button type="button" class="f-chip" @click="askFocused('hint')">
             Step-1 Hint (no spoiler)
           </button>
@@ -199,6 +238,7 @@
 
         <div v-for="(msg, idx) in messages" :key="idx" class="msg" :class="msg.role">
           <div class="msg-role">{{ msg.role === "user" ? "You" : activeProviderLabel }}</div>
+          <img v-if="msg.imageUrl" :src="msg.imageUrl" alt="Uploaded handwritten solution" class="msg-img" />
           <div class="msg-body" v-html="renderMsgHtml(msg.content)"></div>
         </div>
 
@@ -213,16 +253,43 @@
         </div>
       </div>
 
+      <!-- Pending Handwritten Photo Attachment -->
+      <div v-if="pendingImage" class="att-bar">
+        <img :src="pendingImage" alt="Handwritten draft preview" class="att-thumb" />
+        <div class="att-info">
+          <strong>Handwritten photo ready</strong>
+          <span>Use Gemini 2.5 Flash / Pro or Qwen-VL for Snap &amp; Grade</span>
+        </div>
+        <button type="button" class="quote-clear" @click="pendingImage = ''">Remove</button>
+      </div>
+
       <!-- Input Bar -->
       <form class="ai-composer" @submit.prevent="handleSubmit">
+        <input
+          ref="photoInputRef"
+          type="file"
+          accept="image/*"
+          capture="environment"
+          hidden
+          @change="onPhotoPicked"
+        />
+        <button
+          type="button"
+          class="cam-btn"
+          title="Snap & Grade: upload or photograph handwritten derivation (or Ctrl+V paste screenshot)"
+          @click="triggerPhotoPicker"
+        >
+          📷
+        </button>
         <textarea
           v-model="draft"
           rows="2"
           class="ai-input"
-          placeholder="Ask about an intuition, derivation, or exam trap… (Enter to send)"
+          placeholder="Ask, paste screenshot (Ctrl+V), or tap 📷 to grade handwritten work…"
           @keydown.enter.exact.prevent="handleSubmit"
+          @paste="onPasteImage"
         ></textarea>
-        <button type="submit" class="btn btn-primary ai-send" :disabled="streaming || !draft.trim()">
+        <button type="submit" class="btn btn-primary ai-send" :disabled="streaming || (!draft.trim() && !pendingImage)">
           Send
         </button>
       </form>
@@ -256,48 +323,95 @@ export interface TutorContext {
 interface ChatMsg {
   role: "user" | "assistant";
   content: string;
+  imageUrl?: string;
 }
 
 const props = defineProps<{
   context: TutorContext;
 }>();
 
-const PROVIDER_PRESETS = [
+interface ProviderPreset {
+  id: string;
+  name: string;
+  endpoint: string;
+  model: string;
+  keyUrl?: string;
+  keyPlaceholder?: string;
+  models: { id: string; label: string }[];
+}
+
+const PROVIDER_PRESETS: ProviderPreset[] = [
+  {
+    id: "gemini",
+    name: "Gemini",
+    endpoint: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    model: "gemini-2.5-flash",
+    keyUrl: "https://aistudio.google.com/apikey",
+    keyPlaceholder: "AIzaSy...",
+    models: [
+      { id: "gemini-2.5-flash", label: "2.5 Flash (Free · Vision)" },
+      { id: "gemini-2.5-pro", label: "2.5 Pro (Deep Math)" },
+      { id: "gemini-2.5-flash-lite", label: "2.5 Flash-Lite" },
+      { id: "gemini-3-flash-preview", label: "3 Flash Preview" },
+    ],
+  },
   {
     id: "deepseek",
     name: "DeepSeek",
     endpoint: "https://api.deepseek.com/v1/chat/completions",
     model: "deepseek-chat",
+    keyUrl: "https://platform.deepseek.com/api_keys",
+    keyPlaceholder: "sk-...",
+    models: [
+      { id: "deepseek-chat", label: "DeepSeek-V3" },
+      { id: "deepseek-reasoner", label: "DeepSeek-R1 (Proofs)" },
+    ],
   },
   {
     id: "qwen",
     name: "Qwen (DashScope)",
     endpoint: "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
     model: "qwen-plus",
-  },
-  {
-    id: "gemini",
-    name: "Gemini",
-    endpoint: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-    model: "gemini-2.5-flash",
+    keyUrl: "https://bailian.console.aliyun.com/",
+    keyPlaceholder: "sk-...",
+    models: [
+      { id: "qwen-plus", label: "Qwen Plus" },
+      { id: "qwen-max", label: "Qwen Max" },
+      { id: "qwen-vl-max", label: "Qwen VL Max (Vision)" },
+    ],
   },
   {
     id: "openrouter",
     name: "OpenRouter",
     endpoint: "https://openrouter.ai/api/v1/chat/completions",
     model: "qwen/qwen-2.5-72b-instruct:free",
+    keyUrl: "https://openrouter.ai/keys",
+    keyPlaceholder: "sk-or-...",
+    models: [
+      { id: "qwen/qwen-2.5-72b-instruct:free", label: "Qwen 72B (Free)" },
+      { id: "google/gemini-2.5-flash", label: "Gemini 2.5 Flash" },
+      { id: "deepseek/deepseek-r1:free", label: "DeepSeek R1 (Free)" },
+    ],
   },
   {
     id: "ollama",
     name: "Ollama (Local)",
     endpoint: "http://localhost:11434/v1/chat/completions",
     model: "qwen2.5:7b",
+    keyPlaceholder: "Optional for local Ollama",
+    models: [
+      { id: "qwen2.5:7b", label: "qwen2.5:7b" },
+      { id: "deepseek-r1:8b", label: "deepseek-r1:8b" },
+      { id: "qwen2.5vl:7b", label: "qwen2.5vl:7b (Vision)" },
+    ],
   },
   {
     id: "custom",
-    name: "Custom Proxy",
+    name: "Custom / Parabol Proxy",
     endpoint: "",
-    model: "deepseek-chat",
+    model: "gemini-2.5-flash",
+    keyPlaceholder: "Bearer token or Pass key",
+    models: [],
   },
 ];
 
@@ -309,6 +423,10 @@ const tutorMode = ref<"hint" | "full">("hint");
 const focusedProblem = ref<QuestionAiContext | null>(null);
 const focusedFormulas = ref<TutorFormulaContext[]>([]);
 const draft = ref("");
+const pendingImage = ref("");
+const photoInputRef = ref<HTMLInputElement | null>(null);
+const testing = ref(false);
+const testStatus = ref<{ ok: boolean; msg: string } | null>(null);
 const quotedText = ref("");
 const selectionText = ref("");
 const selPos = reactive({ x: 0, y: 0 });
@@ -319,17 +437,128 @@ const scrollRef = ref<HTMLElement | null>(null);
 let abortCtrl: AbortController | null = null;
 
 const cfg = reactive({
-  provider: "deepseek",
-  endpoint: "https://api.deepseek.com/v1/chat/completions",
-  model: "deepseek-chat",
+  provider: "gemini",
+  endpoint: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+  model: "gemini-2.5-flash",
   apiKey: "",
   bilingual: false,
 });
 
+const activePreset = computed(() =>
+  PROVIDER_PRESETS.find((x) => x.id === cfg.provider)
+);
+
 const activeProviderLabel = computed(() => {
-  const p = PROVIDER_PRESETS.find((x) => x.id === cfg.provider);
-  return `${p?.name ?? "Custom"} · ${cfg.model}`;
+  return `${activePreset.value?.name ?? "Custom"} · ${cfg.model}`;
 });
+
+function triggerPhotoPicker() {
+  photoInputRef.value?.click();
+}
+
+function compressImage(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read image"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Invalid image file"));
+      img.onload = () => {
+        const maxDim = 1400;
+        let w = img.width;
+        let h = img.height;
+        if (w > maxDim || h > maxDim) {
+          const ratio = Math.min(maxDim / w, maxDim / h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext("2d");
+        if (!ctx) {
+          resolve(String(reader.result));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(c.toDataURL("image/jpeg", 0.82));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function attachImageFile(file: File) {
+  try {
+    pendingImage.value = await compressImage(file);
+    errorMsg.value = "";
+    if (!draft.value.trim()) {
+      draft.value = focusedProblem.value
+        ? "Grade my handwritten solution strictly against the TUM IN2064 rubric: give a per-step point breakdown, pinpoint any sign/factor/notation error, estimate my score, and suggest one concrete fix."
+        : "Read my handwritten ML derivation in this photo, check every step against TUM IN2064 conventions, pinpoint any mistake, and show how to fix it.";
+    }
+  } catch (e) {
+    errorMsg.value = (e as Error)?.message ?? "Failed to attach image";
+  }
+}
+
+async function onPhotoPicked(e: Event) {
+  const input = e.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = "";
+  if (file) await attachImageFile(file);
+}
+
+async function onPasteImage(e: ClipboardEvent) {
+  const items = e.clipboardData?.items;
+  if (!items) return;
+  for (const item of items) {
+    if (item.type.startsWith("image/")) {
+      const file = item.getAsFile();
+      if (file) {
+        e.preventDefault();
+        await attachImageFile(file);
+        return;
+      }
+    }
+  }
+}
+
+async function testConnection() {
+  testStatus.value = null;
+  if (!cfg.endpoint.trim()) {
+    testStatus.value = { ok: false, msg: "Enter an Endpoint URL first." };
+    return;
+  }
+  if (cfg.provider !== "ollama" && !cfg.apiKey.trim()) {
+    testStatus.value = { ok: false, msg: "Paste your API key first." };
+    return;
+  }
+  testing.value = true;
+  try {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (cfg.apiKey.trim()) headers["Authorization"] = `Bearer ${cfg.apiKey.trim()}`;
+    const res = await fetch(cfg.endpoint, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        model: cfg.model,
+        max_tokens: 12,
+        messages: [{ role: "user", content: "Reply with OK" }],
+      }),
+    });
+    if (!res.ok) {
+      const err = await res.text().catch(() => "");
+      throw new Error(`HTTP ${res.status}: ${err.slice(0, 140) || res.statusText}`);
+    }
+    testStatus.value = { ok: true, msg: `✓ Connected successfully (${cfg.model})` };
+  } catch (e) {
+    testStatus.value = { ok: false, msg: `✗ ${(e as Error)?.message ?? String(e)}` };
+  } finally {
+    testing.value = false;
+  }
+}
 
 const skills = computed(() => [
   {
@@ -618,16 +847,21 @@ async function scrollBottom() {
 
 function handleSubmit() {
   const txt = draft.value.trim();
-  if (!txt || streaming.value) return;
+  const img = pendingImage.value;
+  if ((!txt && !img) || streaming.value) return;
+  const effectiveText =
+    txt ||
+    "Grade my handwritten solution strictly against the TUM IN2064 rubric: give a per-step point breakdown, pinpoint any mistake, and show one concrete fix.";
   const finalPrompt = quotedText.value
-    ? `Regarding this excerpt:\n> "${quotedText.value}"\n\n${txt}`
-    : txt;
+    ? `Regarding this excerpt:\n> "${quotedText.value}"\n\n${effectiveText}`
+    : effectiveText;
   draft.value = "";
   quotedText.value = "";
-  sendMessage(finalPrompt);
+  pendingImage.value = "";
+  sendMessage(finalPrompt, img || undefined);
 }
 
-async function sendMessage(userText: string) {
+async function sendMessage(userText: string, imageUrl?: string) {
   errorMsg.value = "";
   if (!cfg.endpoint.trim()) {
     showSettings.value = true;
@@ -640,7 +874,7 @@ async function sendMessage(userText: string) {
     return;
   }
 
-  messages.value.push({ role: "user", content: userText });
+  messages.value.push({ role: "user", content: userText, imageUrl });
   messages.value.push({ role: "assistant", content: "" });
   const assistantIdx = messages.value.length - 1;
   streaming.value = true;
@@ -656,6 +890,22 @@ async function sendMessage(userText: string) {
       headers["Authorization"] = `Bearer ${cfg.apiKey.trim()}`;
     }
 
+    const wireMessages = [
+      { role: "system", content: buildSystemPrompt() },
+      ...messages.value.slice(0, assistantIdx).map((m) => {
+        if (m.imageUrl) {
+          return {
+            role: m.role,
+            content: [
+              { type: "text", text: m.content },
+              { type: "image_url", image_url: { url: m.imageUrl } },
+            ],
+          };
+        }
+        return { role: m.role, content: m.content };
+      }),
+    ];
+
     const res = await fetch(cfg.endpoint, {
       method: "POST",
       headers,
@@ -664,13 +914,7 @@ async function sendMessage(userText: string) {
         model: cfg.model,
         stream: true,
         temperature: 0.3,
-        messages: [
-          { role: "system", content: buildSystemPrompt() },
-          ...messages.value.slice(0, assistantIdx).map((m) => ({
-            role: m.role,
-            content: m.content,
-          })),
-        ],
+        messages: wireMessages,
       }),
     });
 
@@ -1230,5 +1474,104 @@ async function sendMessage(userText: string) {
 .ai-send:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+.set-lbl-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.key-help-link {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--tum-blue);
+}
+.model-pill {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+}
+.set-btns {
+  display: flex;
+  gap: 0.4rem;
+}
+.set-test {
+  padding: 0.36rem 0.72rem;
+  font-size: 0.76rem;
+}
+.test-banner {
+  padding: 0.42rem 0.65rem;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.test-banner.ok {
+  background: var(--accent-emerald-soft);
+  color: var(--accent-emerald);
+}
+.test-banner.bad {
+  background: var(--accent-rose-soft);
+  color: var(--accent-rose);
+}
+
+.f-chip-snap {
+  border-color: rgba(48, 112, 179, 0.42);
+  background: var(--tum-blue-soft);
+  color: var(--tum-blue-dark);
+}
+.att-bar {
+  padding: 0.55rem 1.15rem;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.att-thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+}
+.att-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.att-info strong {
+  font-size: 0.78rem;
+}
+.att-info span {
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+.cam-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-page);
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .cam-btn:hover {
+    border-color: var(--tum-blue);
+    background: var(--tum-blue-soft);
+  }
+}
+.msg-img {
+  max-width: 100%;
+  max-height: 200px;
+  border-radius: 8px;
+  margin-bottom: 0.45rem;
+  border: 1px solid var(--border-subtle);
+  display: block;
 }
 </style>

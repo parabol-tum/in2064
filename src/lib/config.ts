@@ -19,6 +19,7 @@ export const APP_CONFIG: {
   firestoreField: string;
   repoUrl: string;
   liveUrl: string;
+  supportUrl: string;
 } = {
   firebase: {
     apiKey: "AIzaSyAoT0ncUPEMNT6bCP8iiNCq4m2GrZUuvas",
@@ -33,6 +34,8 @@ export const APP_CONFIG: {
   presencePath: "presence",
   // Isolated field inside users/{uid} so I2DL `progress` and ML `mlProgress` coexist cleanly.
   firestoreField: "mlProgress",
-  repoUrl: "https://github.com/c0nsTantin77/ml-exam-qa",
-  liveUrl: "https://c0nsTantin77.github.io/ml-exam-qa/",
+  repoUrl: "https://github.com/parabol-tum/in2064",
+  liveUrl: "https://parabol-tum.github.io/in2064/",
+  // Buy Me a Coffee / Döner support link shown subtly on hero, footer & mock exam finish.
+  supportUrl: "https://buymeacoffee.com/c0ns77",
 };

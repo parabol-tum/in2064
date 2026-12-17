@@ -267,6 +267,15 @@
             <button type="button" class="btn btn-ghost" @click="phase = 'setup'">
               New Mock Exam
             </button>
+            <a
+              v-if="supportUrl"
+              :href="supportUrl"
+              target="_blank"
+              rel="noopener"
+              class="btn btn-ghost doner-inline"
+            >
+              🥙 Buy me a Döner
+            </a>
           </div>
         </div>
       </section>
@@ -374,6 +383,9 @@
 import { ref, reactive, computed, onMounted, onUnmounted, watch, nextTick } from "vue";
 import type { NumericCheck, RenderedFormula, RenderedQuestion } from "../lib/types";
 import { loadStore, saveStore, parseNumericInput, type StudyStoreData } from "../lib/sm2";
+import { APP_CONFIG } from "../lib/config";
+
+const supportUrl = APP_CONFIG.supportUrl;
 
 export interface SimModuleInfo {
   id: string;

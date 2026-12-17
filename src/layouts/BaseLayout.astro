@@ -6,6 +6,7 @@ import "../styles/responsive.css";
 import TumLogo from "../components/TumLogo.astro";
 import ParabolLogo from "../components/ParabolLogo.astro";
 import AiTutor, { type TutorContext } from "../components/AiTutor.vue";
+import { APP_CONFIG } from "../lib/config";
 import { url } from "../lib/paths";
 
 interface Props {
@@ -133,8 +134,16 @@ const {
           <span>Parabol · IN2064 Machine Learning</span>
           <span class="brand-sep" aria-hidden="true"></span>
           <TumLogo height={13} />
+          {APP_CONFIG.supportUrl && (
+            <>
+              <span class="brand-sep" aria-hidden="true"></span>
+              <a href={APP_CONFIG.supportUrl} target="_blank" rel="noopener" class="support-link">
+                🥙 Buy me a Döner
+              </a>
+            </>
+          )}
         </div>
-        <span>Built for TUM Garching · Astro 6 · Vue 3 · KaTeX · Exam-Grounded AI Tutor</span>
+        <span>Built for TUM Garching · Astro 6 · Vue 3 · KaTeX · Snap-to-Grade AI Tutor</span>
       </div>
     </footer>
 

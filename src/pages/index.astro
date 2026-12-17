@@ -9,6 +9,7 @@ import {
   ROADMAP_MODULES,
   getAllChapters,
 } from "../lib/content";
+import { APP_CONFIG } from "../lib/config";
 import { url } from "../lib/paths";
 
 const chapters = await getAllChapters();
@@ -103,6 +104,17 @@ const allQIdsJson = JSON.stringify(chapters.flatMap((c) => c.data.questions.map(
         <button type="button" class="btn btn-ghost" id="shareBtn">
           Share with a friend
         </button>
+        {APP_CONFIG.supportUrl && (
+          <a
+            href={APP_CONFIG.supportUrl}
+            target="_blank"
+            rel="noopener"
+            class="btn doner-btn"
+          >
+            <span aria-hidden="true">🥙</span>
+            <span>Buy me a Döner</span>
+          </a>
+        )}
       </div>
 
       <GlobalSearch client:load items={searchItems} />
@@ -250,6 +262,19 @@ const allQIdsJson = JSON.stringify(chapters.flatMap((c) => c.data.questions.map(
     .hero-cta-btn:hover {
       background: var(--tum-blue-dark);
       border-color: var(--tum-blue-dark);
+    }
+  }
+
+  .doner-btn {
+    border-color: rgba(154, 91, 19, 0.28);
+    background: var(--accent-amber-soft);
+    color: var(--accent-amber);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .doner-btn:hover {
+      border-color: var(--accent-amber);
+      background: #faeccf;
+      color: #7c460c;
     }
   }
 
