@@ -87,11 +87,35 @@ function renderAuth(user: any): void {
 }
 
 function signIn(): void {
-  if (typeof firebase === "undefined") return;
+  if (typeof firebase === "undefined") {
+    alert("Firebase Auth is still loading or blocked by your network. Check your connection and try again.");
+    return;
+  }
+  const provider = new firebase.auth.GoogleAuthProvider();
   firebase
     .auth()
-    .signInWithPopup(new firebase.auth.GoogleAuthProvider())
-    .catch((e: any) => alert("Google sign-in failed: " + (e?.message ?? e)));
+    .signInWithPopup(provider)
+    .catch((e: any) => {
+      const code = e?.code ?? "";
+      if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+        firebase.auth().signInWithRedirect(provider).catch((err: any) => {
+          alert("Google sign-in redirect failed: " + (err?.message ?? err));
+        });
+        return;
+      }
+      if (code === "auth/unauthorized-domain") {
+        const host = window.location.hostname;
+        const hint =
+          host === "127.0.0.1"
+            ? 'Open http://localhost:4321 instead of 127.0.0.1, or add "127.0.0.1" in Firebase Console -> Authentication -> Settings -> Authorized domains.'
+            : `Add "${host}" in Firebase Console (i2dl-c79f8) -> Authentication -> Settings -> Authorized domains.`;
+        alert(`Google sign-in blocked for domain "${host}".\n\nFix: ${hint}`);
+        return;
+      }
+      if (code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request") {
+        alert("Google sign-in failed: " + (e?.message ?? e));
+      }
+    });
 }
 
 function signOut(): void {
@@ -127,6 +151,15 @@ export async function bootCloudAndPresence(): Promise<void> {
     if (cfg.databaseURL) {
       startPresence(APP_CONFIG.presencePath);
     }
+
+    firebase
+      .auth()
+      .getRedirectResult()
+      .catch((e: any) => {
+        if (e?.code === "auth/unauthorized-domain") {
+          console.warn("Firebase unauthorized domain:", window.location.hostname);
+        }
+      });
 
     firebase.auth().onAuthStateChanged(async (user: any) => {
       if (user) {

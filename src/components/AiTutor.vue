@@ -86,11 +86,21 @@
           </div>
         </div>
 
-        <div v-if="activePreset?.models?.length" class="set-row">
-          <label class="set-lbl">Quick Model Pick <span class="set-hint">(or type any model ID below)</span></label>
+        <div v-if="activePreset?.models?.length || fetchedModels.length" class="set-row">
+          <div class="set-lbl-row">
+            <label class="set-lbl">Quick Model Pick <span class="set-hint">(or type any model ID below)</span></label>
+            <button
+              type="button"
+              class="fetch-models-btn"
+              :disabled="fetchingModels"
+              @click="fetchAvailableModels"
+            >
+              {{ fetchingModels ? "Loading…" : "↻ Fetch my models" }}
+            </button>
+          </div>
           <div class="preset-pills">
             <button
-              v-for="m in activePreset.models"
+              v-for="m in displayedModels"
               :key="m.id"
               type="button"
               class="p-pill model-pill"
@@ -109,7 +119,7 @@
           </div>
           <div class="set-row">
             <label class="set-lbl">Model ID</label>
-            <input v-model="cfg.model" type="text" class="set-input" placeholder="gemini-2.5-flash or deepseek-chat" />
+            <input v-model="cfg.model" type="text" class="set-input" placeholder="gemini-4-hydrogen or deepseek-chat" />
           </div>
         </div>
 
@@ -258,7 +268,7 @@
         <img :src="pendingImage" alt="Handwritten draft preview" class="att-thumb" />
         <div class="att-info">
           <strong>Handwritten photo ready</strong>
-          <span>Use Gemini 2.5 Flash / Pro or Qwen-VL for Snap &amp; Grade</span>
+          <span>Works with Gemini 4 / 3.8 Flash or Qwen-VL for Snap &amp; Grade</span>
         </div>
         <button type="button" class="quote-clear" @click="pendingImage = ''">Remove</button>
       </div>
@@ -301,6 +311,7 @@
 import { ref, reactive, computed, onMounted, onUnmounted, nextTick } from "vue";
 import katex from "katex";
 import { loadStore } from "../lib/sm2";
+import { trackEvent } from "../lib/client/analytics";
 import type { QuestionAiContext } from "../lib/types";
 
 export interface TutorFormulaContext {
@@ -345,14 +356,15 @@ const PROVIDER_PRESETS: ProviderPreset[] = [
     id: "gemini",
     name: "Gemini",
     endpoint: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-    model: "gemini-2.5-flash",
+    model: "gemini-4-hydrogen",
     keyUrl: "https://aistudio.google.com/apikey",
     keyPlaceholder: "AIzaSy...",
     models: [
-      { id: "gemini-2.5-flash", label: "2.5 Flash (Free · Vision)" },
-      { id: "gemini-2.5-pro", label: "2.5 Pro (Deep Math)" },
-      { id: "gemini-2.5-flash-lite", label: "2.5 Flash-Lite" },
-      { id: "gemini-3-flash-preview", label: "3 Flash Preview" },
+      { id: "gemini-4-hydrogen", label: "4 Hydrogen (Fast · Vision)" },
+      { id: "gemini-4-neon", label: "4 Neon (Frontier STEM)" },
+      { id: "gemini-4-carbon", label: "4 Carbon (Deep Proofs)" },
+      { id: "gemini-3.8-flash", label: "3.8 Flash" },
+      { id: "gemini-3.5-flash-lite", label: "3.5 Flash-Lite (Free)" },
     ],
   },
   {
@@ -409,7 +421,7 @@ const PROVIDER_PRESETS: ProviderPreset[] = [
     id: "custom",
     name: "Custom / Parabol Proxy",
     endpoint: "",
-    model: "gemini-2.5-flash",
+    model: "gemini-4-hydrogen",
     keyPlaceholder: "Bearer token or Pass key",
     models: [],
   },
@@ -427,6 +439,8 @@ const pendingImage = ref("");
 const photoInputRef = ref<HTMLInputElement | null>(null);
 const testing = ref(false);
 const testStatus = ref<{ ok: boolean; msg: string } | null>(null);
+const fetchingModels = ref(false);
+const fetchedModels = ref<{ id: string; label: string }[]>([]);
 const quotedText = ref("");
 const selectionText = ref("");
 const selPos = reactive({ x: 0, y: 0 });
@@ -439,7 +453,7 @@ let abortCtrl: AbortController | null = null;
 const cfg = reactive({
   provider: "gemini",
   endpoint: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-  model: "gemini-2.5-flash",
+  model: "gemini-4-hydrogen",
   apiKey: "",
   bilingual: false,
 });
@@ -447,6 +461,64 @@ const cfg = reactive({
 const activePreset = computed(() =>
   PROVIDER_PRESETS.find((x) => x.id === cfg.provider)
 );
+
+const displayedModels = computed(() =>
+  fetchedModels.value.length ? fetchedModels.value : (activePreset.value?.models ?? [])
+);
+
+async function fetchAvailableModels() {
+  testStatus.value = null;
+  if (cfg.provider !== "ollama" && !cfg.apiKey.trim()) {
+    testStatus.value = { ok: false, msg: "Paste your API key first, then click Fetch my models." };
+    return;
+  }
+  fetchingModels.value = true;
+  try {
+    let list: { id: string; label: string }[] = [];
+    if (cfg.provider === "gemini") {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(cfg.apiKey.trim())}`
+      );
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const raw = (data.models ?? []) as { name: string; displayName?: string; supportedGenerationMethods?: string[] }[];
+      list = raw
+        .filter(
+          (m) =>
+            m.supportedGenerationMethods?.includes("generateContent") &&
+            /gemini-(4|3)/i.test(m.name) &&
+            !/embedding|imagen|veo|tts|audio|live/i.test(m.name)
+        )
+        .map((m) => {
+          const id = m.name.replace(/^models\//, "");
+          return { id, label: m.displayName?.replace(/^Gemini\s+/i, "") || id };
+        })
+        .slice(0, 10);
+    } else {
+      const base = cfg.endpoint.replace(/\/chat\/completions\/?$/, "");
+      const headers: Record<string, string> = {};
+      if (cfg.apiKey.trim()) headers["Authorization"] = `Bearer ${cfg.apiKey.trim()}`;
+      const res = await fetch(`${base}/models`, { headers });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const raw = (data.data ?? []) as { id: string }[];
+      list = raw.slice(0, 10).map((m) => ({ id: m.id, label: m.id }));
+    }
+    if (!list.length) {
+      testStatus.value = { ok: false, msg: "No chat models returned — type a model ID manually below." };
+      return;
+    }
+    fetchedModels.value = list;
+    if (!list.some((x) => x.id === cfg.model)) {
+      cfg.model = list[0].id;
+    }
+    testStatus.value = { ok: true, msg: `✓ Loaded ${list.length} available models from your account.` };
+  } catch (e) {
+    testStatus.value = { ok: false, msg: `Could not fetch models: ${(e as Error)?.message ?? String(e)}` };
+  } finally {
+    fetchingModels.value = false;
+  }
+}
 
 const activeProviderLabel = computed(() => {
   return `${activePreset.value?.name ?? "Custom"} · ${cfg.model}`;
@@ -585,6 +657,8 @@ const skills = computed(() => [
 
 function selectPreset(id: string) {
   cfg.provider = id;
+  fetchedModels.value = [];
+  testStatus.value = null;
   const p = PROVIDER_PRESETS.find((x) => x.id === id);
   if (p && id !== "custom") {
     cfg.endpoint = p.endpoint;
@@ -701,7 +775,13 @@ function onKeyDown(e: KeyboardEvent) {
 onMounted(() => {
   try {
     const saved = window.localStorage.getItem(CFG_KEY);
-    if (saved) Object.assign(cfg, JSON.parse(saved));
+    if (saved) {
+      Object.assign(cfg, JSON.parse(saved));
+      // Auto-migrate retired Gemini 2.5 defaults to active Gemini 4
+      if (cfg.provider === "gemini" && /^gemini-2\.5-/i.test(cfg.model)) {
+        cfg.model = "gemini-4-hydrogen";
+      }
+    }
   } catch {
     // ignore
   }
@@ -872,6 +952,20 @@ async function sendMessage(userText: string, imageUrl?: string) {
     showSettings.value = true;
     errorMsg.value = `Add your ${cfg.provider.toUpperCase()} API key in Settings (or switch to local Ollama for keyless mode).`;
     return;
+  }
+
+  const attachedImage = Boolean(imageUrl);
+  trackEvent("ai_tutor_ask", {
+    mode: tutorMode.value,
+    provider: cfg.provider,
+    has_problem: !!focusedProblem.value,
+    has_image: attachedImage,
+  });
+  if (attachedImage) {
+    trackEvent("snap_grade", {
+      provider: cfg.provider,
+      has_problem: !!focusedProblem.value,
+    });
   }
 
   messages.value.push({ role: "user", content: userText, imageUrl });
@@ -1486,6 +1580,18 @@ async function sendMessage(userText: string, imageUrl?: string) {
   font-size: 0.72rem;
   font-weight: 600;
   color: var(--tum-blue);
+}
+.fetch-models-btn {
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--tum-blue);
+}
+.fetch-models-btn:disabled {
+  opacity: 0.5;
+  cursor: wait;
 }
 .model-pill {
   font-family: var(--font-mono);

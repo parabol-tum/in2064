@@ -51,7 +51,7 @@ function resolveUpstream(requestedModel: string, env: Env): { url: string; apiKe
     return {
       url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
       apiKey: env.GEMINI_API_KEY,
-      model: m.startsWith("gemini") ? requestedModel : "gemini-2.5-flash",
+      model: m.startsWith("gemini") ? requestedModel : "gemini-4-hydrogen",
     };
   }
   if (env.DEEPSEEK_API_KEY) {
