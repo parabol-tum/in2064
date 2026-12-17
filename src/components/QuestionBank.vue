@@ -172,7 +172,7 @@
         </div>
 
         <!-- 4-Stage Progressive Exam Scaffold -->
-        <div class="scaffold-bar">
+        <div class="scaffold-bar" :class="{ 'is-sticky': hasOpenPanel(q.id) }">
           <button
             type="button"
             class="scaf-btn"
@@ -222,7 +222,7 @@
         </div>
 
         <!-- Panel 1: Givens -->
-        <div v-if="isPanelOpen(q.id, 'givens')" class="scaf-panel givens-panel">
+        <div v-if="isPanelOpen(q.id, 'givens')" class="scaf-panel givens-panel" :data-panel-key="`${q.id}:givens`">
           <div class="panel-eyebrow">Exam Perspective · Extracted Knowns</div>
           <ol class="givens-list">
             <li v-for="(g, gi) in q.givensHtml" :key="gi" v-html="g"></li>
@@ -231,7 +231,7 @@
         </div>
 
         <!-- Panel 2: Linked Cheat-Sheet Formula Cards -->
-        <div v-if="isPanelOpen(q.id, 'formulas')" class="scaf-panel formulas-panel">
+        <div v-if="isPanelOpen(q.id, 'formulas')" class="scaf-panel formulas-panel" :data-panel-key="`${q.id}:formulas`">
           <div v-if="q.formulaRefs.length" class="panel-eyebrow">Cheat-Sheet Linked Formulas</div>
           <div class="f-cards">
             <div v-for="fid in q.formulaRefs" :key="fid" class="f-mini">
@@ -252,7 +252,7 @@
         </div>
 
         <!-- Panel 3: Step-by-Step Progressive Derivation -->
-        <div v-if="revealedStepCount(q.id) > 0" class="scaf-panel steps-panel">
+        <div v-if="revealedStepCount(q.id) > 0" class="scaf-panel steps-panel" :data-panel-key="`${q.id}:steps`">
           <div class="steps-head-row">
             <span class="panel-eyebrow">Step-by-Step Solution</span>
             <button
@@ -288,11 +288,19 @@
             <span v-if="store.srs[q.id]" class="srs-status">
               Next due in {{ store.srs[q.id].interval }}d
             </span>
+            <button
+              v-if="q.trapsHtml.length"
+              type="button"
+              class="mini-link-btn srs-trap-btn"
+              @click="togglePanel(q.id, 'traps')"
+            >
+              {{ isPanelOpen(q.id, 'traps') ? 'Hide Exam Traps' : `4. Exam Traps (${q.trapsHtml.length}) ↓` }}
+            </button>
           </div>
         </div>
 
         <!-- Panel 4: Exam Traps -->
-        <div v-if="isPanelOpen(q.id, 'traps')" class="scaf-panel traps-panel">
+        <div v-if="isPanelOpen(q.id, 'traps')" class="scaf-panel traps-panel" :data-panel-key="`${q.id}:traps`">
           <div class="panel-eyebrow">Common Mistakes &amp; Correction Notes</div>
           <ul class="traps-list">
             <li v-for="(tr, ti) in q.trapsHtml" :key="ti" v-html="tr"></li>
@@ -300,7 +308,7 @@
         </div>
 
         <!-- Panel 5: Personal Note -->
-        <div v-if="isPanelOpen(q.id, 'notes')" class="scaf-panel notes-panel">
+        <div v-if="isPanelOpen(q.id, 'notes')" class="scaf-panel notes-panel" :data-panel-key="`${q.id}:notes`">
           <div class="panel-eyebrow">Personal Cheat-Sheet Note (saved locally in browser)</div>
           <textarea
             :value="store.notes[q.id] ?? ''"
@@ -320,7 +328,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted, onUnmounted } from "vue";
+import { ref, reactive, computed, nextTick, onMounted, onUnmounted, watch } from "vue";
 import AtomDeck from "./AtomDeck.vue";
 import type { RenderedAtom, RenderedQuestion, RenderedFormula, NumericCheck, QuestionTier } from "../lib/types";
 import { toggleSavedId, loadStore, saveStore, applySm2, parseNumericInput, type Rating, emptyStore } from "../lib/sm2";
@@ -364,6 +372,7 @@ const syncLocalStore = () => {
 
 onMounted(() => {
   syncLocalStore();
+  notifyProgress();
   window.addEventListener("ml-study-updated", syncLocalStore);
 });
 
@@ -400,12 +409,47 @@ const filteredQuestions = computed(() => {
   });
 });
 
+function notifyProgress() {
+  nextTick(() => window.dispatchEvent(new CustomEvent("parabol:qbank-sync")));
+}
+
+watch(filteredQuestions, notifyProgress);
+watch([() => store.value.reviewed, () => store.value.wrongBook], notifyProgress, { deep: true });
+
+function hasOpenPanel(qId: string): boolean {
+  return isPanelOpen(qId, "givens") || isPanelOpen(qId, "formulas") ||
+    revealedStepCount(qId) > 0 || isPanelOpen(qId, "traps") || isPanelOpen(qId, "notes");
+}
+
+function scrollToPanel(key: string) {
+  nextTick(() => {
+    const el = document.querySelector<HTMLElement>(`[data-panel-key="${CSS.escape(key)}"]`);
+    if (!el) return;
+    const controls = el.parentElement!.querySelector<HTMLElement>(".scaffold-bar")!;
+    // The desktop buttons can wrap. On phones the grid becomes a single scrollable row.
+    el.style.setProperty("--scaffold-space", Math.max(64, controls.offsetHeight + 8) + "px");
+    const active = controls.querySelector<HTMLElement>(".scaf-btn:focus") ??
+      controls.querySelector<HTMLElement>(".scaf-btn.open");
+    if (active && controls.scrollWidth > controls.clientWidth) {
+      controls.scrollLeft = active.offsetLeft - (controls.clientWidth - active.offsetWidth) / 2;
+    }
+    const { top, height } = el.getBoundingClientRect();
+    const stickyTop = parseFloat(getComputedStyle(el).scrollMarginTop);
+    const fold = window.innerHeight - 90;
+    if (top < stickyTop || top > fold) {
+      // "nearest" can hide the heading if the panel is taller than the reading area.
+      el.scrollIntoView({ behavior: "smooth", block: height > fold - stickyTop ? "start" : "nearest" });
+    }
+  });
+}
+
 function isPanelOpen(qid: string, panel: string) {
   return !!openPanels[`${qid}:${panel}`];
 }
 function togglePanel(qid: string, panel: string) {
   const key = `${qid}:${panel}`;
   openPanels[key] = !openPanels[key];
+  if (openPanels[key]) scrollToPanel(key);
 }
 
 function revealedStepCount(qid: string) {
@@ -415,6 +459,7 @@ function revealNextStep(q: RenderedQuestion) {
   const cur = stepCounts[q.id] ?? 0;
   if (cur < q.steps.length) {
     stepCounts[q.id] = cur + 1;
+    if (cur === 0) scrollToPanel(`${q.id}:steps`);
   } else {
     stepCounts[q.id] = 0;
   }
@@ -646,7 +691,7 @@ function askAiAbout(q: RenderedQuestion) {
   flex-direction: column;
   gap: 0.9rem;
   border-left: 4px solid var(--border-strong);
-  scroll-margin-top: 76px;
+  scroll-margin-top: calc(var(--topbar-h, 57px) + var(--ch-prog-h, 42px) + 14px);
   transition: border-color 180ms var(--ease-out);
 }
 .q-card.reviewed {
@@ -951,6 +996,32 @@ function askAiAbout(q: RenderedQuestion) {
   padding-top: 0.35rem;
   border-top: 1px solid var(--border-subtle);
 }
+.scaffold-bar.is-sticky {
+  position: sticky;
+  top: calc(var(--topbar-h, 57px) + var(--ch-prog-h, 0px));
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  margin: 0 -1.45rem;
+  padding: 0.55rem 1.45rem;
+  border-block: 1px solid var(--border-subtle);
+}
+@media (max-width: 640px) {
+  .scaffold-bar.is-sticky {
+    display: flex !important;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin: 0 -1rem;
+    padding: 0.45rem 1rem;
+  }
+  .scaffold-bar.is-sticky .scaf-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
 .scaf-btn {
   padding: 0.42rem 0.78rem;
   border-radius: 8px;
@@ -981,6 +1052,8 @@ function askAiAbout(q: RenderedQuestion) {
 }
 
 .scaf-panel {
+  scroll-margin-top: calc(var(--topbar-h, 57px) + var(--ch-prog-h, 0px) + var(--scaffold-space, 64px));
+  scroll-margin-bottom: 90px;
   border-radius: 10px;
   padding: 0.9rem 1.05rem;
   background: var(--bg-subtle);
@@ -1118,6 +1191,10 @@ function askAiAbout(q: RenderedQuestion) {
   align-items: center;
   gap: 0.45rem;
   flex-wrap: wrap;
+}
+.srs-trap-btn {
+  margin-left: auto;
+  padding: 0.35rem 0;
 }
 .srs-lbl {
   font-size: 0.76rem;

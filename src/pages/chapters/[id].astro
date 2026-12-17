@@ -117,6 +117,25 @@ const tutorContext = {
     </div>
   </section>
 
+  <div id="ch-progress-bar" class="ch-progress-bar no-print" role="region" aria-label="Reading and practice progress">
+    <div class="ch-prog-inner">
+      <span class="ch-prog-mode">Learn</span>
+      <details id="ch-jump-menu" class="ch-jump-menu">
+        <summary>
+          <span class="ch-prog-position"></span>
+          <span class="ch-prog-title"></span>
+          <span aria-hidden="true">▾</span>
+        </summary>
+        <div class="ch-jump-list"></div>
+      </details>
+      <span class="ch-prog-reviewed" hidden></span>
+      <button type="button" id="ch-prog-prev" aria-label="Previous section" disabled>‹</button>
+      <button type="button" id="ch-prog-next" aria-label="Next section" disabled>›</button>
+      <span id="ch-prog-pct">0%</span>
+    </div>
+    <div class="ch-prog-track"><div class="ch-prog-fill"></div></div>
+  </div>
+
   <!-- ===================================================================== -->
   <!-- PANEL 1: DATA-DRIVEN LEARN & INTERACTIVE LABS                         -->
   <!-- ===================================================================== -->
@@ -296,8 +315,161 @@ const tutorContext = {
 
 <script>
   const tabs = document.querySelectorAll<HTMLButtonElement>("[data-tab]");
-  const panels = document.querySelectorAll<HTMLElement>("[data-panel]");
+  const panels = document.querySelectorAll<HTMLElement>("main[data-panel]");
   const learnJump = document.getElementById("learn-jump");
+  const topbar = document.querySelector<HTMLElement>(".topbar")!;
+  const bar = document.getElementById("ch-progress-bar")!;
+  const menu = bar.querySelector<HTMLDetailsElement>("#ch-jump-menu")!;
+  const list = menu.querySelector<HTMLElement>(".ch-jump-list")!;
+  const position = bar.querySelector<HTMLElement>(".ch-prog-position")!;
+  const title = bar.querySelector<HTMLElement>(".ch-prog-title")!;
+  const reviewed = bar.querySelector<HTMLElement>(".ch-prog-reviewed")!;
+  const prev = bar.querySelector<HTMLButtonElement>("#ch-prog-prev")!;
+  const next = bar.querySelector<HTMLButtonElement>("#ch-prog-next")!;
+  const pct = bar.querySelector<HTMLElement>("#ch-prog-pct")!;
+  const fill = bar.querySelector<HTMLElement>(".ch-prog-fill")!;
+  let panel = panels[0];
+  let items: HTMLElement[] = [];
+  let current = -1;
+  let stickyOffset = 0;
+  let frame = 0;
+  let menuDirty = true;
+
+  function measureBars() {
+    const headerHeight = topbar.getBoundingClientRect().height;
+    const barHeight = bar.getBoundingClientRect().height;
+    stickyOffset = headerHeight + barHeight;
+    const style = document.documentElement.style;
+    style.setProperty("--topbar-h", headerHeight + "px");
+    style.setProperty("--ch-prog-h", barHeight + "px");
+    scheduleProgress();
+  }
+
+  function updateProgress() {
+    frame = 0;
+    if (menuDirty) refreshMenu();
+    const rect = panel.getBoundingClientRect();
+    const distance = rect.height - (window.innerHeight - stickyOffset);
+    const ratio = distance > 0 ? (stickyOffset - rect.top) / distance : Number(rect.bottom <= window.innerHeight);
+    const percent = Math.max(0, Math.min(100, ratio * 100));
+    fill.style.width = percent + "%";
+    const label = Math.round(percent) + "%";
+    if (pct.textContent !== label) pct.textContent = label;
+
+    if (!items.length || panel.dataset.panel === "formulas") return;
+    let index = 0;
+    while (index + 1 < items.length && items[index + 1].getBoundingClientRect().top <= stickyOffset + 60) {
+      index++;
+    }
+    if (current === index) return;
+    list.children[current]?.removeAttribute("aria-current");
+    current = index;
+    const entry = list.children[index];
+    entry.setAttribute("aria-current", "location");
+    position.textContent = (panel.dataset.panel === "practice" ? "#" : "") + (index + 1) + " / " + items.length;
+    title.textContent = "· " + entry.querySelector(".ch-jump-title")!.textContent;
+    prev.disabled = index === 0;
+    next.disabled = index === items.length - 1;
+  }
+
+  function scheduleProgress() {
+    if (!frame) frame = requestAnimationFrame(updateProgress);
+  }
+
+  function jump(index: number) {
+    menu.open = false;
+    items[index]?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function refreshMenu() {
+    menuDirty = false;
+    const practice = panel.dataset.panel === "practice";
+    const formulas = panel.dataset.panel === "formulas";
+    const selector = practice ? ".q-card" : formulas ? ".f-card" : ".lec-section";
+    items = Array.from(panel.querySelectorAll<HTMLElement>(selector));
+    current = -1;
+    bar.querySelector(".ch-prog-mode")!.textContent = practice ? "Practice" : formulas ? "Formulas" : "Learn";
+    reviewed.hidden = !practice;
+    pct.hidden = practice;
+    if (practice) {
+      const count = items.filter(item => item.classList.contains("reviewed")).length;
+      reviewed.textContent = "✓ " + count + " / " + items.length;
+      reviewed.title = count + " of " + items.length + " visible problems reviewed";
+    }
+    prev.hidden = next.hidden = formulas;
+    prev.disabled = next.disabled = true;
+    prev.setAttribute("aria-label", practice ? "Previous problem" : "Previous section");
+    next.setAttribute("aria-label", practice ? "Next problem" : "Next section");
+    menu.querySelector("summary")!.inert = !items.length;
+    if (formulas || !items.length) {
+      position.textContent = formulas ? "Formulas" : practice ? "No matching problems" : "No sections";
+      title.textContent = formulas ? "· " + items.length + (items.length === 1 ? " item" : " items") : "";
+      menu.open = false;
+    }
+
+    list.replaceChildren(...items.map((item, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = practice ? "#" + (index + 1) : formulas ? item.id : String(index + 1);
+      // Keep the visible math, without KaTeX's duplicate accessibility text.
+      const heading = item.querySelector(practice ? ".q-title" : formulas ? "h4" : "h2")!.cloneNode(true) as HTMLElement;
+      heading.querySelectorAll(".katex-mathml").forEach(node => node.remove());
+      const name = document.createElement("span");
+      name.className = "ch-jump-title";
+      name.textContent = heading.textContent;
+      button.append(name);
+      for (const state of ["reviewed", "wrong"]) {
+        if (!item.classList.contains(state)) continue;
+        const mark = document.createElement("span");
+        mark.className = "ch-mark-" + state;
+        mark.textContent = state === "reviewed" ? "✓" : "●";
+        mark.title = state === "reviewed" ? "Reviewed" : "In Wrong Book";
+        button.append(mark);
+      }
+      button.addEventListener("click", () => jump(index));
+      return button;
+    }));
+  }
+
+  function scheduleMenu() {
+    menuDirty = true;
+    scheduleProgress();
+  }
+
+  menu.addEventListener("toggle", () => {
+    if (!menu.open) return;
+    const entry = list.querySelector<HTMLElement>("[aria-current]");
+    if (entry) list.scrollTop = entry.offsetTop - list.clientHeight / 2;
+    if (list.getBoundingClientRect().bottom > window.innerHeight - 80) {
+      bar.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+  prev.addEventListener("click", () => jump(current - 1));
+  next.addEventListener("click", () => jump(current + 1));
+  document.addEventListener("click", event => {
+    if (!menu.contains(event.target as Node)) menu.open = false;
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && menu.open) {
+      menu.open = false;
+      menu.querySelector("summary")!.focus({ preventScroll: true });
+    }
+  });
+  function syncPractice() {
+    if (panel.dataset.panel === "practice") scheduleMenu();
+  }
+  window.addEventListener("parabol:qbank-sync", syncPractice);
+  window.addEventListener("storage", syncPractice);
+  window.addEventListener("scroll", scheduleProgress, { passive: true });
+  window.addEventListener("resize", measureBars);
+  if ("ResizeObserver" in window) {
+    const chromeObserver = new ResizeObserver(measureBars);
+    chromeObserver.observe(topbar);
+    chromeObserver.observe(bar);
+    const contentObserver = new ResizeObserver(scheduleProgress);
+    panels.forEach(p => contentObserver.observe(p));
+  }
+  measureBars();
 
   function activateTab(name: string, scrollTop = false) {
     tabs.forEach((btn) => {
@@ -307,7 +479,10 @@ const tutorContext = {
     });
     panels.forEach((p) => {
       p.hidden = p.dataset.panel !== name;
+      if (!p.hidden) panel = p;
     });
+    menu.open = false;
+    scheduleMenu();
     if (learnJump) {
       learnJump.style.display = name === "learn" ? "flex" : "none";
     }
