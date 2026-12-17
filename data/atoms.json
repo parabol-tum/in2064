@@ -219,14 +219,14 @@
     "kind": "move",
     "category": "Proof Signals",
     "title": "Substitute the eigenvalue equation",
-    "plainEnglish": "Write the equation for a nonzero real eigenvector. If the eigenvalues are unknown, solve $\\det(A-\\lambda I)=0$.",
+    "plainEnglish": "Start with an eigenvector and look for a product $Av$ you can replace. For a real symmetric matrix you can choose real eigenvectors. If the eigenvalues are unknown, solve $\\det(A-\\lambda I)=0$.",
     "microExample": "For $v=(2,0)^\\top$ and $\\lambda=3$, the quadratic form is $12$.",
     "usedIn": [
       "Module 00",
       "Module 05",
       "Module 08"
     ],
-    "latex": "Av=\\lambda v\\implies v^\\top Av=\\lambda\\|v\\|_2^2",
+    "latex": "Av=\\lambda v,\\qquad v\\ne 0",
     "trigger": "“eigenvalue” or “eigenvector”"
   },
   {
@@ -264,7 +264,7 @@
     "kind": "move",
     "category": "Proof Signals",
     "title": "Test every direction",
-    "plainEnglish": "Try a squared length or check all eigenvalues of the symmetric matrix. For convexity on a convex domain, test the Hessian everywhere or use nonnegative sums and affine compositions of convex functions.",
+    "plainEnglish": "For a symmetric matrix, choose an arbitrary vector and inspect its quadratic form. Look for a way to write the expression as a squared length or a sum of squares. For a twice differentiable function on an open convex domain, apply the same test to the Hessian at every point.",
     "microExample": "$(x-y)^2$ is convex because it squares an affine function.",
     "usedIn": [
       "Module 00",
@@ -272,23 +272,23 @@
       "Module 05",
       "Module 07"
     ],
-    "latex": "v^\\top A^\\top Av=\\|Av\\|_2^2\\ge0",
-    "trigger": "“show PSD” or “show convexity”"
+    "latex": "H\\succeq0\\iff\\forall v,\\quad v^\\top Hv\\ge0",
+    "trigger": "“show PSD”, “for every direction” or “show convexity”"
   },
   {
     "id": "S6",
     "kind": "move",
     "category": "Proof Signals",
-    "title": "Rule out a nonzero null vector",
-    "plainEnglish": "For a square system, this proves invertibility and a unique solution for every right-hand side. A nonzero determinant or the absence of a zero eigenvalue gives the same result.",
+    "title": "Separate existence from uniqueness",
+    "plainEnglish": "For every right-hand side, check whether the columns span the whole target space. For uniqueness, subtract two candidate solutions and examine their difference. If the only possible difference is zero, there is at most one solution. For square matrices, either full-rank test guarantees both properties.",
     "microExample": "$\\operatorname{diag}(1,0)$ fails for $v=(0,1)^\\top$.",
     "usedIn": [
       "Module 00",
       "Module 03",
       "Module 08"
     ],
-    "latex": "Av=0\\implies v=0",
-    "trigger": "“invertible”, “full rank” or “unique solution”"
+    "latex": "\\begin{gathered}\\text{Existence for every }b:\\quad b\\in\\operatorname{Col}(A)\\quad\\forall b\\\\\\text{At most one solution}:\\quad Av=0\\Rightarrow v=0\\end{gathered}",
+    "trigger": "“for every right-hand side”, “exactly one solution”, “full rank” or “invertible”"
   },
   {
     "id": "S7",
@@ -323,7 +323,7 @@
     "kind": "move",
     "category": "Proof Signals",
     "title": "Check the shape and one entry",
-    "plainEnglish": "The gradient of a scalar has the shape of the variable. Expand one entry with index sums to check signs and transposes.",
+    "plainEnglish": "Write the required output shape first. In each matrix product, adjacent inner dimensions must match and the outer dimensions determine the result. For a scalar loss, the gradient has the same shape as the variable. Check one entry to verify signs and transposes.",
     "microExample": "If $J=2W_{12}-W_{21}$, entry $(2,1)$ must be $-1$.",
     "usedIn": [
       "Module 00",
@@ -332,7 +332,7 @@
       "Module 06"
     ],
     "latex": "(\\nabla_W J)_{ij}=\\frac{\\partial J}{\\partial W_{ij}}",
-    "trigger": "“matrix gradient” or an uncertain sign or transpose"
+    "trigger": "“find the dimensions”, “matrix gradient” or an uncertain transpose"
   },
   {
     "id": "S10",
@@ -353,8 +353,8 @@
     "kind": "move",
     "category": "Proof Signals",
     "title": "Test with a Minimal Counterexample First",
-    "plainEnglish": "One counterexample disproves a claim that must hold in every case. Before trying a general proof, test two coin tosses, two dice or a $2\\times2$ diagonal or zero matrix. Check that the assumptions hold and the conclusion fails.",
-    "microExample": "In Exercise 01, Problem 10, two independent fair dice satisfy $p(a\\mid b)=p(a)$. Given their sum $C=A+B=3$, the chance that $A=1$ is $1/2$. Learning that $B=2$ raises it to $1$, so $p(a\\mid b,c)=p(a\\mid c)$ fails.",
+    "plainEnglish": "One counterexample disproves a universal claim. Try the smallest setting in which the assumptions make sense, such as two binary variables or a $2\\times2$ matrix. Check that the assumptions hold and the conclusion fails.",
+    "microExample": "Claim: Every pair of nonzero matrices has a nonzero product. Try $A=\\operatorname{diag}(1,0)$ and $B=\\operatorname{diag}(0,1)$. Both matrices satisfy the assumption. What happens when you multiply them?",
     "usedIn": [
       "Module 00",
       "Module 02",
@@ -368,12 +368,44 @@
     "category": "Proof Signals",
     "title": "Flip to the Contrapositive (a ⇒ b ⟺ ¬b ⇒ ¬a)",
     "plainEnglish": "To prove that a solution requires a condition, assume the condition fails. Then show exactly why there can be no solution. This equivalent implication is called the contrapositive.",
-    "microExample": "In Exercise 01, Problem 8(b), if symmetric $A$ fails to be positive semidefinite, choose an eigenvector $\\mathbf{v}$ with $\\lambda<0$. Along this line, $g(a\\mathbf{v})=\\tfrac12 a^2\\lambda\\|\\mathbf{v}\\|_2^2+a\\mathbf{b}^\\top\\mathbf{v}+c\\to-\\infty$ as $a\\to\\infty$. No minimum exists.",
+    "microExample": "To prove that an integer must be even if its square is even, assume instead that it is odd. Write $n=2k+1$ and expand $n^2$. The result is odd, proving the contrapositive.",
     "usedIn": [
       "Module 00",
       "Module 05",
       "Module 07"
     ],
     "trigger": "See \"Why is condition X necessary?\""
+  },
+  {
+    "id": "S13",
+    "kind": "move",
+    "category": "Proof Signals",
+    "title": "Reverse the conditioning with Bayes’ theorem",
+    "trigger": "Given $P(B\\mid A)$ but asked for $P(A\\mid B)$",
+    "plainEnglish": "Read the event after the conditioning bar as the group you are looking within. If the question reverses that group, use Bayes’ theorem. When the overall probability of the observation is missing, split it into mutually exclusive, exhaustive cases and use the law of total probability. Use only cases with positive probability and check that $P(B)>0$ before dividing.",
+    "microExample": "A factory tells you how often machine A produces a defective part. You find a defective part and want to know how likely it is to have come from machine A. The conditioning direction has reversed.",
+    "usedIn": [
+      "Module 00",
+      "Module 02",
+      "Module 04",
+      "Module 09"
+    ],
+    "latex": "\\begin{gathered}P(A\\mid B)=\\frac{P(B\\mid A)P(A)}{P(B)}\\\\P(B)=\\sum_i P(B\\mid A_i)P(A_i)\\end{gathered}"
+  },
+  {
+    "id": "S14",
+    "kind": "move",
+    "category": "Proof Signals",
+    "title": "Turn a scalar quadratic into a trace",
+    "trigger": "A scalar expectation such as $\\mathbb E[\\mathbf{y}^\\top\\mathbf{y}]$ or $\\mathbb E[\\mathbf{x}^\\top B\\mathbf{x}]$",
+    "plainEnglish": "Check the output shape first. A scalar is unchanged by taking its trace. Inside the trace, cycle the factors until the random vector and its transpose form an outer product. The trace is a sum, so expectation can pass through it when the required moments exist.",
+    "microExample": "For $\\mathbf{y}=(2,3)^\\top$, the squared length is $13$. The diagonal entries of $\\mathbf{y}\\mathbf{y}^\\top$ are $4$ and $9$, which add up to the same value.",
+    "usedIn": [
+      "Module 00",
+      "Module 03",
+      "Module 08",
+      "Module 09"
+    ],
+    "latex": "\\begin{gathered}s=\\operatorname{tr}(s)\\quad(s\\in\\mathbb R)\\\\\\operatorname{tr}(UV)=\\operatorname{tr}(VU)\\\\\\mathbb E[\\operatorname{tr}(Z)]=\\operatorname{tr}(\\mathbb E[Z])\\end{gathered}"
   }
 ]

@@ -22,7 +22,7 @@
         "M6",
         "M7"
       ],
-      "prose": "Imagine two sensors that each pick up a little of the other sensor’s signal. Put their true readings into a column vector $x=(x_1,x_2)^\\top$. The instrument reports $Ax$, where each row of $A$ tells us how to mix the two readings.\n$$A=\\begin{pmatrix}2&1\\\\1&2\\end{pmatrix},\\qquad A\\begin{pmatrix}1\\\\0\\end{pmatrix}=\\begin{pmatrix}2\\\\1\\end{pmatrix}.$$\n### Can we recover the original readings?\nThe two columns point in different directions. They span the plane, so the matrix has rank two. Check the determinant by hand: $2\\cdot2-1\\cdot1=3$. Since this is nonzero, swap the diagonal entries, negate the other two and divide by the determinant.\n$$A^{-1}=\\tfrac13\\begin{pmatrix}2&-1\\\\-1&2\\end{pmatrix},\\qquad A^{-1}\\begin{pmatrix}2\\\\1\\end{pmatrix}=\\tfrac13\\begin{pmatrix}4-1\\\\-2+2\\end{pmatrix}=\\begin{pmatrix}1\\\\0\\end{pmatrix}.$$\nIf both rows had been identical, we would have measured the same quantity twice. No inverse could reconstruct two independent readings from it.\n### Which signals keep their direction?\nSend in equal readings. The pair $(1,1)$ becomes $(3,3)$. Opposite readings $(1,-1)$ pass through unchanged. Each nonzero input $v$ satisfying $Av=\\lambda v$ is an **eigenvector**, and the scale factor $\\lambda$ is its **eigenvalue**. To find all such factors, ask when $(A-\\lambda I)v=0$ has a nonzero solution.\n$$0=\\det(A-\\lambda I)=(2-\\lambda)^2-1=(3-\\lambda)(1-\\lambda).$$\nFor $\\lambda=3$ the first row gives $v_2=v_1$. For $\\lambda=1$ it gives $v_2=-v_1$. Divide both vectors by their length $\\sqrt2$ and put them in columns.\n$$Q=\\frac1{\\sqrt2}\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix},\\qquad \\Lambda=\\begin{pmatrix}3&0\\\\0&1\\end{pmatrix}.$$\nTheir dot product is $(1-1)/2=0$, so $Q^\\top Q=I$. Since $AQ=Q\\Lambda$, multiplying on the right by $Q^\\top$ gives $A=Q\\Lambda Q^\\top$. This is the **spectral theorem** in action. Every real symmetric matrix admits such a choice of axes.\n#### What stays the same when we change axes?\nWrite $u=Q^\\top x$. Then $u^\\top u=x^\\top QQ^\\top x=x^\\top x$. Any orthogonal change of axes preserves length, including a rotation or the reflection above. Only the diagonal scaling changes lengths here.\nThe trace is the sum of diagonal entries. In a product, $\\operatorname{tr}(BC)=\\sum_{i,j}B_{ij}C_{ji}=\\operatorname{tr}(CB)$. Move the first factor to the end to get $\\operatorname{tr}(Q\\Lambda Q^\\top)=\\operatorname{tr}(\\Lambda Q^\\top Q)=3+1=4$, matching $2+2$.\n### Can the quadratic form ever be negative?\nIn our new coordinates $x^\\top Ax=u^\\top\\Lambda u=3u_1^2+u_2^2$. This is positive for every nonzero input. Allowing zero as well gives the weaker condition **positive semidefinite** (PSD).\nFor a matrix of the form $B^\\top B$, skip the eigenvalue calculation. Group the factors as $(Bx)^\\top(Bx)$. This is a sum of squares, even when $B$ has more columns than rows. It vanishes exactly when $Bx=0$, which also explains why $B^\\top B$ and $B$ have equal rank."
+      "prose": "Imagine two sensors that each pick up a little of the other sensor’s signal. Put their true readings into a column vector $x=(x_1,x_2)^\\top$. The instrument reports $Ax$, where each row of $A$ tells us how to mix the two readings.\n$$A=\\begin{pmatrix}2&1\\\\1&2\\end{pmatrix},\\qquad A\\begin{pmatrix}1\\\\0\\end{pmatrix}=\\begin{pmatrix}2\\\\1\\end{pmatrix}.$$\n### Can we recover the original readings?\nEach column tells us what the instrument reports when one input is set to one and the other to zero. Here the two columns point in independent directions. By scaling and adding these columns, we can produce every possible output in the plane. The number of independent directions available to us is the rank. Our matrix therefore has rank two. Check the determinant by hand: $2\\cdot2-1\\cdot1=3$. Since this is nonzero, swap the diagonal entries, negate the other two and divide by the determinant.\n$$A^{-1}=\\tfrac13\\begin{pmatrix}2&-1\\\\-1&2\\end{pmatrix},\\qquad A^{-1}\\begin{pmatrix}2\\\\1\\end{pmatrix}=\\tfrac13\\begin{pmatrix}4-1\\\\-2+2\\end{pmatrix}=\\begin{pmatrix}1\\\\0\\end{pmatrix}.$$\nIf both rows had been identical, we would have measured the same quantity twice. No inverse could reconstruct two independent readings from it.\n### Which signals keep their direction?\nSend in equal readings. The pair $(1,1)$ becomes $(3,3)$. Opposite readings $(1,-1)$ pass through unchanged. Each nonzero input $v$ satisfying $Av=\\lambda v$ is an **eigenvector**, and the scale factor $\\lambda$ is its **eigenvalue**. To find all such factors, ask when $(A-\\lambda I)v=0$ has a nonzero solution.\n$$0=\\det(A-\\lambda I)=(2-\\lambda)^2-1=(3-\\lambda)(1-\\lambda).$$\nFor $\\lambda=3$ the first row gives $v_2=v_1$. For $\\lambda=1$ it gives $v_2=-v_1$. We divide each eigenvector by its length so that one unit along the new axis represents one unit of distance. This changes the length of the eigenvector without changing its direction or eigenvalue. Here both lengths are $\\sqrt2$. Put the resulting unit vectors in the columns of $Q$.\n$$Q=\\frac1{\\sqrt2}\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix},\\qquad \\Lambda=\\begin{pmatrix}3&0\\\\0&1\\end{pmatrix}.$$\nTheir dot product is $(1-1)/2=0$, so $Q^\\top Q=I$. Since $AQ=Q\\Lambda$, multiplying on the right by $Q^\\top$ gives $A=Q\\Lambda Q^\\top$. This is the **spectral theorem** in action. Every real symmetric matrix admits such a choice of axes.\n#### What stays the same when we change axes?\nWrite $u=Q^\\top x$. Then $u^\\top u=x^\\top QQ^\\top x=x^\\top x$. Any orthogonal change of axes preserves length, including a rotation or the reflection above. Only the diagonal scaling changes lengths here.\nThe trace is the sum of diagonal entries. In a product, $\\operatorname{tr}(BC)=\\sum_{i,j}B_{ij}C_{ji}=\\operatorname{tr}(CB)$. Move the first factor to the end to get $\\operatorname{tr}(Q\\Lambda Q^\\top)=\\operatorname{tr}(\\Lambda Q^\\top Q)=3+1=4$, matching $2+2$.\n### Can the quadratic form ever be negative?\nIn our new coordinates $x^\\top Ax=u^\\top\\Lambda u=3u_1^2+u_2^2$. Every quadratic form is zero at the zero vector. The real distinction appears at nonzero inputs. A **positive definite** matrix like $A$ gives a strictly positive value in every nonzero direction. A **positive semidefinite** (PSD) matrix may also have flat directions where the value is zero.\nFor a matrix of the form $B^\\top B$, skip the eigenvalue calculation. Group the factors as $(Bx)^\\top(Bx)$. This is a sum of squares, even when $B$ has more columns than rows. It vanishes exactly when $Bx=0$. If $B^\\top Bx=0$, multiplying by $x^\\top$ shows that the sum of squares vanishes. Conversely, $Bx=0$ immediately gives $B^\\top Bx=0$. Both $B$ and $B^\\top B$ send exactly the same input vectors to zero. They therefore have the same null space. Since they also have the same number of columns, the rank–nullity theorem gives them the same rank."
     },
     {
       "id": "sec-matcalc",
@@ -35,7 +35,7 @@
         "M10",
         "M11"
       ],
-      "prose": "Suppose a prediction is too large. How much would it change if you nudged just one weight? A partial derivative answers that question. Collect one such derivative for each entry of the variable and you have the gradient of a scalar loss. Draw the empty answer first: a two-entry column for two weights, or a grid the same size as a weight matrix.\n### Why does a transpose appear?\nTake $x=(a,b)^\\top$ and $A=\\begin{pmatrix}2&3\\\\1&0\\end{pmatrix}$. Multiply out the scalar before you differentiate.\n$$x^\\top Ax=a(2a+3b)+b(a)=2a^2+4ab.$$\nThe two derivatives are $4a+4b$ and $4a$. At $(1,2)$ they give $(12,4)^\\top$. The cross term contains both $A_{12}$ and $A_{21}$, so using only one of them twice would change the answer.\n#### A fallback for any dimension\nWrite $\\sum_{i,j} A_{ij}x_i x_j$ and differentiate with respect to $x_k$. The first copy of $x$ contributes row $k$ and the second contributes column $k$.\n$$\\frac{\\partial}{\\partial x_k}(x^\\top Ax)=\\sum_j A_{kj}x_j+\\sum_i A_{ik}x_i.$$\nStack these entries to get $(A+A^\\top)x$. If $A$ is symmetric the two contributions agree and the answer simplifies to $2Ax$.\n### From one residual to least squares\nA residual is a prediction minus its target. Let $r=Xw-y$, where $X$ contains one example per row. Changing $w_j$ changes residual $r_i$ at rate $X_{ij}$. The derivative of $r_i^2$ is therefore $2r_i X_{ij}$. Add over examples to get $\\nabla_w\\|r\\|^2=2X^\\top r$.\n$$X=\\begin{pmatrix}1&2\\\\0&1\\end{pmatrix},\\quad w=\\begin{pmatrix}1\\\\1\\end{pmatrix},\\quad y=\\begin{pmatrix}2\\\\3\\end{pmatrix}.$$\nThe predictions are $(3,1)^\\top$, so $r=(1,-2)^\\top$. The second weight receives $2(2\\cdot1+1\\cdot(-2))=0$. Two errors cancel in that coordinate even though neither prediction is correct.\n### Backpropagation through a layer\nFor a vector output, put the derivatives of each output in one row. This table is the **Jacobian**. For $z=Wx$ the table is $W$. If each output passes through its own activation $f$, only the diagonal entries $f'(z_i)$ survive in the activation Jacobian.\nSuppose a later layer sends back $\\delta=\\nabla_z J$. Changing $W_{ij}$ affects only $z_i$, at rate $x_j$. Thus the derivative is $\\delta_i x_j$. Write all pairs at once as the outer product $\\delta x^\\top$. With $x=(2,3)^\\top$ and $\\delta=(1,-1)^\\top$, the rows are $(2,3)$ and $(-2,-3)$. For the input gradient, all outputs contribute, giving $W^\\top\\delta$."
+      "prose": "Suppose a prediction is too large. How much would it change if you nudged just one weight? A partial derivative answers that question. Collect one such derivative for each entry of the variable and you have the gradient of a scalar loss. Imagine freezing every weight except one and drawing the loss as a function of that remaining weight. The slope of this one-dimensional curve is the corresponding entry of the gradient. Draw the empty answer first: a two-entry column for two weights, or a grid the same size as a weight matrix.\n### Why does a transpose appear?\nTake $x=(a,b)^\\top$ and $A=\\begin{pmatrix}2&3\\\\1&0\\end{pmatrix}$. Multiply out the scalar before you differentiate.\n$$x^\\top Ax=a(2a+3b)+b(a)=2a^2+4ab.$$\nThe two derivatives are $4a+4b$ and $4a$. At $(1,2)$ they give $(12,4)^\\top$. The cross term contains both $A_{12}$ and $A_{21}$, so using only one of them twice would change the answer.\n#### A fallback for any dimension\nWrite $\\sum_{i,j} A_{ij}x_i x_j$ and differentiate with respect to $x_k$. The first copy of $x$ contributes row $k$ and the second contributes column $k$.\n$$\\frac{\\partial}{\\partial x_k}(x^\\top Ax)=\\sum_j A_{kj}x_j+\\sum_i A_{ik}x_i.$$\nStack these entries to get $(A+A^\\top)x$. If $A$ is symmetric the two contributions agree and the answer simplifies to $2Ax$.\n### How does curvature change with direction?\nIn one dimension, the second derivative tells us how the slope changes. With several variables, the Hessian collects all the second derivatives into a matrix. Its entries are $H_{ij}(x)=\\partial_i\\partial_j f(x)$.\nTo understand what this matrix measures, choose a direction $v$ and move along the line $x+tv$. The second derivative of the resulting one-dimensional function at $t=0$ is $v^\\top H(x)v$.\nFor example, let $f(x_1,x_2)=x_1^2+3x_2^2$. Moving along the second axis produces three times as much curvature as moving along the first. Along the two axes through the origin, the functions are $t^2$ and $3t^2$, with second derivatives $2$ and $6$.\n### From one residual to least squares\nA residual is a prediction minus its target. Let $r=Xw-y$, where $X$ contains one example per row. Changing $w_j$ changes residual $r_i$ at rate $X_{ij}$. The derivative of $r_i^2$ is therefore $2r_i X_{ij}$. Add over examples to get $\\nabla_w\\|r\\|^2=2X^\\top r$.\n$$X=\\begin{pmatrix}1&2\\\\0&1\\end{pmatrix},\\quad w=\\begin{pmatrix}1\\\\1\\end{pmatrix},\\quad y=\\begin{pmatrix}2\\\\3\\end{pmatrix}.$$\nThe predictions are $(3,1)^\\top$, so $r=(1,-2)^\\top$. The second weight receives $2(2\\cdot1+1\\cdot(-2))=0$. Two errors cancel in that coordinate even though neither prediction is correct.\n### Backpropagation through a layer\nFor a vector output, put the derivatives of each output in one row. This table is the **Jacobian**. For $z=Wx$ the table is $W$. If each output passes through its own activation $f$, only the diagonal entries $f'(z_i)$ survive in the activation Jacobian.\nSuppose a later layer sends back $\\delta=\\nabla_z J$. Changing $W_{ij}$ affects only $z_i$, at rate $x_j$. Thus the derivative is $\\delta_i x_j$. Write all pairs at once as the outer product $\\delta x^\\top$. With $x=(2,3)^\\top$ and $\\delta=(1,-1)^\\top$, the rows are $(2,3)$ and $(-2,-3)$.\nOne input can affect several outputs. To find its total effect on the loss, follow every route through those outputs, multiply the derivatives along each route and add the contributions. For input $x_j$, this gives $\\sum_i W_{ij}\\delta_i$. Stacking the entries gives $W^\\top\\delta$."
     },
     {
       "id": "sec-prob",
@@ -47,7 +47,7 @@
         "M13",
         "M14"
       ],
-      "prose": "Of 100 parts, 10 have a defect. A sensor flags 8 defective parts and 9 good ones. If you pick a flagged part, which group should you count?\n### Conditioning changes the denominator\nThere are $8+9=17$ flagged parts. The probability of a defect given a flag is $8/17$. The probability of a flag given a defect is $8/10$. Bayes’ rule connects the two by counting the same eight parts in two ways.\n$$p(D\\mid F)=\\frac{p(F\\mid D)p(D)}{p(F)}=\\frac{(8/10)(10/100)}{17/100}.$$\nAdding the flagged parts across the two possible states is **marginalization**. For a continuous hidden value, integrate instead of summing.\n### Does independence survive a change in information?\nIn Problem 9, toss the same coin twice. If you know which coin was chosen, the first toss tells you nothing more about the second. This is **conditional independence**. If the coin is hidden, a tail suggests that you picked the coin that always lands tails. The two tosses are dependent when you average over the coin choice.\nProblem 10 reverses the question. Two dice are independent before you know their sum. This is **marginal independence**. Once you know the sum, a larger roll on one die forces a smaller roll on the other. Conditioning on a shared outcome can create dependence, an effect called **explaining away**. Selecting only rolls with a particular sum illustrates **Berkson’s paradox**. Neither form of independence implies the other.\n### How much do readings vary together?\nFor three equally likely readings $1,2,3$, the mean is $2$. The deviations are $-1,0,1$, so the variance is $(1+0+1)/3=2/3$. You can also compute $(1+4+9)/3-2^2$.\nNow a second sensor reads $4,2,0$ on the same trials. Subtract each column mean and average the products of matching deviations.\n$$X_c=\\begin{pmatrix}-1&2\\\\0&0\\\\1&-2\\end{pmatrix},\\qquad \\Sigma=\\frac{X_c^\\top X_c}{3}=\\frac13\\begin{pmatrix}2&-4\\\\-4&8\\end{pmatrix}.$$\nThe off-diagonal entry is negative because the readings move in opposite directions. The diagonal entries are variances. Here we divide by $N$ for the empirical distribution. The usual unbiased sample covariance uses $N-1$.\n### When can a logarithm move inside?\nIndependent observations give a product of likelihoods. Taking logs turns that product into a sum without changing which parameter maximizes it on the positive region. For example, the likelihood of the sequence heads, heads, tails becomes $2\\log p+\\log(1-p)$ on $0<p<1$.\nA sum inside a log needs different reasoning. For equally likely values $1$ and $9$, the log of the mean is $\\log 5$, while the mean of the logs is $\\log 3$. Jensen’s inequality explains the gap: the log curve bends down, so the average height lies below the curve at the average input.\nIn Module 09, choose positive weights $q(z)$ summing to one over the possible hidden states. Multiply and divide each joint probability by its weight. Now Jensen gives a lower bound on the log likelihood, called the ELBO.\n$$\\log \\sum_z q(z)\\frac{p(x,z)}{q(z)}\\ge\\sum_z q(z)\\log\\frac{p(x,z)}{q(z)}.$$\n### Which distribution fits the observation?\nStart with the possible values, called the support. The first three rows give probabilities at individual values. The remaining rows give densities, which you integrate over an interval. Use $0<p<1$, a positive integer $n$, positive shape parameters $\\alpha,\\beta$, positive rate $\\lambda$ and $\\sigma>0$.",
+      "prose": "Of 100 parts, 10 have a defect. A sensor flags 8 defective parts and 9 good ones. If you pick a flagged part, which group should you count?\n### Conditioning changes the denominator\nThere are $8+9=17$ flagged parts. The probability of a defect given a flag is $8/17$. The probability of a flag given a defect is $8/10$. Bayes’ rule connects the two by counting the same eight parts in two ways.\n$$P(D\\mid F)=\\frac{P(F\\mid D)P(D)}{P(F)}=\\frac{(8/10)(10/100)}{17/100}.$$\nRead the event after the bar first. In $P(D\\mid F)$, you are standing among the flagged parts. In $P(F\\mid D)$, you are standing among the defective parts. When the question switches these groups, look for Bayes’ theorem.\nAdding the flagged parts across the two possible states is **marginalization**. For a continuous hidden value, integrate instead of summing.\n### Does independence survive a change in information?\nIn Problem 9, toss the same coin twice. If you know which coin was chosen, the first toss tells you nothing more about the second. This is **conditional independence**. If the coin is hidden, a tail suggests that you picked the coin that always lands tails. The two tosses are dependent when you average over the coin choice.\nProblem 10 reverses the question. Two dice are independent before you know their sum. This is **marginal independence**. Imagine that the two dice add up to seven. If the first die shows six, the second must show one. Knowing the total has restricted the possible pairs, so information about one die now tells us something about the other. Conditioning on a shared outcome can create dependence, an effect called **explaining away**. Selecting only rolls with a particular sum illustrates **Berkson’s paradox**. Neither form of independence implies the other.\n### How much do readings vary together?\nFor three equally likely readings $1,2,3$, the mean is $2$. The deviations are $-1,0,1$, so the variance is $(1+0+1)/3=2/3$. You can also compute $(1+4+9)/3-2^2$.\nNow a second sensor reads $4,2,0$ on the same trials. Subtract each column mean and average the products of matching deviations.\n$$X_c=\\begin{pmatrix}-1&2\\\\0&0\\\\1&-2\\end{pmatrix},\\qquad \\Sigma=\\frac{X_c^\\top X_c}{3}=\\frac13\\begin{pmatrix}2&-4\\\\-4&8\\end{pmatrix}.$$\nThe off-diagonal entry is negative because the readings move in opposite directions. The diagonal entries are variances. Here we divide by $N$ for the empirical distribution. The usual unbiased sample covariance uses $N-1$.\nThe second moment measures average squared distance from zero. Variance measures average squared distance from the mean. For a random vector, the same distinction gives $\\operatorname{Cov}(X)=\\mathbb E[XX^\\top]-\\mathbb E[X]\\mathbb E[X]^\\top$.\nA sensor that always reports $5$ has a second moment of $25$ but a variance of zero. Its reading is large, yet it never changes.\n### When can a logarithm move inside?\nIndependent observations give a product of likelihoods. Taking logs turns that product into a sum without changing which parameter maximizes it on the positive region. For example, the likelihood of the sequence heads, heads, tails becomes $2\\log p+\\log(1-p)$ on $0<p<1$.\nA sum inside a log needs different reasoning. For equally likely values $1$ and $9$, the log of the mean is $\\log 5$, while the mean of the logs is $\\log 3$. Jensen’s inequality explains the gap: the log curve bends down, so the average height lies below the curve at the average input.\nIn a mixture model, we observe a data point but do not know which component generated it. This uncertainty puts a sum inside the logarithm. Introducing weights $q(z)$ lets us apply Jensen’s inequality and obtain a quantity that is easier to optimize. Choose positive weights summing to one over the possible hidden states, as in Module 09. Multiply and divide each joint probability by its weight. Now Jensen gives a lower bound on the log likelihood, called the ELBO.\n$$\\log \\sum_z q(z)\\frac{p(x,z)}{q(z)}\\ge\\sum_z q(z)\\log\\frac{p(x,z)}{q(z)}.$$\n### Which distribution fits the observation?\nStart with the possible values, called the support. The first three rows give probabilities at individual values. The remaining rows give densities, which you integrate over an interval. Use $0<p<1$, a positive integer $n$, positive shape parameters $\\alpha,\\beta$, positive rate $\\lambda$ and $\\sigma>0$.",
       "tables": [
         {
           "heading": "7 Essential Exam Distributions",
@@ -129,9 +129,11 @@
         "S9",
         "S10",
         "S11",
-        "S12"
+        "S12",
+        "S13",
+        "S14"
       ],
-      "prose": "### How to Read a TUM Exam Prompt\nSuppose the question begins, “Let $A$ be a real symmetric matrix. Show that $A$ is PSD if and only if all its eigenvalues are nonnegative.” Before calculating anything, draw two arrows. Each arrow needs its own starting assumption.\n#### Start from what the question gives you\n- **PSD implies nonnegative eigenvalues.** Take an eigenvector $v\\ne0$ and substitute $Av=\\lambda v$ into the PSD test. Which positive quantity can you divide by?\n- **Nonnegative eigenvalues imply PSD.** Start with an arbitrary vector. Symmetry lets you choose orthonormal eigenvectors. Express the vector in those coordinates and inspect each term.\nThe switch from an eigenvector to an arbitrary vector matters. Testing only the coordinate axes would miss negative directions. For example, $\\begin{pmatrix}1&2\\\\2&1\\end{pmatrix}$ gives positive values on both axes but gives $-2$ on $(1,-1)^\\top$.\n### Choose the first line before doing algebra\nIf the question says **orthogonal**, write $Q^\\top Q=I$ beside the expression. For **convexity**, first check the domain is convex, then look for a Hessian you can write as a sum of squares. For **unique solution**, try to find a nonzero vector the matrix sends to zero.\nIn an **i.i.d. MLE** problem, inspect the support before taking logs. For three observations $2,5,3$ from $U[0,b]$, the indicator requires $b\\ge5$. On that interval the likelihood $b^{-3}$ decreases, so the maximum occurs at $5$. No derivative vanishes there.\nFor a **constrained minimum**, put each inequality in the form $g(x)\\le0$ before assigning a multiplier. To minimize $x^2$ with $x\\ge1$, write $\\mathcal L=x^2+\\lambda(1-x)$. The unconstrained minimum is infeasible. At the boundary $x=1$, stationarity gives $\\lambda=2$, which has the required sign.\nFor **prove or disprove**, try a small example first. A single case where the assumption holds and the conclusion fails is a **counterexample**. If the question asks why a condition is **necessary**, prove the **contrapositive**. Assume the condition fails and show why the desired result must then fail. In Problem 8(b), one direction of negative curvature lets the objective fall without bound."
+      "prose": "### How to Read a TUM Exam Prompt\n#### What should you write before solving?\nBefore reaching for a formula, write down what the question gives you and what it asks you to produce. Check the shape of the answer, the direction of any implication and the information that is being held fixed.\nThen underline the words that change the mathematical task. “For every” requires an argument that covers all allowed cases. “There exists” asks you to establish at least one valid case. “If and only if” requires a proof in both directions.\nSuppose the question begins, “Let $A$ be a real symmetric matrix. Show that $A$ is PSD if and only if all its eigenvalues are nonnegative.” Before calculating anything, draw two arrows. Each arrow needs its own starting assumption.\n#### Start from what the question gives you\n- **PSD implies nonnegative eigenvalues.** Take an eigenvector $v\\ne0$ and substitute $Av=\\lambda v$ into the PSD test. Which positive quantity can you divide by?\n- **Nonnegative eigenvalues imply PSD.** Start with an arbitrary vector. Symmetry lets you choose orthonormal eigenvectors. Express the vector in those coordinates and inspect each term.\nThe switch from an eigenvector to an arbitrary vector matters. Testing only the coordinate axes would miss negative directions. For example, $\\begin{pmatrix}1&2\\\\2&1\\end{pmatrix}$ gives positive values on both axes but gives $-2$ on $(1,-1)^\\top$.\n### Choose the first line before doing algebra\nIf the question says **orthogonal**, write $Q^\\top Q=I$ beside the expression. For **convexity**, first check the domain is convex, then look for a Hessian you can write as a sum of squares. For **exactly one solution**, first check that the target is reachable. Then ask whether two inputs can reach it.\nIn an **i.i.d. MLE** problem, inspect the support before taking logs. For three observations $2,5,3$ from $U[0,b]$, the indicator requires $b\\ge5$. On that interval the likelihood $b^{-3}$ decreases, so the maximum occurs at $5$. No derivative vanishes there.\nFor a **constrained minimum**, put each inequality in the form $g(x)\\le0$ before assigning a multiplier. To minimize $x^2$ with $x\\ge1$, write $\\mathcal L=x^2+\\lambda(1-x)$. The unconstrained minimum is infeasible. At the boundary $x=1$, stationarity gives $\\lambda=2$, which has the required sign.\nFor **prove or disprove**, try a small example first. A single case where the assumption holds and the conclusion fails is a **counterexample**. If the question asks why a condition is **necessary**, prove the **contrapositive**. Assume the condition fails and show why the desired result must then fail.\n#### When the conditioning direction changes\nA question tells you how often an alarm sounds when a fault exists. It then asks how likely a fault is after hearing the alarm. Write both probabilities before calculating. The event after the conditioning bar has changed, which is your signal to use Bayes’ theorem.\n#### When the answer changes shape\nSuppose you have already calculated $\\mathbb E[yy^\\top]$ and the next question asks for $\\mathbb E[y^\\top y]$. Check the dimensions first. One answer is a matrix and the other is a scalar. The trace gives you a way to connect these two calculations."
     }
   ],
   "questions": [
@@ -146,7 +148,9 @@
       "title": "Dimensions in a scalar expression",
       "prompt": "Let $\\mathbf{x}\\in\\mathbb R^M$, $\\mathbf{y}\\in\\mathbb R^N$ and $Z\\in\\mathbb R^{P\\times Q}$. The function below returns a real number.\n$$f(\\mathbf{x},\\mathbf{y},Z)=\\mathbf{x}^\\top A\\mathbf{y}+B\\mathbf{x}-\\mathbf{y}^\\top CZD-\\mathbf{y}^\\top E^\\top\\mathbf{y}+F.$$\nWhat dimensions must $A,B,C,D,E,F$ have for this expression to be valid?",
       "givens": [
-        "Vectors are columns unless transposed."
+        "The phrase **“returns a real number”** tells you the shape of the final result. Every term being added or subtracted must produce a scalar, i.e. a $1\\times1$ result.",
+        "Write the known shapes directly underneath the expression. $\\mathbf{x}$ is $M\\times1$, $\\mathbf{y}$ is $N\\times1$, and $Z$ is $P\\times Q$. A transpose swaps rows and columns.",
+        "Start with $\\mathbf{x}^\\top A\\mathbf{y}$. Which dimensions of $A$ must match its two neighbours? Apply the same reasoning to each remaining product, working outwards from the known shapes."
       ],
       "formulaRefs": [],
       "atomRefs": [
@@ -182,7 +186,9 @@
       "title": "A double sum in matrix notation",
       "prompt": "Let $\\mathbf{x}\\in\\mathbb R^N$ and $M\\in\\mathbb R^{N\\times N}$. Express the following function using only matrix and vector products.\n$$f(\\mathbf{x})=\\sum_{i=1}^N\\sum_{j=1}^N x_i x_j M_{ij}.$$",
       "givens": [
-        "The entries of the matrix are arbitrary."
+        "You are given a double sum and asked to express it using matrix and vector products. Look for familiar operations hidden inside the indices.",
+        "In $M_{ij}$, the index $i$ selects a row and $j$ moves across its columns. Hold $i$ fixed and move everything independent of $j$ outside the inner sum.",
+        "Ask what the remaining sum over $j$ computes for that particular row. Then look at how the outer sum combines these results into a single number."
       ],
       "formulaRefs": [],
       "atomRefs": [
@@ -214,7 +220,10 @@
       "title": "A unique solution for every right-hand side",
       "prompt": "Consider $A\\mathbf{x}=\\mathbf{b}$ with $A\\in\\mathbb R^{M\\times N}$, $\\mathbf{x}\\in\\mathbb R^N$ and $\\mathbf{b}\\in\\mathbb R^M$.\n\n**(a)** Under what conditions is there exactly one solution for every $\\mathbf{b}$?\n\n**(b)** Suppose $M=N=5$ and the eigenvalues of $A$ are $\\{-5,0,1,1,3\\}$. Does the system have this property? Justify your answer.",
       "givens": [
-        "The matrix $A$ stays fixed as $\\mathbf{b}$ varies."
+        "The matrix $A$ is fixed, but $\\mathbf{b}$ can be any vector in $\\mathbb R^M$. Pay attention to both **“for every $\\mathbf{b}$”** and **“exactly one solution.”**",
+        "**Existence:** Can the columns of $A$ combine to produce every possible $\\mathbf{b}$? Think about the space spanned by those columns.",
+        "**Uniqueness:** Suppose two different inputs produce the same output. Subtract their equations and ask what happens to the difference between the inputs.",
+        "In part (b), the matrix itself is unavailable. Which property of an eigenvalue would allow a nonzero vector to be mapped to zero?"
       ],
       "formulaRefs": [],
       "atomRefs": [
@@ -256,7 +265,9 @@
       "title": "What does a two-sided inverse tell us?",
       "prompt": "Let $A,B\\in\\mathbb R^{N\\times N}$ satisfy $BA=AB=I$. What can you conclude about the eigenvalues of $A$? Justify your answer.",
       "givens": [
-        "$I$ denotes the identity matrix."
+        "The equation $BA=I$ means that applying $B$ after $A$ must recover the original input.",
+        "The question asks about eigenvalues. Start with the defining equation $A\\mathbf{v}=\\lambda\\mathbf{v}$, where $\\mathbf{v}\\ne0$.",
+        "Apply $B$ to both sides. Is there a value of $\\lambda$ for which recovering the original nonzero vector would become impossible?"
       ],
       "formulaRefs": [],
       "atomRefs": [
@@ -290,7 +301,10 @@
       "title": "Two equivalent tests for positive semidefiniteness",
       "prompt": "Let $A\\in\\mathbb R^{N\\times N}$ be symmetric. Prove that $A$ is positive semidefinite (PSD) if and only if it has no negative eigenvalues.",
       "givens": [
-        "By definition, $A$ is PSD when $\\mathbf{x}^\\top A\\mathbf{x}\\ge0$ for every $\\mathbf{x}\\in\\mathbb R^N$."
+        "The phrase **“if and only if”** creates two separate proof obligations. Write down both implications before starting either proof.",
+        "**Starting from PSD:** The inequality $\\mathbf{x}^\\top A\\mathbf{x}\\ge0$ holds for every vector. Which special choice of $\\mathbf{x}$ would bring an eigenvalue into the expression?",
+        "**Starting from nonnegative eigenvalues:** You know what happens along the eigenvectors, but PSD requires a statement about every vector.",
+        "The assumption that $A$ is **symmetric** gives you an orthonormal eigenbasis. How could you use those eigenvectors to represent an arbitrary input?"
       ],
       "formulaRefs": [],
       "atomRefs": [
@@ -332,7 +346,9 @@
       "title": "A matrix multiplied on the left by its transpose",
       "prompt": "For any $A\\in\\mathbb R^{M\\times N}$, prove that $B=A^\\top A$ is positive semidefinite.",
       "givens": [
-        "$A$ may be rectangular."
+        "The matrix $A$ may be rectangular, but the claim concerns $B=A^\\top A$. First determine the shape of $B$ and check whether it is symmetric.",
+        "To prove PSD, choose an arbitrary vector $\\mathbf{x}$ of the appropriate size and write down $\\mathbf{x}^\\top B\\mathbf{x}$.",
+        "Substitute the given expression for $B$. Can you regroup the factors so that the same vector appears on both sides of an inner product?"
       ],
       "formulaRefs": [],
       "atomRefs": [
@@ -364,7 +380,10 @@
       "title": "Minimizing a quadratic in one variable",
       "prompt": "Consider $f(x)=\\tfrac12 ax^2+bx+c$ on $\\mathbb R$.\n\n**(a)** For which coefficients does $\\min_{x\\in\\mathbb R} f(x)$ have (i) a unique solution, (ii) infinitely many solutions or (iii) no solution? Justify each case.\n\n**(b)** Assuming the solution is unique, find a closed form for $x^\\star$.",
       "givens": [
-        "$a,b,c$ are real constants."
+        "The question asks how many minimizers exist before asking you to calculate one. Start by studying the shape of the function over the entire real line.",
+        "The coefficient $a$ controls the curvature. Sketch what the graph could look like for $a>0$, $a<0$ and $a=0$.",
+        "When $a=0$, the quadratic term disappears. Which remaining coefficient determines whether the graph is flat or keeps rising in one direction?",
+        "Only after identifying the case with a unique minimum should you solve the zero-slope equation in part (b)."
       ],
       "formulaRefs": [],
       "atomRefs": [
@@ -400,7 +419,10 @@
       "title": "Minimizing a quadratic in several variables",
       "prompt": "Let $A\\in\\mathbb R^{N\\times N}$ be symmetric and positive semidefinite (PSD), $\\mathbf{b}\\in\\mathbb R^N$ and $c\\in\\mathbb R$. Consider minimizing\n$$g(\\mathbf{x})=\\tfrac12\\mathbf{x}^\\top A\\mathbf{x}+\\mathbf{b}^\\top\\mathbf{x}+c,\\qquad \\mathbf{x}\\in\\mathbb R^N.$$\n**(a)** Compute the Hessian $\\nabla^2 g(\\mathbf{x})$ and determine when the minimum is unique.\n\n**(b)** Why must $A$ be PSD for a minimum to exist? Consider what happens if a symmetric matrix has a negative eigenvalue.\n\n**(c)** Assume $A$ is positive definite. Find a closed form for the minimizer $\\mathbf{x}^\\star$.",
       "givens": [
-        "The Hessian is the matrix of second partial derivatives."
+        "Think back to Problem 7. A one-dimensional quadratic has one curvature coefficient. In several dimensions, the curvature can depend on the direction in which you move.",
+        "**Part (a):** Differentiate once to obtain the gradient and again to obtain the Hessian. For uniqueness, ask whether moving away from a candidate minimum could leave the function unchanged along some nonzero direction.",
+        "**Part (b):** The word **“must”** signals a necessary condition. Temporarily drop the PSD assumption and choose an eigenvector $\\mathbf{v}$ associated with a negative eigenvalue. What kind of one-dimensional function do you obtain by setting $\\mathbf{x}=t\\mathbf{v}$?",
+        "**Part (c):** Positive definiteness is a stronger assumption. What does it tell you about solving the linear system obtained by setting the gradient to zero?"
       ],
       "formulaRefs": [],
       "atomRefs": [
@@ -451,7 +473,10 @@
       "title": "From conditional to marginal independence",
       "prompt": "Prove or disprove the following implication.\n$$p(a\\mid b,c)=p(a\\mid c)\\quad\\Rightarrow\\quad p(a\\mid b)=p(a).$$",
       "givens": [
-        "$a,b,c$ denote outcomes of $A,B,C$. Consider conditional probabilities wherever they are defined."
+        "The premise $p(a\\mid b,c)=p(a\\mid c)$ says that once $C$ is known, learning $B$ gives no additional information about $A$.",
+        "The conclusion removes $C$ from both sides. The question is whether independence survives when that information is hidden.",
+        "**“Prove or disprove”** means that one valid counterexample would be enough to reject the implication. Try a situation where a hidden choice $C$ influences both observations, but the observations are generated independently once that choice is fixed.",
+        "Verify the premise first. Then compare what you know about $A$ before and after observing $B$ when $C$ remains hidden. Use only conditioning events with positive probability."
       ],
       "formulaRefs": [],
       "atomRefs": [
@@ -491,7 +516,10 @@
       "title": "From marginal to conditional independence",
       "prompt": "Prove or disprove the following implication.\n$$p(a\\mid b)=p(a)\\quad\\Rightarrow\\quad p(a\\mid b,c)=p(a\\mid c).$$",
       "givens": [
-        "$a,b,c$ denote outcomes of $A,B,C$. Consider conditional probabilities wherever they are defined."
+        "Here $p(a\\mid b)=p(a)$ tells you that $A$ and $B$ are independent before any information about $C$ is revealed.",
+        "The conclusion introduces $C$ on both sides. Could learning something about the two observations together change what one tells you about the other?",
+        "Start with two genuinely independent random experiments. Define $C$ using both outcomes, then fix one possible value of $C$ and list the outcome pairs that remain possible.",
+        "Compare $p(a\\mid b,c)$ with $p(a\\mid c)$ while keeping the same value of $c$ in both expressions. One disagreement with well-defined probabilities is sufficient to disprove the claim."
       ],
       "formulaRefs": [],
       "atomRefs": [
@@ -509,7 +537,7 @@
         },
         {
           "label": "Reveal the second die",
-          "content": "Knowing $B=2$ leaves only $(1,2)$. Thus $p(A=1\\mid B=2,C=3)=1\\ne1/2$. The implication is false. This dependence after observing a common outcome is called explaining away. Restricting the sample by the sum illustrates Berkson’s paradox."
+          "content": "Knowing $B=2$ leaves only $(1,2)$. Thus $p(A=1\\mid B=2,C=3)=1\\ne1/2$. The implication is false. This dependence after observing a common outcome is called explaining away. Restricting the sample by the sum illustrates Berkson’s paradox.\n\n| Compare the two problems | Problem 9 | Problem 10 |\n| --- | --- | --- |\n| Starting assumption | Conditional independence | Marginal independence |\n| Change in information | Hide $C$ | Reveal $C$ |\n| Construction | $C$ influences both observations | Both observations determine $C$ |\n| Structure | $A\\leftarrow C\\rightarrow B$ | $A\\rightarrow C\\leftarrow B$ |"
         }
       ],
       "traps": [
@@ -527,7 +555,10 @@
       "title": "Marginal and conditional densities",
       "prompt": "You are given the joint probability density function $p(a,b,c)$ of three continuous random variables. Using the rules of probability, express (i) $p(a)$, (ii) $p(c\\mid a,b)$ and (iii) $p(b\\mid c)$ in terms of the joint density.",
       "givens": [
-        "Integrate over the full range of each variable. Use conditional densities where the denominator is positive."
+        "You start with the joint density $p(a,b,c)$. For each requested expression, identify which variables must remain and which variables must disappear.",
+        "**Marginalization:** A continuous variable that disappears from the requested density must be integrated out over its full range. Apply this idea to part (i).",
+        "**Conditioning:** Variables to the right of the conditioning bar are held fixed. The denominator must make the resulting density integrate to one over the variable being predicted.",
+        "In part (iii), notice that $a$ appears nowhere in $p(b\\mid c)$. Decide which smaller joint density you need before applying the conditional-density rule. Use the rule only when its denominator is positive."
       ],
       "formulaRefs": [],
       "atomRefs": [
@@ -567,35 +598,40 @@
       "title": "Interpreting a positive test for a rare disease",
       "prompt": "A disease affects $1$ in $1000$ people. The test is positive for $95\\%$ of people who have the disease and negative for $95\\%$ of healthy people. A person chosen uniformly at random from the population tests positive. What is the probability that this person has the disease?",
       "givens": [
-        "Let $D$ denote having the disease and $T$ a positive test."
+        "Let $D$ mean having the disease and $\\neg D$ mean being healthy. Let $T^+$ and $T^-$ denote a positive and a negative test result, respectively.",
+        "Translate the three facts into probabilities. The disease prevalence gives $P(D)=1/1000$. The test detects $95\\%$ of people with the disease, so $P(T^+\\mid D)=0.95$. It correctly identifies $95\\%$ of healthy people, so $P(T^-\\mid\\neg D)=0.95$.",
+        "The person has already tested positive. We are therefore looking within the group of positive tests and asking what fraction have the disease. The target is $P(D\\mid T^+)$.",
+        "**Notice the flipped conditioning.** You are given $P(T^+\\mid D)$ but asked for $P(D\\mid T^+)$. This reversal is the signal to use **Bayes’ theorem**.",
+        "Bayes’ theorem requires the overall probability $P(T^+)$. A positive result can come from either a person with the disease or a healthy person. Use the **law of total probability** to account for both routes."
       ],
       "formulaRefs": [],
       "atomRefs": [
+        "S13",
         "M12",
         "M13"
       ],
       "steps": [
         {
           "label": "Identify the two routes to a positive test",
-          "content": "We have $p(D)=0.001$ and $p(\\neg D)=0.999$. Among people with the disease, $p(T\\mid D)=0.95$. Among healthy people, $p(T\\mid\\neg D)=1-0.95=0.05$."
+          "content": "We have $P(D)=0.001$ and $P(\\neg D)=0.999$. Among people with the disease, $P(T^+\\mid D)=0.95$. Among healthy people, $P(T^+\\mid\\neg D)=1-P(T^-\\mid\\neg D)=1-0.95=0.05$."
         },
         {
           "label": "Find the overall positive rate",
-          "content": "Take the weighted mean of the two positive rates, using the population share of each group as its weight. This gives $p(T)=0.95\\cdot0.001+0.05\\cdot0.999=0.0509$."
+          "content": "Take the weighted mean of the two positive rates, using the population share of each group as its weight. This gives $P(T^+)=0.95\\cdot0.001+0.05\\cdot0.999=0.0509$."
         },
         {
           "label": "Restrict the calculation to positive tests",
-          "content": "Bayes’ rule gives the share of positive tests that come from people with the disease.\n$$p(D\\mid T)=\\frac{p(T\\mid D)p(D)}{p(T)}=\\frac{0.00095}{0.0509}\\approx0.0187.$$\nAbout $1.87\\%$ of positive tests are true positives. The healthy group is large enough to account for most positive tests even with a low false positive rate."
+          "content": "Bayes’ rule gives the share of positive tests that come from people with the disease.\n$$P(D\\mid T^+)=\\frac{P(T^+\\mid D)P(D)}{P(T^+)}=\\frac{0.00095}{0.0509}\\approx0.0187.$$\nAbout $1.87\\%$ of positive tests are true positives. The healthy group is large enough to account for most positive tests even with a low false positive rate."
         }
       ],
       "traps": [
-        "The given $95\\%$ positive rate among people with the disease is $p(T\\mid D)$. Reversing the condition changes the group you count."
+        "The given $95\\%$ positive rate among people with the disease is $P(T^+\\mid D)$. The question asks for $P(D\\mid T^+)$, so count only people who tested positive. For healthy people, the given rate is $P(T^-\\mid\\neg D)$, so take its complement to count false positives."
       ],
       "numericChecks": [
         {
-          "label": "Posterior probability p(D | T) (decimal, 4 d.p.)",
+          "label": "Posterior probability P(D | T⁺) (decimal, 4 d.p.)",
           "expected": 0.0187,
-          "tolerance": 0.001,
+          "tolerance": 0.00005,
           "displayExpected": "0.0187",
           "placeholder": "Enter decimal"
         }
@@ -612,7 +648,10 @@
       "title": "The mean of a quadratic of a Gaussian variable",
       "prompt": "Let $X\\sim\\mathcal N(\\mu,\\sigma^2)$ and $f(x)=ax+bx^2+c$. What is $\\mathbb E[f(X)]$?",
       "givens": [
-        "$a,b,c$ are constants."
+        "The notation $X\\sim\\mathcal N(\\mu,\\sigma^2)$ gives you the mean and variance of $X$. The question asks for the average value of a polynomial in $X$.",
+        "Because $a$, $b$ and $c$ are constants, use **linearity of expectation** to separate the polynomial into simpler expectations.",
+        "Look at the highest power of $X$. You will need the second moment $\\mathbb E[X^2]$. Which familiar definition connects that quantity to the mean and variance you have already been given?",
+        "Before writing down a Gaussian integral, check whether those two pieces of information are sufficient."
       ],
       "formulaRefs": [],
       "atomRefs": [
@@ -630,7 +669,7 @@
         },
         {
           "label": "Substitute both moments",
-          "content": "Putting these together gives $\\mathbb E[f(X)]=a\\mu+b(\\sigma^2+\\mu^2)+c$."
+          "content": "Putting these together gives $\\mathbb E[f(X)]=a\\mu+b(\\sigma^2+\\mu^2)+c$. The calculation used only the mean and variance. It therefore works for any distribution with a finite second moment."
         }
       ],
       "traps": [
@@ -648,10 +687,14 @@
       "title": "Moments and covariance of a transformed Gaussian vector",
       "prompt": "Let $p(\\mathbf{x})=\\mathcal N(\\mathbf{x}\\mid\\boldsymbol{\\mu},\\Sigma)$ and $g(\\mathbf{x})=A\\mathbf{x}$ with $A\\in\\mathbb R^{N\\times N}$. Compute the following quantities.\n\n1. $\\mathbb E[g(\\mathbf{x})]$\n2. $\\mathbb E[g(\\mathbf{x})g(\\mathbf{x})^\\top]$\n3. $\\mathbb E[g(\\mathbf{x})^\\top g(\\mathbf{x})]$\n4. $\\operatorname{Cov}[g(\\mathbf{x})]$",
       "givens": [
-        "$\\boldsymbol{\\mu}$ is the mean vector and $\\Sigma$ is the covariance matrix of $\\mathbf{x}$."
+        "Write $\\mathbf{y}=A\\mathbf{x}$. The matrix $A$ is fixed, while $\\mathbf{x}$ is random. Identify which factors can move outside an expectation without changing their order.",
+        "**Check the shapes before calculating.** For a column vector $\\mathbf{y}$, the outer product $\\mathbf{y}\\mathbf{y}^\\top$ is a matrix, while the inner product $\\mathbf{y}^\\top\\mathbf{y}$ is a scalar.",
+        "Part 2 asks for a **second moment**, while part 4 asks for a **covariance**. Recall which of these quantities measures deviations from the mean. Start from the definition of covariance to connect them.",
+        "Part 3 asks for the expectation of a scalar quadratic expression. A scalar equals its own trace. Can you use the cyclic property of the trace to reuse the matrix calculation from part 2?"
       ],
       "formulaRefs": [],
       "atomRefs": [
+        "S14",
         "M7",
         "M13"
       ],
