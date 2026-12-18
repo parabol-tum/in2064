@@ -24,8 +24,9 @@ let initialized = false;
 let ga4Booted = false;
 let lastTriggerEl: HTMLElement | null = null;
 
-function getGa4Id(): string {
-  return APP_CONFIG.analytics.ga4MeasurementId.trim();
+function getGoogleTagId(): string {
+  // A direct GA4 override replaces GTM to avoid duplicate page views.
+  return APP_CONFIG.analytics.ga4MeasurementId || APP_CONFIG.analytics.gtmContainerId;
 }
 
 function hasCloudflare(): boolean {
@@ -88,7 +89,7 @@ function ensureGtagShim(): void {
   }
 }
 
-function loadGa4(measurementId: string): void {
+function loadGa4(tagId: string): void {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   ensureGtagShim();
 
@@ -103,16 +104,22 @@ function loadGa4(measurementId: string): void {
     window.gtag!("consent", "update", {
       analytics_storage: "granted",
     });
-    window.gtag!("js", new Date());
-    window.gtag!("config", measurementId, {
-      anonymize_ip: true,
-      page_path: window.location.pathname,
-    });
+    const isContainer = tagId.startsWith("GTM-");
+    if (isContainer) {
+      window.dataLayer!.push({ "gtm.start": Date.now(), event: "gtm.js" });
+    } else {
+      window.gtag!("js", new Date());
+      window.gtag!("config", tagId, {
+        anonymize_ip: true,
+        page_path: window.location.pathname,
+      });
+    }
 
     if (!document.querySelector('script[data-parabol-ga4="1"]')) {
       const script = document.createElement("script");
       script.async = true;
-      script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
+      const path = isContainer ? "gtm.js" : "gtag/js";
+      script.src = `https://www.googletagmanager.com/${path}?id=${encodeURIComponent(tagId)}`;
       script.dataset.parabolGa4 = "1";
       document.head.appendChild(script);
     }
@@ -137,7 +144,7 @@ function revokeGa4(): void {
 
 function syncConsentUi(): void {
   if (typeof document === "undefined") return;
-  const ga4Id = getGa4Id();
+  const ga4Id = getGoogleTagId();
   const cfActive = hasCloudflare();
   const consent = getConsent();
 
@@ -215,7 +222,7 @@ export function setConsent(state: "granted" | "denied"): void {
     // Ignore storage write errors in restricted browsing contexts.
   }
 
-  const ga4Id = getGa4Id();
+  const ga4Id = getGoogleTagId();
   if (state === "granted") {
     if (ga4Id) {
       loadGa4(ga4Id);
@@ -235,7 +242,7 @@ export function initAnalytics(): void {
   }
   initialized = true;
 
-  const ga4Id = getGa4Id();
+  const ga4Id = getGoogleTagId();
   const consent = getConsent();
 
   if (ga4Id) {
@@ -291,7 +298,7 @@ export function trackEvent(
   params?: Record<string, string | number | boolean>
 ): void {
   if (typeof window === "undefined") return;
-  if (!getGa4Id()) return;
+  if (!getGoogleTagId()) return;
   if (getConsent() !== "granted") return;
   if (typeof window.gtag !== "function") return;
   window.gtag("event", name, params ?? {});

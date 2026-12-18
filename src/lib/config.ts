@@ -16,6 +16,7 @@ export interface FirebaseConfig {
 export interface AnalyticsConfig {
   cloudflareToken: string;
   ga4MeasurementId: string;
+  gtmContainerId: string;
 }
 
 export const APP_CONFIG: {
@@ -43,6 +44,7 @@ export const APP_CONFIG: {
     // Track B — Google Analytics 4 (`G-...`), strictly gated behind explicit German § 25 TDDDG /
     // Consent Mode v2 opt-in (zero requests/cookies until Accept).
     ga4MeasurementId: import.meta.env.PUBLIC_GA4_MEASUREMENT_ID?.trim().match(/^G-[A-Z0-9]+$/)?.[0] ?? "",
+    gtmContainerId: "GTM-MW86NCD8",
   },
   // Matches existing database.rules.json `/presence` rule (indexed by `t`).
   presencePath: "presence",
