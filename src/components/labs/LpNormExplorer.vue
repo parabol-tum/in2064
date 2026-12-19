@@ -73,8 +73,8 @@
             </div>
             <input v-model.number="pVal" type="range" min="1" max="12" step="0.2" class="slider" />
             <div class="quick-p">
-              <button type="button" class="q-btn" :class="{ active: pVal === 1 }" @click="pVal = 1">p = 1 (Diamond)</button>
-              <button type="button" class="q-btn" :class="{ active: pVal === 2 }" @click="pVal = 2">p = 2 (Circle)</button>
+              <button type="button" class="q-btn" :class="{ active: Math.abs(pVal - 1) < 0.05 }" @click="pVal = 1">p = 1 (Diamond)</button>
+              <button type="button" class="q-btn" :class="{ active: Math.abs(pVal - 2) < 0.05 }" @click="pVal = 2">p = 2 (Circle)</button>
               <button type="button" class="q-btn" :class="{ active: pVal >= 12 }" @click="pVal = 12">p = ∞ (Square)</button>
             </div>
           </div>
@@ -257,11 +257,10 @@ const cursePolyline = computed(() => {
   display: grid;
   grid-template-columns: minmax(250px, 310px) minmax(0, 1fr);
   gap: 1.35rem;
-  align-items: center;
+  align-items: start;
 }
 @media (max-width: 780px) {
-  .norm-grid,
-  .curse-grid {
+  .norm-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -362,6 +361,12 @@ const cursePolyline = computed(() => {
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
+}
+
+.ctrl-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
 }
 
 .ctrl-label-row {
@@ -494,7 +499,12 @@ const cursePolyline = computed(() => {
   display: grid;
   grid-template-columns: 1.15fr 1fr;
   gap: 1.25rem;
-  align-items: center;
+  align-items: start;
+}
+@media (max-width: 780px) {
+  .curse-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .curse-metrics {

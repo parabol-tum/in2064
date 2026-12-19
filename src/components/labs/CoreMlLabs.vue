@@ -483,7 +483,7 @@ const gdFinalLoss = computed(() => {
   display: grid;
   grid-template-columns: minmax(260px, 1.15fr) minmax(0, 1fr);
   gap: 1.35rem;
-  align-items: center;
+  align-items: start;
 }
 @media (max-width: 780px) {
   .lab-2col {

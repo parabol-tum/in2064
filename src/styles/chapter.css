@@ -303,7 +303,7 @@
   color: var(--ink-primary);
 }
 
-.lec-section h3 {
+.lec-section h3:not(.lab-title) {
   margin: 2.2rem 0 0.75rem;
   font-size: 1.05rem;
   font-weight: 600;
@@ -418,12 +418,12 @@
   color: var(--ink-secondary);
   overflow-wrap: anywhere;
 }
-.lec-prose h3, .lec-prose h4 {
+.lec-prose h3:not(.lab-title), .lec-prose h4 {
   color: var(--ink-primary);
   line-height: 1.35;
   margin: 1.6rem 0 .6rem;
 }
-.lec-prose h3 { font-size: 1.18rem; }
+.lec-prose h3:not(.lab-title) { font-size: 1.18rem; }
 .lec-prose h4 { font-size: 1rem; }
 .lec-prose ul, .lec-prose ol { padding-left: 1.4rem; }
 .lec-prose li + li { margin-top: .35rem; }
