@@ -67,6 +67,7 @@
           </div>
           <div class="q-quick-actions">
             <button
+              v-if="APP_CONFIG.aiTutorEnabled"
               type="button"
               class="icon-btn ai-q-btn"
               title="Ask Parabol AI Tutor with this problem's full TUM rubric & your current attempt"
@@ -330,6 +331,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, nextTick, onMounted, onUnmounted, watch } from "vue";
 import AtomDeck from "./AtomDeck.vue";
+import { APP_CONFIG } from "../lib/config";
 import type { RenderedAtom, RenderedQuestion, RenderedFormula, NumericCheck, QuestionTier } from "../lib/types";
 import { toggleSavedId, loadStore, saveStore, applySm2, parseNumericInput, type Rating, emptyStore } from "../lib/sm2";
 

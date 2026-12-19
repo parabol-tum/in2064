@@ -22,6 +22,7 @@ export interface AnalyticsConfig {
 export const APP_CONFIG: {
   firebase: FirebaseConfig;
   analytics: AnalyticsConfig;
+  aiTutorEnabled: boolean;
   presencePath: string;
   firestoreField: string;
   repoUrl: string;
@@ -46,6 +47,8 @@ export const APP_CONFIG: {
     ga4MeasurementId: import.meta.env.PUBLIC_GA4_MEASUREMENT_ID?.trim().match(/^G-[A-Z0-9]+$/)?.[0] ?? "",
     gtmContainerId: "GTM-MW86NCD8",
   },
+  // Feature flag: keep AI Tutor off production until privacy & per-provider key isolation are shipped.
+  aiTutorEnabled: false,
   // Matches existing database.rules.json `/presence` rule (indexed by `t`).
   presencePath: "presence",
   // Isolated field inside users/{uid} so I2DL `progress` and ML `mlProgress` coexist cleanly.

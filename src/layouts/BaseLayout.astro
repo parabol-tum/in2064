@@ -35,6 +35,14 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#3070b3" />
     <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={`${APP_CONFIG.liveUrl}assets/promo/parabol-og-banner-16x9.jpg`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={`${APP_CONFIG.liveUrl}assets/promo/parabol-og-banner-16x9.jpg`} />
     <link rel="icon" type="image/svg+xml" href={url("/favicon.svg")} />
     <title>{title}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -161,7 +169,11 @@ const {
             Privacy
           </button>
         </div>
-        <span>Built for TUM Garching · Astro 6 · Vue 3 · KaTeX · Snap-to-Grade AI Tutor</span>
+        <span>
+          {APP_CONFIG.aiTutorEnabled
+            ? "Built for TUM Garching · Astro 6 · Vue 3 · KaTeX · Snap-to-Grade AI Tutor"
+            : "Built for TUM Garching · Astro 6 · Vue 3 · KaTeX · 11 Visual Labs · Mock Exam"}
+        </span>
       </div>
     </footer>
 
@@ -259,17 +271,19 @@ const {
             </p>
           </section>
 
-          <section class="privacy-item">
-            <div class="privacy-item-head">
-              <strong>4. Bring-Your-Own-Key AI Tutor</strong>
-              <span class="privacy-badge" data-state="local">Browser-only</span>
-            </div>
-            <p>
-              Your API key (Gemini, DeepSeek, Qwen, OpenRouter, or custom proxy) stays strictly in
-              your browser's <code>localStorage</code> and is sent only to the provider endpoint you
-              configure when you submit a question.
-            </p>
-          </section>
+          {APP_CONFIG.aiTutorEnabled && (
+            <section class="privacy-item">
+              <div class="privacy-item-head">
+                <strong>4. Bring-Your-Own-Key AI Tutor</strong>
+                <span class="privacy-badge" data-state="local">Browser-only</span>
+              </div>
+              <p>
+                Your API key (Gemini, DeepSeek, Qwen, OpenRouter, or custom proxy) stays strictly in
+                your browser's <code>localStorage</code> and is sent only to the provider endpoint you
+                configure when you submit a question.
+              </p>
+            </section>
+          )}
         </div>
 
         <div class="privacy-foot">
@@ -282,7 +296,7 @@ const {
       ↑
     </button>
 
-    <AiTutor client:idle context={tutorContext} />
+    {APP_CONFIG.aiTutorEnabled && <AiTutor client:idle context={tutorContext} />}
 
     <script>
       import { bootCloudAndPresence } from "../lib/client/cloud";

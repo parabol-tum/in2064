@@ -98,7 +98,7 @@ const allQIdsJson = JSON.stringify(chapters.flatMap((c) => c.data.questions.map(
       <p class="hero-sub">
         All <strong>{chapters.length} modules</strong>, <strong>{totalQuestions} practice problems</strong>,
         <strong>{FORMULAS.length} numbered formulas</strong>, and interactive visual labs — paired
-        with live presence, Google cloud sync, and a bring-your-own DeepSeek / Qwen AI Tutor.
+        with live presence, Google cloud sync, and a 90-minute TUM mock exam simulator.
       </p>
 
       <div class="hero-actions">
@@ -205,7 +205,7 @@ const allQIdsJson = JSON.stringify(chapters.flatMap((c) => c.data.questions.map(
   const shareBtn = document.getElementById("shareBtn");
   if (shareBtn) {
     shareBtn.addEventListener("click", async () => {
-      const text = `Check out Parabol for TUM IN2064 Machine Learning (interactive visual labs, 2018–2026 past exams & Exam-Grounded AI Tutor): ${window.location.origin}${window.location.pathname}`;
+      const text = `Check out Parabol for TUM IN2064 Machine Learning (interactive visual labs, 2018–2026 past exams & 90-min mock exam): ${window.location.origin}${window.location.pathname}`;
       try {
         await navigator.clipboard.writeText(text);
         trackEvent("share", {

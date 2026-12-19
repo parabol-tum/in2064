@@ -300,7 +300,7 @@
                 {{ problemScore(q).toFixed(1) }} / 6.0 pts
               </span>
             </div>
-            <button type="button" class="res-ai-btn" @click="askAiOnResult(q)">
+            <button v-if="APP_CONFIG.aiTutorEnabled" type="button" class="res-ai-btn" @click="askAiOnResult(q)">
               ✦ Ask AI about this problem
             </button>
           </div>

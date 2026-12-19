@@ -52,6 +52,7 @@
         <span class="pill pill-blue">{{ currentCard.source }}</span>
         <span class="pill pill-neutral">{{ currentCard.topic }}</span>
         <button
+          v-if="APP_CONFIG.aiTutorEnabled"
           type="button"
           class="fc-ai-btn"
           @click="askAiAboutCard(currentCard)"
@@ -108,6 +109,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from "vue";
 import type { RenderedFormula, RenderedQuestion } from "../lib/types";
+import { APP_CONFIG } from "../lib/config";
 import {
   loadStore,
   saveStore,
