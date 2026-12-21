@@ -58,6 +58,6 @@ export const APP_CONFIG: {
   liveUrl: "https://parabol-tum.github.io/in2064/",
   // Buy Me a Coffee / Döner support link shown subtly on hero, footer & mock exam finish.
   supportUrl: "https://buymeacoffee.com/c0ns77",
-  // Google Form for student feedback & errata (shared Parabol feedback form).
-  feedbackFormUrl: "https://docs.google.com/forms/d/e/1FAIpQLSdmu4CYVZkC1PczoYpyDDUbVNmuRYJuUQnzI4bEGAGYI_UhWQ/viewform",
+  // Google Form for student feedback & errata (dedicated IN2064 feedback form).
+  feedbackFormUrl: "https://docs.google.com/forms/d/e/1FAIpQLSckKeJfJCU0gLVTrV3MdSqBjHiZjRfZN011FTxzwzkp2ssC_g/viewform",
 };
