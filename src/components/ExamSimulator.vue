@@ -7,7 +7,7 @@
       <div class="preset-grid">
         <article class="preset-card surface-card">
           <div class="p-top">
-            <span class="pill pill-blue">90 min · 9 Problems</span>
+            <span class="pill pill-blue">120 min · 9 Problems</span>
             <span class="p-tag">Recommended</span>
           </div>
           <h3>IN2064 Practice Mix</h3>
@@ -16,13 +16,13 @@
             with all-or-nothing multiple choice and hints locked until submission.
           </p>
           <button type="button" class="btn btn-primary p-btn" @click="startExam('full')">
-            Start 90-Min Full Mock →
+            Start 120-Min Full Mock →
           </button>
         </article>
 
         <article class="preset-card surface-card">
           <div class="p-top">
-            <span class="pill pill-blue">90 min · 9 Problems</span>
+            <span class="pill pill-blue">120 min · 9 Problems</span>
             <span class="p-tag">Altklausuren</span>
           </div>
           <h3>Past-Exam Practice Mix</h3>
@@ -418,8 +418,8 @@ const currentMode = ref<"full" | "past" | "sprint" | "wrong">("full");
 const paperTitle = ref("");
 const paper = ref<RenderedQuestion[]>([]);
 const curIdx = ref(0);
-const totalSeconds = ref(90 * 60);
-const secondsLeft = ref(90 * 60);
+const totalSeconds = ref(120 * 60);
+const secondsLeft = ref(120 * 60);
 const paused = ref(false);
 const syncedDone = ref(false);
 const cardToast = ref("");
@@ -512,8 +512,8 @@ function startExam(mode: "full" | "past" | "sprint" | "wrong") {
       const src = preferred.length ? preferred : pool;
       if (src.length) chosen.push(shuffle(src)[0]);
     }
-    paperTitle.value = mode === "past" ? "Past-Exam Practice Mix (90 min)" : "IN2064 Practice Mix (90 min)";
-    totalSeconds.value = 90 * 60;
+    paperTitle.value = mode === "past" ? "Past-Exam Practice Mix (120 min)" : "IN2064 Practice Mix (120 min)";
+    totalSeconds.value = 120 * 60;
   } else if (mode === "sprint") {
     const hardPool = props.questions.filter((q) => q.tier === "prediction" || q.difficulty === "hard");
     chosen = shuffle(hardPool).slice(0, 5);

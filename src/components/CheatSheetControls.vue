@@ -27,16 +27,20 @@
         </button>
         <label class="compact-toggle">
           <input v-model="compactPrint" type="checkbox" />
-          <span>Compact A4 Grid</span>
+          <span>Compact 3-Col A4</span>
         </label>
         <button type="button" class="btn btn-primary csb-sm" @click="printSheet">
-          Print / Save A4 PDF
+          Print 2-Side A4 PDF
         </button>
       </div>
     </div>
 
     <div class="csb-hint">
       <span>Showing <strong>{{ visibleCount }}</strong> of {{ totalCount }} cards.</span>
+      <span class="a4-budget" :class="{ over: estSides > 2 }">
+        Est. <strong>{{ estSides.toFixed(1) }} / 2.0 A4 sides</strong>
+        {{ estSides > 2 ? "— pin or filter to fit 1 double-sided A4 sheet (≤ 42 cards)" : "— fits 1 double-sided A4 sheet" }}
+      </span>
       <span v-if="mode === 'wrong' && wrongFormulaIds.size === 0" class="csb-empty-tip">
         Flag a problem in Practice or Mock Exam to see its linked cards.
       </span>
@@ -62,11 +66,13 @@ const props = defineProps<{
 }>();
 
 const mode = ref<"all" | "F" | "M" | "S" | "wrong" | "pinned">("all");
-const compactPrint = ref(false);
+const compactPrint = ref(true);
 const pinnedIds = ref<Set<string>>(new Set());
 const wrongQIds = ref<Set<string>>(new Set());
 
 const totalCount = computed(() => props.formulas.length);
+// ~21 ultra-compact 3-col cards fit per A4 side (42 per double-sided sheet).
+const estSides = computed(() => (visibleCount.value === 0 ? 0 : Math.max(0.1, visibleCount.value / 21)));
 const wrongFormulaIds = computed(() => {
   const out = new Set<string>();
   for (const f of props.formulas) {
@@ -229,5 +235,16 @@ onUnmounted(() => {
 }
 .csb-empty-tip {
   color: var(--tum-blue-dark);
+}
+.a4-budget {
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+  background: var(--accent-emerald-soft);
+  color: var(--accent-emerald);
+  font-weight: 500;
+}
+.a4-budget.over {
+  background: var(--accent-amber-soft);
+  color: var(--accent-amber);
 }
 </style>

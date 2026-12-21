@@ -38,11 +38,10 @@ const grouped = ROADMAP_MODULES.map((m) => ({
     <div class="container">
       <div class="cs-top-row">
         <div>
-          <span class="pill pill-blue">A4 Crib Sheet Builder · TUM IN2064</span>
-          <h1 class="cs-title">Build your A4 cheat sheet</h1>
+          <span class="pill pill-blue">Double-Sided A4 Builder (2 Sides Max) · TUM IN2064</span>
+          <h1 class="cs-title">Build your 2-side A4 cheat sheet</h1>
           <p class="cs-sub">
-            Choose from {formulas.length} course formulas, {theorems.length} math theorems and {moves.length} proof moves.
-            Print your saved cards or focus on questions in your Wrong Book.
+            TUM IN2064 allows <strong>one double-sided A4 sheet (2 pages max)</strong>. Choose from {formulas.length} course formulas, {theorems.length} math theorems and {moves.length} proof moves — prints in an ultra-compact 3-column grid with minimal whitespace.
           </p>
         </div>
       </div>
@@ -295,36 +294,124 @@ const grouped = ROADMAP_MODULES.map((m) => ({
   .cs-card.pinned {
     border-color: rgba(48, 112, 179, 0.45);
   }
-  .cs-main.compact-a4 .cs-grid {
-    gap: 0.65rem;
+  .cs-main.compact-a4 .cs-grid,
+  .cs-main.compact-a4 :global(.atom-grid) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
   }
-  .cs-main.compact-a4 .cs-card {
-    padding: 0.75rem 0.85rem;
-    gap: 0.32rem;
+  @media (max-width: 1000px) {
+    .cs-main.compact-a4 .cs-grid,
+    .cs-main.compact-a4 :global(.atom-grid) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .cs-main.compact-a4 .cs-grid,
+    .cs-main.compact-a4 :global(.atom-grid) {
+      grid-template-columns: 1fr;
+    }
+  }
+  .cs-main.compact-a4 .cs-card,
+  .cs-main.compact-a4 :global(.atom-card) {
+    padding: 0.55rem 0.65rem;
+    gap: 0.25rem;
   }
   .cs-main.compact-a4 .cs-card h3 {
-    font-size: 0.88rem;
+    font-size: 0.84rem;
+    line-height: 1.25;
+  }
+  .cs-main.compact-a4 .cs-math {
+    padding: 0.15rem 0;
   }
   .cs-main.compact-a4 .cs-int,
   .cs-main.compact-a4 .cs-warn {
-    font-size: 0.76rem;
-    line-height: 1.42;
+    font-size: 0.74rem;
+    line-height: 1.35;
+  }
+  @page {
+    size: A4 portrait;
+    margin: 5mm;
   }
   @media print {
     .cs-hero {
-      padding: 0.4rem 0;
-      border-bottom: none;
+      display: none !important;
     }
     .cs-main {
-      padding: 0.3rem 0 !important;
+      max-width: 100% !important;
+      padding: 0 !important;
+      margin: 0 !important;
     }
-    .cs-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-      gap: 0.55rem !important;
+    .cs-mod-sec {
+      padding: 2.5px 0 4px !important;
+      border-bottom: none !important;
     }
-    .cs-card {
-      padding: 0.65rem 0.75rem !important;
+    .mod-head-row {
+      margin-bottom: 3px !important;
+    }
+    .mod-heading {
+      font-family: var(--font-sans) !important;
+      font-size: 7.8pt !important;
+      font-weight: 700 !important;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--tum-blue) !important;
+      border-bottom: 0.6pt solid #cbd5e1;
+      padding-bottom: 1px;
+      width: 100%;
+    }
+    .cs-grid,
+    .cs-main :global(.atom-grid) {
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 3.5px !important;
+    }
+    .cs-card,
+    .cs-main :global(.atom-card) {
+      padding: 3.5px 5px !important;
+      gap: 1.5px !important;
+      border-radius: 3px !important;
+      border: 0.5pt solid #cbd5e1 !important;
       box-shadow: none !important;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .cs-card-head .pill,
+    .cs-card-head .cs-src {
+      display: none !important;
+    }
+    .cs-card-head {
+      gap: 4px !important;
+    }
+    .f-code {
+      font-size: 6.8pt !important;
+    }
+    .cs-card h3,
+    .cs-main :global(.atom-title) {
+      font-size: 7.3pt !important;
+      line-height: 1.15 !important;
+      margin: 0 !important;
+    }
+    .cs-math {
+      padding: 1px 0 !important;
+      overflow: visible !important;
+    }
+    .cs-main :global(.katex-display) {
+      margin: 1.5px 0 !important;
+      font-size: 0.78em !important;
+    }
+    .cs-main :global(.katex) {
+      font-size: 0.82em !important;
+    }
+    .cs-int,
+    .cs-warn,
+    .cs-main :global(.atom-body) {
+      font-size: 6.5pt !important;
+      line-height: 1.2 !important;
+    }
+    .cs-warn {
+      padding: 1.5px 4px !important;
+      border-left-width: 1.5pt !important;
+      border-radius: 2px !important;
     }
   }
 </style>
