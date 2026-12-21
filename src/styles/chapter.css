@@ -428,3 +428,10 @@
 .lec-prose ul, .lec-prose ol { padding-left: 1.4rem; }
 .lec-prose li + li { margin-top: .35rem; }
 .lec-prose .katex { font-size: 1.06em; }
+
+/* Wide desktop workspace for side-by-side split-screen practice */
+@media (min-width: 1024px) {
+  .practice-panel.container-reading {
+    max-width: 1400px;
+  }
+}

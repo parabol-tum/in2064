@@ -173,6 +173,33 @@ const allQIdsJson = JSON.stringify(chapters.flatMap((c) => c.data.questions.map(
         modules={ROADMAP_MODULES}
         statsByModule={statsByModule}
       />
+
+      <section class="feedback-card surface-card" id="feedback">
+        <div class="fb-text">
+          <div class="fb-title">💬 Feedback &amp; issues</div>
+          <p class="fb-sub">
+            Spotted a wrong answer, typo, or have a suggestion? It goes straight to the author.
+          </p>
+        </div>
+        <div class="fb-actions">
+          <a
+            href={APP_CONFIG.feedbackFormUrl}
+            target="_blank"
+            rel="noopener"
+            class="btn btn-primary"
+          >
+            Open the feedback form →
+          </a>
+          <a
+            href={`${APP_CONFIG.repoUrl}/issues`}
+            target="_blank"
+            rel="noopener"
+            class="btn"
+          >
+            Open an issue →
+          </a>
+        </div>
+      </section>
     </div>
   </section>
 </BaseLayout>
@@ -380,5 +407,34 @@ const allQIdsJson = JSON.stringify(chapters.flatMap((c) => c.data.questions.map(
     max-width: 400px;
     font-size: 0.9rem;
     color: var(--ink-muted);
+  }
+
+  .feedback-card {
+    margin-top: 2.2rem;
+    padding: 1.35rem 1.6rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .fb-title {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .fb-sub {
+    margin: 0.25rem 0 0;
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+  }
+
+  .fb-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
   }
 </style>

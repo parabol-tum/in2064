@@ -52,6 +52,7 @@
         :class="{
           reviewed: !!store.reviewed[q.id],
           wrong: !!store.wrongBook[q.id],
+          'is-split': hasOpenPanel(q.id),
         }"
       >
         <!-- Card Meta Header -->
@@ -96,83 +97,7 @@
           </div>
         </div>
 
-        <h3 class="q-title" v-html="q.titleHtml"></h3>
-
-        <div v-if="q.provenance" class="provenance-bar">
-          <strong>Provenance:</strong> {{ q.provenance }}
-        </div>
-
-        <!-- Exam Figure -->
-        <div v-if="q.figureId && figures[q.figureId]" class="q-figure" v-html="figures[q.figureId]"></div>
-
-        <!-- Prompt -->
-        <div class="q-prompt" v-html="q.promptHtml"></div>
-
-        <!-- Interactive All-or-Nothing Multiple Choice -->
-        <div v-if="q.kind === 'all-or-nothing' && q.options" class="aon-box">
-          <div class="aon-head">
-            <span class="pill pill-rose">All-or-Nothing Grading</span>
-            <span class="aon-sub">Select every true statement, then click Check.</span>
-          </div>
-          <div class="aon-list">
-            <label
-              v-for="(opt, oi) in q.options"
-              :key="oi"
-              class="aon-opt"
-              :class="optionStateClass(q.id, oi, opt.correct)"
-            >
-              <input
-                type="checkbox"
-                :checked="isSelected(q.id, oi)"
-                @change="toggleOption(q.id, oi)"
-              />
-              <div class="aon-opt-body">
-                <div v-html="opt.textHtml"></div>
-                <div v-if="aonChecked[q.id]" class="aon-why" v-html="opt.whyHtml"></div>
-              </div>
-            </label>
-          </div>
-          <div class="aon-actions">
-            <button type="button" class="btn btn-primary" @click="checkAon(q)">
-              Check All-or-Nothing Answer
-            </button>
-            <button v-if="aonChecked[q.id]" type="button" class="btn btn-ghost" @click="resetAon(q.id)">
-              Reset Selection
-            </button>
-            <span v-if="aonChecked[q.id]" class="aon-verdict" :class="aonPerfect(q) ? 'ok' : 'bad'">
-              {{ aonPerfect(q) ? "✓ Exact match — Full Credit!" : "✗ Not exact — 0 pts under TUM All-or-Nothing rule (flagged to Wrong Book)" }}
-            </span>
-          </div>
-        </div>
-
-        <!-- Interactive Numeric Self-Check -->
-        <div v-if="q.numericChecks && q.numericChecks.length" class="num-box">
-          <div class="num-head">Numeric Self-Check (accepts fractions or decimals)</div>
-          <div class="num-grid">
-            <div v-for="(nc, ni) in q.numericChecks" :key="ni" class="num-item">
-              <label class="num-label">{{ nc.label }}</label>
-              <div class="num-input-row">
-                <input
-                  v-model="numInputs[`${q.id}:${ni}`]"
-                  type="text"
-                  class="num-input"
-                  :placeholder="nc.placeholder ?? 'Enter value'"
-                  @keydown.enter="checkNumeric(q.id, ni, nc)"
-                />
-                <button type="button" class="btn" @click="checkNumeric(q.id, ni, nc)">Check</button>
-                <span
-                  v-if="numVerdicts[`${q.id}:${ni}`]"
-                  class="num-verdict"
-                  :class="numVerdicts[`${q.id}:${ni}`].ok ? 'ok' : 'bad'"
-                >
-                  {{ numVerdicts[`${q.id}:${ni}`].msg }}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 4-Stage Progressive Exam Scaffold -->
+        <!-- 4-Stage Progressive Exam Scaffold (pinned above split view for side-by-side study) -->
         <div class="scaffold-bar" :class="{ 'is-sticky': hasOpenPanel(q.id) }">
           <button
             type="button"
@@ -220,104 +145,195 @@
           >
             ✎ Note {{ store.notes[q.id] ? "•" : "" }}
           </button>
+          <button
+            v-if="hasOpenPanel(q.id)"
+            type="button"
+            class="scaf-btn scaf-close-btn"
+            title="Collapse side panel"
+            @click="closeAllPanels(q.id)"
+          >
+            ✕ Close pane
+          </button>
         </div>
 
-        <!-- Panel 1: Givens -->
-        <div v-if="isPanelOpen(q.id, 'givens')" class="scaf-panel givens-panel" :data-panel-key="`${q.id}:givens`">
-          <div class="panel-eyebrow">Exam Perspective · Extracted Knowns</div>
-          <ol class="givens-list">
-            <li v-for="(g, gi) in q.givensHtml" :key="gi" v-html="g"></li>
-          </ol>
-          <AtomDeck compact heading="Prompt Signals → Proof Moves" :atoms="linkedAtoms(q, 'move')" />
-        </div>
+        <div class="q-split-body">
+          <div class="q-left">
+            <h3 class="q-title" v-html="q.titleHtml"></h3>
 
-        <!-- Panel 2: Linked Cheat-Sheet Formula Cards -->
-        <div v-if="isPanelOpen(q.id, 'formulas')" class="scaf-panel formulas-panel" :data-panel-key="`${q.id}:formulas`">
-          <div v-if="q.formulaRefs.length" class="panel-eyebrow">Cheat-Sheet Linked Formulas</div>
-          <div class="f-cards">
-            <div v-for="fid in q.formulaRefs" :key="fid" class="f-mini">
-              <template v-if="formulas[fid]">
-                <div class="f-mini-top">
-                  <span class="f-id">{{ fid }}</span>
-                  <strong>{{ formulas[fid].title }}</strong>
-                  <button type="button" class="mini-link-btn no-print" :aria-pressed="!!store.savedIds[fid]"
-                    @click="toggleSavedId(fid)">{{ store.savedIds[fid] ? "★ Saved" : "+ Save to A4" }}</button>
-                  <span class="f-src">{{ formulas[fid].source }}</span>
-                </div>
-                <div class="f-math" v-html="formulas[fid].latexHtml"></div>
-                <div class="f-int" v-html="formulas[fid].intuitionHtml"></div>
-              </template>
+            <div v-if="q.provenance" class="provenance-bar">
+              <strong>Provenance:</strong> {{ q.provenance }}
             </div>
-          </div>
-          <AtomDeck compact heading="Prerequisite Math Theorems Used" :atoms="linkedAtoms(q, 'theorem')" />
-        </div>
 
-        <!-- Panel 3: Step-by-Step Progressive Derivation -->
-        <div v-if="revealedStepCount(q.id) > 0" class="scaf-panel steps-panel" :data-panel-key="`${q.id}:steps`">
-          <div class="steps-head-row">
-            <span class="panel-eyebrow">Step-by-Step Solution</span>
-            <button
-              v-if="revealedStepCount(q.id) < q.steps.length"
-              type="button"
-              class="mini-link-btn"
-              @click="stepCounts[q.id] = q.steps.length"
-            >
-              Show all steps
-            </button>
-          </div>
-          <div class="steps-stack">
-            <div
-              v-for="(st, si) in q.steps.slice(0, revealedStepCount(q.id))"
-              :key="si"
-              class="step-item"
-            >
-              <div class="step-header">
-                <span class="step-label">{{ st.label }}</span>
-                <span v-if="st.points" class="step-pts">{{ st.points }}</span>
+            <!-- Exam Figure -->
+            <div v-if="q.figureId && figures[q.figureId]" class="q-figure" v-html="figures[q.figureId]"></div>
+
+            <!-- Prompt -->
+            <div class="q-prompt" v-html="q.promptHtml"></div>
+
+            <!-- Interactive All-or-Nothing Multiple Choice -->
+            <div v-if="q.kind === 'all-or-nothing' && q.options" class="aon-box">
+              <div class="aon-head">
+                <span class="pill pill-rose">All-or-Nothing Grading</span>
+                <span class="aon-sub">Select every true statement, then click Check.</span>
               </div>
-              <div class="step-body" v-html="st.contentHtml"></div>
+              <div class="aon-list">
+                <label
+                  v-for="(opt, oi) in q.options"
+                  :key="oi"
+                  class="aon-opt"
+                  :class="optionStateClass(q.id, oi, opt.correct)"
+                >
+                  <input
+                    type="checkbox"
+                    :checked="isSelected(q.id, oi)"
+                    @change="toggleOption(q.id, oi)"
+                  />
+                  <div class="aon-opt-body">
+                    <div v-html="opt.textHtml"></div>
+                    <div v-if="aonChecked[q.id]" class="aon-why" v-html="opt.whyHtml"></div>
+                  </div>
+                </label>
+              </div>
+              <div class="aon-actions">
+                <button type="button" class="btn btn-primary" @click="checkAon(q)">
+                  Check All-or-Nothing Answer
+                </button>
+                <button v-if="aonChecked[q.id]" type="button" class="btn btn-ghost" @click="resetAon(q.id)">
+                  Reset Selection
+                </button>
+                <span v-if="aonChecked[q.id]" class="aon-verdict" :class="aonPerfect(q) ? 'ok' : 'bad'">
+                  {{ aonPerfect(q) ? "✓ Exact match — Full Credit!" : "✗ Not exact — 0 pts under TUM All-or-Nothing rule (flagged to Wrong Book)" }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Interactive Numeric Self-Check -->
+            <div v-if="q.numericChecks && q.numericChecks.length" class="num-box">
+              <div class="num-head">Numeric Self-Check (accepts fractions or decimals)</div>
+              <div class="num-grid">
+                <div v-for="(nc, ni) in q.numericChecks" :key="ni" class="num-item">
+                  <label class="num-label">{{ nc.label }}</label>
+                  <div class="num-input-row">
+                    <input
+                      v-model="numInputs[`${q.id}:${ni}`]"
+                      type="text"
+                      class="num-input"
+                      :placeholder="nc.placeholder ?? 'Enter value'"
+                      @keydown.enter="checkNumeric(q.id, ni, nc)"
+                    />
+                    <button type="button" class="btn" @click="checkNumeric(q.id, ni, nc)">Check</button>
+                    <span
+                      v-if="numVerdicts[`${q.id}:${ni}`]"
+                      class="num-verdict"
+                      :class="numVerdicts[`${q.id}:${ni}`].ok ? 'ok' : 'bad'"
+                    >
+                      {{ numVerdicts[`${q.id}:${ni}`].msg }}
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
-          <!-- Quick Spaced-Repetition Rating Footer -->
-          <div class="srs-row">
-            <span class="srs-lbl">Schedule next review:</span>
-            <button type="button" class="srs-btn r1" @click="rateCard(q.id, 1)">Again</button>
-            <button type="button" class="srs-btn r2" @click="rateCard(q.id, 2)">Hard</button>
-            <button type="button" class="srs-btn r3" @click="rateCard(q.id, 3)">Good</button>
-            <button type="button" class="srs-btn r4" @click="rateCard(q.id, 4)">Easy</button>
-            <span v-if="store.srs[q.id]" class="srs-status">
-              Next due in {{ store.srs[q.id].interval }}d
-            </span>
-            <button
-              v-if="q.trapsHtml.length"
-              type="button"
-              class="mini-link-btn srs-trap-btn"
-              @click="togglePanel(q.id, 'traps')"
-            >
-              {{ isPanelOpen(q.id, 'traps') ? 'Hide Exam Traps' : `4. Exam Traps (${q.trapsHtml.length}) ↓` }}
-            </button>
+          <div v-if="hasOpenPanel(q.id)" class="q-right">
+            <!-- Panel 1: Givens -->
+            <div v-if="isPanelOpen(q.id, 'givens')" class="scaf-panel givens-panel" :data-panel-key="`${q.id}:givens`">
+              <div class="panel-eyebrow">Exam Perspective · Extracted Knowns</div>
+              <ol class="givens-list">
+                <li v-for="(g, gi) in q.givensHtml" :key="gi" v-html="g"></li>
+              </ol>
+              <AtomDeck compact heading="Prompt Signals → Proof Moves" :atoms="linkedAtoms(q, 'move')" />
+            </div>
+
+            <!-- Panel 2: Linked Cheat-Sheet Formula Cards -->
+            <div v-if="isPanelOpen(q.id, 'formulas')" class="scaf-panel formulas-panel" :data-panel-key="`${q.id}:formulas`">
+              <div v-if="q.formulaRefs.length" class="panel-eyebrow">Cheat-Sheet Linked Formulas</div>
+              <div class="f-cards">
+                <div v-for="fid in q.formulaRefs" :key="fid" class="f-mini">
+                  <template v-if="formulas[fid]">
+                    <div class="f-mini-top">
+                      <span class="f-id">{{ fid }}</span>
+                      <strong>{{ formulas[fid].title }}</strong>
+                      <button type="button" class="mini-link-btn no-print" :aria-pressed="!!store.savedIds[fid]"
+                        @click="toggleSavedId(fid)">{{ store.savedIds[fid] ? "★ Saved" : "+ Save to A4" }}</button>
+                      <span class="f-src">{{ formulas[fid].source }}</span>
+                    </div>
+                    <div class="f-math" v-html="formulas[fid].latexHtml"></div>
+                    <div class="f-int" v-html="formulas[fid].intuitionHtml"></div>
+                  </template>
+                </div>
+              </div>
+              <AtomDeck compact heading="Prerequisite Math Theorems Used" :atoms="linkedAtoms(q, 'theorem')" />
+            </div>
+
+            <!-- Panel 3: Step-by-Step Progressive Derivation -->
+            <div v-if="revealedStepCount(q.id) > 0" class="scaf-panel steps-panel" :data-panel-key="`${q.id}:steps`">
+              <div class="steps-head-row">
+                <span class="panel-eyebrow">Step-by-Step Solution</span>
+                <button
+                  v-if="revealedStepCount(q.id) < q.steps.length"
+                  type="button"
+                  class="mini-link-btn"
+                  @click="stepCounts[q.id] = q.steps.length"
+                >
+                  Show all steps
+                </button>
+              </div>
+              <div class="steps-stack">
+                <div
+                  v-for="(st, si) in q.steps.slice(0, revealedStepCount(q.id))"
+                  :key="si"
+                  class="step-item"
+                >
+                  <div class="step-header">
+                    <span class="step-label">{{ st.label }}</span>
+                    <span v-if="st.points" class="step-pts">{{ st.points }}</span>
+                  </div>
+                  <div class="step-body" v-html="st.contentHtml"></div>
+                </div>
+              </div>
+
+              <!-- Quick Spaced-Repetition Rating Footer -->
+              <div class="srs-row">
+                <span class="srs-lbl">Schedule next review:</span>
+                <button type="button" class="srs-btn r1" @click="rateCard(q.id, 1)">Again</button>
+                <button type="button" class="srs-btn r2" @click="rateCard(q.id, 2)">Hard</button>
+                <button type="button" class="srs-btn r3" @click="rateCard(q.id, 3)">Good</button>
+                <button type="button" class="srs-btn r4" @click="rateCard(q.id, 4)">Easy</button>
+                <span v-if="store.srs[q.id]" class="srs-status">
+                  Next due in {{ store.srs[q.id].interval }}d
+                </span>
+                <button
+                  v-if="q.trapsHtml.length"
+                  type="button"
+                  class="mini-link-btn srs-trap-btn"
+                  @click="togglePanel(q.id, 'traps')"
+                >
+                  {{ isPanelOpen(q.id, 'traps') ? 'Hide Exam Traps' : `4. Exam Traps (${q.trapsHtml.length}) ↓` }}
+                </button>
+              </div>
+            </div>
+
+            <!-- Panel 4: Exam Traps -->
+            <div v-if="isPanelOpen(q.id, 'traps')" class="scaf-panel traps-panel" :data-panel-key="`${q.id}:traps`">
+              <div class="panel-eyebrow">Common Mistakes &amp; Correction Notes</div>
+              <ul class="traps-list">
+                <li v-for="(tr, ti) in q.trapsHtml" :key="ti" v-html="tr"></li>
+              </ul>
+            </div>
+
+            <!-- Panel 5: Personal Note -->
+            <div v-if="isPanelOpen(q.id, 'notes')" class="scaf-panel notes-panel" :data-panel-key="`${q.id}:notes`">
+              <div class="panel-eyebrow">Personal Cheat-Sheet Note (saved locally in browser)</div>
+              <textarea
+                :value="store.notes[q.id] ?? ''"
+                rows="3"
+                class="note-area"
+                placeholder="Jot your own memory hook, calculation shortcut, or what to copy to your exam cheat sheet…"
+                @input="updateNote(q.id, ($event.target as HTMLTextAreaElement).value)"
+              ></textarea>
+            </div>
           </div>
-        </div>
-
-        <!-- Panel 4: Exam Traps -->
-        <div v-if="isPanelOpen(q.id, 'traps')" class="scaf-panel traps-panel" :data-panel-key="`${q.id}:traps`">
-          <div class="panel-eyebrow">Common Mistakes &amp; Correction Notes</div>
-          <ul class="traps-list">
-            <li v-for="(tr, ti) in q.trapsHtml" :key="ti" v-html="tr"></li>
-          </ul>
-        </div>
-
-        <!-- Panel 5: Personal Note -->
-        <div v-if="isPanelOpen(q.id, 'notes')" class="scaf-panel notes-panel" :data-panel-key="`${q.id}:notes`">
-          <div class="panel-eyebrow">Personal Cheat-Sheet Note (saved locally in browser)</div>
-          <textarea
-            :value="store.notes[q.id] ?? ''"
-            rows="3"
-            class="note-area"
-            placeholder="Jot your own memory hook, calculation shortcut, or what to copy to your exam cheat sheet…"
-            @input="updateNote(q.id, ($event.target as HTMLTextAreaElement).value)"
-          ></textarea>
         </div>
       </article>
 
@@ -421,6 +437,11 @@ watch([() => store.value.reviewed, () => store.value.wrongBook], notifyProgress,
 function hasOpenPanel(qId: string): boolean {
   return isPanelOpen(qId, "givens") || isPanelOpen(qId, "formulas") ||
     revealedStepCount(qId) > 0 || isPanelOpen(qId, "traps") || isPanelOpen(qId, "notes");
+}
+
+function closeAllPanels(qId: string) {
+  openPanels[qId] = { givens: false, formulas: false, traps: false, notes: false };
+  stepCounts[qId] = 0;
 }
 
 function scrollToPanel(key: string) {
@@ -1253,5 +1274,47 @@ function askAiAbout(q: RenderedQuestion) {
   padding: 2rem;
   text-align: center;
   color: var(--ink-muted);
+}
+
+/* Desktop Split-Screen Side-by-Side Study Layout */
+.q-split-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.q-left,
+.q-right {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
+}
+.scaf-close-btn {
+  margin-left: auto;
+  color: var(--ink-muted);
+  border-style: dashed;
+}
+
+@media (min-width: 1024px) {
+  .q-card:not(.is-split) .q-left {
+    max-width: 820px;
+  }
+  .q-card.is-split .q-split-body {
+    display: grid;
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .q-card.is-split .q-left {
+    position: sticky;
+    top: calc(var(--topbar-h, 57px) + var(--ch-prog-h, 42px) + 56px);
+    max-height: calc(100vh - var(--topbar-h, 57px) - var(--ch-prog-h, 42px) - 72px);
+    overflow-y: auto;
+    padding-right: 0.45rem;
+  }
+  .q-card.is-split .q-right {
+    border-left: 1px solid var(--border-subtle);
+    padding-left: 1.35rem;
+  }
 }
 </style>
