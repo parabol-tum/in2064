@@ -217,16 +217,16 @@
       ],
       "steps": [
         {
-          "label": "Use the one-hot indicators",
-          "content": "The joint likelihood is $\\prod_{n,c}[\\pi_c p(x^{(n)}\\mid y=c,\\theta_c)]^{y_c^{(n)}}$. The part of its logarithm depending on $\\pi$ is $\\sum_c N_c\\log\\pi_c$."
+          "label": "Joint likelihood",
+          "content": "**Official solution:**\n$$p(D\\mid\\pi,\\theta)=\\prod_{n,c}[\\pi_c\\,p(x^{(n)}\\mid y=c,\\theta_c)]^{y_c^{(n)}}.$$\n$$\\ell(\\pi)=\\sum_c N_c\\log\\pi_c+\\text{const}.$$\n\n**Explanation:** The one-hot label picks one class per observation, so $\\log\\pi_c$ occurs $N_c$ times."
         },
         {
-          "label": "Enforce normalization",
-          "content": "For observed classes, maximize $\\sum_c N_c\\log\\pi_c-\\lambda(\\sum_c\\pi_c-1)$. Differentiation gives $N_c/\\pi_c-\\lambda=0$, hence $\\pi_c=N_c/\\lambda$."
+          "label": "Lagrange multiplier",
+          "content": "**Official solution:** To preserve $\\sum_c\\pi_c=1$, maximize\n$$\\mathcal L=\\sum_c N_c\\log\\pi_c-\\lambda\\left(\\sum_c\\pi_c-1\\right).$$\nFor $N_c>0$, $\\partial\\mathcal L/\\partial\\pi_c=N_c/\\pi_c-\\lambda=0$, so $\\pi_c=N_c/\\lambda$.\n\n**Explanation:** The same multiplier applies to all classes because they share one constraint."
         },
         {
-          "label": "Handle empty classes and solve",
-          "content": "Giving mass to an unseen class would take mass from observed classes without improving any likelihood factor. Its optimum is zero. Summing the other probabilities yields $\\lambda=\\sum_c N_c=N$, so $\\hat\\pi_c=N_c/N$. Concavity in the probabilities makes this a global maximum."
+          "label": "Class probabilities",
+          "content": "**Official solution:** $\\sum_c\\pi_c=1$ gives $\\lambda=\\sum_c N_c=N$. Hence $\\hat\\pi_c=N_c/N$.\n\n**Explanation:** The log-likelihood is concave in $\\pi$, so this is a global maximum. An unseen class gets zero because assigning it mass would reduce the mass available to observed classes."
         }
       ],
       "traps": [
@@ -260,20 +260,20 @@
       ],
       "steps": [
         {
-          "label": "Isolate the Gaussian terms",
-          "content": "Define $r_n=x_n-\\mu_{y_n}$ and $P=\\Sigma^{-1}$. Apart from constants and class priors the log likelihood is $\\ell=\\tfrac N2\\log\\det P-\\tfrac12\\sum_n r_n^\\top P r_n$."
+          "label": "Gaussian log-likelihood",
+          "content": "**Official solution:** Let $r_n=x_n-\\mu_{y_n}$ and $P=\\Sigma^{-1}$.\n$$\\ell=\\frac N2\\log\\det P-\\frac12\\sum_n r_n^\\top P r_n+\\text{const}.$$\n\n**Explanation:** The priors are constant with respect to the means and covariance."
         },
         {
-          "label": "Estimate each center",
-          "content": "The score $\\nabla_{\\mu_c}\\ell=P\\sum_{n:y_n=c}(x_n-\\mu_c)$ vanishes at $\\hat\\mu_c=N_c^{-1}\\sum_{n:y_n=c}x_n$. The Hessian $-N_cP$ is negative definite, and this solution works for every positive definite $P$."
+          "label": "Class means",
+          "content": "**Official solution:**\n$$\\nabla_{\\mu_c}\\ell=P\\sum_{n:y_n=c}(x_n-\\mu_c)=0.$$\nThus $\\hat\\mu_c=\\frac1{N_c}\\sum_{n:y_n=c}x_n$.\n\n**Explanation:** The Hessian $-N_cP$ is negative definite for every positive definite $P$, so the class mean maximizes the log-likelihood."
         },
         {
-          "label": "Fit the common precision",
-          "content": "Evaluate residuals at those centers and let $R=\\sum_n r_nr_n^\\top$. Cyclicity gives $\\sum_n r_n^\\top P r_n=\\operatorname{tr}(PR)$. Differentiating the concave objective in $P$ gives $\\tfrac12(NP^{-\\top}-R^\\top)=0$, hence $\\hat\\Sigma=\\hat P^{-1}=R/N$."
+          "label": "Shared covariance",
+          "content": "**Official solution:** At the fitted means, let $R=\\sum_n r_nr_n^\\top$. Use $\\sum_n r_n^\\top P r_n=\\operatorname{tr}(PR)$.\n$$\\frac{\\partial\\ell}{\\partial P}=\\frac12(NP^{-\\top}-R^\\top)=0\\quad\\Rightarrow\\quad\\hat\\Sigma=\\hat P^{-1}=\\frac RN.$$\n\n**Explanation:** The trace makes the second term linear in $P$. The log-determinant is concave, so the stationary point is a maximum."
         },
         {
-          "label": "Recover the weights",
-          "content": "Class $c$ contributes $N_cS_c$ to $R$. Therefore $\\hat\\Sigma=\\sum_c(N_c/N)S_c$. A class with twice as many rows contributes twice as many residual outer products."
+          "label": "Class weights",
+          "content": "**Official solution:**\n$$\\hat\\Sigma=\\frac1N\\sum_c N_c S_c=\\sum_c\\frac{N_c}{N}S_c.$$\nThe shared covariance is a weighted average of the class covariances.\n\n**Explanation:** Each observation contributes once, so a class with twice as many observations gets twice the weight."
         }
       ],
       "traps": [
@@ -308,20 +308,20 @@
       ],
       "steps": [
         {
-          "label": "(a) Identify the response",
-          "content": "The label takes only the values zero and one, so $y\\mid x$ is **Bernoulli**."
+          "label": "(a) Posterior distribution",
+          "content": "**Official solution:** Bernoulli.\n\n**Explanation:** Given $x$, the label $y$ can only be $0$ or $1$."
         },
         {
-          "label": "(b) Form the log odds",
-          "content": "Bayes' rule cancels the common evidence and equal priors. The log odds of class 1 are $s(x)=\\log(\\lambda_1/\\lambda_0)+(\\lambda_0-\\lambda_1)x$. Class 1 wins when $s(x)>0$."
+          "label": "(b) Decision rule",
+          "content": "**Official solution:** Classify $x$ as class 1 if $p(y=1\\mid x)>p(y=0\\mid x)$, i.e.\n$$\\log\\frac{p(y=1\\mid x)}{p(y=0\\mid x)}=\\log\\frac{\\lambda_1}{\\lambda_0}+(\\lambda_0-\\lambda_1)x>0.$$\n\n**Explanation:** The priors cancel because both classes are equally likely."
         },
         {
-          "label": "Solve for both orderings",
-          "content": "The tie is at $t=(\\log\\lambda_0-\\log\\lambda_1)/(\\lambda_0-\\lambda_1)>0$. If $\\lambda_0>\\lambda_1$, the score increases and class 1 wins for $x>t$. If $\\lambda_0<\\lambda_1$, it wins for $0\\le x<t$. At $t$ the two posteriors are both $1/2$."
+          "label": "(b) Class 1 region",
+          "content": "**Official solution:** Let $t=(\\log\\lambda_0-\\log\\lambda_1)/(\\lambda_0-\\lambda_1)$. Class 1 wins for\n$$\\begin{cases}x>t & \\lambda_0>\\lambda_1,\\\\0\\le x<t & \\lambda_0<\\lambda_1.\\end{cases}$$\n\n**Explanation:** Dividing by a negative $\\lambda_0-\\lambda_1$ reverses the inequality. At $x=t>0$ both posteriors equal $1/2$."
         },
         {
-          "label": "Check a pair of rates",
-          "content": "For rates $2$ and $1$, $s(x)=x-\\log 2$. The tie is at $\\log 2\\approx0.6931$, and larger observations favor the slower-decaying class 1 density."
+          "label": "Numerical check",
+          "content": "**Note:** For $\\lambda_0=2$ and $\\lambda_1=1$, the log odds are $x-\\log 2$. The tie is at $t=\\log 2\\approx0.6931$, and class 1 wins above it."
         }
       ],
       "traps": [
@@ -364,20 +364,20 @@
       ],
       "steps": [
         {
-          "label": "Write the Bernoulli cross-entropy",
-          "content": "Maximizing likelihood is equivalent to minimizing $L(w)=-\\log p(y\\mid X,w)$. Set $w=tu$ with $t>0$ and $s_i=tu^\\top x_i$. Then\n$$L(tu)=-\\sum_{i=1}^N\\left[y_i\\log\\sigma(s_i)+(1-y_i)\\log(1-\\sigma(s_i))\\right].$$"
+          "label": "Negative log-likelihood",
+          "content": "**Official solution:** Set $w=tu$ with $t>0$ and $s_i=tu^\\top x_i$.\n$$L(tu)=-\\sum_i[y_i\\log\\sigma(s_i)+(1-y_i)\\log(1-\\sigma(s_i))].$$\n\n**Explanation:** Maximizing the likelihood is equivalent to minimizing this loss."
         },
         {
-          "label": "Take the limit separately for each class",
-          "content": "For $y_i=1$, $u^\\top x_i>0$, so $s_i\\to+\\infty$ and $\\sigma(s_i)\\to1$. The loss is $-\\log\\sigma(s_i)\\to-\\log 1=0$.\n\nFor $y_i=0$, $u^\\top x_i<0$, so $s_i\\to-\\infty$ and $\\sigma(s_i)\\to0$. The loss is $-\\log(1-\\sigma(s_i))\\to-\\log(1-0)=0$.\n\nTaking limits term by term in the finite sum gives\n$$\\lim_{t\\to\\infty}L(tu)=-\\sum_{i:y_i=1}\\log 1-\\sum_{i:y_i=0}\\log(1-0)=0.$$\nEvery finite weight vector assigns probabilities strictly between zero and one, so its loss is strictly positive. The infimum is zero and is never attained."
+          "label": "Scale the separator",
+          "content": "**Official solution:** As $t\\to\\infty$, $\\sigma(s_i)\\to1$ for $y_i=1$ and $\\sigma(s_i)\\to0$ for $y_i=0$. Thus\n$$\\lim_{t\\to\\infty}L(tu)=-\\sum_{i:y_i=1}\\log 1-\\sum_{i:y_i=0}\\log(1-0)=0.$$\n\n**Explanation:** Scaling preserves the predicted labels and makes the probability of each correct label approach one."
         },
         {
-          "label": "Rule out bounded maximizing sequences",
-          "content": "For the sum to approach zero, each signed score $(2y_i-1)w^\\top x_i$ must diverge to $+\\infty$. Since $|w^\\top x_i|\\le\\|w\\|\\|x_i\\|$ with each $x_i$ fixed, this requires $\\|w\\|\\to\\infty$. There is no finite MLE."
+          "label": "No finite maximum",
+          "content": "**Official solution:** For every finite $w$, $0<\\sigma(w^\\top x_i)<1$, so $L(w)>0$. The loss approaches zero only as $\\|w\\|\\to\\infty$.\n\n**Explanation:** Each signed score $(2y_i-1)w^\\top x_i$ must tend to $+\\infty$. Since $|w^\\top x_i|\\le\\|w\\|\\|x_i\\|$ and $x_i$ is fixed, the weights cannot stay bounded."
         },
         {
-          "label": "Control the size of the weights",
-          "content": "Minimize $L(w)+\\lambda\\|w\\|^2/2$ with $\\lambda>0$, penalizing all coordinates here. The objective is continuous, grows without bound as the norm grows, and is strongly convex. It therefore has a unique finite minimizer."
+          "label": "Weight regularization",
+          "content": "**Official solution:** Add a penalty such as $\\frac{\\lambda}{2}w^\\top w$ with $\\lambda>0$.\n\n**Explanation:** Penalizing all weights makes the objective strongly convex and forces it to grow as $\\|w\\|\\to\\infty$. It has a unique finite minimizer.\n\n**Note:** Convexity alone does not imply uniqueness."
         }
       ],
       "traps": [
@@ -410,16 +410,16 @@
       ],
       "steps": [
         {
-          "label": "Normalize the fraction",
-          "content": "Divide by $e^{z_1}$ to get $P(y=1\\mid x)=1/(1+e^{z_0-z_1})$. The exponent is the negative of the score difference $z_1-z_0$."
+          "label": "Divide by the class 1 term",
+          "content": "**Official solution:**\n$$P(y=1\\mid x)=\\frac{e^{z_1}}{e^{z_1}+e^{z_0}}=\\frac1{1+e^{z_0-z_1}}.$$"
         },
         {
-          "label": "Identify the weight",
-          "content": "Set $w=w_1-w_0$. Then $P(y=1\\mid x)=\\sigma(w^\\top x)$ and $P(y=0\\mid x)=1-\\sigma(w^\\top x)$. Conversely, choosing $w_1=w$ and $w_0=0$ represents any such sigmoid with two softmax scores."
+          "label": "Effective weight",
+          "content": "**Official solution:**\n$$P(y=1\\mid x)=\\frac1{1+e^{-(w_1-w_0)^\\top x}}=\\sigma(w^\\top x),\\qquad w=w_1-w_0.$$\n\n**Explanation:** The other probability is $1-\\sigma(w^\\top x)$. Conversely, set $w_1=w$ and $w_0=0$ to recover any binary sigmoid."
         },
         {
-          "label": "Check what the data identify",
-          "content": "Adding a common vector to both weights leaves their difference unchanged. Fixing a reference vector to zero removes that redundancy."
+          "label": "Identifiability",
+          "content": "**Official solution:** Adding the same vector to both weights gives the same model. We can fix one weight vector to zero.\n\n**Explanation:** Only the difference $w_1-w_0$ affects the probabilities."
         }
       ],
       "traps": [
@@ -451,16 +451,16 @@
       ],
       "steps": [
         {
-          "label": "Differentiate the layers",
-          "content": "Write $u=1+e^{-a}$. The derivative of $u^{-1}$ is $-u^{-2}$ with respect to $u$, and $du/da=-e^{-a}$. Their product gives $\\sigma'(a)=e^{-a}/(1+e^{-a})^2$."
+          "label": "Chain rule",
+          "content": "**Official solution:**\n$$\\sigma'(a)=-\\frac{1}{(1+e^{-a})^2}\\cdot e^{-a}\\cdot(-1)=\\frac{e^{-a}}{(1+e^{-a})^2}.$$"
         },
         {
-          "label": "Recognize the two factors",
-          "content": "One factor is $1/(1+e^{-a})=\\sigma(a)$. The other is $e^{-a}/(1+e^{-a})=1-\\sigma(a)$. Therefore $\\sigma'(a)=\\sigma(a)(1-\\sigma(a))$."
+          "label": "Factor the derivative",
+          "content": "**Official solution:**\n$$\\sigma'(a)=\\frac1{1+e^{-a}}\\frac{e^{-a}}{1+e^{-a}}=\\sigma(a)(1-\\sigma(a)).$$\n\n**Explanation:** The second factor equals $1-1/(1+e^{-a})$."
         },
         {
-          "label": "Check the midpoint",
-          "content": "At $a=0$ the output is $1/2$, giving slope $(1/2)(1/2)=1/4$. As the output approaches either zero or one the slope approaches zero."
+          "label": "Numerical check",
+          "content": "**Note:** $\\sigma(0)=1/2$, so $\\sigma'(0)=(1/2)(1/2)=1/4$. The slope tends to zero as the output approaches zero or one."
         }
       ],
       "traps": [
@@ -501,16 +501,16 @@
       ],
       "steps": [
         {
-          "label": "Record the pattern",
-          "content": "Circles occur for $(+,+)$ and $(-,-)$. Crosses occur for $(-,+)$ and $(+,-)$. The radius is the same for both classes, so it cannot distinguish the arcs."
+          "label": "Basis function",
+          "content": "**Official solution:** One example is $\\phi(x)=x_1x_2$.\n\n**Explanation:** Both classes have the same radius. The product tells us whether the coordinates have the same sign."
         },
         {
-          "label": "Construct a coordinate",
-          "content": "Take $\\phi(x_1,x_2)=x_1x_2$. The two circle quadrants give a positive product, and both cross quadrants give a negative product. No plotted point gives zero."
+          "label": "Signs on the four arcs",
+          "content": "**Official solution:** Circles map to positive numbers and crosses to negative numbers.\n\n**Explanation:** Circles have signs $(+,+)$ or $(-,-)$ and crosses have signs $(-,+)$ or $(+,-)$. No point lies on either axis."
         },
         {
-          "label": "Choose the separating score",
-          "content": "In this one-dimensional space choose $w=1$ and bias zero. The score $w\\phi(x)$ is positive for circles and negative for crosses. Its zero threshold corresponds to the two coordinate axes in the original plane."
+          "label": "Separating score",
+          "content": "**Official solution:** Choose $w=1$ and zero bias. Then $w\\phi(x)>0$ for circles and $w\\phi(x)<0$ for crosses.\n\n**Explanation:** The threshold $\\phi(x)=0$ corresponds to the two coordinate axes in the original plane."
         }
       ],
       "traps": [
@@ -543,20 +543,20 @@
       ],
       "steps": [
         {
-          "label": "Set the log odds to zero",
-          "content": "Bayes' rule cancels the evidence. Let $P_k=\\Sigma_k^{-1}$ and $Q_k=(x-\\mu_k)^\\top P_k(x-\\mu_k)$. The boundary is\n\n$$0=\\log\\frac{\\pi_1}{\\pi_0}+\\frac12\\log\\frac{\\det\\Sigma_0}{\\det\\Sigma_1}+\\frac12(Q_0-Q_1).$$"
+          "label": "Equal posteriors",
+          "content": "**Official solution:** Let $P_k=\\Sigma_k^{-1}$ and $Q_k=(x-\\mu_k)^\\top P_k(x-\\mu_k)$. On $\\Gamma$,\n$$0=\\log\\frac{p(y=1\\mid x)}{p(y=0\\mid x)}=\\log\\frac{\\pi_1}{\\pi_0}+\\frac12\\log\\frac{\\det\\Sigma_0}{\\det\\Sigma_1}+\\frac12(Q_0-Q_1).$$\n\n**Explanation:** Equal probabilities have ratio one, so their log ratio is zero."
         },
         {
-          "label": "Expand each distance",
-          "content": "By symmetry $Q_k=x^\\top P_kx-2\\mu_k^\\top P_kx+\\mu_k^\\top P_k\\mu_k$. Subtract the class 1 expression from the class 0 expression, preserving the factor $1/2$."
+          "label": "Expand the quadratic forms",
+          "content": "**Official solution:**\n$$Q_k=x^\\top P_kx-2\\mu_k^\\top P_kx+\\mu_k^\\top P_k\\mu_k.$$\n\n**Explanation:** The two cross terms are equal because $P_k$ is symmetric."
         },
         {
-          "label": "Read off the polynomial",
-          "content": "The quadratic matrix is $A=(P_0-P_1)/2$ and the linear coefficient is $b=P_1\\mu_1-P_0\\mu_0$. The constant is\n\n$$c=\\frac{\\mu_0^\\top P_0\\mu_0-\\mu_1^\\top P_1\\mu_1}{2}+\\log\\frac{\\pi_1}{\\pi_0}+\\frac12\\log\\frac{\\det\\Sigma_0}{\\det\\Sigma_1}.$$"
+          "label": "Boundary coefficients",
+          "content": "**Official solution:** The boundary is $x^\\top A x+b^\\top x+c=0$, where\n$$\\begin{aligned}A&=\\tfrac12(P_0-P_1),\\\\b&=P_1\\mu_1-P_0\\mu_0,\\\\c&=\\tfrac12(\\mu_0^\\top P_0\\mu_0-\\mu_1^\\top P_1\\mu_1)\\\\&\\quad+\\log\\frac{\\pi_1}{\\pi_0}+\\tfrac12\\log\\frac{\\det\\Sigma_0}{\\det\\Sigma_1}.\\end{aligned}$$\n\n**Explanation:** Diagonal covariances allow squared terms $x_i^2$ but rule out products $x_ix_j$ for $i\\ne j$."
         },
         {
-          "label": "Interpret the geometry",
-          "content": "Diagonal precisions rule out mixed products $x_ix_j$ for $i\\ne j$, but squared terms may remain. Equal covariances give $A=0$ and cancel the determinant term, leaving an affine equation. If the means also agree, the priors alone decide whether all points tie or none do."
+          "label": "Equal covariances",
+          "content": "**Official solution:** If $\\Sigma_0=\\Sigma_1$, then $A=0$ and the log determinant ratio vanishes. The boundary equation is linear.\n\n**Explanation:** The two classes contribute the same quadratic term, so it cancels. If the means also coincide, equal priors give a tie everywhere and unequal priors give no tie."
         }
       ],
       "traps": [
@@ -596,18 +596,18 @@
       ],
       "steps": [
         {
-          "label": "(a) Compare the posterior probabilities",
+          "label": "(a) Decision boundary",
           "points": "3 pts",
-          "content": "If $\\pi_0=0$, always predict class 1. If $\\pi_0=1$, always predict class 0. Both densities are positive everywhere, so in either case the class with positive prior has posterior probability one.\n\nFor $0<\\pi_0<1$, the boundary satisfies $p(y=1\\mid x)=p(y=0\\mid x)$. Bayes' rule cancels the evidence and the common factor $1/(2b)$.\n$$1=\\frac{p(x\\mid y=1)p(y=1)}{p(x\\mid y=0)p(y=0)}=\\frac{e^{-|x-\\mu_1|/b}(1-\\pi_0)}{e^{-|x-\\mu_0|/b}\\pi_0}.$$\nTaking logarithms gives\n$$a(x)=\\frac{|x-\\mu_0|-|x-\\mu_1|}{b}+\\ln\\frac{1-\\pi_0}{\\pi_0}=0.$$\nFor distinct centers the log odds are constant on each outer interval and have slope $2/b$ or $-2/b$ between the centers. This piecewise affine score is **nonlinear in general**. If $\\mu_0=\\mu_1$, only the constant log prior odds remain. Equal priors then give a tie everywhere."
+          "content": "**Official solution:** For $0<\\pi_0<1$, set $p(y=1\\mid x)=p(y=0\\mid x)$.\n$$1=\\frac{p(x\\mid y=1)(1-\\pi_0)}{p(x\\mid y=0)\\pi_0}=\\frac{e^{-|x-\\mu_1|/b}(1-\\pi_0)}{e^{-|x-\\mu_0|/b}\\pi_0}.$$\nTaking logs gives\n$$\\frac{|x-\\mu_0|-|x-\\mu_1|}{b}+\\log\\frac{1-\\pi_0}{\\pi_0}=0.$$\nThe log odds are piecewise linear. Thus the classifier is nonlinear in general.\n\n**Explanation:** For distinct means the score is constant outside the interval between them. Inside, its slope is $2/b$ or $-2/b$.\n\n**Note:** If $\\pi_0=0$ always predict class 1, and if $\\pi_0=1$ always predict class 0. If the means coincide, only the priors matter and equal priors give a tie everywhere."
         },
         {
-          "label": "Note on one-dimensional decisions",
-          "content": "With distinct centers and positive priors, the score is monotone. A consistent tie rule gives a single threshold or a constant prediction. For equal priors the threshold is the midpoint."
+          "label": "(a) Threshold in one dimension",
+          "content": "**Note:** For distinct means and positive priors, the score is monotone. A fixed tie rule gives one threshold or a constant prediction. With equal priors the threshold is the midpoint."
         },
         {
-          "label": "(b) Give one advantage of the Laplace density",
+          "label": "(b) One advantage",
           "points": "1 pt",
-          "content": "The negative log density grows linearly in $|x-\\mu_c|$, whereas the Gaussian penalty grows quadratically. This makes Laplace location estimates more robust to outliers. Its heavier tails also suit data with frequent extreme observations."
+          "content": "**Official solution:** Laplace is more robust to outliers because it penalizes deviations linearly, while Gaussian penalizes them quadratically.\n\n**Explanation:** Doubling the distance doubles the Laplace penalty and quadruples the Gaussian penalty. The heavier Laplace tails also fit extreme values better."
         }
       ],
       "traps": [
@@ -655,14 +655,14 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Part (a): Compare Unnormalized Posteriors at x = 2",
+          "label": "(a) Classify the point",
           "points": "2 pts",
-          "content": "By Bayes' theorem, $p(y = k \\mid x) \\propto p(x \\mid y = k)\\, p(y = k)$:\n- **Class 0 ($\\lambda_0 = 1$)**: $p(x=2 \\mid y=0)p(y=0) = \\frac{e^{-1} \\cdot 1^2}{2!} \\cdot \\frac{4}{5} = \\frac{2}{5} e^{-1}$.\n- **Class 1 ($\\lambda_1 = 2$)**: $p(x=2 \\mid y=1)p(y=1) = \\frac{e^{-2} \\cdot 2^2}{2!} \\cdot \\frac{1}{5} = \\frac{2}{5} e^{-2}$.\n\nSince $e^{-1} > e^{-2}$, we have $p(y = 0 \\mid x = 2) > p(y = 1 \\mid x = 2)$, so the classifier predicts **Class 0** ($\\hat{y} = 0$)."
+          "content": "**Official solution:** By Bayes' theorem, $p(y=k\\mid x)\\propto p(x\\mid y=k)p(y=k)$. For $x=2$,\n$$\\begin{aligned}p(y=0\\mid x)&\\propto\\frac{e^{-1}1^2}{2!}\\cdot\\frac45=\\frac25e^{-1},\\\\p(y=1\\mid x)&\\propto\\frac{e^{-2}2^2}{2!}\\cdot\\frac15=\\frac25e^{-2}.\\end{aligned}$$\nSince $e^{-1}>e^{-2}$, we classify $x=2$ as class 0.\n\n**Explanation:** Both scores have the same denominator $p(x)$ when normalized, so we can compare them directly."
         },
         {
-          "label": "Step 2 — Part (b): Solve Log-Odds = 0 for the Linear Decision Boundary",
+          "label": "(b) Decision boundary",
           "points": "2 pts",
-          "content": "Set the log-odds equal to zero:\n$$\\begin{aligned}\n\\ln\\!\\left(\\frac{p(x \\mid y=1)p(y=1)}{p(x \\mid y=0)p(y=0)}\\right) = 0 &\\iff \\ln\\!\\left(\\frac{e^{-\\lambda_1} \\lambda_1^x / x!}{e^{-\\lambda_0} \\lambda_0^x / x!}\\right) + \\ln\\!\\left(\\frac{1}{4}\\right) = 0 \\\\\n&\\iff (\\lambda_0 - \\lambda_1) + x \\ln\\!\\left(\\frac{\\lambda_1}{\\lambda_0}\\right) = \\ln 4 \\\\\n&\\iff x^* = \\mathbf{\\frac{\\ln 4 + \\lambda_1 - \\lambda_0}{\\ln(\\lambda_1 / \\lambda_0)}}\n\\end{aligned}$$\nFor $\\lambda_0 = 1, \\lambda_1 = 2$: $x^* = \\frac{\\ln 4 + 1}{\\ln 2} = \\frac{2\\ln 2 + 1}{\\ln 2} = 2 + \\frac{1}{\\ln 2} \\approx \\mathbf{3.443}$. (Indeed $x = 2 < 3.443$ falls cleanly on the Class 0 side!)"
+          "content": "**Official solution:** Set $p(y=0\\mid x)=p(y=1\\mid x)$.\n$$\\begin{aligned}0&=\\ln\\frac{e^{-\\lambda_1}\\lambda_1^x/x!}{e^{-\\lambda_0}\\lambda_0^x/x!}+\\ln\\frac14,\\\\\\lambda_0-\\lambda_1+x\\ln\\frac{\\lambda_1}{\\lambda_0}&=\\ln 4,\\\\x^*&=\\frac{\\ln 4+\\lambda_1-\\lambda_0}{\\ln(\\lambda_1/\\lambda_0)}.\\end{aligned}$$\n\n**Explanation:** The factorials cancel and the prior odds contribute $-\\ln 4$.\n\n**Note:** For $\\lambda_0=1$ and $\\lambda_1=2$, $x^*=2+1/\\ln 2\\approx3.443$. Integer counts up to 3 give class 0, and counts from 4 give class 1."
         }
       ],
       "traps": [
@@ -694,19 +694,19 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Express Posterior via Sigmoid of Log-Odds",
+          "label": "Posterior and log odds",
           "points": "1 pt",
-          "content": "By Bayes' rule:\n$$p(y = 1 \\mid x) = \\frac{p(x \\mid y=1)p(y=1)}{p(x \\mid y=1)p(y=1) + p(x \\mid y=0)p(y=0)} = \\frac{1}{1 + \\exp(-a)} = \\sigma(a)$$\nwhere the log-odds $a$ is defined as:\n$$a = \\ln\\!\\left(\\frac{p(x \\mid y=1)\\, p(y=1)}{p(x \\mid y=0)\\, p(y=0)}\\right)$$"
+          "content": "**Official solution:** $p(y=1\\mid x)=\\sigma(a)$, where\n$$a=\\log\\frac{p(x\\mid y=1)p(y=1)}{p(x\\mid y=0)p(y=0)}.$$\n\n**Explanation:** The odds are $e^a$, so the class 1 probability is $e^a/(1+e^a)$."
         },
         {
-          "label": "Step 2 — Substitute Exponential Densities & Simplify",
+          "label": "Substitute the densities",
           "points": "2 pts",
-          "content": "Plug in the exponential densities and priors ($p(y=1) = 1 - \\pi$, $p(y=0) = \\pi$):\n$$\\begin{aligned}\na &= \\ln\\!\\left(\\frac{\\lambda_1 \\exp(-\\lambda_1 x)(1 - \\pi)}{\\lambda_0 \\exp(-\\lambda_0 x)\\pi}\\right) \\\\\n&= \\ln\\!\\left(\\frac{\\lambda_1}{\\lambda_0}\\right) + \\ln\\!\\left(\\frac{1 - \\pi}{\\pi}\\right) + (-\\lambda_1 x + \\lambda_0 x) \\\\\n&= (\\lambda_0 - \\lambda_1) x + \\ln\\!\\left(\\frac{\\lambda_1}{\\lambda_0}\\right) + \\ln\\!\\left(\\frac{1 - \\pi}{\\pi}\\right)\n\\end{aligned}$$"
+          "content": "**Official solution:**\n$$\\begin{aligned}a&=\\log\\frac{\\lambda_1 e^{-\\lambda_1x}(1-\\pi)}{\\lambda_0 e^{-\\lambda_0x}\\pi}\\\\&=\\log\\frac{\\lambda_1}{\\lambda_0}+\\log\\frac{1-\\pi}{\\pi}-(\\lambda_1-\\lambda_0)x.\\end{aligned}$$"
         },
         {
-          "label": "Step 3 — Read Off Exact Linear Parameters w₁ and w₀",
+          "label": "Linear classifier",
           "points": "1 pt",
-          "content": "Since $a = w_1 x + w_0$ is affine in $x$, the classifier is linear with:\n$$w_1 = \\mathbf{\\lambda_0 - \\lambda_1}, \\qquad w_0 = \\mathbf{\\ln\\!\\left(\\frac{\\lambda_1}{\\lambda_0}\\right) + \\ln\\!\\left(\\frac{1 - \\pi}{\\pi}\\right)}$$"
+          "content": "**Official solution:** From $a=w_1x+w_0$ we read off\n$$w_1=\\lambda_0-\\lambda_1,\\qquad w_0=\\log\\frac{\\lambda_1}{\\lambda_0}+\\log\\frac{1-\\pi}{\\pi}.$$\nThus $p(y=1\\mid x)=\\sigma(w_1x+w_0)$.\n\n**Explanation:** The prior changes only the intercept. Using class 1 in the numerator fixes the signs of both weights."
         }
       ],
       "traps": [
@@ -743,16 +743,16 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Evaluate Unnormalized Scores for x⁽¹⁾ = (1, 0.7) and x⁽²⁾ = (1, 3.5)",
-          "content": "The paper abbreviates the Bernoulli mass as $p$. This applies to $x_1=1$ only. For $x_1=0$ the mass is $1-p$. Multiply each prior by the two conditional factors.\n\n- **$\\mathbf{x}^{(1)} = (1, 0.7)$**:\n  - Class 1: $0.7 \\times 1 \\times 0.2 = 0.14$\n  - Class 2: $0.3 \\times 0.7 \\times 1.0 = 0.21$\n  - Since $0.21 > 0.14 \\implies \\mathbf{\\hat{y}_1 = 2}$.\n- **$\\mathbf{x}^{(2)} = (1, 3.5)$**:\n  - Class 1: $0.7 \\times 1 \\times 0.2 = 0.14$\n  - Class 2: $0.3 \\times 0.7 \\times 0 = 0$ (since $3.5 \\notin (0, 1)$)\n  - $\\implies \\mathbf{\\hat{y}_2 = 1}$."
+          "label": "Samples 1 and 2",
+          "content": "**Official solution:** $\\hat y_1=2,\\quad\\hat y_2=1$.\n\n**Explanation:** Multiply the prior by both feature probabilities or densities. The scores in class order are $(0.7\\cdot1\\cdot0.2,0.3\\cdot0.7\\cdot1)=(0.14,0.21)$ for sample 1 and $(0.14,0)$ for sample 2 since $3.5\\notin(0,1)$."
         },
         {
-          "label": "Step 2 — Evaluate Boundary & Zero-Support Points x⁽³⁾ = (1, 1.0) and x⁽⁴⁾ = (0, 0.4)",
-          "content": "- **$\\mathbf{x}^{(3)} = (1, 1.0)$**:\n  - Class 1: $0.7 \\times 1 \\times 0.2 = 0.14$ (since $1.0 \\in (0, 5)$)\n  - Class 2: $0.3 \\times 0.7 \\times 0 = 0$ (**open interval** $(0, 1)$ excludes $x_2 = 1.0$!)\n  - $\\implies \\mathbf{\\hat{y}_3 = 1}$.\n- **$\\mathbf{x}^{(4)} = (0, 0.4)$**:\n  - Class 1: $0.7 \\times 0 \\times 0.2 = 0$ (since $\\operatorname{Bern}(0 \\mid 1) = 1 - 1 = 0$)\n  - Class 2: $0.3 \\times (1 - 0.7) \\times 1.0 = 0.09$\n  - $\\implies \\mathbf{\\hat{y}_4 = 2}$."
+          "label": "Samples 3 and 4",
+          "content": "**Official solution:** $\\hat y_3=1,\\quad\\hat y_4=2$.\n\n**Explanation:** Sample 3 gives $(0.14,0)$ because the open interval $(0,1)$ excludes $1.0$. Sample 4 gives $(0,0.3\\cdot(1-0.7)\\cdot1)=(0,0.09)$.\n\n**Note:** The paper abbreviates the Bernoulli mass as $p$. This holds only for $x_1=1$. For $x_1=0$ use $1-p$."
         },
         {
-          "label": "Predicted classes",
-          "content": "| $\\hat y_1$ | $\\hat y_2$ | $\\hat y_3$ | $\\hat y_4$ |\n|---:|---:|---:|---:|\n| 2 | 1 | 1 | 2 |"
+          "label": "Class assignments",
+          "content": "**Official solution:**\n\n| $\\hat y_1$ | $\\hat y_2$ | $\\hat y_3$ | $\\hat y_4$ |\n|---:|---:|---:|---:|\n| 2 | 1 | 1 | 2 |\n\n**Explanation:** Choose the larger score in each pair."
         }
       ],
       "traps": [

@@ -219,15 +219,15 @@
       "steps": [
         {
           "label": "(a) Fit the line",
-          "content": "**High bias, low variance.** A straight line cannot reproduce the bends of a genuine cubic. With just a slope and intercept, the fit usually moves comparatively little across samples."
+          "content": "**Official solution:** High bias, low variance. A straight line cannot capture a degree 3 polynomial, so it underfits the data.\n\n**Explanation:** With only a slope and an intercept, the fitted line usually changes little across samples."
         },
         {
           "label": "(b) Fit through degree three",
-          "content": "**Low bias, low variance** relative to the alternatives. The basis $1,x,x^2,x^3$ represents the true mean, and the fit estimates only the four coefficients needed to describe it."
+          "content": "**Official solution:** Low bias, low variance. The model matches the data-generating process, so we can achieve a good fit.\n\n**Explanation:** The four terms $1,x,x^2,x^3$ describe the true mean without any extra powers."
         },
         {
           "label": "(c) Fit through degree ten",
-          "content": "**Low bias, high variance.** The cubic is still available, but seven additional powers can follow accidental noise. Predictions near the ends of the interval can vary substantially between samples."
+          "content": "**Official solution:** Low bias, high variance. The degree is much higher than that of the true polynomial, so the model tends to overfit.\n\n**Explanation:** The seven extra powers can fit random noise. The resulting curve can change considerably from sample to sample."
         }
       ],
       "traps": [
@@ -260,23 +260,23 @@
       "steps": [
         {
           "label": "(a) Write the two systems",
-          "content": "The transformed row is $x_i^\\top A$, giving design $XA$. Alice solves $X^\\top Xw=X^\\top y$. Bob solves $A^\\top X^\\top XAv=A^\\top X^\\top y$."
+          "content": "Alice solves $X^\\top Xw=X^\\top y$. Bob solves $A^\\top X^\\top XAv=A^\\top X^\\top y$.\n\n**Explanation:** The transformed column is $A^\\top x_i$, so each row becomes $x_i^\\top A$. Bob's design matrix is $XA$."
         },
         {
           "label": "Expand the inverse in Bob’s solution",
-          "content": "With $X$ of full column rank and $A$ invertible, both Gram matrices are invertible. Alice obtains $w^*=(X^\\top X)^{-1}X^\\top y$. For Bob, reverse the order of factors when inverting the product.\n$$\\begin{aligned}\nv^*&=((XA)^\\top XA)^{-1}(XA)^\\top y\\\\\n&=(A^\\top X^\\top XA)^{-1}A^\\top X^\\top y\\\\\n&=A^{-1}(X^\\top X)^{-1}(A^\\top)^{-1}A^\\top X^\\top y\\\\\n&=A^{-1}(X^\\top X)^{-1}X^\\top y=A^{-1}w^*.\n\\end{aligned}$$"
+          "content": "Alice obtains $w^*=(X^\\top X)^{-1}X^\\top y$. Bob obtains\n$$\\begin{aligned}\nv^*&=((XA)^\\top XA)^{-1}(XA)^\\top y\\\\\n&=(A^\\top X^\\top XA)^{-1}A^\\top X^\\top y\\\\\n&=A^{-1}(X^\\top X)^{-1}(A^\\top)^{-1}A^\\top X^\\top y\\\\\n&=A^{-1}(X^\\top X)^{-1}X^\\top y=A^{-1}w^*.\n\\end{aligned}$$\n\n**Explanation:** The inverse of a product reverses the order of its factors. Here $A$ is invertible and $X$ has full column rank."
         },
         {
           "label": "Substitute into the fitted function",
-          "content": "Since $Av^*=w^*$, every input $x$ gives\n$$g(x)=(v^*)^\\top A^\\top x=(w^*)^\\top(A^\\top)^{-1}A^\\top x=(w^*)^\\top x=f(x).$$"
+          "content": "**Official solution:** For every $x$, $g(x)=(v^*)^\\top A^\\top x=(Av^*)^\\top x=(w^*)^\\top x=f(x)$.\n\n**Explanation:** The change in the weights cancels the change in the features."
         },
         {
           "label": "(b) Compare feasible weights",
-          "content": "For singular $A$, Bob can only use effective weights in the range of $A$. Alice can use every one of those and potentially others. Bob can tie her minimum training loss or do worse. This comparison concerns training error only. A restricted model can still have lower test error."
+          "content": "**Official solution:** No. Any weights $v$ Bob finds are also feasible for Alice by setting $w=Av$. Bob can achieve the same training error or a higher one.\n\n**Explanation:** A singular $A$ restricts Bob to a subset of Alice's weights. This restriction could still improve test performance."
         },
         {
           "label": "Extension — Rank-deficient design with invertible A",
-          "content": "Even if $X$ has a null space, the bijection $v=A^{-1}w$ matches minimizers because $\\|XAv-y\\|^2=\\|Xw-y\\|^2$. Independently chosen minimizers agree on training predictions but can differ on new inputs along unseen directions."
+          "content": "**Note:** If $X$ is rank deficient and $A$ is invertible, $v=A^{-1}w$ still pairs minimizers because $\\|XAv-y\\|^2=\\|Xw-y\\|^2$. Independently chosen minimizers agree on the training predictions but may differ on new inputs."
         }
       ],
       "traps": [
@@ -375,23 +375,23 @@
       "steps": [
         {
           "label": "Collect weighted residuals",
-          "content": "Let $\\Phi$ have rows $\\phi(x_i)^\\top$, $T=\\operatorname{diag}(t_1,\\ldots,t_N)$ and $r=\\Phi w-y$. Then $E=r^\\top Tr/2$ and $\\nabla E=\\sum_i t_i r_i\\phi(x_i)=\\Phi^\\top Tr$."
+          "content": "Let $T=\\operatorname{diag}(t_1,\\ldots,t_N)$ and $r=\\Phi w-y$. Then $E(w)=\\tfrac12r^\\top Tr$ and $\\nabla E=\\Phi^\\top Tr$."
         },
         {
           "label": "Solve the normal equations",
-          "content": "Stationarity gives $\\Phi^\\top T\\Phi w=\\Phi^\\top Ty$. The Hessian is positive semidefinite since $u^\\top\\Phi^\\top T\\Phi u=\\sum_i t_i(\\phi(x_i)^\\top u)^2$. For independent columns the unique minimizer is $(\\Phi^\\top T\\Phi)^{-1}\\Phi^\\top Ty$. Otherwise any solution of the system minimizes the loss."
+          "content": "$\\Phi^\\top T\\Phi w=\\Phi^\\top Ty$, so $w^*=(\\Phi^\\top T\\Phi)^{-1}\\Phi^\\top Ty$ for full column rank.\n\n**Note:** Since $u^\\top\\Phi^\\top T\\Phi u=\\sum_i t_i(\\phi(x_i)^\\top u)^2\\ge0$, any solution of the normal equations minimizes the loss even if the inverse does not exist."
         },
         {
           "label": "(1) Start with a common noise precision",
-          "content": "Write $\\phi_i=\\phi(x_i)$ and $r_i=w^\\top\\phi_i-y_i$. Suppose the targets are conditionally independent with $y_i\\mid x_i,w,\\beta\\sim\\mathcal N(w^\\top\\phi_i,\\beta^{-1})$. Their negative log-likelihood is\n$$\\begin{aligned}\nE_{\\rm ML}(w,\\beta)\n&=-\\sum_{i=1}^N\\log\\mathcal N(y_i\\mid w^\\top\\phi_i,\\beta^{-1})\\\\\n&=\\frac\\beta2\\sum_{i=1}^N r_i^2-\\frac N2\\log\\beta+\\frac N2\\log(2\\pi).\n\\end{aligned}$$\nThe last two terms are constant in $w$. The coefficient of each squared residual comes from the Gaussian kernel $\\mathcal N(y_i\\mid w^\\top\\phi_i,\\beta^{-1})\\propto\\exp(-\\beta r_i^2/2)$."
+          "content": "For independent $y_i\\sim\\mathcal N(w^\\top\\phi(x_i),\\beta^{-1})$,\n$$E_{\\rm ML}(w,\\beta)=\\frac\\beta2\\sum_i r_i^2-\\frac N2\\log\\beta+\\frac N2\\log(2\\pi).$$\n\n**Explanation:** The Gaussian exponent gives each squared residual the same weight $\\beta$. The last two terms are constant in $w$."
         },
         {
           "label": "Allow a different precision for each observation",
-          "content": "Set $\\beta_i=t_i$. The observations remain conditionally independent, but their noise variances can differ.\n$$y_i\\mid x_i,w,t_i\\sim\\mathcal N(w^\\top\\phi_i,t_i^{-1}).$$\nThe negative log-likelihood becomes\n$$\\frac12\\sum_{i=1}^N t_i r_i^2-\\frac12\\sum_{i=1}^N\\log t_i+\\frac N2\\log(2\\pi).$$\nWith fixed $t_i$, minimizing this expression over $w$ gives exactly the weighted fit. A larger $t_i$ means a smaller variance and more weight on that measurement."
+          "content": "**Official solution:** Choose precision $\\beta_i=t_i$. Then $y_i\\sim\\mathcal N(w^\\top\\phi(x_i),t_i^{-1})$ independently, and the noise variance is $1/t_i$.\n\n**Explanation:** The negative log-likelihood is $\\tfrac12\\sum_i t_i r_i^2-\\tfrac12\\sum_i\\log t_i+\\tfrac N2\\log(2\\pi)$. With fixed weights, a more precise measurement contributes more for the same error."
         },
         {
           "label": "(2) Count copies",
-          "content": "Repeating the same pair $k$ times adds $k$ copies of its squared residual. A single row of weight $t_i=k$ contributes exactly that total. Fractional weights still define a valid cost without a literal copy count."
+          "content": "**Official solution:** For $t_i\\in\\mathbb N$, the weight is the number of copies of $(x_i,y_i)$.\n\n**Explanation:** Repeating a point $k$ times adds $k$ identical squared residuals. A fractional weight is valid but has no literal copy count."
         }
       ],
       "traps": [
@@ -426,15 +426,15 @@
       "steps": [
         {
           "label": "Write the residual blocks",
-          "content": "The first $N$ residuals are $\\Phi w-y$. The last $M$ are $\\sqrt{\\lambda}I_Mw-0_M=\\sqrt{\\lambda}w$."
+          "content": "$\\widehat\\Phi w-\\widehat y=\\begin{pmatrix}\\Phi w-y\\\\\\sqrt\\lambda I_Mw\\end{pmatrix}$."
         },
         {
           "label": "Sum their squared lengths",
-          "content": "The rows occupy distinct positions, so the augmented loss is $\\tfrac12\\|\\Phi w-y\\|_2^2+\\tfrac12\\|\\sqrt{\\lambda}w\\|_2^2$. The last term equals $\\tfrac\\lambda2 w^\\top w$."
+          "content": "$\\tfrac12\\|\\widehat\\Phi w-\\widehat y\\|_2^2=\\tfrac12\\|\\Phi w-y\\|_2^2+\\tfrac12\\|\\sqrt\\lambda w\\|_2^2=\\tfrac12\\|\\Phi w-y\\|_2^2+\\tfrac\\lambda2\\|w\\|_2^2$."
         },
         {
           "label": "Conclude equivalence",
-          "content": "The two costs agree for every $w$, so their minimizing sets agree. Equivalently the augmented Gram matrix is $\\Phi^\\top\\Phi+\\lambda I_M$ and the right side remains $\\Phi^\\top y$."
+          "content": "**Official solution:** This is exactly the ridge regression loss, so the minimizers are the same.\n\n**Explanation:** The extra rows add $\\lambda I_M$ to $\\Phi^\\top\\Phi$ and leave $\\Phi^\\top y$ unchanged."
         }
       ],
       "traps": [
@@ -468,15 +468,15 @@
       "steps": [
         {
           "label": "(a) Compare consecutive fits",
-          "content": "A degree-$(d+1)$ polynomial can reproduce a degree-$d$ fit by setting its new coefficient to zero. Therefore the minimum training MSE cannot increase. It may stay unchanged even before reaching zero."
+          "content": "**Official solution:** Training error cannot increase when we use a higher degree polynomial.\n\n**Explanation:** A degree-$(d+1)$ model can reproduce the degree-$d$ fit by setting its last coefficient to zero.\n\n**Note:** Training error can stay unchanged even when it is positive."
         },
         {
           "label": "Trace the comparison",
-          "content": "The first candidate is accepted. Every later candidate improves or ties the current record, and the weak inequality accepts ties. The final accepted degree is **49**. Reusing the fitting rows rewards the ability to fit their noise."
+          "content": "**Official solution:** The program prints “Best degree is 49”. It selects the degree using training error.\n\n**Explanation:** Each new fit improves or ties the previous best, and the comparison accepts ties. A lower training error may just mean a better fit to noise."
         },
         {
           "label": "(b) Evaluate on unseen rows",
-          "content": "Split into training and validation sets before fitting. Fit each degree on training rows only and choose the lowest validation MSE, or average validation MSE across folds. Refit the selected degree on the development data and use a separate test set for a final estimate."
+          "content": "**Official solution:** Split the data into training and validation sets. Fit each degree on the training set and choose the degree with the lowest validation MSE.\n\n**Explanation:** Validation measures prediction error on unseen data. Adding regularization alone still leaves the code evaluating the training data.\n\n**Note:** Alternatively, average validation MSE across folds. Refit the chosen degree on the development data and use a separate test set for final evaluation."
         }
       ],
       "traps": [
@@ -520,27 +520,27 @@
       "steps": [
         {
           "label": "Expand the joint log-posterior from the data and prior",
-          "content": "Let $P_0=S_0^{-1}$ and let $C$ absorb terms independent of both $w$ and $\\beta$. Bayes’ rule gives\n$$\\begin{aligned}\n\\log p(w,\\beta\\mid D)\n&=C+\\log p(w\\mid\\beta)+\\log p(\\beta)+\\sum_i\\log p(y_i\\mid x_i,w,\\beta)\\\\\n&=C+\\frac M2\\log\\beta-\\frac\\beta2(w-m_0)^\\top P_0(w-m_0)\\\\\n&\\quad +(a_0-1)\\log\\beta-b_0\\beta\\\\\n&\\quad +\\frac N2\\log\\beta-\\frac\\beta2\\|\\Phi w-y\\|^2\\\\\n&=C+\\left(\\frac{M+N}{2}+a_0-1\\right)\\log\\beta-b_0\\beta-\\frac\\beta2Q(w),\n\\end{aligned}$$\nwhere $Q(w)=\\|\\Phi w-y\\|^2+(w-m_0)^\\top P_0(w-m_0)$."
+          "content": "Let $P_0=S_0^{-1}$ and $Q(w)=\\|\\Phi w-y\\|^2+(w-m_0)^\\top P_0(w-m_0)$. Then\n$$\\begin{aligned}\\log p(w,\\beta\\mid D)&=\\log p(w,\\beta)+\\log p(y\\mid\\Phi,w,\\beta)+C\\\\&=\\left(\\tfrac{M+N}{2}+a_0-1\\right)\\log\\beta\\\\&\\quad-b_0\\beta-\\tfrac\\beta2Q(w)+C.\\end{aligned}$$\n\n**Explanation:** Only terms independent of both $w$ and $\\beta$ go into $C$."
         },
         {
           "label": "Expand the proposed conditional Gaussian",
-          "content": "By the product rule, $\\log p(w,\\beta\\mid D)=\\log p(w\\mid\\beta,D)+\\log p(\\beta\\mid D)$. Write $P_N=S_N^{-1}$. For the proposed Gaussian factor,\n$$\\begin{aligned}\n\\log p(w\\mid\\beta,D)\n&=C+\\frac M2\\log\\beta-\\frac\\beta2(w-m_N)^\\top P_N(w-m_N)\\\\\n&=C+\\frac M2\\log\\beta-\\frac\\beta2w^\\top P_Nw\\\\\n&\\quad+\\beta m_N^\\top P_Nw-\\frac\\beta2m_N^\\top P_Nm_N.\n\\end{aligned}$$\nThe last term is constant in $w$ but still depends on $\\beta$."
+          "content": "Write $\\log p(w,\\beta\\mid D)=\\log p(w\\mid\\beta,D)+\\log p(\\beta\\mid D)$ and $P_N=S_N^{-1}$. Then\n$$\\begin{aligned}\n\\log p(w\\mid\\beta,D)\n&=C+\\frac M2\\log\\beta-\\frac\\beta2(w-m_N)^\\top P_N(w-m_N)\\\\\n&=C+\\frac M2\\log\\beta-\\frac\\beta2w^\\top P_Nw\\\\\n&\\quad+\\beta m_N^\\top P_Nw-\\frac\\beta2m_N^\\top P_Nm_N.\n\\end{aligned}$$\n\n**Explanation:** The last term is constant in $w$ but depends on $\\beta$."
         },
         {
           "label": "Match the quadratic and linear terms in w",
-          "content": "Expand both squares in $Q(w)$.\n$$\\begin{aligned}\n\\|\\Phi w-y\\|^2&=w^\\top\\Phi^\\top\\Phi w-2y^\\top\\Phi w+y^\\top y,\\\\\n(w-m_0)^\\top P_0(w-m_0)&=w^\\top P_0w-2m_0^\\top P_0w+m_0^\\top P_0m_0.\n\\end{aligned}$$\nThe terms involving $w$ in the joint log-posterior are therefore\n$$-\\frac\\beta2w^\\top(P_0+\\Phi^\\top\\Phi)w+\\beta(m_0^\\top P_0+y^\\top\\Phi)w.$$\nComparing with the conditional Gaussian gives $P_N=P_0+\\Phi^\\top\\Phi$ and $m_N^\\top P_N=m_0^\\top P_0+y^\\top\\Phi$. Since $P_N$ is positive definite,\n$$S_N=(P_0+\\Phi^\\top\\Phi)^{-1},\\qquad m_N=S_N(P_0m_0+\\Phi^\\top y).$$"
+          "content": "$$\\begin{aligned}Q(w)&=w^\\top(P_0+\\Phi^\\top\\Phi)w-2(m_0^\\top P_0+y^\\top\\Phi)w+c,\\\\c&=y^\\top y+m_0^\\top P_0m_0.\\end{aligned}$$\nMatching coefficients gives $P_N=P_0+\\Phi^\\top\\Phi$ and $P_Nm_N=P_0m_0+\\Phi^\\top y$. Hence\n$$S_N=(P_0+\\Phi^\\top\\Phi)^{-1},\\qquad m_N=S_N(P_0m_0+\\Phi^\\top y).$$"
         },
         {
           "label": "Complete the square and separate the two log densities",
-          "content": "Put $c=y^\\top y+m_0^\\top P_0m_0$. Add and subtract $\\tfrac\\beta2m_N^\\top P_Nm_N$ to complete the conditional Gaussian.\n$$\\begin{aligned}\n\\log p(w,\\beta\\mid D)\n&=C+\\underbrace{\\frac M2\\log\\beta-\\frac\\beta2(w-m_N)^\\top P_N(w-m_N)}_{\\log p(w\\mid\\beta,D)\\ \\text{up to a constant}}\\\\\n&\\quad+\\underbrace{\\left(a_0-1+\\frac N2\\right)\\log\\beta\n-\\beta\\left(b_0+\\frac{c-m_N^\\top P_Nm_N}{2}\\right)}_{\\log p(\\beta\\mid D)\\ \\text{up to a constant}}.\n\\end{aligned}$$\nThe Gaussian normalizer uses the entire $\\tfrac M2\\log\\beta$ term. The positive correction $+\\tfrac\\beta2m_N^\\top P_Nm_N$ enters the rate with a minus sign because the rate multiplies $-\\beta$."
+          "content": "$Q(w)=(w-m_N)^\\top P_N(w-m_N)+c-m_N^\\top P_Nm_N$. Thus\n$$\\begin{aligned}\\log p(\\beta\\mid D)&=(a_0-1+N/2)\\log\\beta\\\\&\\quad-\\beta\\left(b_0+\\frac{c-m_N^\\top P_Nm_N}{2}\\right)+C.\\end{aligned}$$\n\n**Explanation:** The conditional Gaussian accounts for $\\tfrac M2\\log\\beta$. Completing the square subtracts $m_N^\\top P_Nm_N$ from the constant part of $Q$."
         },
         {
           "label": "Match the Gamma shape and rate",
-          "content": "Compare the remaining terms with $(a_N-1)\\log\\beta-b_N\\beta+C$. This gives\n$$\\begin{aligned}\na_N&=a_0+\\frac N2,\\\\\nb_N&=b_0+\\frac12\\left(m_0^\\top P_0m_0-m_N^\\top P_Nm_N+y^\\top y\\right).\n\\end{aligned}$$\nAs a check, $b_N-b_0=Q(m_N)/2\\ge0$."
+          "content": "Compare with $(a_N-1)\\log\\beta-b_N\\beta+C$. Then\n$$\\begin{aligned}\na_N&=a_0+\\frac N2,\\\\\nb_N&=b_0+\\frac12\\left(m_0^\\top P_0m_0-m_N^\\top P_Nm_N+y^\\top y\\right).\n\\end{aligned}$$\n\n**Explanation:** As a check, $b_N-b_0=Q(m_N)/2\\ge0$."
         },
         {
           "label": "State the joint posterior",
-          "content": "Normalizing the two kernels gives $p(w,\\beta\\mid D)=\\mathcal N(w\\mid m_N,\\beta^{-1}S_N)\\,\\mathrm{Gamma}(\\beta\\mid a_N,b_N)$. The conditional covariance of $w$ is $\\beta^{-1}S_N$."
+          "content": "**Official solution:** The posterior is again normal–Gamma.\n$$p(w,\\beta\\mid D)=\\mathcal N(w\\mid m_N,\\beta^{-1}S_N)\\,\\mathrm{Gamma}(\\beta\\mid a_N,b_N).$$\n\n**Explanation:** Given $\\beta$, the weights are Gaussian with covariance $\\beta^{-1}S_N$. The marginal distribution of $\\beta$ is Gamma."
         }
       ],
       "traps": [
@@ -576,19 +576,19 @@
       "steps": [
         {
           "label": "Derive the system",
-          "content": "The gradient is $\\Phi^\\top(\\Phi w-y)+\\lambda w$. Set it to zero to get $(\\Phi^\\top\\Phi+\\lambda I_M)w=\\Phi^\\top y$."
+          "content": "$\\nabla E=\\Phi^\\top(\\Phi w-y)+\\lambda w=0$ gives $(\\Phi^\\top\\Phi+\\lambda I_M)w=\\Phi^\\top y$. Hence $w^*=(\\Phi^\\top\\Phi+\\lambda I_M)^{-1}\\Phi^\\top y$."
         },
         {
           "label": "Locate the degeneracy",
-          "content": "For $N<M$, $\\operatorname{rank}(\\Phi^\\top\\Phi)\\le N<M$. There is some $u\\ne0$ with $\\Phi u=0$, so $w$ and $w+u$ fit identically. The unregularized Gram matrix has no inverse."
+          "content": "**Official solution:** If $N<M$, $\\Phi^\\top\\Phi$ is singular and cannot be inverted.\n\n**Explanation:** Its rank is at most $N<M$, so some $u\\ne0$ satisfies $\\Phi u=0$ and $w+u$ gives the same predictions as $w$. Linearly dependent columns can also cause singularity when $N\\ge M$."
         },
         {
           "label": "Verify uniqueness",
-          "content": "For any $u\\ne0$, $u^\\top(\\Phi^\\top\\Phi+\\lambda I_M)u=\\|\\Phi u\\|^2+\\lambda\\|u\\|^2>0$. The Hessian is positive definite and the unique minimizer is $w^*=(\\Phi^\\top\\Phi+\\lambda I_M)^{-1}\\Phi^\\top y$."
+          "content": "**Official solution:** Adding $\\lambda I_M$ makes $\\Phi^\\top\\Phi+\\lambda I_M$ positive definite and invertible for $\\lambda>0$. The minimizer is unique.\n\n**Explanation:** For every $u\\ne0$, $u^\\top(\\Phi^\\top\\Phi+\\lambda I_M)u=\\|\\Phi u\\|^2+\\lambda\\|u\\|^2>0$. Each eigenvalue increases by $\\lambda$."
         },
         {
           "label": "Choose a practical solve",
-          "content": "Each Gram eigenvalue increases by $\\lambda$. Solve the system numerically instead of forming an inverse. If $M$ is much larger than $N$, solve $(\\Phi\\Phi^\\top+\\lambda I_N)c=y$ and set $w=\\Phi^\\top c$. Substitution verifies the same equations."
+          "content": "**Note:** Solve the linear system directly to avoid forming the inverse. If $M\\gg N$, solve $(\\Phi\\Phi^\\top+\\lambda I_N)c=y$ and set $w=\\Phi^\\top c$."
         }
       ],
       "traps": [
@@ -622,15 +622,15 @@
       "steps": [
         {
           "label": "(a) Match the scores",
-          "content": "For any input $x$, require $(ax)^\\top v=x^\\top w^*$. Choosing $v=w^*/a$ cancels the input scale. This works for new inputs too."
+          "content": "**Official solution:** Choose $w_{\\rm new}=w^*/a$. Then $w_{\\rm new}^\\top(ax)=(w^*)^\\top x$ for every $x$.\n\n**Explanation:** Dividing the weights by $a$ cancels the input scaling."
         },
         {
           "label": "(b) Transform the full objective",
-          "content": "For every candidate $w$, let $v=w/a$. Then the new loss at $v$ is $\\tfrac12\\|Xw-y\\|^2+\\tfrac{\\lambda_{\\rm new}}{2a^2}\\|w\\|^2$. Match both terms by choosing $\\lambda_{\\rm new}=a^2\\lambda$."
+          "content": "**Official solution:** Set $\\lambda_{\\rm new}=a^2\\lambda$. For $v=w/a$,\n$$\\tfrac12\\|aXv-y\\|^2+\\tfrac{\\lambda_{\\rm new}}2\\|v\\|^2=\\tfrac12\\|Xw-y\\|^2+\\tfrac{\\lambda_{\\rm new}}{2a^2}\\|w\\|^2.$$\n\n**Explanation:** The squared weight norm shrinks by a factor of $a^2$, so the penalty coefficient must grow by the same factor."
         },
         {
           "label": "Transfer the minimum",
-          "content": "The substitution is bijective, so the minimizer for the new problem is $w^*_{\\rm new}=w^*/a$. With $a=3$ and $\\lambda=2$, the new coefficient is $18$ and each weight is multiplied by $1/3$."
+          "content": "**Official solution:** Thus $w_{\\rm new}^*=w^*/a$ gives the same predictions on $X_{\\rm new}$ as $w^*$ on $X$.\n\n**Explanation:** Since $a>0$, the substitution pairs every candidate in one problem with exactly one in the other.\n\n**Note:** For $a=3$ and $\\lambda=2$, the new coefficient is $3^2\\cdot2=18$ and the weight multiplier is $1/3$."
         }
       ],
       "traps": [
@@ -757,12 +757,12 @@
         {
           "label": "Step 1 — Part (a): Prove Matrix Identity (XᵀX + λI)⁻¹Xᵀ = Xᵀ(XXᵀ + λI)⁻¹",
           "points": "2 pts",
-          "content": "Insert $\\mathbf{I}_N = (\\mathbf{X}\\mathbf{X}^\\top + \\lambda \\mathbf{I}_N)(\\mathbf{X}\\mathbf{X}^\\top + \\lambda \\mathbf{I}_N)^{-1}$ to the right of $\\mathbf{X}^\\top$:\n$$\\begin{aligned}\n(\\mathbf{X}^\\top \\mathbf{X} + \\lambda \\mathbf{I}_D)^{-1}\\mathbf{X}^\\top &= (\\mathbf{X}^\\top \\mathbf{X} + \\lambda \\mathbf{I}_D)^{-1}\\mathbf{X}^\\top \\underbrace{(\\mathbf{X}\\mathbf{X}^\\top + \\lambda \\mathbf{I}_N)(\\mathbf{X}\\mathbf{X}^\\top + \\lambda \\mathbf{I}_N)^{-1}}_{\\mathbf{I}_N} \\\\\n&= (\\mathbf{X}^\\top \\mathbf{X} + \\lambda \\mathbf{I}_D)^{-1}(\\mathbf{X}^\\top \\mathbf{X}\\mathbf{X}^\\top + \\lambda \\mathbf{X}^\\top)(\\mathbf{X}\\mathbf{X}^\\top + \\lambda \\mathbf{I}_N)^{-1} \\\\\n&= \\underbrace{(\\mathbf{X}^\\top \\mathbf{X} + \\lambda \\mathbf{I}_D)^{-1}(\\mathbf{X}^\\top \\mathbf{X} + \\lambda \\mathbf{I}_D)}_{\\mathbf{I}_D}\\mathbf{X}^\\top(\\mathbf{X}\\mathbf{X}^\\top + \\lambda \\mathbf{I}_N)^{-1} \\\\\n&= \\mathbf{X}^\\top(\\mathbf{X}\\mathbf{X}^\\top + \\lambda \\mathbf{I}_N)^{-1}\n\\end{aligned}$$\nRight-multiplying both sides by $\\mathbf{y}$ gives $\\mathbf{w}^* = \\mathbf{X}^\\top(\\mathbf{X}\\mathbf{X}^\\top + \\lambda \\mathbf{I}_N)^{-1}\\mathbf{y}$."
+          "content": "**Official solution:** Let $A=X^\\top X+\\lambda I_D$ and $B=XX^\\top+\\lambda I_N$. Then\n$$\\begin{aligned}A^{-1}X^\\top&=A^{-1}X^\\top BB^{-1}\\\\&=A^{-1}(X^\\top XX^\\top+\\lambda X^\\top)B^{-1}\\\\&=A^{-1}AX^\\top B^{-1}=X^\\top B^{-1}.\\end{aligned}$$\nTherefore $w^*=X^\\top(XX^\\top+\\lambda I_N)^{-1}y$.\n\n**Explanation:** Inserting $BB^{-1}=I_N$ lets us factor out $A$ and cancel it with $A^{-1}$."
         },
         {
           "label": "Step 2 — Part (b): Computational Complexity Comparison",
           "points": "1 pt",
-          "content": "- **Primal form** requires inverting a **$D \\times D$** matrix ($O(D^3)$ time).\n- **Dual form** requires inverting an **$N \\times N$** matrix ($O(N^3)$ time).\n\nTherefore, the dual form is computationally more efficient whenever **$D \\gg N$** (high-dimensional features with relatively few samples, e.g., genomics or kernel/polynomial feature expansions)."
+          "content": "**Official solution:** The primal form requires inverting a $D\\times D$ matrix, while the dual form requires inverting an $N\\times N$ matrix. When $D\\gg N$, the dual form is computationally more efficient.\n\n**Explanation:** For a dense system, the solve costs $O(N^3)$ in the dual form and $O(D^3)$ in the primal form."
         }
       ],
       "traps": [
@@ -798,17 +798,17 @@
         {
           "label": "Step 1 — Part (a): Derive the Negative Log-Likelihood",
           "points": "1 pt",
-          "content": "Substitute $\\lambda_i = e^{\\boldsymbol{\\theta}^\\top \\mathbf{x}_i}$ and apply $-\\log$:\n$$\\begin{aligned}\n-\\log p(\\mathbf{y} \\mid \\mathbf{X}, \\boldsymbol{\\theta}) &= -\\sum_{i=1}^n \\log\\!\\left(\\frac{e^{-\\lambda_i} \\lambda_i^{y_i}}{y_i!}\\right) \\\\\n&= -\\sum_{i=1}^n \\left(-\\lambda_i + y_i \\log \\lambda_i - \\log(y_i!)\\right) \\\\\n&= \\sum_{i=1}^n \\left(e^{\\boldsymbol{\\theta}^\\top \\mathbf{x}_i} - y_i \\boldsymbol{\\theta}^\\top \\mathbf{x}_i + \\log(y_i!)\\right)\n\\end{aligned}$$\n\n**Correction to p. 6.** The printed question shows $\\lambda!$ in the denominator. The Poisson mass function uses $y!$, as in the worked solution."
+          "content": "Let $\\lambda_i=e^{\\boldsymbol\\theta^\\top\\mathbf x_i}$. Then\n$$\\begin{aligned}\\mathcal L&=-\\log p(\\mathbf y\\mid\\mathbf X,\\boldsymbol\\theta)\\\\&=-\\sum_i\\log\\frac{e^{-\\lambda_i}\\lambda_i^{y_i}}{y_i!}\\\\&=\\sum_i\\left[e^{\\boldsymbol\\theta^\\top\\mathbf x_i}-y_i\\boldsymbol\\theta^\\top\\mathbf x_i+\\log(y_i!)\\right].\\end{aligned}$$\n\n**Note:** The question on p. 6 prints $\\lambda!$ in the denominator. The Poisson mass function uses $y!$, as in the worked solution."
         },
         {
           "label": "Step 2 — Part (b): Partial Derivative & GD Update for θ_j",
           "points": "2 pts",
-          "content": "Differentiate with respect to $\\theta_j$ (noting $\\frac{\\partial}{\\partial \\theta_j}(\\boldsymbol{\\theta}^\\top \\mathbf{x}_i) = x_{i,j}$ and $\\log(y_i!)$ is constant in $\\boldsymbol{\\theta}$):\n$$\\frac{\\partial (-\\log p(\\mathbf{y} \\mid \\mathbf{X}, \\boldsymbol{\\theta}))}{\\partial \\theta_j} = \\sum_{i=1}^n \\left(e^{\\boldsymbol{\\theta}^\\top \\mathbf{x}_i} x_{i,j} - y_i x_{i,j}\\right) = \\sum_{i=1}^n \\left(e^{\\boldsymbol{\\theta}^\\top \\mathbf{x}_i} - y_i\\right) x_{i,j}$$\nThe gradient descent update rule (minimizing NLL) is therefore:\n$$\\theta_j \\leftarrow \\theta_j - \\alpha \\sum_{i=1}^n \\left(e^{\\boldsymbol{\\theta}^\\top \\mathbf{x}_i} - y_i\\right) x_{i,j}$$"
+          "content": "$$\\begin{aligned}\\frac{\\partial\\mathcal L}{\\partial\\theta_j}&=\\sum_i(e^{\\boldsymbol\\theta^\\top\\mathbf x_i}-y_i)x_{i,j},\\\\\\theta_j&\\leftarrow\\theta_j-\\alpha\\sum_i(e^{\\boldsymbol\\theta^\\top\\mathbf x_i}-y_i)x_{i,j}.\\end{aligned}$$\n\n**Explanation:** The derivative of $\\boldsymbol\\theta^\\top\\mathbf x_i$ is $x_{i,j}$, and $\\log(y_i!)$ is constant in $\\theta_j$."
         },
         {
           "label": "Step 3 — Part (c): Advantages Over Linear Regression & Classification",
           "points": "1 pt",
-          "content": "**(i) Linear regression.** The log link gives $\\lambda_i=\\exp(\\boldsymbol\\theta^\\top\\mathbf x_i)>0$, so the predicted mean is positive even though a count of zero is possible. Ordinary linear regression can predict negative counts.\n\n**(ii) Linear classification.** A Poisson model assigns probabilities to every count in $\\{0,1,2,\\ldots\\}$. A classifier with finitely many classes would need to cap or group counts, potentially losing information."
+          "content": "**Official solution:**\n1. Poisson regression gives a positive mean because $\\lambda_i=e^{\\boldsymbol\\theta^\\top\\mathbf x_i}$. Linear regression can predict negative counts.\n2. Poisson regression allows counts up to infinity. A classifier with finitely many labels must cap or group counts, which can lose information.\n\n**Explanation:** A positive rate still allows a count of zero. Grouping all counts above ten into one class loses the difference between eleven and fifty."
         }
       ],
       "traps": [
@@ -846,17 +846,17 @@
         {
           "label": "Step 1 — Part (a): Non-Square Design Matrix Φ",
           "points": "1 pt",
-          "content": "**No.** In general, $\\mathbf{\\Phi} \\in \\mathbb{R}^{n \\times d}$ is not a square matrix ($n \\ne d$, typically $n > d$), so the matrix inverse $\\mathbf{\\Phi}^{-1}$ does not exist (and even if $n = d$, $\\mathbf{\\Phi}$ may be rank-deficient). Instead we minimize squared error via the Moore-Penrose pseudoinverse."
+          "content": "**Official solution:** No. In general $\\Phi\\in\\mathbb R^{n\\times d}$ is not invertible, e.g., when $n\\ne d$. We use the pseudoinverse instead.\n\n**Explanation:** An ordinary inverse requires a square matrix with full rank."
         },
         {
           "label": "Step 2 — Part (b): When ΦᵀΦ Is Singular",
           "points": "1.5 pts",
-          "content": "Although $\\mathbf{\\Phi}^\\top \\mathbf{\\Phi} \\in \\mathbb{R}^{d \\times d}$ is square and symmetric PSD, it is **not invertible (singular)** whenever it does not have full rank ($\\operatorname{rank}(\\mathbf{\\Phi}) < d$). Two concrete causes in data:\n1. **Collinear / linearly dependent features** (e.g., one feature column is an exact duplicate or linear combination of others, or an all-zero feature).\n2. **High-dimensional regime $d > n$** (more features than training samples, since $\\operatorname{rank}(\\mathbf{\\Phi}^\\top \\mathbf{\\Phi}) = \\operatorname{rank}(\\mathbf{\\Phi}) \\le \\min(n, d) = n < d$).\n\nThe Moore–Penrose pseudoinverse still exists. Only the formula requiring full column rank fails."
+          "content": "**Official solution:** $\\Phi^\\top\\Phi$ is positive semidefinite but may be singular. This happens when columns of $\\Phi$ are linearly dependent, for example when there are more features than samples.\n\n**Explanation:** Duplicate columns give the same problem. For $d>n$, $\\operatorname{rank}(\\Phi^\\top\\Phi)=\\operatorname{rank}(\\Phi)\\le n<d$.\n\n**Note:** The Moore–Penrose pseudoinverse still exists. The formula $(\\Phi^\\top\\Phi)^{-1}\\Phi^\\top$ requires full column rank."
         },
         {
           "label": "Step 3 — Part (c): Eigenvalue Proof of Invertibility for μ > 0",
           "points": "2.5 pts",
-          "content": "Let $\\mathbf{A} := \\mathbf{\\Phi}^\\top \\mathbf{\\Phi}$. Since $\\mathbf{A}$ is symmetric positive semi-definite, every eigenvalue $\\lambda$ of $\\mathbf{A}$ satisfies $\\lambda \\ge 0$. Let $\\mathbf{v} \\ne \\mathbf{0}$ be any eigenvector of $\\mathbf{A}$ with eigenvalue $\\lambda$:\n$$(\\mathbf{A} + \\mu \\mathbf{I})\\mathbf{v} = \\mathbf{A}\\mathbf{v} + \\mu \\mathbf{I}\\mathbf{v} = \\lambda \\mathbf{v} + \\mu \\mathbf{v} = (\\lambda + \\mu)\\mathbf{v}$$\nThus the eigenvalues of $\\mathbf{\\Phi}^\\top \\mathbf{\\Phi} + \\mu \\mathbf{I}$ are precisely $\\lambda + \\mu$. Since $\\lambda \\ge 0$ and $\\mu > 0$, we have $\\lambda + \\mu > 0$ for every eigenvalue. Therefore no eigenvalue is zero (in fact, $\\mathbf{\\Phi}^\\top \\mathbf{\\Phi} + \\mu \\mathbf{I}$ is strictly positive definite), proving it is **always invertible**."
+          "content": "**Official solution:** Let $A=\\Phi^\\top\\Phi$ and $Av=\\lambda v$ for any eigenvector $v$. Then\n$$(A+\\mu I)v=Av+\\mu v=(\\lambda+\\mu)v.$$\nSince $\\lambda\\ge0$ and $\\mu>0$, all eigenvalues are positive. Thus $A+\\mu I$ is positive definite and invertible.\n\n**Explanation:** Even a zero eigenvalue of $A$ becomes $\\mu>0$."
         }
       ],
       "traps": [
@@ -887,12 +887,12 @@
         {
           "label": "Step 1 — Part (a): Derive Negative Log-Posterior (LASSO Objective)",
           "points": "4 pts",
-          "content": "Bayes’ rule gives $p(\\mathbf w\\mid\\mathbf X,\\mathbf y)=p(\\mathbf y\\mid\\mathbf X,\\mathbf w)p(\\mathbf w)/p(\\mathbf y\\mid\\mathbf X)$. The evidence is independent of $\\mathbf w$. Multiplying the independent factors gives\n$$\\begin{aligned}\np(\\mathbf w\\mid\\mathbf X,\\mathbf y)\n&\\propto\\prod_{i=1}^N\\frac{\\exp[-(y_i-\\mathbf x_i^\\top\\mathbf w)^2/2]}{\\sqrt{2\\pi}}\n\\prod_{j=1}^D\\frac{\\exp(-|w_j|/\\lambda)}{2\\lambda}\\\\\n&\\propto\\exp\\left[-\\frac12\\|\\mathbf y-\\mathbf X\\mathbf w\\|_2^2-\\frac1\\lambda\\|\\mathbf w\\|_1\\right].\n\\end{aligned}$$\nTaking the negative logarithm gives\n$$\\begin{aligned}\n-\\log p(\\mathbf w\\mid\\mathbf X,\\mathbf y)\n&=\\frac12\\sum_{i=1}^N(y_i-\\mathbf x_i^\\top\\mathbf w)^2+\\frac1\\lambda\\sum_{j=1}^D|w_j|+C\\\\\n&=\\frac12\\|\\mathbf y-\\mathbf X\\mathbf w\\|_2^2+\\frac1\\lambda\\|\\mathbf w\\|_1+C,\n\\end{aligned}$$\nwhere $C=\\tfrac N2\\log(2\\pi)+D\\log(2\\lambda)+\\log p(\\mathbf y\\mid\\mathbf X)$. Minimizing this gives the LASSO objective with penalty strength $1/\\lambda$.\n\n**Corrections to the printed solution.** Equation (3.2) needs the joint normalizer $(2\\lambda)^{-D}$. Equations (3.5)–(3.6) omit the minus sign in the Gaussian exponent. Equation (3.7) mixes signs and labels the result as a log-posterior. For the requested negative log-posterior both penalties enter with positive signs."
+          "content": "$p(\\mathbf w\\mid\\mathbf X,\\mathbf y)\\propto p(\\mathbf y\\mid\\mathbf X,\\mathbf w)p(\\mathbf w)$. Hence\n$$\\begin{aligned}p(\\mathbf w\\mid\\mathbf X,\\mathbf y)&\\propto\\exp\\left[-\\tfrac12\\sum_i(y_i-\\mathbf x_i^\\top\\mathbf w)^2-\\tfrac1\\lambda\\sum_j|w_j|\\right],\\\\-\\log p(\\mathbf w\\mid\\mathbf X,\\mathbf y)&=\\tfrac12\\|\\mathbf y-\\mathbf X\\mathbf w\\|_2^2+\\tfrac1\\lambda\\|\\mathbf w\\|_1+C.\\end{aligned}$$\n\n**Explanation:** The constant $C=\\tfrac N2\\log(2\\pi)+D\\log(2\\lambda)+\\log p(\\mathbf y\\mid\\mathbf X)$ is independent of $\\mathbf w$. This gives LASSO with penalty strength $1/\\lambda$.\n\n**Note:** Equation (3.2) needs $(2\\lambda)^{-D}$. Equations (3.5)–(3.6) omit the minus sign in the Gaussian exponent. Equation (3.7) mixes signs and labels the result as a log-posterior. Both terms in the negative log-posterior have positive signs."
         },
         {
           "label": "Step 2 — Part (b): Laplace vs. Gaussian Prior (Sparsity & Tails)",
           "points": "1 pt",
-          "content": "**Sparsity.** As $|w_j|$ grows from zero, the Laplace penalty $|w_j|/\\lambda$ increases linearly. A zero-mean Gaussian prior with variance $\\tau^2$ gives the quadratic penalty $w_j^2/(2\\tau^2)$, whose slope vanishes at zero. The Laplace density therefore falls more sharply near its peak. At zero, the cusp in the penalty can balance any data-term derivative in $[-1/\\lambda,1/\\lambda]$, allowing an exactly zero coefficient. Gaussian shrinkage can also yield a zero coefficient when the data-term derivative there is exactly zero, but it typically gives a dense fit.\n\n**Heavier tails.** For large $|w_j|$, the linear penalty grows more slowly than the quadratic penalty. The Laplace prior therefore allows large coefficients more readily."
+          "content": "**Official solution:** The Laplace prior has heavier tails and a sharper peak at zero than the Gaussian prior. It penalizes large weights less and encourages sparsity.\n\n**Explanation:** The linear penalty $|w_j|/\\lambda$ grows more slowly for large weights than $w_j^2/(2\\tau^2)$. Its sharp corner at zero allows a coefficient to stay zero whenever the loss derivative there lies in $[-1/\\lambda,1/\\lambda]$."
         }
       ],
       "traps": [

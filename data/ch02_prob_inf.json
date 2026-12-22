@@ -224,15 +224,15 @@
       "steps": [
         {
           "label": "Build the likelihood",
-          "content": "Conditional independence gives $L(\\mu)=\\prod_i (2\\pi)^{-1/2}\\exp[-(x_i-\\mu)^2/2]$. MLE uses the observation model alone."
+          "content": "$L(\\mu)=p(D\\mid\\mu)=\\prod_{i=1}^N p(x_i\\mid\\mu)=\\prod_{i=1}^N\\frac{1}{\\sqrt{2\\pi}}e^{-(x_i-\\mu)^2/2}$.\n\n**Explanation:** The observations are independent given $\\mu$. MLE uses only the likelihood."
         },
         {
           "label": "Collect the moving terms",
-          "content": "Writing $s=\\sum_i x_i$, expand the squares to get $\\ell(\\mu)=-\\tfrac N2\\log(2\\pi)-\\tfrac12\\sum_i x_i^2+s\\mu-\\tfrac N2\\mu^2$. Only the final two terms change with the center."
+          "content": "$\\ell(\\mu)=\\log p(D\\mid\\mu)=-\\tfrac12\\sum_i(x_i-\\mu)^2+C=\\mu\\sum_i x_i-\\tfrac N2\\mu^2+C'$.\n\n**Explanation:** The constants $C$ and $C'$ do not depend on $\\mu$."
         },
         {
           "label": "Locate the peak",
-          "content": "The score is $\\ell'(\\mu)=s-N\\mu$. Setting it to zero yields $\\hat\\mu_{\\rm ML}=s/N=\\bar x$. Since $\\ell''=-N<0$ everywhere, this is the unique maximum."
+          "content": "**Official solution:** $\\ell'(\\mu)=\\sum_i x_i-N\\mu=0$, so $\\hat\\mu_{\\rm ML}=\\frac1N\\sum_i x_i=\\bar x$. The MLE is just the average of the data points.\n\n**Explanation:** Since $\\ell''(\\mu)=-N<0$, this is the unique maximum."
         }
       ],
       "traps": [
@@ -266,15 +266,15 @@
       "steps": [
         {
           "label": "Form the posterior objective",
-          "content": "The evidence $p(D\\mid\\alpha)$ is constant in $\\mu$. The log posterior therefore equals $C-\\tfrac12\\sum_i(x_i-\\mu)^2-\\tfrac12\\alpha\\mu^2$."
+          "content": "$\\log p(\\mu\\mid D,\\alpha)=\\log p(D\\mid\\mu)+\\log p(\\mu\\mid\\alpha)+C=\\mu\\sum_i x_i-\\tfrac N2\\mu^2-\\tfrac\\alpha2\\mu^2+C'$.\n\n**Explanation:** The evidence $p(D\\mid\\alpha)$ is constant in $\\mu$."
         },
         {
           "label": "Solve the score equation",
-          "content": "Differentiate to obtain $\\sum_i x_i-(N+\\alpha)\\mu=0$. The curvature is $-(N+\\alpha)<0$, hence $\\hat\\mu_{\\rm MAP}=\\sum_i x_i/(N+\\alpha)$."
+          "content": "$\\sum_i x_i-N\\mu-\\alpha\\mu=0\\ \\Rightarrow\\ \\hat\\mu_{\\rm MAP}=\\frac{\\sum_i x_i}{N+\\alpha}$.\n\n**Explanation:** The second derivative is $-(N+\\alpha)<0$, so this is the maximum."
         },
         {
           "label": "Read the effect of precision",
-          "content": "Rewrite this as $[N/(N+\\alpha)]\\bar x$. Increasing the prior precision pulls a nonzero estimate toward zero. If the sample mean is already zero, the estimate stays there."
+          "content": "**Official solution:** The zero-mean Gaussian prior pulls the estimate toward zero.\n\n**Explanation:** We multiply $\\bar x$ by $N/(N+\\alpha)<1$. If $\\bar x=0$, the estimate stays at zero."
         }
       ],
       "traps": [
@@ -309,19 +309,19 @@
       "steps": [
         {
           "label": "Compare the Gaussian estimates",
-          "content": "For $\\bar x=N^{-1}\\sum_i x_i$, the two log objectives have derivatives $N(\\bar x-\\mu)$ and $N(\\bar x-\\mu)-\\alpha\\mu$. Their maxima are $\\bar x$ and $N\\bar x/(N+\\alpha)$. For positive $\\alpha$ they coincide exactly when $\\bar x=0$."
+          "content": "**Official solution:** $\\hat\\mu_{\\rm ML}=\\bar x$ and $\\hat\\mu_{\\rm MAP}=N\\bar x/(N+\\alpha)$. As $\\alpha\\to0$, the MAP estimate approaches the MLE.\n\n**Explanation:** The prior variance increases, so the prior becomes flatter. For fixed $\\alpha>0$, the two estimates agree only if $\\bar x=0$."
         },
         {
           "label": "Examine a flat prior",
-          "content": "As $\\alpha$ decreases toward zero the MAP estimate tends to the MLE. Formally $p(\\mu)\\propto1$ keeps every likelihood peak in place, but its integral on $\\mathbb R$ diverges. This improper prior still gives a normalizable posterior for $N\\ge1$."
+          "content": "**Official solution:** A uniform prior on $\\mathbb R$ gives $\\hat\\mu_{\\rm MAP}=\\hat\\mu_{\\rm ML}$ for any sample. Such a prior is improper.\n\n**Explanation:** A positive constant cannot integrate to one on $\\mathbb R$. For $N\\ge1$, the Gaussian likelihood still gives a normalizable posterior."
         },
         {
           "label": "Check whether another density could work",
-          "content": "For universal agreement, data centered at any $u$ require $p(u)\\ge p(v)e^{-N(v-u)^2/2}$ for every $v$. Interchanging $u,v$ forces a positive finite density everywhere and bounds the absolute log-density difference by $N(v-u)^2/2$."
+          "content": "**Note:** Why must the prior be flat? For any sample mean $u$, agreement requires $p(u)\\ge p(v)e^{-N(v-u)^2/2}$ for every $v$. Swapping $u$ and $v$ gives a positive finite density everywhere and $|\\log p(u)-\\log p(v)|\\le N(v-u)^2/2$."
         },
         {
           "label": "Subdivide the interval",
-          "content": "Split $[u,v]$ into $k$ equal pieces and add those bounds. The total is at most $N(v-u)^2/(2k)$, tending to zero. Thus the density would have to be constant. A proper uniform prior on a finite interval works only for sample means inside that interval."
+          "content": "**Note:** Divide the interval into $k$ equal parts and add the bounds to get $|\\log p(u)-\\log p(v)|\\le N(v-u)^2/(2k)\\to0$. Thus the density must be constant, and a proper uniform prior on a bounded interval works only for sample means in that interval."
         }
       ],
       "traps": [
@@ -355,19 +355,19 @@
       "steps": [
         {
           "label": "Expand the product in Bayes’ rule",
-          "content": "Conditional independence gives\n$$\\begin{aligned}\np(\\mu\\mid D,\\alpha)\n&=\\frac{p(D\\mid\\mu)p(\\mu\\mid\\alpha)}{p(D\\mid\\alpha)}\\\\\n&\\propto \\left(\\prod_{i=1}^N\\frac{e^{-(x_i-\\mu)^2/2}}{\\sqrt{2\\pi}}\\right)\n\\sqrt{\\frac{\\alpha}{2\\pi}}e^{-\\alpha\\mu^2/2}.\n\\end{aligned}$$\nThe evidence and the two normalizing factors are constant in $\\mu$."
+          "content": "$p(\\mu\\mid D,\\alpha)=\\frac{p(D\\mid\\mu)p(\\mu\\mid\\alpha)}{p(D\\mid\\alpha)}\\propto\\exp\\left[-\\frac12\\sum_i(x_i-\\mu)^2-\\frac\\alpha2\\mu^2\\right]$.\n\n**Explanation:** The evidence and normalization factors are constant in $\\mu$."
         },
         {
           "label": "Collect powers of the unknown mean",
-          "content": "Expand the squared residuals and drop the term $-\\tfrac12\\sum_i x_i^2$, which is independent of $\\mu$.\n$$\\begin{aligned}\np(\\mu\\mid D,\\alpha)\n&\\propto\\exp\\left[-\\frac12\\sum_i(x_i-\\mu)^2-\\frac{\\alpha}{2}\\mu^2\\right]\\\\\n&=\\exp\\left[-\\frac12\\sum_i x_i^2+\\mu\\sum_i x_i-\\frac N2\\mu^2-\\frac\\alpha2\\mu^2\\right]\\\\\n&\\propto\\exp\\left[-\\frac{N+\\alpha}{2}\\mu^2+\\mu\\sum_i x_i\\right].\n\\end{aligned}$$"
+          "content": "$p(\\mu\\mid D,\\alpha)\\propto\\exp\\left[-\\frac{N+\\alpha}{2}\\mu^2+\\mu\\sum_i x_i\\right]$.\n\n**Explanation:** Expanding the squares leaves a constant term $-\\tfrac12\\sum_i x_i^2$ that we can drop."
         },
         {
           "label": "Match both coefficients to a Gaussian kernel",
-          "content": "For a Gaussian with mean $m$ and precision $\\beta$, the corresponding expansion is\n$$\\begin{aligned}\n\\mathcal N(\\mu\\mid m,\\beta^{-1})\n&=\\sqrt{\\frac{\\beta}{2\\pi}}\\exp\\left[-\\frac{\\beta}{2}(\\mu-m)^2\\right]\\\\\n&\\propto\\exp\\left[-\\frac{\\beta}{2}\\mu^2+\\beta m\\mu\\right].\n\\end{aligned}$$\nMatching the quadratic terms gives $\\beta=N+\\alpha$. Matching the linear terms gives $\\beta m=\\sum_i x_i$, hence $m=\\sum_i x_i/(N+\\alpha)$."
+          "content": "$\\mathcal N(\\mu\\mid m,\\beta^{-1})\\propto\\exp(-\\tfrac\\beta2\\mu^2+\\beta m\\mu)$. Matching coefficients gives $\\beta=N+\\alpha$ and $\\beta m=\\sum_i x_i$."
         },
         {
           "label": "Read off the normalized posterior",
-          "content": "Both densities integrate to one, so matching their kernels determines the full posterior.\n$$p(\\mu\\mid D,\\alpha)=\\mathcal N\\left(\\mu\\,\\middle|\\,\\frac{\\sum_i x_i}{N+\\alpha},\\frac{1}{N+\\alpha}\\right).$$\nThe variance is $(N+\\alpha)^{-1}$. As a check, the Gaussian mean coincides with its mode, so $\\mathbb E[\\mu\\mid D,\\alpha]=m=\\mu_{\\mathrm{MAP}}$."
+          "content": "**Official solution:**\n$$p(\\mu\\mid D,\\alpha)=\\mathcal N\\left(\\mu\\,\\middle\\vert\\,\\frac{\\sum_i x_i}{N+\\alpha},\\frac{1}{N+\\alpha}\\right).$$\nThe posterior mean coincides with the mode, so $\\mathbb E[\\mu\\mid D,\\alpha]=\\mu_{\\rm MAP}$.\n\n**Explanation:** A Gaussian is symmetric about its peak. Its variance is the reciprocal of its precision $\\beta$."
         }
       ],
       "traps": [
@@ -400,19 +400,19 @@
       "steps": [
         {
           "label": "Average over the posterior mean parameter",
-          "content": "Write $x=x_{\\rm new}$, $\\beta=N+\\alpha$ and $m=\\beta^{-1}\\sum_i x_i$. The posterior is $\\mathcal N(\\mu\\mid m,\\beta^{-1})$. Given $\\mu$, the new reading is independent of $D$, so\n$$p(x\\mid D,\\alpha)=\\int_{-\\infty}^{\\infty}p(x\\mid\\mu)p(\\mu\\mid D,\\alpha)\\,d\\mu.$$"
+          "content": "Let $x=x_{\\rm new}$, $\\beta=N+\\alpha$ and $m=\\sum_i x_i/\\beta$. Then\n$$p(x\\mid D,\\alpha)=\\int_{-\\infty}^{\\infty}p(x\\mid\\mu)p(\\mu\\mid D,\\alpha)\\,d\\mu.$$\n\n**Explanation:** Given $\\mu$, the next observation is independent of $D$."
         },
         {
           "label": "Approach 1 — Add independent Gaussian variables",
-          "content": "Draw $\\mu\\sim\\mathcal N(m,\\beta^{-1})$. Drawing $x\\mid\\mu\\sim\\mathcal N(\\mu,1)$ is equivalent to drawing independent noise $\\epsilon\\sim\\mathcal N(0,1)$ and setting $x=\\mu+\\epsilon$. Their means and variances add, giving $x\\mid D,\\alpha\\sim\\mathcal N(m,\\beta^{-1}+1)$."
+          "content": "**Official solution:** Draw $\\mu\\sim\\mathcal N(m,\\beta^{-1})$ and independently $y\\sim\\mathcal N(0,1)$. Then $x=\\mu+y$ is normally distributed with mean $m$ and variance $\\beta^{-1}+1$.\n\n**Explanation:** The variances add because the uncertainty in $\\mu$ and the new observation noise are independent."
         },
         {
           "label": "Approach 2 — Recognize the convolution",
-          "content": "Shifting the argument gives $\\mathcal N(x\\mid\\mu,1)=\\mathcal N(x-\\mu\\mid0,1)$. Substituting this identity puts the integral in the convolution form $\\int f(x-\\mu)g(\\mu)\\,d\\mu$.\n$$\\begin{aligned}\np(x\\mid D,\\alpha)\n&=\\int_{-\\infty}^{\\infty}\\mathcal N(x\\mid\\mu,1)\\mathcal N(\\mu\\mid m,\\beta^{-1})\\,d\\mu\\\\\n&=\\int_{-\\infty}^{\\infty}\\mathcal N(x-\\mu\\mid0,1)\\mathcal N(\\mu\\mid m,\\beta^{-1})\\,d\\mu\\\\\n&=\\mathcal N(x\\mid m,1+\\beta^{-1}).\n\\end{aligned}$$\nConvolving the two Gaussian densities adds the uncertainty in $\\mu$ to the unit variance of a fresh reading."
+          "content": "**Official solution:**\n$$p(x\\mid D,\\alpha)=\\int_{\\mathbb R}\\mathcal N(x-\\mu\\mid0,1)\\mathcal N(\\mu\\mid m,\\beta^{-1})\\,d\\mu=\\mathcal N(x\\mid m,1+\\beta^{-1}).$$\nThis is a convolution of two Gaussian densities.\n\n**Explanation:** Writing $\\mathcal N(x\\mid\\mu,1)=\\mathcal N(x-\\mu\\mid0,1)$ gives the density of the same sum as above."
         },
         {
           "label": "Additional self-check",
-          "content": "For $D=(2,4)$ and $\\alpha=1$, $\\beta=2+1=3$. The predictive mean is $(2+4)/3=2$ and the predictive variance is $1+1/3=4/3$."
+          "content": "**Note:** For $D=(2,4)$ and $\\alpha=1$, $\\beta=3$. The predictive mean is $(2+4)/3=2$ and the variance is $1+1/3=4/3$."
         }
       ],
       "traps": [
@@ -461,15 +461,15 @@
       "steps": [
         {
           "label": "Differentiate the product",
-          "content": "Each factor can vary. The result is $L'=t\\theta^{t-1}(1-\\theta)^h-h\\theta^t(1-\\theta)^{h-1}$."
+          "content": "$L'(\\theta)=\\theta^{t-1}(1-\\theta)^{h-1}[(1-\\theta)t-\\theta h]$."
         },
         {
           "label": "Collect the cross terms",
-          "content": "Differentiating both summands produces the same mixed term twice.\n\n$$\\begin{aligned}L''={}&t(t-1)\\theta^{t-2}(1-\\theta)^h\\\\&-2th\\theta^{t-1}(1-\\theta)^{h-1}\\\\&+h(h-1)\\theta^t(1-\\theta)^{h-2}.\\end{aligned}$$"
+          "content": "$$\\begin{aligned}L''(\\theta)={}&\\theta^{t-2}(1-\\theta)^{h-2}\\\\&\\cdot[(1-\\theta)(t-1)-\\theta(h-1)]\\\\&\\cdot[(1-\\theta)t-\\theta h]\\\\&-(t+h)\\theta^{t-1}(1-\\theta)^{h-1}.\\end{aligned}$$"
         },
         {
           "label": "Differentiate in log space",
-          "content": "On $0<\\theta<1$, $\\ell=t\\log\\theta+h\\log(1-\\theta)$. Thus $\\ell'=t/\\theta-h/(1-\\theta)$ and $\\ell''=-t/\\theta^2-h/(1-\\theta)^2$. The identity $L''=L[(\\ell')^2+\\ell'']$ checks the result."
+          "content": "**Official solution:** $\\ell=t\\log\\theta+h\\log(1-\\theta)$, $\\ell'=t/\\theta-h/(1-\\theta)$ and $\\ell''=-t/\\theta^2-h/(1-\\theta)^2$. The logarithm turns products into sums.\n\n**Explanation:** Each term can now be differentiated separately. Check the result using $L''=L[(\\ell')^2+\\ell'']$."
         }
       ],
       "traps": [
@@ -502,15 +502,15 @@
       "steps": [
         {
           "label": "Write the local comparison",
-          "content": "For some neighborhood of $\\theta_*$, all feasible $\\theta$ in it satisfy $\\log f(\\theta_*)\\ge\\log f(\\theta)$."
+          "content": "**Official solution:** Let $\\theta_*$ be a local maximum of $g=\\log f$. Then $g(\\theta_*)\\ge g(\\theta)$ for all $\\theta$ in a small neighborhood of $\\theta_*$.\n\n**Explanation:** A local maximum only requires comparison with nearby points."
         },
         {
           "label": "Return to the original scale",
-          "content": "Exponentiation is strictly increasing, so $f(\\theta_*)\\ge f(\\theta)$ on that same neighborhood. Conversely, applying the increasing logarithm to this inequality recovers the first one. The two objectives have the same local maximizers wherever $f>0$."
+          "content": "**Official solution:** Since $\\exp$ is increasing, $f(\\theta_*)=\\exp(g(\\theta_*))\\ge\\exp(g(\\theta))=f(\\theta)$. Hence $\\theta_*$ is also a local maximum of $f$.\n\n**Explanation:** The converse follows by taking logs of the inequality for $f>0$. The location of the maximum stays the same."
         },
         {
           "label": "Apply the result",
-          "content": "For $0<\\theta<1$, use $t\\log\\theta+h\\log(1-\\theta)$. Its derivative $t/\\theta-h/(1-\\theta)$ avoids a product rule, and summing logs avoids underflow from multiplying many small factors. Compare any feasible endpoints separately."
+          "content": "**Official solution:** Taking logs simplifies differentiation and improves numerical stability.\n\n**Explanation:** For $0<\\theta<1$, differentiating $t\\log\\theta+h\\log(1-\\theta)$ gives $t/\\theta-h/(1-\\theta)$ without the product rule. Adding logs avoids multiplying many small probabilities.\n\n**Note:** Check the endpoints separately if the likelihood vanishes there."
         }
       ],
       "traps": [
@@ -544,15 +544,15 @@
       "steps": [
         {
           "label": "Update the two shapes",
-          "content": "Multiplying prior and likelihood gives $\\theta^{a+m-1}(1-\\theta)^{b+l-1}$ up to normalization. Thus the posterior is $\\mathrm{Beta}(a+m,b+l)$ with mean $(a+m)/(a+b+N)$."
+          "content": "$p(\\theta\\mid D)\\propto\\theta^{m+a-1}(1-\\theta)^{l+b-1}$, so $\\theta\\mid D\\sim\\mathrm{Beta}(m+a,l+b)$ and $\\mathbb E[\\theta\\mid D]=(m+a)/(N+a+b)$."
         },
         {
           "label": "Identify the endpoints",
-          "content": "The prior mean is $a/(a+b)$. The likelihood score $m/\\theta-l/(1-\\theta)$ gives $\\hat\\theta_{\\rm ML}=m/N$ when both counts are positive. The same fraction gives the correct endpoint if all trials agree."
+          "content": "**Official solution:** The prior mean is $a/(a+b)$ and the MLE is $m/N$.\n\n**Explanation:** Setting $m/\\theta-l/(1-\\theta)=0$ gives the observed fraction of ones for positive counts. The same fraction gives the boundary solution if all outcomes agree."
         },
         {
           "label": "Split the numerator",
-          "content": "Write $T=a+b+N$. Then\n\n$$\\frac{a+m}{T}=\\frac{a+b}{T}\\frac a{a+b}+\\frac N T\\frac m N.$$\n\nThe weights sum to one and are positive, so $\\lambda=(a+b)/T$ gives the required interval bound, including equality when the estimates coincide."
+          "content": "**Official solution:** With $T=N+a+b$,\n$$\\mathbb E[\\theta\\mid D]=\\frac{a+b}{T}\\frac a{a+b}+\\frac NT\\frac mN.$$\nThus $\\lambda=(a+b)/T$ and $1-\\lambda=N/T$. The posterior mean lies between the prior mean and the MLE.\n\n**Explanation:** Both weights are positive and sum to one. If the two estimates agree, their weighted average has the same value."
         }
       ],
       "traps": [
@@ -585,15 +585,15 @@
       "steps": [
         {
           "label": "Turn MAP estimation into minimization",
-          "content": "The logarithm is strictly increasing. The evidence is constant in $\\lambda$, and changing the sign reverses the optimization direction. All optimizations below are over $\\lambda>0$.\n$$\\begin{aligned}\n\\hat\\lambda_{\\mathrm{MAP}}\n&=\\arg\\max_\\lambda p(\\lambda\\mid x,a,b)\\\\\n&=\\arg\\max_\\lambda\\log p(\\lambda\\mid x,a,b)\\\\\n&=\\arg\\max_\\lambda[\\log p(x\\mid\\lambda)+\\log p(\\lambda\\mid a,b)]\\\\\n&=\\arg\\min_\\lambda[-\\log p(x\\mid\\lambda)-\\log p(\\lambda\\mid a,b)].\n\\end{aligned}$$"
+          "content": "$\\hat\\lambda_{\\rm MAP}=\\arg\\max_{\\lambda>0}\\log p(\\lambda\\mid x,a,b)=\\arg\\min_{\\lambda>0}[-\\log p(x\\mid\\lambda)-\\log p(\\lambda\\mid a,b)]$.\n\n**Explanation:** Taking logs preserves the maximum. The evidence is constant in $\\lambda$."
         },
         {
           "label": "Expand the Poisson and Gamma terms",
-          "content": "Substituting both densities gives\n$$\\begin{aligned}\n-\\log p(x\\mid\\lambda)-\\log p(\\lambda\\mid a,b)\n&=-x\\log\\lambda+\\lambda+\\log(x!)\\\\\n&\\quad-a\\log b+\\log\\Gamma(a)\\\\\n&\\quad-(a-1)\\log\\lambda+b\\lambda.\n\\end{aligned}$$\nDropping only the constants $\\log(x!)-a\\log b+\\log\\Gamma(a)$ leaves\n$$\\hat\\lambda_{\\mathrm{MAP}}=\\arg\\min_{\\lambda>0}\\underbrace{\\big[(1-x-a)\\log\\lambda+(b+1)\\lambda\\big]}_{F(\\lambda)}.$$"
+          "content": "$-x\\log\\lambda+\\lambda+\\log(x!)-a\\log b+\\log\\Gamma(a)-(a-1)\\log\\lambda+b\\lambda$ reduces to $F(\\lambda)=(1-x-a)\\log\\lambda+(b+1)\\lambda$ after dropping constants."
         },
         {
           "label": "Minimize the convex objective",
-          "content": "Since $a>1$ and $x\\ge0$, $F''(\\lambda)=(x+a-1)/\\lambda^2>0$. The unique minimum satisfies\n$$F'(\\lambda)=\\frac{1-x-a}{\\lambda}+b+1=0\n\\iff \\frac{x+a-1}{\\lambda}=b+1\n\\iff \\hat\\lambda_{\\mathrm{MAP}}=\\frac{x+a-1}{b+1}.$$\nThis is an interior point even for $x=0$, so it maximizes the posterior."
+          "content": "**Official solution:** The objective is convex. Set $F'(\\lambda)=(1-x-a)/\\lambda+b+1=0$ to obtain $\\hat\\lambda_{\\rm MAP}=(x+a-1)/(b+1)$.\n\n**Explanation:** Since $a>1$ and $x\\ge0$, $F''(\\lambda)=(x+a-1)/\\lambda^2>0$. The solution is positive even for $x=0$ and uniquely maximizes the posterior."
         }
       ],
       "traps": [
@@ -715,17 +715,17 @@
         {
           "label": "Step 1 — Part (a): Factor the i.i.d. Likelihood & Collapse Indicators",
           "points": "2 pts",
-          "content": "Using the indicator function $\\mathbb{I}(A) \\in \\{0, 1\\}$, the joint likelihood is:\n$$p(\\mathcal{D} \\mid \\theta) = \\prod_{i=1}^N \\left[\\lambda \\exp(-\\lambda(x_i - \\theta))\\,\\mathbb{I}(x_i \\ge \\theta)\\right]$$\nA product of indicators equals $1$ if and only if **every** sample satisfies $x_i \\ge \\theta$, which holds iff $\\theta \\le m := \\min\\{x_1, \\dots, x_N\\}$. Thus:\n$$p(\\mathcal{D} \\mid \\theta) = \\lambda^N \\exp\\!\\left(-\\lambda \\sum_{i=1}^N x_i + N\\lambda \\theta\\right)\\mathbb{I}(\\theta \\le m)$$\nSince $\\lambda^N > 0$ and $\\exp(\\cdot) > 0$, we conclude:\n- $p(\\mathcal{D} \\mid \\theta) = 0$ for $\\theta > m$,\n- $p(\\mathcal{D} \\mid \\theta) > 0$ for $\\theta \\le m$."
+          "content": "**Official solution:** Let $m=\\min_i x_i$. Then\n$$\\begin{aligned}p(\\mathcal D\\mid\\theta)&=\\prod_i\\left[\\lambda e^{-\\lambda(x_i-\\theta)}\\mathbb I(x_i\\ge\\theta)\\right]\\\\&=\\lambda^N e^{-\\lambda\\sum_i x_i+N\\lambda\\theta}\\mathbb I(\\theta\\le m).\\end{aligned}$$\nThe likelihood is zero for $\\theta>m$ and positive for $\\theta\\le m$.\n\n**Explanation:** If even one $x_i<\\theta$, its factor in the product is zero."
         },
         {
           "label": "Step 2 — Part (b): Prove Strict Monotonicity on (-∞, m]",
           "points": "1 pt",
-          "content": "On the non-zero region $\\theta \\le m$, we have $p(\\mathcal{D} \\mid \\theta) = \\lambda^N \\exp(-\\lambda \\sum_{i=1}^N x_i + N\\lambda \\theta)$:\n1. Since $N \\ge 1$ and $\\lambda > 0$, the linear term $N\\lambda\\theta$ is strictly increasing in $\\theta$.\n2. Adding the $\\theta$-constant $-\\lambda \\sum_{i=1}^N x_i$ preserves monotonicity.\n3. Because $\\exp(\\cdot)$ is strictly increasing and $\\lambda^N > 0$, the entire likelihood $p(\\mathcal{D} \\mid \\theta)$ is **strictly monotonically increasing** in $\\theta$ for all $\\theta \\le m$."
+          "content": "**Official solution:** Since $N\\lambda>0$, the exponent increases with $\\theta$. The exponential function is increasing and $\\lambda^N>0$, so the likelihood increases for $\\theta\\le m$.\n\n**Explanation:** Only the term $N\\lambda\\theta$ changes on this interval."
         },
         {
           "label": "Step 3 — Part (c): Boundary Maximum Gives θ_MLE",
           "points": "1 pt",
-          "content": "Because $p(\\mathcal{D} \\mid \\theta)$ is positive and strictly increasing on $(-\\infty, m]$ and drops abruptly to $0$ for $\\theta > m$, its global maximum is achieved at the right boundary of the non-zero region:\n$$\\theta_{\\text{MLE}} = m = \\min\\{x_1, \\dots, x_N\\}$$"
+          "content": "**Official solution:** The likelihood reaches its maximum at the right boundary, so $\\theta_{\\rm MLE}=m=\\min_i x_i$.\n\n**Explanation:** Any smaller value gives a lower likelihood. Any larger value rules out the smallest observation."
         }
       ],
       "traps": [
@@ -778,22 +778,22 @@
         {
           "label": "Step 1 — Part (a): Factorized 2×2 Joint Table",
           "points": "1 pt",
-          "content": "The product rule gives $p(x,y\\mid\\boldsymbol\\theta)=p(x\\mid\\theta_1)p(y\\mid x,\\theta_2)$. The sensor is correct in the two diagonal cells.\n\n| Joint probability | $y=0$ | $y=1$ |\n|---|---|---|\n| $x=0$ | $(1-\\theta_1)\\theta_2$ | $(1-\\theta_1)(1-\\theta_2)$ |\n| $x=1$ | $\\theta_1(1-\\theta_2)$ | $\\theta_1\\theta_2$ |"
+          "content": "$p(x,y\\mid\\boldsymbol\\theta)=p(x\\mid\\theta_1)p(y\\mid x,\\theta_2)$.\n\n| Joint probability | $y=0$ | $y=1$ |\n|---|---|---|\n| $x=0$ | $(1-\\theta_1)\\theta_2$ | $(1-\\theta_1)(1-\\theta_2)$ |\n| $x=1$ | $\\theta_1(1-\\theta_2)$ | $\\theta_1\\theta_2$ |\n\n**Explanation:** The sensor is correct in the two diagonal cells."
         },
         {
           "label": "Step 2 — Part (b): Derive MLEs θ̂₁ and θ̂₂",
           "points": "2 pts",
-          "content": "Count each pair in the same row and column order.\n\n| Observed count | $y=0$ | $y=1$ |\n|---|---:|---:|\n| $x=0$ | 2 | 2 |\n| $x=1$ | 1 | 2 |\n\nThere are three heads and four correct reports. Independence gives\n$$\\begin{aligned}\np(\\mathcal D\\mid\\boldsymbol\\theta)\n&=\\prod_{i=1}^7 p(x_i,y_i\\mid\\boldsymbol\\theta)\\\\\n&=[(1-\\theta_1)\\theta_2]^2[(1-\\theta_1)(1-\\theta_2)]^2\\\\\n&\\quad\\cdot\\theta_1(1-\\theta_2)(\\theta_1\\theta_2)^2\\\\\n&=\\theta_1^3(1-\\theta_1)^4\\theta_2^4(1-\\theta_2)^3.\n\\end{aligned}$$\nMaximize the log-likelihood\n$$\\ell=3\\log\\theta_1+4\\log(1-\\theta_1)+4\\log\\theta_2+3\\log(1-\\theta_2).$$\nThe two terms for each parameter are strictly concave in that parameter. Setting the partial derivatives to zero gives\n$$\\begin{aligned}\n\\frac{\\partial\\ell}{\\partial\\theta_1}&=\\frac3{\\theta_1}-\\frac4{1-\\theta_1}=0\n\\iff 3(1-\\theta_1)=4\\theta_1\\iff\\hat\\theta_1=\\frac37,\\\\\n\\frac{\\partial\\ell}{\\partial\\theta_2}&=\\frac4{\\theta_2}-\\frac3{1-\\theta_2}=0\n\\iff 4(1-\\theta_2)=3\\theta_2\\iff\\hat\\theta_2=\\frac47.\n\\end{aligned}$$\n**Correction to p. 4.** The printed solution calls this a “minimizer”. These estimates maximize the log-likelihood."
+          "content": "| Observed count | $y=0$ | $y=1$ |\n|---|---:|---:|\n| $x=0$ | 2 | 2 |\n| $x=1$ | 1 | 2 |\n\n$p(\\mathcal D\\mid\\boldsymbol\\theta)=\\theta_1^3(1-\\theta_1)^4\\theta_2^4(1-\\theta_2)^3$.\n$$\\begin{aligned}\\ell&=3\\log\\theta_1+4\\log(1-\\theta_1)\\\\&\\quad+4\\log\\theta_2+3\\log(1-\\theta_2),\\\\\\partial_{\\theta_1}\\ell&=\\frac3{\\theta_1}-\\frac4{1-\\theta_1}=0\\Rightarrow\\hat\\theta_1=\\frac37,\\\\\\partial_{\\theta_2}\\ell&=\\frac4{\\theta_2}-\\frac3{1-\\theta_2}=0\\Rightarrow\\hat\\theta_2=\\frac47.\\end{aligned}$$\n\n**Explanation:** There are three heads and four correct reports in seven trials.\n\n**Note:** Page 4 says “minimizer”. The log-likelihood is strictly concave, so these estimates maximize it."
         },
         {
           "label": "Step 3 — Part (c): Saturated 4-Parameter Likelihood",
           "points": "1 pt",
-          "content": "Directly multiplying the four cell probabilities raised to their counts gives:\n$$p(\\mathcal{D} \\mid \\boldsymbol{\\theta}) = \\theta_{0,0}^2\\, \\theta_{0,1}^2\\, \\theta_{1,0}^1\\, \\theta_{1,1}^2$$"
+          "content": "$p(\\mathcal D\\mid\\boldsymbol\\theta)=\\prod_i\\theta_{x_i,y_i}=\\theta_{0,0}^2\\theta_{0,1}^2\\theta_{1,0}\\theta_{1,1}^2$."
         },
         {
           "label": "Step 4 — Part (d): LOOCV Comparison (Singleton Zero-Count Trap)",
           "points": "2 pts",
-          "content": "Inspect the single observation $(x_2, y_2) = (1, 0)$ ($N_{1,0} = 1$). When we hold out $i = 2$, the remaining 6-point dataset $\\mathcal{D}_{-2}$ has **zero** occurrences of $(1, 0)$:\n- **4-parameter model ($m_4$)**: $\\hat{\\theta}_{1,0}(\\mathcal{D}_{-2}) = \\frac{0}{6} = 0 \\implies \\log p(1, 0 \\mid m_4, \\hat{\\boldsymbol{\\theta}}(\\mathcal{D}_{-2})) = \\log 0 = -\\infty$, so $L(m_4) = -\\infty$.\n- **2-parameter model ($m_2$)**: On $\\mathcal{D}_{-2}$, $X=1$ still occurs twice and $Y \\ne X$ still occurs twice, so $\\hat{\\theta}_1 = \\frac{2}{6} = \\frac{1}{3}$ and $\\hat{\\theta}_2 = \\frac{4}{6} = \\frac{2}{3}$, giving $p(1, 0 \\mid m_2, \\hat{\\boldsymbol{\\theta}}(\\mathcal{D}_{-2})) = \\frac{1}{3}\\cdot\\frac{1}{3} = \\frac{1}{9} > 0$. Every other held-out fold is also strictly positive, so $L(m_2) > -\\infty$.\n\nTherefore, the **2-parameter factorized model is strictly preferred**.\n\n**Index correction on p. 5.** The held-out pair is $(x_2,y_2)$, so the fitted parameters in this term use $\\mathcal D_{-2}$."
+          "content": "**Official solution:** Omitting the second sample $(1,0)$ gives $\\hat\\theta_{1,0}=0/6=0$, so $L(m_4)=-\\infty$. The score $L(m_2)$ is finite. The two-parameter model is preferred because the four-parameter model overfits.\n\n**Explanation:** In this fold $\\hat\\theta_1=2/6=1/3$ and $\\hat\\theta_2=4/6=2/3$, so $p(1,0)=1/9$. Every fold still contains both coin outcomes and both correct and incorrect reports.\n\n**Note:** On p. 5 the held-out pair should be $(x_2,y_2)$, evaluated using $\\mathcal D_{-2}$."
         }
       ],
       "traps": [
@@ -825,17 +825,17 @@
         {
           "label": "Step 1 — Part (a): Valid Distributions Over Parameter ω",
           "points": "1 pt",
-          "content": "Only the **prior** $p(\\omega)$ and **posterior** $p(\\omega \\mid \\mathcal{D})$ are valid probability distributions over $\\omega$ (both are non-negative and integrate to $1$ with respect to $\\omega$).\n- The **likelihood** $p(\\mathcal{D} \\mid \\omega)$ is normalized over $\\mathcal{D}$ and need not integrate to one over $\\omega$.\n- The **evidence** $p(\\mathcal{D})$ does not depend on $\\omega$."
+          "content": "**Official solution:** Only the prior $p(\\omega)$ and posterior $p(\\omega\\mid\\mathcal D)$ are valid distributions over $\\omega$.\n\n**Explanation:** The likelihood need not integrate to one over $\\omega$. The evidence $p(\\mathcal D)$ is constant in $\\omega$."
         },
         {
           "label": "Step 2 — Part (b): Two Independent Bernoulli Models",
           "points": "2 pts",
-          "content": "Because transitions depend only on the current state, condition on the starting state ($1$ or $2$) and model the next state using **two independent Bernoulli random variables**:\n- Starting from state $1$: $Z_1 \\sim \\operatorname{Bern}(p_{1,2})$, with $p_{1,1} = 1 - p_{1,2}$.\n- Starting from state $2$: $Z_2 \\sim \\operatorname{Bern}(p_{2,1})$, with $p_{2,2} = 1 - p_{2,1}$.\nThis eliminates redundant parameters and automatically enforces that each row sums to $1$."
+          "content": "**Official solution:** Since the transition depends only on the current state, use two independent Bernoulli variables, one for each starting state.\n$$\\begin{aligned}Z_1&\\sim\\operatorname{Bern}(p_{1,2}),&p_{1,1}&=1-p_{1,2},\\\\Z_2&\\sim\\operatorname{Bern}(p_{2,1}),&p_{2,2}&=1-p_{2,1}.\\end{aligned}$$\n\n**Explanation:** Use $Z_i$ when the phone starts in state $i$. A success means the phone switches state."
         },
         {
           "label": "Step 3 — Part (c): Derive Log-Likelihood & Transition Matrix MLE",
           "points": "2 pts",
-          "content": "With count matrix $\\mathbf{N} = \\begin{pmatrix} 2 & 2 \\\\ 1 & 4 \\end{pmatrix}$, the likelihood of the independent transitions is:\n$$L = p_{1,2}^{n_{1,2}}(1 - p_{1,2})^{n_{1,1}}\\, p_{2,1}^{n_{2,1}}(1 - p_{2,1})^{n_{2,2}}$$\nTaking logs:\n$$\\log L = n_{1,2}\\log p_{1,2} + n_{1,1}\\log(1-p_{1,2}) + n_{2,1}\\log p_{2,1} + n_{2,2}\\log(1-p_{2,1})$$\nSetting $\\frac{\\partial \\log L}{\\partial p_{i,j}} = \\frac{n_{i,j}}{p_{i,j}} - \\frac{n_{i,i}}{1 - p_{i,j}} = 0$ yields $p_{i,j} = \\frac{n_{i,j}}{n_{i,j} + n_{i,i}}$ (row-normalized empirical frequencies):\n$$\\mathbf{P}_{\\text{MLE}} = \\begin{pmatrix} \\hat{p}_{1,1} & \\hat{p}_{1,2} \\\\ \\hat{p}_{2,1} & \\hat{p}_{2,2} \\end{pmatrix} = \\begin{pmatrix} 2/4 & 2/4 \\\\ 1/5 & 4/5 \\end{pmatrix} = \\begin{pmatrix} 1/2 & 1/2 \\\\ 1/5 & 4/5 \\end{pmatrix}$$"
+          "content": "$\\mathbf N=\\begin{pmatrix}2&2\\\\1&4\\end{pmatrix}$ and $L=\\prod_{i,j}p_{i,j}^{n_{i,j}}$. For $j\\ne i$,\n$$\\begin{aligned}\\log L&=\\sum_{i,j}n_{i,j}\\log p_{i,j},\\\\\\frac{\\partial\\log L}{\\partial p_{i,j}}&=\\frac{n_{i,j}}{p_{i,j}}-\\frac{n_{i,i}}{1-p_{i,j}}=0,\\\\\\hat p_{i,j}&=\\frac{n_{i,j}}{n_{i,j}+n_{i,i}}.\\end{aligned}$$\n$$\\mathbf P_{\\rm MLE}=\\begin{pmatrix}2/4&2/4\\\\1/5&4/5\\end{pmatrix}=\\begin{pmatrix}1/2&1/2\\\\1/5&4/5\\end{pmatrix}.$$\n\n**Explanation:** Divide each count by the total number of transitions from its starting state."
         }
       ],
       "traps": [
@@ -876,12 +876,12 @@
         {
           "label": "Step 1 — Part (a): Uniform Likelihood & Boundary MLE",
           "points": "3 pts",
-          "content": "The ordinary uniform density requires $b>0$. Assume $M=\\max_i x_i>0$, as happens almost surely. Every sample requires $x_i \\le b$, so the joint likelihood is non-zero iff $b \\ge M$:\n$$p(\\mathcal{D} \\mid b) = \\begin{cases} \\frac{1}{b^N} & \\text{if } M \\le b \\le 1 \\\\ 0 & \\text{otherwise.} \\end{cases}$$\nBecause $b^{-N}$ is strictly **monotonically decreasing** on $[M, 1]$ (for $N \\ge 1$), its maximum is attained at the left boundary:\n$$b_{\\text{MLE}} = \\max_{i=1,\\dots,N} x_i$$"
+          "content": "**Official solution:** Let $M=\\max_i x_i$. The likelihood is $b^{-N}$ for $M\\le b\\le1$ and zero otherwise. It decreases on $[M,1]$, so $b_{\\rm MLE}=M$.\n\n**Explanation:** The smallest interval containing all observations gives the largest density.\n\n**Note:** The uniform density requires $b>0$. We assume $M>0$, which holds almost surely."
         },
         {
           "label": "Step 2 — Part (b): Posterior and MAP cases",
           "points": "3 pts",
-          "content": "By Bayes' rule, $p(b \\mid \\mathcal{D}) \\propto p(\\mathcal{D} \\mid b)\\, p(b)$. Multiplying the two expressions on $b \\in [0, 1]$ yields:\n$$p(b \\mid \\mathcal{D}) \\propto \\begin{cases} b^{\\alpha - 1 - N} & \\text{if } M \\le b \\le 1 \\\\ 0 & \\text{otherwise.} \\end{cases}$$\nOn the feasible interval $[M, 1]$, the monotonicity of $b^{\\alpha - 1 - N}$ is governed entirely by the sign of the exponent $k = \\alpha - 1 - N$.\n\nThe power increases for a positive exponent, is constant for zero and decreases for a negative exponent. Thus\n$$b_{\\mathrm{MAP}}\\in\\begin{cases}\n\\{1\\} & N<\\alpha-1,\\\\\n[M,1] & N=\\alpha-1,\\\\\n\\{M\\} & N>\\alpha-1.\n\\end{cases}$$"
+          "content": "**Official solution:** The posterior is proportional to $b^{\\alpha-1-N}$ on $[M,1]$ and zero elsewhere. Thus\n$$b_{\\rm MAP}\\in\\begin{cases}\\{1\\}&N<\\alpha-1,\\\\{[M,1]}&N=\\alpha-1,\\\\\\{M\\}&N>\\alpha-1.\\end{cases}$$\n\n**Explanation:** A positive exponent gives an increasing function, a zero exponent a constant function and a negative exponent a decreasing function."
         }
       ],
       "traps": [

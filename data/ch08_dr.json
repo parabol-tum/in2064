@@ -250,19 +250,19 @@
       "steps": [
         {
           "label": "Add one direction",
-          "content": "Keep $u_1,\\ldots,u_M$ fixed. The total variance is $\\sum_{i=1}^M\\lambda_i+u^\\top Su$. Only the last term varies. Form\n$$L=u^\\top Su+\\lambda(1-u^\\top u)+\\sum_{i=1}^M\\eta_i u_i^\\top u.$$"
+          "content": "**Official solution:**\n\nKeep $u_1,\\ldots,u_M$ fixed and maximize $u^\\top Su$ subject to $u^\\top u=1$ and $u_i^\\top u=0$ for $i\\le M$.\n$$L=u^\\top Su+\\lambda(1-u^\\top u)+\\sum_{i=1}^M\\eta_i u_i^\\top u.$$\n\n**Explanation:** The first $M$ directions already contribute $\\sum_{i=1}^M\\lambda_i$. Only the variance along the new direction can change."
         },
         {
           "label": "Eliminate the orthogonality multipliers",
-          "content": "Stationarity in $u,\\lambda,\\eta_i$ gives\n$$2Su-2\\lambda u+\\sum_{i=1}^M\\eta_i u_i=0,\\quad u^\\top u=1,\\quad u_i^\\top u=0.$$\nMultiply the first equation by $u_j^\\top$ for $j\\le M$. Symmetry gives $u_j^\\top Su=\\lambda_j u_j^\\top u=0$. Orthonormality leaves $\\eta_j=0$ for each $j$."
+          "content": "**Official solution:**\n\nStationarity in $u,\\lambda,\\eta_i$ gives\n$$2Su-2\\lambda u+\\sum_{i=1}^M\\eta_i u_i=0,\\quad u^\\top u=1,\\quad u_i^\\top u=0.$$\nLeft-multiplying the first equation by $u_j^\\top$ gives $\\eta_j=0$ for every $j\\le M$.\n\n**Explanation:** Since $S$ is symmetric, $u_j^\\top Su=\\lambda_j u_j^\\top u=0$. Orthonormality leaves only the term $\\eta_j$."
         },
         {
           "label": "Choose the largest feasible eigenvalue",
-          "content": "Now $Su=\\lambda u$, so $u^\\top Su=\\lambda$. The feasible unit sphere is compact, and the largest remaining eigenvalue is $\\lambda_{M+1}$. Choose $u=u_{M+1}$. Starting with the known result for $M=1$, this produces the leading directions successively."
+          "content": "**Official solution:**\n\nChoose the eigenvector with the largest eigenvalue among those not yet selected, i.e. $u_{M+1}$. This completes the induction starting from $M=1$.\n\n**Explanation:** The remaining equation is $Su=\\lambda u$. For a unit eigenvector the added variance is $u^\\top Su=\\lambda$, so the largest possible gain is $\\lambda_{M+1}$."
         },
         {
           "label": "Rule out a better subspace",
-          "content": "In any $(M+1)$-dimensional candidate there is a unit vector perpendicular to the first $M$ eigenvectors, since these give only $M$ constraints. Its contribution is at most $\\lambda_{M+1}$. The other $M$ orthonormal directions contribute at most $\\sum_{i=1}^M\\lambda_i$ by induction. The proposed extension reaches the sum, completing the proof."
+          "content": "**Explanation:** Every $(M+1)$-dimensional subspace contains a unit vector perpendicular to $u_1,\\ldots,u_M$ because these impose only $M$ constraints. This vector contributes at most $\\lambda_{M+1}$ and the remaining $M$ orthonormal directions contribute at most $\\sum_{i=1}^M\\lambda_i$ by induction, so no other subspace does better."
         }
       ],
       "traps": [
@@ -295,11 +295,11 @@
       "steps": [
         {
           "label": "Decompose one observation",
-          "content": "For $z=x-\\bar x$, let $P=UU^\\top$ with $U^\\top U=I$. Reconstruct as $\\bar x+Pz$. Since $P(I-P)=0$, $Pz$ and $(I-P)z$ are orthogonal."
+          "content": "**Official solution:**\n\nSee Bishop, Section 12.1.2.\n\n**Explanation:** Let $z=x-\\bar x$ and $P=UU^\\top$ with $U^\\top U=I$. The reconstruction is $\\bar x+Pz$, and $P(I-P)=0$ makes the projection and the residual orthogonal."
         },
         {
           "label": "Average squared lengths",
-          "content": "Pythagoras gives $\\|z-Pz\\|^2=\\|z\\|^2-\\|U^\\top z\\|^2$. Averaging yields $\\operatorname{tr}S-\\operatorname{tr}(U^\\top SU)$. The first term is fixed, so minimizing the residual is equivalent to maximizing the second term."
+          "content": "**Explanation:** Pythagoras gives $\\|z-Pz\\|^2=\\|z\\|^2-\\|U^\\top z\\|^2$. Averaging gives $\\operatorname{tr}S-\\operatorname{tr}(U^\\top SU)$, so maximizing projected variance minimizes the error because total variance is fixed."
         }
       ],
       "traps": [
@@ -334,15 +334,15 @@
       "steps": [
         {
           "label": "Handle shared scales and rotations",
-          "content": "For centered covariance $S$, a right transform gives $A^\\top S A$. In (a) all eigenvalues scale by $\\lambda^2$, so the fraction stays 70% for nonzero $\\lambda$. At zero it is undefined. In (b) orthogonal similarity leaves eigenvalues fixed. In (c) reflection and uniform scaling multiply every eigenvalue by 25. Both retain 70%."
+          "content": "**Official solution:**\n\n(a) 70% for $\\lambda\\ne0$. All eigenvalues scale by $\\lambda^2$.\n\n(b) 70%. A rotation or reflection leaves the eigenvalues unchanged.\n\n(c) 70%. Scaling by 5 and reflecting some axes multiplies all eigenvalues by 25.\n\n**Explanation:** The same factor cancels from the sum of the five largest eigenvalues and the sum of all ten.\n\n**Note:** For $\\lambda=0$ the fraction is undefined because total variance is zero."
         },
         {
           "label": "Separate unequal scales from translations",
-          "content": "In (d) the result depends on alignment with the scaled axes. Permuting the original variances can leave the old fraction intact and change the new one. In (e) centering cancels the translation, retaining 70%."
+          "content": "**Official solution:**\n\n(d) We cannot tell without additional information. Each column is scaled by a different amount.\n\n(e) 70%. We center the data first, so shifting all points has no effect.\n\n**Explanation:** In (d), the result depends on which axes have high variance. In (e), the mean shifts by exactly the same amount as each point."
         },
         {
           "label": "Count nonzero directions",
-          "content": "In (f) the centered product has rank at most five. Its nonzero variance fits entirely into five directions, giving 100% whenever total variance is positive."
+          "content": "**Official solution:**\n\n(f) 100% if the total variance is positive. Since $\\operatorname{rank}(A)=5$, we have $\\operatorname{rank}(X_c A)\\le5$.\n\n**Explanation:** The data lie in a subspace of dimension at most five, so the first five components capture all the variance."
         }
       ],
       "traps": [
@@ -376,15 +376,15 @@
       "steps": [
         {
           "label": "(a) Center the observations",
-          "content": "Subtract $\\bar x=(2,1,1)$ from each row.\n$$X_c=\\begin{pmatrix}2&2&1\\\\0&0&-3\\\\2&-2&1\\\\-4&0&1\\end{pmatrix},\\qquad\n\\Sigma=\\tfrac14 X_c^\\top X_c=\\begin{pmatrix}6&0&0\\\\0&2&0\\\\0&0&3\\end{pmatrix}.$$\nThe columns are orthogonal with squared lengths $24,8,12$. In the original coordinate order $\\Gamma=I_3$. In descending variance order the directions are $e_1,e_3,e_2$, with variances $6,3,2$."
+          "content": "**Official solution:**\n\nSubtract $\\bar x=(2,1,1)$ from each row.\n$$X_c=\\begin{pmatrix}2&2&1\\\\0&0&-3\\\\2&-2&1\\\\-4&0&1\\end{pmatrix},\\qquad\n\\Sigma=\\tfrac14 X_c^\\top X_c=\\begin{pmatrix}6&0&0\\\\0&2&0\\\\0&0&3\\end{pmatrix}.$$\nThe principal components are $e_1,e_3,e_2$ in decreasing order of variance $6,3,2$.\n\n**Explanation:** The columns have squared lengths $24,8,12$ and are orthogonal. Hence $\\Sigma$ is diagonal and $\\Gamma=I_3$ in the original coordinate order."
         },
         {
           "label": "(b) Retain the first and third coordinates",
-          "content": "The sheet abbreviates the product as $X\\Gamma_2$. Its numerical scores use the centered data.\n$$\\Gamma_2=\\begin{pmatrix}1&0\\\\0&0\\\\0&1\\end{pmatrix},\\qquad\nY=X_c\\Gamma_2=\\begin{pmatrix}2&1\\\\0&-3\\\\2&1\\\\-4&1\\end{pmatrix}.$$\nThe retained fraction is $(6+3)/(6+2+3)=9/11$."
+          "content": "**Official solution:**\n\n$$\\Gamma_2=\\begin{pmatrix}1&0\\\\0&0\\\\0&1\\end{pmatrix},\\qquad\nY=X_c\\Gamma_2=\\begin{pmatrix}2&1\\\\0&-3\\\\2&1\\\\-4&1\\end{pmatrix}.$$\nThe retained fraction is $(6+3)/(6+2+3)=9/11$.\n\n**Explanation:** The first and third coordinates have the two largest variances.\n\n**Note:** The sheet writes $X\\Gamma_2$, but its scores use the centered matrix $X_c$."
         },
         {
           "label": "(c) Append the mean",
-          "content": "Adding $(2,1,1)$ leaves the mean unchanged.\n$$X'_c=\\begin{pmatrix}2&2&1\\\\0&0&-3\\\\2&-2&1\\\\-4&0&1\\\\0&0&0\\end{pmatrix},\\quad\n\\Sigma'=\\tfrac15(X'_c)^\\top X'_c=\\tfrac45\\Sigma.$$\nAll variances shrink by the same factor, preserving the principal directions."
+          "content": "**Official solution:**\n\nAdding $(2,1,1)$ leaves the mean unchanged.\n$$X'_c=\\begin{pmatrix}2&2&1\\\\0&0&-3\\\\2&-2&1\\\\-4&0&1\\\\0&0&0\\end{pmatrix},\\quad\n\\Sigma'=\\tfrac15(X'_c)^\\top X'_c=\\tfrac45\\Sigma.$$\nThe principal components stay the same.\n\n**Explanation:** The new centered row is zero, so only the divisor changes. Multiplying $\\Sigma$ by $4/5$ changes its eigenvalues but preserves its eigenvectors."
         }
       ],
       "traps": [
@@ -433,15 +433,15 @@
       "steps": [
         {
           "label": "Two paths to concept space",
-          "content": "For existing users, scale the columns of $U$ to obtain $P=U\\Sigma$. Equivalently, project the rating rows onto the movie directions. Before rounding, $MV=U\\Sigma V^\\top V=U\\Sigma=P$. Leslie has no row in $U$, so use the second path with the new row."
+          "content": "**Official solution:**\n\nThe projected data can be obtained in two equivalent ways, $P=U\\Sigma$ or $P=MV$.\n\n**Explanation:** Before rounding, $MV=U\\Sigma V^\\top V=U\\Sigma$. For a new user we only need the movie directions in $V$."
         },
         {
           "label": "Project into concepts",
-          "content": "Use $rV=(3\\cdot0.58,4\\cdot0.71)=(1.74,2.84)$. The first coordinate represents the first three science-fiction films. The other represents the last two classics. The larger classics score suggests Casablanca."
+          "content": "**Official solution:**\n\n$$rV=(3\\cdot0.58,4\\cdot0.71)=(1.74,2.84).$$\nLeslie prefers classics to science fiction. Since she has already seen Titanic, recommend Casablanca.\n\n**Explanation:** The first score is for the three science-fiction movies. The higher score is for Titanic and Casablanca."
         },
         {
           "label": "Extension using the rounded factors",
-          "content": "Multiplying by $V^\\top$ gives approximately $1.0092$ for each of the first three titles and $2.0164$ for each of the last two. Among unseen titles, Casablanca ranks above Matrix and Star Wars."
+          "content": "**Note:** Using the rounded factors, $(rV)V^\\top$ gives $1.0092$ for each science-fiction movie and $2.0164$ for each classic. Among unseen movies, Casablanca ranks above Matrix and Star Wars."
         }
       ],
       "traps": [
@@ -490,11 +490,11 @@
       "steps": [
         {
           "label": "Expand the least-squares solution",
-          "content": "Use the thin SVD with $U^\\top U=V^\\top V=VV^\\top=I_D$. All $D$ singular values are positive.\n$$\\begin{aligned}\nw^*&=(X^\\top X)^{-1}X^\\top y\\\\\n&=(V\\Sigma U^\\top U\\Sigma V^\\top)^{-1}V\\Sigma U^\\top y\\\\\n&=(V\\Sigma^2V^\\top)^{-1}V\\Sigma U^\\top y\\\\\n&=(V^\\top)^{-1}(\\Sigma^2)^{-1}V^{-1}V\\Sigma U^\\top y\\\\\n&=V\\Sigma^{-2}V^\\top V\\Sigma U^\\top y\\\\\n&=V\\Sigma^{-1}U^\\top y.\n\\end{aligned}$$"
+          "content": "**Official solution:**\n\n$$\\begin{aligned}\nw^*&=(X^\\top X)^{-1}X^\\top y\\\\\n&=(V\\Sigma U^\\top U\\Sigma V^\\top)^{-1}V\\Sigma U^\\top y\\\\\n&=(V\\Sigma^2V^\\top)^{-1}V\\Sigma U^\\top y\\\\\n&=(V^\\top)^{-1}(\\Sigma^2)^{-1}V^{-1}V\\Sigma U^\\top y\\\\\n&=V\\Sigma^{-2}V^\\top V\\Sigma U^\\top y\\\\\n&=V\\Sigma^{-1}U^\\top y.\n\\end{aligned}$$\n\n**Explanation:** Full column rank makes every singular value positive. With the thin SVD, $U^\\top U=V^\\top V=VV^\\top=I_D$."
         },
         {
           "label": "Count operations",
-          "content": "Compute $U^\\top y$ in $O(ND)$, divide each coordinate by its singular value in $O(D)$ and apply $V$ in $O(D^2)$. Since $N>D$, the total is $O(ND)$."
+          "content": "**Official solution:**\n\n$$\\begin{aligned}\na&=U^\\top y &&O(ND)\\\\\nb&=\\Sigma^{-1}a &&O(D)\\\\\nw^*&=Vb &&O(D^2)\n\\end{aligned}$$\nIn total, $O(ND+D+D^2)=O(ND)$ since $N>D$.\n\n**Explanation:** Work from right to left so each product uses a vector. Applying $\\Sigma^{-1}$ just divides each entry by its singular value."
         }
       ],
       "traps": [
@@ -572,15 +572,15 @@
       "steps": [
         {
           "label": "Check symmetry and meaning",
-          "content": "Averaging the two directions forces symmetry, excluding (d) and (h). Nearby points should appear bright, excluding the distance-like patterns in (b) and (f)."
+          "content": "**Official solution:**\n\n(b) and (f) show distance instead of similarity. (d) and (h) are asymmetric.\n\n**Explanation:** Nearby points should give bright pixels. Averaging the two conditional probabilities gives $p_{ij}=p_{ji}$."
         },
         {
           "label": "Count points in the blocks",
-          "content": "The lower-left group has four points, the lower-right group four, and the upper group five. The patterns in (c) and (g) move one lower-left point toward the middle and do not match these blocks."
+          "content": "**Official solution:**\n\nIn (c) and (g), one point from the lower-left cluster is at the center $(2.75,3.5)$ instead.\n\n**Explanation:** The plot has four points at the lower left, four at the lower right and five at the top. The blocks must match these counts."
         },
         {
           "label": "Match the bandwidths",
-          "content": "For distances $r<R$, the far-to-near weight ratio is $\\exp(-(R^2-r^2)/(2\\sigma^2))$. It increases toward one with bandwidth. The sharper blocks in (a) match 2, and the softer contrast in (e) matches 5."
+          "content": "**Official solution:**\n\n(a) is correct for $\\sigma=2$ and (e) for $\\sigma=5$.\n\n**Explanation:** For distances $r<R$, the ratio of far to near weights is $\\exp(-(R^2-r^2)/(2\\sigma^2))$. It approaches one as $\\sigma$ grows, so (e) has less contrast."
         }
       ],
       "traps": [
@@ -613,11 +613,11 @@
       "steps": [
         {
           "label": "Bound the rank",
-          "content": "For rows of $X$ the output is $XW_1W_2$. Its rank is at most $K$. Consequently data of rank above $K$ cannot be recovered exactly."
+          "content": "**Official solution:**\n\nThe decoder maps the points back to $D$ dimensions, but they still lie in a linear subspace of dimension at most $K$.\n\n**Explanation:** Since $\\operatorname{rank}(XW_1W_2)\\le K$, the output cannot equal $X$ if $\\operatorname{rank}(X)>K$."
         },
         {
           "label": "Construct an exact fit",
-          "content": "If $\\operatorname{rank}X\\le K$, take $U$ with orthonormal columns spanning the row space, extending to $K$ columns if necessary. Set $W_1=U$ and $W_2=U^\\top$. Then $XUU^\\top=X$."
+          "content": "**Official solution:**\n\nExact reconstruction is possible if and only if the data lie in a $K$-dimensional linear subspace.\n\n**Explanation:** Choose $K$ orthonormal columns of $U$ whose span contains every row of $X$. Then $W_1=U$ and $W_2=U^\\top$ give $XUU^\\top=X$."
         }
       ],
       "traps": [
@@ -722,19 +722,19 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Part (a): Spot the Unsorted Σ & Build M₂ via Eckart–Young",
+          "label": "(a) Best rank-two approximation",
           "points": "2 pts",
-          "content": "The singular values on $\\operatorname{diag}(\\Sigma)$ are $\\sigma_1 = 2, \\sigma_2 = 1, \\sigma_3 = 3$. By the **Eckart–Young theorem**, the best rank-2 Frobenius approximation keeps the **two largest** singular values: **$\\sigma_3 = 3$ and $\\sigma_1 = 2$** (dropping $\\sigma_2 = 1$):\n$$M_2 = \\sigma_3 \\mathbf{u}_3 \\mathbf{v}_3^\\top + \\sigma_1 \\mathbf{u}_1 \\mathbf{v}_1^\\top = U_2 \\Sigma_2 V_2^\\top$$\nwith (ordered largest-first):\n$$U_2 = \\frac{1}{2}\\begin{pmatrix} 1 & 1 \\\\ -1 & 1 \\\\ 1 & 1 \\\\ -1 & 1 \\end{pmatrix}, \\qquad \\Sigma_2 = \\begin{pmatrix} 3 & 0 \\\\ 0 & 2 \\end{pmatrix}, \\qquad V_2^\\top = \\frac{1}{3}\\begin{pmatrix} 1 & 2 & 2 \\\\ 2 & 1 & -2 \\end{pmatrix}$$"
+          "content": "**Official solution:**\n\nThe two largest singular values are $\\sigma_3=3$ and $\\sigma_1=2$. By the Eckart–Young theorem,\n$$M_2=3u_3v_3^\\top+2u_1v_1^\\top=U_2\\Sigma_2 V_2^\\top.$$\n$$U_2 = \\frac{1}{2}\\begin{pmatrix} 1 & 1 \\\\ -1 & 1 \\\\ 1 & 1 \\\\ -1 & 1 \\end{pmatrix}, \\qquad \\Sigma_2 = \\begin{pmatrix} 3 & 0 \\\\ 0 & 2 \\end{pmatrix}, \\qquad V_2^\\top = \\frac{1}{3}\\begin{pmatrix} 1 & 2 & 2 \\\\ 2 & 1 & -2 \\end{pmatrix}$$\n\n**Explanation:** The diagonal is $(2,1,3)$, so discard the second singular value. Take columns 3 and 1 of both $U$ and $V$ in that order."
         },
         {
-          "label": "Step 2 — Part (b): Project New User Into Concept Space via V₂ᵀ",
+          "label": "(b) Concept coordinates",
           "points": "1 pt",
-          "content": "Use the right singular vectors $V_2$ (which span movie space, NOT $U_2$):\n$$\\mathbf{z} = V_2^\\top \\mathbf{x} = \\frac{1}{3}\\begin{pmatrix} 1 & 2 & 2 \\\\ 2 & 1 & -2 \\end{pmatrix}\\begin{pmatrix} 0 \\\\ 3 \\\\ 0 \\end{pmatrix} = \\frac{1}{3}\\begin{pmatrix} 6 \\\\ 3 \\end{pmatrix} = \\mathbf{\\begin{pmatrix} 2 \\\\ 1 \\end{pmatrix}}$$"
+          "content": "**Official solution:**\n\n$$\\mathbf{z} = V_2^\\top \\mathbf{x} = \\frac{1}{3}\\begin{pmatrix} 1 & 2 & 2 \\\\ 2 & 1 & -2 \\end{pmatrix}\\begin{pmatrix} 0 \\\\ 3 \\\\ 0 \\end{pmatrix} = \\frac{1}{3}\\begin{pmatrix} 6 \\\\ 3 \\end{pmatrix} = \\mathbf{\\begin{pmatrix} 2 \\\\ 1 \\end{pmatrix}}$$\n\n**Explanation:** Use the right singular vectors because the new ratings are indexed by movie. The rows of $U$ describe the original users."
         },
         {
-          "label": "Step 3 — Part (c): Reconstruct Ratings & Recommend Best Unseen Movie",
+          "label": "(c) Reconstruct and recommend",
           "points": "2 pts",
-          "content": "Map $\\mathbf{z}$ back to movie rating space via $\\hat{\\mathbf{x}} = V_2 \\mathbf{z}$:\n$$\\hat{\\mathbf{x}} = \\frac{1}{3}\\begin{pmatrix} 1 & 2 \\\\ 2 & 1 \\\\ 2 & -2 \\end{pmatrix}\\begin{pmatrix} 2 \\\\ 1 \\end{pmatrix} = \\frac{1}{3}\\begin{pmatrix} 2 + 2 \\\\ 4 + 1 \\\\ 4 - 2 \\end{pmatrix} = \\mathbf{\\begin{pmatrix} 4/3 \\\\ 5/3 \\\\ 2/3 \\end{pmatrix}}$$\nAmong the unseen movies (Movie 1 and Movie 3), Movie 1 has predicted rating $\\frac{4}{3} \\approx 1.33 > \\frac{2}{3} \\approx 0.67$ for Movie 3. **Recommendation: Movie 1.**"
+          "content": "**Official solution:**\n\n$$\\hat{\\mathbf{x}} = \\frac{1}{3}\\begin{pmatrix} 1 & 2 \\\\ 2 & 1 \\\\ 2 & -2 \\end{pmatrix}\\begin{pmatrix} 2 \\\\ 1 \\end{pmatrix} = \\frac{1}{3}\\begin{pmatrix} 2 + 2 \\\\ 4 + 1 \\\\ 4 - 2 \\end{pmatrix} = \\mathbf{\\begin{pmatrix} 4/3 \\\\ 5/3 \\\\ 2/3 \\end{pmatrix}}$$\nThe predicted ratings for movies 1 and 3 are $4/3\\approx1.33$ and $2/3\\approx0.67$. The model recommends movie 1.\n\n**Explanation:** Movie 2 has the highest predicted rating, but the user has already seen it."
         }
       ],
       "traps": [
@@ -775,13 +775,13 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Express Covariance Matrix Σ_Y of the Projected Data",
-          "content": "Let $Y = X\\Gamma \\in \\mathbb{R}^{n\\times d}$. Since $X$ is centered, $Y$ is also centered, so its empirical covariance matrix is:\n$$\\Sigma_Y = \\frac{1}{n} Y^\\top Y = \\frac{1}{n}(X\\Gamma)^\\top (X\\Gamma) = \\Gamma^\\top \\!\\left(\\frac{1}{n}X^\\top X\\right)\\!\\Gamma = \\Gamma^\\top \\Sigma \\Gamma$$"
+          "label": "Covariance of the projected data",
+          "content": "**Official solution:**\n\nLet $Y=X\\Gamma$. Its empirical covariance matrix is\n$$\\Sigma_Y=\\frac1nY^\\top Y=\\frac1n\\Gamma^\\top X^\\top X\\Gamma=\\Gamma^\\top\\Sigma\\Gamma.$$\n\n**Explanation:** Since $X$ is centered, so is $Y$.\n\n**Note:** With $d$ features the covariance is $d\\times d$ and the trace sums $d$ diagonal entries. The printed question uses $n$ here."
         },
         {
-          "label": "Step 2 — Apply Trace Cyclicity & Orthogonality of Γ",
+          "label": "Total variance",
           "points": "4 pts total",
-          "content": "Compute the total variance of $Y$:\n$$\\operatorname{TVar}(Y) = \\operatorname{Tr}(\\Sigma_Y) = \\operatorname{Tr}(\\Gamma^\\top \\Sigma \\Gamma)$$\nBy the cyclic property of the trace ($\\operatorname{Tr}(ABC) = \\operatorname{Tr}(CAB)$ with $A=\\Gamma^\\top, B=\\Sigma, C=\\Gamma$):\n$$\\operatorname{Tr}(\\Gamma^\\top \\Sigma \\Gamma) = \\operatorname{Tr}(\\Gamma \\Gamma^\\top \\Sigma) = \\operatorname{Tr}(I_d \\Sigma) = \\operatorname{Tr}(\\Sigma) = \\operatorname{TVar}(X)$$\nHence projecting onto any orthonormal basis $\\Gamma$ preserves total variance identically. $\\square$"
+          "content": "**Official solution:**\n\n$$\\begin{aligned}\n\\operatorname{TVar}(Y)&=\\operatorname{Tr}(\\Gamma^\\top\\Sigma\\Gamma)\\\\\n&=\\operatorname{Tr}(\\Gamma\\Gamma^\\top\\Sigma)\\\\\n&=\\operatorname{Tr}(\\Sigma)=\\operatorname{TVar}(X).\n\\end{aligned}$$\n\n**Explanation:** Cycle the last factor to the front. The full orthonormal basis gives $\\Gamma\\Gamma^\\top=I_d$."
         }
       ],
       "traps": [
@@ -816,23 +816,23 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Part (a): Proof by Mathematical Induction",
+          "label": "(a) Induction",
           "points": "1 pt",
-          "content": "- **Base case ($k = 1$)**: By definition, $\\mathbf{x}^{(1)} = \\frac{A^1 \\mathbf{x}^{(0)}}{\\|A^1 \\mathbf{x}^{(0)}\\|_2}$, which holds immediately.\n- **Inductive step**: Assume $\\mathbf{x}^{(k)} = \\frac{A^k \\mathbf{x}^{(0)}}{\\|A^k \\mathbf{x}^{(0)}\\|_2}$ holds for $k$. Let $\\alpha_k = \\|A^k \\mathbf{x}^{(0)}\\|_2 > 0$. Then:\n$$\\mathbf{x}^{(k+1)} = \\frac{A\\mathbf{x}^{(k)}}{\\|A\\mathbf{x}^{(k)}\\|_2} = \\frac{A\\!\\left(\\frac{1}{\\alpha_k} A^k \\mathbf{x}^{(0)}\\right)}{\\left\\|A\\!\\left(\\frac{1}{\\alpha_k} A^k \\mathbf{x}^{(0)}\\right)\\right\\|_2} = \\frac{\\frac{1}{\\alpha_k} A^{k+1}\\mathbf{x}^{(0)}}{\\frac{1}{\\alpha_k}\\|A^{k+1}\\mathbf{x}^{(0)}\\|_2} = \\frac{A^{k+1}\\mathbf{x}^{(0)}}{\\|A^{k+1}\\mathbf{x}^{(0)}\\|_2}$$\nBy induction, the identity holds for all $k \\ge 1$."
+          "content": "**Official solution:**\n\nFor $k=1$, $x^{(1)}=Ax^{(0)}/\\|Ax^{(0)}\\|_2$.\n\nAssume the formula holds for $k$. With $a_k=\\|A^kx^{(0)}\\|_2>0$,\n$$x^{(k+1)}=\\frac{A^{k+1}x^{(0)}/a_k}{\\|A^{k+1}x^{(0)}\\|_2/a_k}\n=\\frac{A^{k+1}x^{(0)}}{\\|A^{k+1}x^{(0)}\\|_2}.$$\nBy induction the formula holds for all $k\\ge1$ for which the iteration is defined.\n\n**Explanation:** Each normalization cancels the previous scale factor $1/a_k$."
         },
         {
-          "label": "Step 2 — Part (b): Convergence to Dominant Eigenvector v₁",
+          "label": "(b) Convergence up to sign",
           "points": "2 pts",
-          "content": "Expand $A^k \\mathbf{x}^{(0)}$ in the eigenbasis using $A^k \\mathbf{v}_j = \\lambda_j^k \\mathbf{v}_j$ and factor out $\\lambda_1^k$:\n$$A^k \\mathbf{x}^{(0)} = \\sum_{j=1}^n c_j \\lambda_j^k \\mathbf{v}_j = \\lambda_1^k \\left[ c_1 \\mathbf{v}_1 + \\sum_{j=2}^n c_j \\left(\\frac{\\lambda_j}{\\lambda_1}\\right)^k \\mathbf{v}_j \\right]$$\nBecause $|\\lambda_j / \\lambda_1| < 1$ for every $j \\ge 2$, every term $\\left(\\frac{\\lambda_j}{\\lambda_1}\\right)^k \\to 0$ as $k \\to \\infty$. Normalization divides by $|\\lambda_1|^k$, so the precise result is\n$$x^{(k)}-\\operatorname{sgn}(c_1\\lambda_1^k)\\frac{v_1}{\\|v_1\\|_2}\\longrightarrow 0.$$\nThe printed limit overlooks sign changes. For $A=\\operatorname{diag}(-2,1)$ and $x^{(0)}=e_1$, the iterates alternate between $e_1$ and $-e_1$. The eigendirection is already exact."
+          "content": "**Official solution:**\n\n$$A^k \\mathbf{x}^{(0)} = \\sum_{j=1}^n c_j \\lambda_j^k \\mathbf{v}_j = \\lambda_1^k \\left[ c_1 \\mathbf{v}_1 + \\sum_{j=2}^n c_j \\left(\\frac{\\lambda_j}{\\lambda_1}\\right)^k \\mathbf{v}_j \\right]$$\nSince $|\\lambda_j/\\lambda_1|<1$ for $j\\ge2$, only $c_1v_1$ remains in the brackets in the limit. After normalization, $x^{(k)}$ approaches the unit vector along $v_1$ up to sign.\n\n**Explanation:** Normalization removes the magnitude of $c_1\\lambda_1^k$ but keeps its sign.\n\n**Note:** The printed limit overlooks sign changes. Precisely,\n$$x^{(k)}-\\operatorname{sgn}(c_1\\lambda_1^k)\\frac{v_1}{\\|v_1\\|_2}\\longrightarrow0.$$\nFor $A=\\operatorname{diag}(-2,1)$ and $x^{(0)}=e_1$, the iterates alternate between $e_1$ and $-e_1$."
         },
         {
           "label": "(c) Rate of convergence",
-          "content": "The exam quotes $|\\lambda_1|/|\\lambda_2|$. Its reciprocal $|\\lambda_2/\\lambda_1|$ controls the decay of the subdominant terms. A smaller decay factor gives faster convergence.",
+          "content": "**Official solution:**\n\nThe ratio $|\\lambda_1|/|\\lambda_2|$.\n\n**Explanation:** Its reciprocal $|\\lambda_2/\\lambda_1|$ controls the decay of the remaining terms. A smaller decay factor gives faster convergence.",
           "points": "1 pt"
         },
         {
           "label": "(d) Recover the eigenvalue",
-          "content": "Multiply $Av_1=\\lambda_1v_1$ by $v_1^\\top$ on the left. The Rayleigh quotient is $\\lambda_1=v_1^\\top Av_1/(v_1^\\top v_1)$, which reduces to $v_1^\\top Av_1$ for a unit vector.",
+          "content": "**Official solution:**\n\nFrom $Av_1=\\lambda_1v_1$ we obtain $\\lambda_1=\\dfrac{v_1^\\top Av_1}{v_1^\\top v_1}$.\n\n**Explanation:** Multiply on the left by $v_1^\\top$. For a unit vector the denominator is one.",
           "points": "1 pt"
         }
       ],
@@ -868,18 +868,18 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Part (a): Global Minimizers via Eckart–Young Theorem",
+          "label": "(a) One minimizer for each rank",
           "points": "3 pts",
-          "content": "Since $W_1 W_2 \\in \\mathbb{R}^{D\\times D}$ has rank at most $K$, minimizing $\\|X - X W_1 W_2\\|_F^2$ asks for the best rank-$K$ approximation of $X$:\n- **$r > K$**: Set **$W_1 = V_K$** and **$W_2 = V_K^\\top$**, where $V_K \\in \\mathbb{R}^{D\\times K}$ holds the right singular vectors of the $K$ largest singular values. Then $X W_1 W_2 = U_K \\Sigma_K V_K^\\top$, an Eckart–Young optimum. When $\\sigma_K=\\sigma_{K+1}$, several best reconstructions can exist.\n- **$r = K$**: Set **$W_1 = V$** and **$W_2 = V^\\top$** ($V \\in \\mathbb{R}^{D\\times r}$). Then $X V V^\\top = U\\Sigma (V^\\top V) V^\\top = X$.\n- **$r < K$**: Pad $V$ with $K - r$ zero columns (or arbitrary orthogonal columns) to form $V_0 = [V,\\; \\mathbf{0}_{D\\times (K-r)}] \\in \\mathbb{R}^{D\\times K}$ and set **$W_1 = V_0$, $W_2 = V_0^\\top$**, giving $X V_0 V_0^\\top = X V V^\\top = X$."
+          "content": "**Official solution:**\n\nWrite $f(X)=XW_1W_2$ and $X=U\\Sigma V^\\top$.\n\n- $r>K$ — Choose $W_1=V_K$, $W_2=V_K^\\top$ using the $K$ largest singular values.\n- $r=K$ — Choose $W_1=V$, $W_2=V^\\top$.\n- $r<K$ — Add $K-r$ zero columns to $V$ to form $V_0$. Choose $W_1=V_0$, $W_2=V_0^\\top$.\n\n**Explanation:** The output has rank at most $K$. The first choice gives the best rank-$K$ approximation by Eckart–Young, and the other two give $XVV^\\top=X$.\n\n**Note:** If $\\sigma_K=\\sigma_{K+1}$, several best rank-$K$ reconstructions can exist."
         },
         {
-          "label": "Step 2 — Part (b): Zero-Loss Cases & Infinitely Many Optima",
+          "label": "(b) Zero loss and number of solutions",
           "points": "1.5 pts",
-          "content": "- **Zero loss ($L^* = 0$)**: Achieved in the two cases **$r = K$** and **$r < K$** (when $r > K$, $L^* = \\sum_{i=K+1}^r \\sigma_i^2 > 0$).\n- **Number of optimal solutions**: **Infinitely many** in **ALL THREE** cases! For any invertible matrix $P \\in \\mathbb{R}^{K\\times K}$, replacing $(W_1, W_2)$ by **$(W_1 P,\\; P^{-1} W_2)$** preserves the exact product:\n$$X (W_1 P)(P^{-1} W_2) = X W_1 W_2$$\nand therefore achieves the exact same global minimum loss."
+          "content": "**Official solution:**\n\nThe reconstruction loss is zero for $r=K$ and $r<K$. In all three cases there are infinitely many optimal weight pairs, since for any invertible $P$,\n$$X(W_1P)(P^{-1}W_2)=XW_1W_2.$$\n\n**Explanation:** Changing coordinates in the hidden layer leaves the reconstruction unchanged. For $r>K$, the discarded directions give $L^*=\\sum_{i=K+1}^r\\sigma_i^2>0$."
         },
         {
           "label": "(c) Compare distances after encoding",
-          "content": "Write $\\Delta=x_i-x_j$. Since $W_1W_1^\\top$ is an orthogonal projector,\n$$\\|W_1^\\top\\Delta\\|_2^2=\\Delta^\\top W_1W_1^\\top\\Delta\\le\\|\\Delta\\|_2^2.$$\nFor both $r>K$ and $r=K$, equality holds exactly when $\\Delta\\in\\operatorname{col}(W_1)$. Otherwise the distance shrinks. For $r=K$, choosing $W_1=V$ preserves every distance.\n\nEven a zero-loss encoder can shrink distances. Take $D=2$, $K=r=1$, data on the first axis, $W_1=(1,1)^\\top/\\sqrt2$ and $W_2=(\\sqrt2,0)$. Each row $(t,0)$ is encoded as $t/\\sqrt2$ and decoded exactly. Distances in latent space are scaled by $1/\\sqrt2$.",
+          "content": "**Official solution:**\n\n- $r>K$ — Distances generally decrease, but some may stay the same.\n- $r=K$ — Distances can decrease or stay the same. They cannot grow.\n\n**Explanation:** For $\\Delta=x_i-x_j$, orthogonal projection gives\n$$\\|W_1^\\top\\Delta\\|_2^2=\\Delta^\\top W_1W_1^\\top\\Delta\\le\\|\\Delta\\|_2^2.$$\nEquality holds exactly when $\\Delta\\in\\operatorname{col}(W_1)$, so $W_1=V$ preserves all distances for $r=K$.\n\n**Note:** Even a zero-loss encoder can shrink distances. Take $D=2$, $K=r=1$, data on the first axis, $W_1=(1,1)^\\top/\\sqrt2$ and $W_2=(\\sqrt2,0)$. Each row $(t,0)$ is encoded as $t/\\sqrt2$ and decoded exactly. Distances in latent space are scaled by $1/\\sqrt2$.",
           "points": "2 pts"
         }
       ],
@@ -915,23 +915,23 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Part (a): 100% Variance Retained at Dimension r",
+          "label": "(a) Retained variance",
           "points": "1 pt",
-          "content": "**100%** of the total variance is preserved. Since $\\operatorname{rank}(\\Sigma_X) = \\operatorname{rank}(X) = r$, the smallest $D - r$ eigenvalues are identically **zero** ($\\lambda_{r+1} = \\dots = \\lambda_D = 0$). Truncating to $r$ principal components discards only zero-variance directions."
+          "content": "**Official solution:**\n\nWe retain 100% of the variance as we only remove dimensions with zero variance.\n\n**Explanation:** Since $\\operatorname{rank}(\\Sigma_X)=\\operatorname{rank}(X)=r$, the last $D-r$ eigenvalues are zero."
         },
         {
           "label": "(b) Verify the rotated eigenbasis",
           "points": "2.5 pts",
-          "content": "The covariance matrix of $\\tilde{X} = X R$ is:\n$$\\Sigma_{\\tilde{X}} = \\frac{1}{N} \\tilde{X}^\\top \\tilde{X} = \\frac{1}{N} R^\\top X^\\top X R = R^\\top \\Sigma_X R$$\nLet $\\mathbf{v}$ be any unit eigenvector of $\\Sigma_X$ with eigenvalue $\\lambda$, and define $\\tilde{\\mathbf{v}} = R^\\top \\mathbf{v}$. Check the eigenvalue equation for $\\Sigma_{\\tilde{X}}$:\n$$\\Sigma_{\\tilde{X}} \\tilde{\\mathbf{v}} = (R^\\top \\Sigma_X R)(R^\\top \\mathbf{v}) = R^\\top \\Sigma_X (R R^\\top) \\mathbf{v} = R^\\top (\\Sigma_X \\mathbf{v}) = R^\\top (\\lambda \\mathbf{v}) = \\lambda \\tilde{\\mathbf{v}}$$\nWith signs aligned on the distinct nonzero eigendirections and a compatible choice of basis in the null space, each column of $\\tilde{\\Gamma}$ equals $\\pm R^\\top \\mathbf{v}$, so (ignoring sign flips) **$\\tilde{\\Gamma} = R^\\top \\Gamma$**. Therefore:\n$$\\tilde{X}\\tilde{\\Gamma} = (XR)(R^\\top \\Gamma) = X(R R^\\top)\\Gamma = X\\Gamma$$"
+          "content": "**Official solution:**\n\nWe need $\\tilde\\Gamma=R^\\top\\Gamma$ up to signs. Let $\\Sigma_Xv=\\lambda v$ and $\\tilde v=R^\\top v$. Then\n$$\\Sigma_{\\tilde X}\\tilde v=R^\\top\\Sigma_X RR^\\top v=R^\\top\\Sigma_Xv=\\lambda\\tilde v.$$\nThus $\\tilde X\\tilde\\Gamma=XRR^\\top\\Gamma=X\\Gamma$ after matching signs.\n\n**Explanation:** Each principal direction rotates with the data. Distinct eigenvalues fix the ordered directions up to sign.\n\n**Note:** If the null space has dimension greater than one, choose matching bases there. All corresponding scores are zero."
         },
         {
-          "label": "Step 3 — Part (c): Invertible OLS via P = XΓᵣ",
+          "label": "(c) Regression after PCA",
           "points": "1 pt",
-          "content": "Project $X$ onto its top $r$ eigenvectors: **$P = X\\Gamma_r \\in \\mathbb{R}^{N\\times r}$**.\nCompute $P^\\top P$:\n$$P^\\top P = \\Gamma_r^\\top X^\\top X \\Gamma_r = N\\,\\Gamma_r^\\top \\Sigma_X \\Gamma_r = N\\,\\Lambda_r = \\operatorname{diag}(N\\lambda_1, \\dots, N\\lambda_r)$$\nBecause all $r$ eigenvalues $\\lambda_1, \\dots, \\lambda_r > 0$, $\\det(P^\\top P) = \\prod_{i=1}^r (N\\lambda_i) > 0$. Thus $P^\\top P$ is diagonal and **strictly invertible**, making $\\mathbf{w}^* = (P^\\top P)^{-1} P^\\top \\mathbf{y}$ well-defined (and trivial to invert elementwise!)."
+          "content": "**Official solution:**\n\nYes. Project onto the first $r$ principal components, $P=X\\Gamma_r$. Then\n$$P^\\top P=\\Gamma_r^\\top X^\\top X\\Gamma_r=N\\Lambda_r,\\qquad\n\\det(P^\\top P)=\\prod_{i=1}^r N\\lambda_i>0.$$\nHence $w^*=(P^\\top P)^{-1}P^\\top y$ is well-defined.\n\n**Explanation:** All retained eigenvalues are positive. Removing the zero-variance directions makes the columns of $P$ linearly independent."
         },
         {
           "label": "Exam 2022 · Align the two camera frames",
-          "content": "1. Compute $\\Gamma_1=\\operatorname{PCA}(X)$.\n2. Compute $\\Gamma_2=\\operatorname{PCA}(\\tilde X)$.\n3. A row rotated by $R$ has covariance transformed to $R^\\top\\Sigma R$. For distinct principal axes with matched signs, the population bases satisfy $\\Gamma_2=R^\\top\\Gamma_1$. Hence estimate $R^\\top$ by $\\Gamma_2\\Gamma_1^\\top$.\n4. Return $\\hat X=\\tilde X R^\\top=\\tilde X\\Gamma_2\\Gamma_1^\\top$. The inverse acts on the right because observations are rows and the rotation is about the image origin.\n\nIndependent samples give an estimated alignment. No row matching is needed.",
+          "content": "**Official solution:**\n\n1. Compute $\\Gamma_1=\\operatorname{PCA}(X)$.\n2. Compute $\\Gamma_2=\\operatorname{PCA}(\\tilde X)$.\n3. Estimate $R^\\top=\\Gamma_2\\Gamma_1^\\top$.\n4. Rotate back with $\\hat X=\\tilde X R^\\top$.\n\n**Explanation:** For distinct principal axes and matching signs, the population bases satisfy $\\Gamma_2=R^\\top\\Gamma_1$. Since points are rows and the camera rotates about the image center, multiply the original coordinates on the right by $R^\\top$ without recentering.\n\n**Note:** Independent samples give an estimated alignment. No row matching is needed.",
           "points": "3 pts"
         }
       ],

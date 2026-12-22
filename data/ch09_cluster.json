@@ -248,15 +248,15 @@
       "steps": [
         {
           "label": "Assign the rows",
-          "content": "With centers fixed, set the indicator for a closest center under $L_1$ to one and the others to zero. Use a consistent rule among tied minima."
+          "content": "**Official solution:**\n\nAssign each $x_i$ to a closest center $k^*=\\arg\\min_j\\|x_i-\\mu_j\\|_1$. Set $z_{ik^*}=1$ and all other entries in that row to zero.\n\n**Explanation:** With the centers fixed, each point minimizes its own distance. Break ties consistently so each point has one label."
         },
         {
           "label": "Optimize a coordinate",
-          "content": "For a fixed nonempty cluster and coordinate, minimize $\\sum_i |x_{id}-u|$ over its members. Between data values the slope equals the number below $u$ minus the number above it. The minimum occurs where the one-sided slopes straddle zero."
+          "content": "**Official solution:**\n\nWe can solve for each coordinate separately since\n$$\\sum_i z_{ik}\\|x_i-\\mu_k\\|_1=\\sum_d\\sum_i z_{ik}|x_{id}-\\mu_{kd}|.$$\nBetween observations, the slope is the number of assigned values to the left minus the number to the right.\n\n**Explanation:** Moving right increases the distance to each value on the left and decreases it for each value on the right. A minimum occurs where the one-sided slopes straddle zero.\n\n**Note:** At zero, absolute value has no ordinary derivative. Its subgradient interval is $[-1,1]$."
         },
         {
           "label": "Assemble a center",
-          "content": "Use a coordinatewise median. For an even count any value between the two central order statistics minimizes that coordinate. Keep an empty center fixed or explicitly reinitialize it. Repeat until assignments stabilize."
+          "content": "**Official solution:**\n\nUpdate each center by taking the median in each coordinate, $\\mu_{kd}^{\\rm new}=\\operatorname{median}\\{x_{id}:z_{ik}=1\\}$.\n\n**Explanation:** A median leaves at most half the values strictly on either side. For an even count, every value between the two middle values works.\n\n**Note:** Keep an empty center fixed or reinitialize it. Repeat the two updates until assignments stabilize."
         }
       ],
       "traps": [
@@ -290,11 +290,11 @@
       "steps": [
         {
           "label": "Fix the current parameters",
-          "content": "At iteration $t$ the joint contribution is $a_{ik}=\\pi_k^{(t)}\\mathcal N(x_i\\mid\\mu_k^{(t)},\\Sigma_k^{(t)})$."
+          "content": "**Official solution:**\n\nIn the E-step, evaluate the posterior of the latent variables with $\\pi^{(t)},\\mu^{(t)},\\Sigma^{(t)}$ fixed.\n$$\\gamma^{(t)}(Z)=\\prod_i\\gamma^{(t)}(z_i).$$\n\n**Explanation:** The posterior factors over observations, so we only need the update for one data point."
         },
         {
           "label": "Condition on the row",
-          "content": "Marginalizing the hidden label gives $p(x_i)=\\sum_j a_{ij}$. Bayes’ rule yields $\\gamma_{ik}=a_{ik}/\\sum_j a_{ij}$. Each row sums to one and equals the conditional expectation of its one-hot indicators."
+          "content": "**Official solution:**\n\nBy Bayes' rule,\n$$\\gamma_{ik}=p(z_i=k\\mid x_i,\\theta^{(t)})=\\frac{a_{ik}}{\\sum_j a_{ij}},\\qquad\na_{ik}=\\pi_k^{(t)}\\mathcal N(x_i\\mid\\mu_k^{(t)},\\Sigma_k^{(t)}).$$\n\n**Explanation:** The denominator sums the joint probabilities over all labels to give the density of $x_i$. Each row sums to one and gives the expected one-hot indicators."
         }
       ],
       "traps": [
@@ -328,19 +328,19 @@
       "steps": [
         {
           "label": "Split the expected complete-data log likelihood",
-          "content": "Hold $\\gamma_{ik}=\\mathbb E_\\gamma[z_{ik}]$ fixed and write $N_k=\\sum_i\\gamma_{ik}$, so $\\sum_k N_k=N$.\n$$\\begin{aligned}Q&=\\mathbb E_\\gamma[\\log p(X,Z\\mid\\theta)]\\\\\n&=\\sum_{i,k}\\gamma_{ik}\\left[\\log\\pi_k+\\log\\mathcal N(x_i\\mid\\mu_k,\\Sigma_k)\\right]=L_z+L_x.\n\\end{aligned}$$\nOnly $L_z=\\sum_k N_k\\log\\pi_k$ depends on the mixing weights."
+          "content": "**Official solution:**\n\nHold $\\gamma_{ik}=\\mathbb E_\\gamma[z_{ik}]$ fixed and write $N_k=\\sum_i\\gamma_{ik}$, so $\\sum_k N_k=N$.\n$$\\begin{aligned}Q&=\\mathbb E_\\gamma[\\log p(X,Z\\mid\\theta)]\\\\\n&=\\sum_{i,k}\\gamma_{ik}\\left[\\log\\pi_k+\\log\\mathcal N(x_i\\mid\\mu_k,\\Sigma_k)\\right]=L_z+L_x.\n\\end{aligned}$$\n$L_z=\\sum_kN_k\\log\\pi_k$ depends only on $\\pi$, and $L_x$ depends only on $\\mu$ and $\\Sigma$.\n\n**Explanation:** The E-step has already supplied the weights $\\gamma_{ik}$. We can optimize the mixing weights separately from the Gaussian parameters."
         },
         {
           "label": "Minimize the dual for the weights",
-          "content": "Set $\\mathcal L=L_z+\\lambda(1-\\sum_k\\pi_k)$. Stationarity gives $N_k/\\pi_k-\\lambda=0$, hence $\\pi_k=N_k/\\lambda$. Substitution yields\n$$g(\\lambda)=\\max_{\\pi_k>0}\\mathcal L=\\sum_k N_k\\log(N_k/\\lambda)+\\lambda-N,\\qquad \\lambda>0.$$\nSince $g'(\\lambda)=1-N/\\lambda$ and $g''(\\lambda)=N/\\lambda^2>0$, the minimum is at $\\lambda=N$. Thus $\\pi_k^{\\rm new}=N_k/N$."
+          "content": "**Official solution:**\n\nSet $\\mathcal L=L_z+\\lambda(1-\\sum_k\\pi_k)$. Stationarity gives $N_k/\\pi_k-\\lambda=0$, hence $\\pi_k=N_k/\\lambda$. Substitution yields\n$$g(\\lambda)=\\max_{\\pi_k>0}\\mathcal L=\\sum_k N_k\\log(N_k/\\lambda)+\\lambda-N,\\qquad \\lambda>0.$$\nSince $g'(\\lambda)=1-N/\\lambda$ and $g''(\\lambda)=N/\\lambda^2>0$, the minimum is at $\\lambda=N$. Thus $\\pi_k^{\\rm new}=N_k/N$.\n\n**Explanation:** Each component receives the fraction of the total effective count assigned to it. Dividing by $N$ makes the weights sum to one."
         },
         {
           "label": "Differentiate with respect to the means",
-          "content": "With $r_{ik}=x_i-\\mu_k$,\n$$L_x=-\\tfrac12\\sum_{i,k}\\gamma_{ik}\\left[D\\log(2\\pi)+\\log\\det\\Sigma_k+r_{ik}^\\top\\Sigma_k^{-1}r_{ik}\\right].$$\nUse $\\nabla_r(r^\\top A r)=(A+A^\\top)r$ and $\\partial r_{ik}/\\partial\\mu_k=-I$. For symmetric covariances,\n$$\\nabla_{\\mu_k} L_x=\\sum_i\\gamma_{ik}\\Sigma_k^{-1}r_{ik}=0\n\\quad\\Longrightarrow\\quad \\mu_k^{\\rm new}=\\frac{\\sum_i\\gamma_{ik}x_i}{N_k}.$$"
+          "content": "**Official solution:**\n\nWith $r_{ik}=x_i-\\mu_k$,\n$$L_x=-\\tfrac12\\sum_{i,k}\\gamma_{ik}\\left[D\\log(2\\pi)+\\log\\det\\Sigma_k+r_{ik}^\\top\\Sigma_k^{-1}r_{ik}\\right].$$\n$$\\nabla_{\\mu_k} L_x=\\sum_i\\gamma_{ik}\\Sigma_k^{-1}r_{ik}=0\n\\quad\\Longrightarrow\\quad \\mu_k^{\\rm new}=\\frac{\\sum_i\\gamma_{ik}x_i}{N_k}.$$\n\n**Explanation:** Use $\\nabla_r(r^\\top A r)=(A+A^\\top)r$ and $\\partial r_{ik}/\\partial\\mu_k=-I$. The common inverse covariance cancels, leaving a weighted mean."
         },
         {
           "label": "Differentiate the covariance directly",
-          "content": "Recompute residuals at the new mean and set $S_k=\\sum_i\\gamma_{ik}r_{ik}r_{ik}^\\top$. The weighted quadratic term is $\\operatorname{tr}(\\Sigma_k^{-1}S_k)$. Use\n$$dA^{-1}=-A^{-1}(dA)A^{-1},\\qquad \\nabla_A\\log\\det A=A^{-\\top},$$\n$$\\nabla_A\\operatorname{tr}(A^{-1}S)=-A^{-\\top}S^\\top A^{-\\top}.$$\nAs $S_k$ is symmetric,\n$$\\frac{\\partial L_x}{\\partial\\Sigma_k}=-\\tfrac12(N_kI-\\Sigma_k^{-\\top}S_k)\\Sigma_k^{-\\top}=0.$$\nMultiplying through by $\\Sigma_k^\\top$ and using symmetry gives $\\Sigma_k^{\\rm new}=S_k/N_k$."
+          "content": "**Official solution:**\n\nAt the new mean, let $S_k=\\sum_i\\gamma_{ik}r_{ik}r_{ik}^\\top$. Then\n$$\\frac{\\partial L_x}{\\partial\\Sigma_k}=-\\tfrac12(N_kI-\\Sigma_k^{-\\top}S_k)\\Sigma_k^{-\\top}=0.$$\nBy symmetry, $N_k\\Sigma_k=S_k$, so $\\Sigma_k^{\\rm new}=S_k/N_k$.\n\n**Explanation:** The covariance is the weighted average of the residual outer products about the updated mean.\n\n**Note:** The quadratic term uses $\\operatorname{tr}(\\Sigma_k^{-1}S_k)$. $$dA^{-1}=-A^{-1}(dA)A^{-1},\\qquad \\nabla_A\\log\\det A=A^{-\\top},$$\n$$\\nabla_A\\operatorname{tr}(A^{-1}S)=-A^{-\\top}S^\\top A^{-\\top}.$$"
         }
       ],
       "traps": [
@@ -374,19 +374,19 @@
       "steps": [
         {
           "label": "Compute image weights",
-          "content": "For each image and component form $a_{ik}=\\prod_d\\theta_{kd}^{x_{id}}(1-\\theta_{kd})^{1-x_{id}}$. The common prior cancels, so $\\gamma_{ik}=a_{ik}/\\sum_j a_{ij}$."
+          "content": "**Official solution:**\n\nSince the prior is uniform, it cancels in the E-step.\n$$a_{ik}=\\prod_d\\theta_{kd}^{x_{id}}(1-\\theta_{kd})^{1-x_{id}},\\qquad\n\\gamma_{ik}=\\frac{a_{ik}}{\\sum_j a_{ij}}.$$\n\n**Explanation:** Each component has the same prior $1/K$, so only the image likelihoods affect their relative weights."
         },
         {
           "label": "Expand the expectation over all pixels",
-          "content": "Use $\\mathbb E_\\gamma[z_{ik}]=\\gamma_{ik}$. The fixed uniform prior contributes $C=-N\\log K$.\n$$\\begin{aligned}\nQ&=\\mathbb E_\\gamma\\left[\\sum_{i,k}z_{ik}\\log(a_{ik}/K)\\right]\\\\\n&=C+\\sum_{i,k}\\gamma_{ik}\\sum_d\\left[x_{id}\\log\\theta_{kd}+(1-x_{id})\\log(1-\\theta_{kd})\\right].\n\\end{aligned}$$"
+          "content": "**Official solution:**\n\nUse $\\mathbb E_\\gamma[z_{ik}]=\\gamma_{ik}$. The fixed uniform prior contributes $C=-N\\log K$.\n$$\\begin{aligned}\nQ&=\\mathbb E_\\gamma\\left[\\sum_{i,k}z_{ik}\\log(a_{ik}/K)\\right]\\\\\n&=C+\\sum_{i,k}\\gamma_{ik}\\sum_d\\left[x_{id}\\log\\theta_{kd}+(1-x_{id})\\log(1-\\theta_{kd})\\right].\n\\end{aligned}$$\n\n**Explanation:** The logarithm turns the product over pixels into a sum. The constant $C$ is independent of $\\theta$."
         },
         {
           "label": "Differentiate one parameter",
-          "content": "Every term with a different component or pixel index has zero derivative. For $s=\\sum_i\\gamma_{ik}x_{id}$ and $N_k=\\sum_i\\gamma_{ik}$,\n$$\\frac{\\partial Q}{\\partial\\theta_{kd}}=\\sum_i\\gamma_{ik}\\left[\\frac{x_{id}}{\\theta_{kd}}-\\frac{1-x_{id}}{1-\\theta_{kd}}\\right]\n=\\frac{s}{\\theta_{kd}}-\\frac{N_k-s}{1-\\theta_{kd}}=0.$$"
+          "content": "**Official solution:**\n\nFor $s=\\sum_i\\gamma_{ik}x_{id}$ and $N_k=\\sum_i\\gamma_{ik}$,\n$$\\frac{\\partial Q}{\\partial\\theta_{kd}}=\\sum_i\\gamma_{ik}\\left[\\frac{x_{id}}{\\theta_{kd}}-\\frac{1-x_{id}}{1-\\theta_{kd}}\\right]\n=\\frac{s}{\\theta_{kd}}-\\frac{N_k-s}{1-\\theta_{kd}}=0.$$\n\n**Explanation:** The parameters do not interact. Terms for other pixels or components have zero derivative."
         },
         {
           "label": "Refit the pixel",
-          "content": "For an interior optimum $s/\\theta=(N_k-s)/(1-\\theta)$, hence $\\theta_{kd}=s/N_k$. With positive $N_k$ the same formula gives the endpoints for all-zero or all-one weighted outcomes. Keep the prior fixed and repeat."
+          "content": "**Official solution:**\n\nSetting the derivative to zero gives\n$$\\theta_{kd}^{\\rm new}=\\frac{s}{N_k}=\\frac{\\sum_i\\gamma_{ik}x_{id}}{\\sum_i\\gamma_{ik}}.$$\n\n**Explanation:** This is the weighted fraction of images with pixel $d$ switched on. Repeat the E- and M-steps with the prior fixed.\n\n**Note:** For $N_k>0$, all-zero or all-one weighted observations give the boundary values 0 or 1."
         }
       ],
       "traps": [
@@ -418,15 +418,15 @@
       "steps": [
         {
           "label": "Average conditional means",
-          "content": "The law of total expectation gives $m=\\sum_k\\pi_k\\mu_k$."
+          "content": "**Official solution:**\n\nBy iterated expectation, $m=\\mathbb E[x]=\\sum_k\\pi_k\\mathbb E[x\\mid k]=\\sum_k\\pi_k\\mu_k$.\n\n**Explanation:** Each component mean contributes in proportion to its mixing weight."
         },
         {
           "label": "Average second moments",
-          "content": "Within component $k$, $\\mathbb E[xx^\\top\\mid k]=\\Sigma_k+\\mu_k\\mu_k^\\top$. Weight these by $\\pi_k$ and sum."
+          "content": "**Official solution:**\n\n$$\\mathbb E[xx^\\top]=\\sum_k\\pi_k\\mathbb E[xx^\\top\\mid k]=\\sum_k\\pi_k(\\Sigma_k+\\mu_k\\mu_k^\\top).$$\n\n**Explanation:** Rearrange the covariance identity inside each component to get its second moment."
         },
         {
           "label": "Center the result",
-          "content": "Subtract $mm^\\top$ to obtain $\\operatorname{Cov}(x)=\\sum_k\\pi_k\\Sigma_k+\\sum_k\\pi_k(\\mu_k-m)(\\mu_k-m)^\\top$. The second term disappears if all means coincide."
+          "content": "**Official solution:**\n\n$$\\begin{aligned}\n\\operatorname{Cov}(x)&=\\mathbb E[xx^\\top]-mm^\\top\\\\\n&=\\sum_k\\pi_k(\\Sigma_k+\\mu_k\\mu_k^\\top)-mm^\\top.\n\\end{aligned}$$\n\n**Explanation:** Equivalently, $\\sum_k\\pi_k\\Sigma_k$ measures variation within components and $\\sum_k\\pi_k(\\mu_k-m)(\\mu_k-m)^\\top$ measures variation between means. The latter vanishes when all means coincide."
         }
       ],
       "traps": [
@@ -461,19 +461,19 @@
       "steps": [
         {
           "label": "Apply Bayes’ rule and insert the densities",
-          "content": "Fix $x_i$, the means and positive priors. Write $d_l=\\|x_i-\\mu_l\\|^2$ and $C=(2\\pi\\sigma^2)^{-D/2}$.\n$$\\gamma_{ik}=\\frac{p(x_i\\mid z_i=k)p(z_i=k)}{\\sum_l p(x_i\\mid z_i=l)p(z_i=l)}\\tag{1}$$\n$$=\\frac{\\pi_k\\mathcal N(x_i\\mid\\mu_k,\\sigma^2I)}{\\sum_l\\pi_l\\mathcal N(x_i\\mid\\mu_l,\\sigma^2I)}\\tag{2}$$"
+          "content": "**Official solution:**\n\nFix $x_i$, the means and positive priors. Write $d_l=\\|x_i-\\mu_l\\|^2$ and $C=(2\\pi\\sigma^2)^{-D/2}$.\n$$\\gamma_{ik}=\\frac{p(x_i\\mid z_i=k)p(z_i=k)}{\\sum_l p(x_i\\mid z_i=l)p(z_i=l)}\\tag{1}$$\n$$=\\frac{\\pi_k\\mathcal N(x_i\\mid\\mu_k,\\sigma^2I)}{\\sum_l\\pi_l\\mathcal N(x_i\\mid\\mu_l,\\sigma^2I)}\\tag{2}$$"
         },
         {
           "label": "Cancel the common factor and divide by the numerator",
-          "content": "Removing $C$ from every density gives\n$$\\gamma_{ik}=\\frac{\\pi_k\\exp[-d_k/(2\\sigma^2)]}{\\sum_l\\pi_l\\exp[-d_l/(2\\sigma^2)]}\\tag{3}$$\n$$=\\frac{1}{\\sum_l(\\pi_l/\\pi_k)\\exp[(d_k-d_l)/(2\\sigma^2)]}.\\tag{4}$$"
+          "content": "**Official solution:**\n\nRemoving $C$ from every density gives\n$$\\gamma_{ik}=\\frac{\\pi_k\\exp[-d_k/(2\\sigma^2)]}{\\sum_l\\pi_l\\exp[-d_l/(2\\sigma^2)]}\\tag{3}$$\n$$=\\frac{1}{\\sum_l(\\pi_l/\\pi_k)\\exp[(d_k-d_l)/(2\\sigma^2)]}.\\tag{4}$$"
         },
         {
           "label": "Take the limit in (4)",
-          "content": "For the unique nearest $k$, the term $l=k$ is one and all other exponents tend to $-\\infty$. Thus $\\gamma_{ik}\\to1$. For any non-nearest $k$, some $d_l<d_k$, so the denominator diverges and $\\gamma_{ik}\\to0$. If several means tie for nearest, their limiting shares are $\\pi_k/\\sum_{l\\in T_i}\\pi_l$ for the tied set $T_i$."
+          "content": "**Official solution:**\n\nIf $\\mu_k$ is the unique closest center, the denominator in (4) tends to one. Otherwise, for a strictly farther center it tends to infinity. Thus the nearest center gets responsibility one and all others get zero.\n\n**Explanation:** For the nearest center, the term $l=k$ is one and every other exponential tends to zero. For a farther center, some $d_l<d_k$ makes one exponential diverge.\n\n**Note:** If several centers tie for nearest, each $k$ in the tied set $T_i$ gets $\\pi_k/\\sum_{l\\in T_i}\\pi_l$ in the limit."
         },
         {
           "label": "Recover Lloyd’s update",
-          "content": "With unique assignments and $C_k$ the nonempty set assigned to $k$,\n$$\\mu_k^{\\rm new}=\\frac{\\sum_i\\gamma_{ik}x_i}{\\sum_i\\gamma_{ik}}\\longrightarrow\\frac{1}{|C_k|}\\sum_{i\\in C_k}x_i.$$\nThese are Lloyd’s assignment and averaging steps. Covariances remain fixed during fitting. An empty cluster needs a separate rule, such as keeping its previous center."
+          "content": "**Official solution:**\n\nThe hard assignment is step 1 of Lloyd's algorithm. For a nonempty cluster $C_k$, the M-step gives step 2,\n$$\\mu_k^{\\rm new}=\\frac{\\sum_i\\gamma_{ik}x_i}{\\sum_i\\gamma_{ik}}\\longrightarrow\\frac{1}{|C_k|}\\sum_{i\\in C_k}x_i.$$\nThus K-means is a limiting case of EM for a GMM with fixed shared isotropic covariance.\n\n**Explanation:** With a unique nearest center, the exponential dominates any fixed positive prior ratio. Only assigned points contribute to the mean.\n\n**Note:** An empty cluster needs a separate rule, such as keeping its previous center."
         }
       ],
       "traps": [
@@ -505,15 +505,15 @@
       "steps": [
         {
           "label": "Sample both labels",
-          "content": "Choose $k$ and $l$ independently with probabilities $\\pi^x_k$ and $\\pi^y_l$. Draw from the corresponding Gaussians independently and add the samples."
+          "content": "**Official solution:**\n\nDraw $x$ and $y$ independently from their respective mixtures. Add them to get $z=x+y$.\n\n**Explanation:** Choose labels $k$ and $l$ with probabilities $\\pi^x_k$ and $\\pi^y_l$, then draw one sample from each selected Gaussian."
         },
         {
           "label": "Condition on a pair",
-          "content": "The sum of independent Gaussian vectors is Gaussian with mean $\\mu^x_k+\\mu^y_l$ and covariance $\\Sigma^x_k+\\Sigma^y_l$. The cross-covariances vanish."
+          "content": "**Official solution:**\n\nGiven $k,l$, the sum is Gaussian,\n$$z\\mid k,l\\sim\\mathcal N(\\mu^x_k+\\mu^y_l,\\Sigma^x_k+\\Sigma^y_l).$$\nThere are $K_xK_y$ possible pairs, each with probability $\\pi^x_k\\pi^y_l$. Hence $z$ is a Gaussian mixture.\n\n**Explanation:** Independence makes the cross-covariances zero and lets us multiply the label probabilities."
         },
         {
           "label": "Marginalize",
-          "content": "$p(z)=\\sum_{k,l}\\pi^x_k\\pi^y_l\\mathcal N(z\\mid\\mu^x_k+\\mu^y_l,\\Sigma^x_k+\\Sigma^y_l)$. The weights sum to one. Without a joint sampling assumption, the two marginals alone do not determine the law of the sum."
+          "content": "**Official solution:**\n\n$$p(z)=\\sum_{k=1}^{K_x}\\sum_{l=1}^{K_y}\\pi^x_k\\pi^y_l\\mathcal N(z\\mid\\mu^x_k+\\mu^y_l,\\Sigma^x_k+\\Sigma^y_l).$$\n\n**Explanation:** The pair weights sum to one. Without a joint sampling assumption, the two marginal distributions alone do not determine the law of the sum."
         }
       ],
       "traps": [
@@ -545,22 +545,22 @@
       "steps": [
         {
           "label": "Assign the original grid",
-          "content": "The first bisector is $x_1=4$. The first four columns form the left box and the last three the right box. Their means are $(2,1)$ and $(5.5,1)$.",
+          "content": "**Official solution:**\n\nBox the first four columns together and the last three together. Mark the centers at $(2,1)$ and $(5.5,1)$.\n\n**Explanation:** The initial bisector is $x_1=4$. Averaging the points on each side gives the two centers.",
           "figureId": "fig-ex12-result"
         },
         {
           "label": "Check the stopping rule",
-          "content": "The new bisector is $x_1=3.75$, still between 3.5 and 4.5. No point changes sides. This takes one center-changing update plus the stability check. For part (b), try marking two different initial centers on the blank grid below.",
+          "content": "**Official solution:**\n\nK-means takes one iteration to converge.\n\n**Explanation:** The new bisector $x_1=3.75$ still lies between $3.5$ and $4.5$. The stability check changes no assignments.",
           "figureId": "fig-ex12-blank"
         },
         {
           "label": "Try an asymmetric start",
-          "content": "Use $(3.5,1.5)$ and $(5.5,0.5)$. The initial bisector is $x_1=4.5+(x_2-1)/2$. Only the upper point at $x_1=4.5$ joins the left group from the right. The groups contain 9 and 5 points. The new means are $(20.5/9,9.5/9)$ and $(28.5/5,4.5/5)$.",
+          "content": "**Official solution:**\n\nCircle $(3.5,1.5)$ and $(5.5,0.5)$.\n\n**Explanation:** The bisector $x_1=4.5+(x_2-1)/2$ puts the upper point at $x_1=4.5$ on the left and the lower one on the right. The groups of 9 and 5 points have means $(20.5/9,9.5/9)$ and $(28.5/5,4.5/5)$.",
           "figureId": "fig-ex12-restart"
         },
         {
           "label": "Reassign and verify",
-          "content": "At each height the next bisector lies strictly between 3.5 and 4.5. The extra point moves right and the second update gives the original final centers. Neither start has a tie."
+          "content": "**Explanation:** At both heights the next bisector lies strictly between $3.5$ and $4.5$, so the extra point moves right. The second update gives the same final centers $(2,1)$ and $(5.5,1)$ without ties."
         }
       ],
       "traps": [
@@ -667,14 +667,14 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Part (a): Ratio of Responsibilities & Limit as σ → 0",
+          "label": "(a) Hard assignments in the limit",
           "points": "4.5 pts",
-          "content": "The E-step responsibility is:\n$$\\gamma_{ik} = \\frac{\\pi_k\\,\\mathcal{N}(\\mathbf{x}_i \\mid \\boldsymbol{\\mu}_k, \\sigma^2 I)}{\\sum_{j=1}^K \\pi_j\\,\\mathcal{N}(\\mathbf{x}_i \\mid \\boldsymbol{\\mu}_j, \\sigma^2 I)}$$\nTake the ratio $\\gamma_{ik^*} / \\gamma_{ik}$ for any $k \\ne k^*$; both the denominator sum and the Gaussian prefactor $(2\\pi\\sigma^2)^{-D/2}$ cancel completely:\n$$\\frac{\\gamma_{ik^*}}{\\gamma_{ik}} = \\frac{\\pi_{k^*}}{\\pi_k}\\exp\\!\\left(-\\frac{\\|\\mathbf{x}_i - \\boldsymbol{\\mu}_{k^*}\\|_2^2 - \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2}{2\\sigma^2}\\right) = \\frac{\\pi_{k^*}}{\\pi_k}\\exp\\!\\left(\\frac{\\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2 - \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_{k^*}\\|_2^2}{2\\sigma^2}\\right)$$\nBecause $\\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2 - \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_{k^*}\\|_2^2 > 0$, the positive exponent diverges to $+\\infty$ as $\\sigma \\to 0^+$, so $\\frac{\\gamma_{ik^*}}{\\gamma_{ik}} \\to +\\infty$ for every $k \\ne k^*$.\n\nSince $0 \\le \\gamma_{ik^*} \\le 1$ and $\\sum_{k=1}^K \\gamma_{ik} = 1$, every non-nearest responsibility must vanish ($\\gamma_{ik} \\to 0$ for all $k \\ne k^*$), leaving **$\\gamma_{ik^*} \\to 1$**:\n$$\\lim_{\\sigma \\to 0^+} \\gamma_{ik} = \\begin{cases} 1, & k = \\arg\\min_j \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_j\\|_2^2 \\\\ 0, & \\text{otherwise} \\end{cases}$$"
+          "content": "**Official solution:**\n\nLet $d_j=\\|x_i-\\mu_j\\|_2^2$. For $k\\ne k^*$,\n$$\\gamma_{ik}=\\frac{\\pi_k\\mathcal N(x_i\\mid\\mu_k,\\sigma^2 I)}{\\sum_j\\pi_j\\mathcal N(x_i\\mid\\mu_j,\\sigma^2 I)},\\qquad\n\\frac{\\gamma_{ik^*}}{\\gamma_{ik}}=\\frac{\\pi_{k^*}}{\\pi_k}\\exp\\left(\\frac{d_k-d_{k^*}}{2\\sigma^2}\\right).$$\nSince $d_{k^*}<d_k$, the ratio tends to infinity as $\\sigma\\to0^+$. With $\\gamma_{ik}\\ge0$ and $\\sum_k\\gamma_{ik}=1$, this gives $\\gamma_{ik}\\to0$ for $k\\ne k^*$ and $\\gamma_{ik^*}\\to1$.\n\n**Explanation:** The common denominator and Gaussian prefactor cancel in the ratio. Since the numerator responsibility is at most one, the denominator responsibility must vanish."
         },
         {
-          "label": "Step 2 — Part (b): Resulting M-Step & Equivalence to K-Means",
+          "label": "(b) K-means centroid update",
           "points": "1.5 pts",
-          "content": "Assume every sample has a unique nearest mean. For each nonempty cluster $n_k>0$, the limit gives the following updates.\n- The **E-step** becomes the exact **hard assignment step** of K-Means ($z_{ik} = 1$ for the nearest centroid $k^*$, $0$ otherwise).\n- The effective count becomes the hard cluster size $N_k = \\sum_{i=1}^N \\gamma_{ik} = n_k$, and the **M-step mean update** simplifies to:\n$$\\boldsymbol{\\mu}_k^{\\text{new}} = \\frac{1}{n_k}\\sum_{i:\\, \\gamma_{ik} = 1} \\mathbf{x}_i$$\nwhich is the exact **K-Means centroid update**! Therefore, K-Means is precisely the zero-variance ($\\sigma \\to 0$) limiting case of EM for a GMM with fixed shared isotropic covariances $\\Sigma_k = \\sigma^2 I$."
+          "content": "**Official solution:**\n\nEach point is assigned to its nearest centroid. For a nonempty cluster $C_k$ of size $n_k$, the M-step becomes\n$$\\mu_k^{\\rm new}=\\frac1{n_k}\\sum_{i\\in C_k}x_i.$$\nThis is the K-means centroid update. Thus K-means is a limiting case of GMM-EM with shared isotropic covariance as $\\sigma\\to0$.\n\n**Explanation:** With unique nearest means, only points assigned to $k$ retain weight one. Their effective count $\\sum_i\\gamma_{ik}$ tends to $n_k$."
         }
       ],
       "traps": [
@@ -732,13 +732,13 @@
       "steps": [
         {
           "label": "(a) Group by column or by row",
-          "content": "The column pairing gives means $(-4,0),(4,0)$ and vertical ellipses. The row pairing gives means $(0,-2),(0,2)$ and horizontal ellipses. These sketches use a small positive minor radius to illustrate the limiting fits. Each exact two-point scatter matrix has rank one.",
+          "content": "**Official solution:**\n\n1. Draw vertical ellipses centered at $(-4,0)$ and $(4,0)$.\n2. Draw horizontal ellipses centered at $(0,-2)$ and $(0,2)$.\n\n**Explanation:** Each cross is the midpoint of a pair. The long axis of the ellipse follows the line through the points.\n\n**Note:** Each two-point scatter matrix has rank one. A small positive minor radius illustrates the limiting fit.",
           "points": "1 pt",
           "figureId": "fig-e25-ellipses"
         },
         {
           "label": "(b) Condition on the first centroid",
-          "content": "Each first draw has probability $1/3$. The second draw uses squared distance.\n\n| First draw | Probability of different groups |\n| --- | --- |\n| $3$ | $1$ because both remaining points are in the other group |\n| $0$ | $3^2/(3^2+1^2)=9/10$ |\n| $1$ | $2^2/(2^2+1^2)=4/5$ |\n\nThus $P=\\tfrac13(1+9/10+4/5)=27/30=9/10$.\n\n**Extension.** Uniform sampling without replacement gives two favorable unordered pairs out of three, hence $2/3$.",
+          "content": "**Official solution:**\n\nEach point is chosen first with probability $1/3$.\n\n| First draw | Probability of different groups |\n| --- | --- |\n| $3$ | $1$ because both remaining points are in the other group |\n| $0$ | $3^2/(3^2+1^2)=9/10$ |\n| $1$ | $2^2/(2^2+1^2)=4/5$ |\n\nThus $P=\\tfrac13(1+9/10+4/5)=27/30=9/10$.\n\n**Explanation:** K-means++ weights the second draw by squared distance from the first. Starting at $3$ guarantees a point from $\\{0,1\\}$ next.\n\n**Note:** Uniform sampling without replacement would give two favorable pairs out of three, hence $2/3$.",
           "points": "2 pts"
         }
       ],
@@ -781,21 +781,21 @@
       "steps": [
         {
           "label": "(a) Match the plots in order",
-          "content": "**(a) → (iii).** The blue and green groups have unequal horizontal and vertical spreads. A diagonal covariance permits axis-aligned ellipses. The flat Gaussian underfits the curved green group.\n\n**(b) → (ii).** All three groups tilt downward. Fitting their orientation requires nonzero off-diagonal covariance entries.\n\n**(c) → (i).** The groups are approximately circular with different scales. Each component has its own isotropic covariance.",
+          "content": "**Official solution:**\n\n- **(a) → (iii).** The green and blue clusters have different variances along the two axes. A diagonal covariance gives axis-aligned Gaussians.\n- **(b) → (ii).** The clusters are tilted. We need a full covariance matrix with nonzero off-diagonal entries.\n- **(c) → (i).** The Gaussians are isotropic. Each can have a different variance.\n\n**Explanation:** Look for the orientation of each cluster and compare its width with its height. In (a), a flat Gaussian fits the curved green cluster poorly.",
           "points": "2 pts"
         },
         {
           "label": "(b) Collapse a component in the EM objective",
-          "content": "Let $r_{ik}=x_i-\\mu_k$. For fixed responsibilities and weights, the component contribution is\n$$Q_k=C-\\tfrac12\\sum_i\\gamma_{ik}\\left[r_{ik}^\\top\\Sigma_k^{-1}r_{ik}+\\log\\det\\Sigma_k\\right].$$\nConsider the limiting assignment with $\\gamma_{jk}>0$ at one observation and $\\gamma_{ik}=0$ elsewhere. Set $\\mu_k=x_j$ and $\\Sigma_k=\\epsilon^2 I$. The weighted quadratic term vanishes, while $\\log\\det\\Sigma_k=2D\\log\\epsilon$. Hence $Q_k=C-D\\gamma_{jk}\\log\\epsilon\\to+\\infty$ as $\\epsilon\\downarrow0$.\n\nThe printed argument needs the other residual penalties to vanish too. With a fixed positive-weight background Gaussian and distinct observations, the collapsing component's posterior tends to one at $x_j$. Elsewhere it decays as $O(\\epsilon^{-D}\\exp[-\\|x_i-x_j\\|^2/(2\\epsilon^2)])$, fast enough to offset the inverse variance.",
+          "content": "**Official solution:**\n\nLet one Gaussian collapse onto $x_j$. Take $\\mu_k=x_j$, $\\Sigma_k=\\epsilon^2I$ and a limiting assignment with $\\gamma_{jk}>0$ and $\\gamma_{ik}=0$ for $i\\ne j$. For $r_{ik}=x_i-\\mu_k$,\n$$\\begin{aligned}\nQ_k&=C-\\tfrac12\\sum_i\\gamma_{ik}\\left[r_{ik}^\\top\\Sigma_k^{-1}r_{ik}+\\log\\det\\Sigma_k\\right]\\\\\n&=C-D\\gamma_{jk}\\log\\epsilon\\longrightarrow+\\infty\n\\end{aligned}$$\nas $\\epsilon\\downarrow0$. The other components can keep finite variance.\n\n**Explanation:** At $x_j$ the residual is zero while $\\det\\Sigma_k=\\epsilon^{2D}$ tends to zero. The log determinant therefore makes the objective unbounded above.\n\n**Note:** Matching one point alone is insufficient. With distinct observations and a fixed positive-weight background Gaussian, $\\gamma_{jk}\\to1$ and the other responsibilities decay as $O(\\epsilon^{-D}\\exp[-\\|x_i-x_j\\|^2/(2\\epsilon^2)])$, fast enough to cancel the growing residual penalties.",
           "points": "2 pts"
         },
         {
           "label": "Verify the observed likelihood",
-          "content": "Fix a weight $0<\\pi<1$ and center its Gaussian at one sample $x_1$ with covariance $\\epsilon^2 I$. Its contribution there is $\\pi(2\\pi)^{-D/2}\\epsilon^{-D}$, which diverges as $\\epsilon\\downarrow0$. Keep a second positive-weight Gaussian fixed with full support. It bounds every other sample density away from zero, so the sum of log densities diverges."
+          "content": "**Explanation:** With fixed weight $0<\\pi<1$, the collapsing component contributes $\\pi(2\\pi)^{-D/2}\\epsilon^{-D}\\to\\infty$ at $x_j$. A second positive-weight Gaussian with full support keeps every other sample density bounded away from zero, so the observed log likelihood also tends to infinity."
         },
         {
           "label": "Check the assumptions",
-          "content": "For a single Gaussian with full-rank empirical covariance, shrinking any direction incurs a residual penalty growing as the reciprocal variance, faster than the logarithmic gain. The optimum is the empirical mean and covariance. The same reasoning applies component by component in a fixed-responsibility M-step with positive counts and full-rank weighted covariances. Collapse of the observed likelihood does not imply an unbounded objective in each such M-step."
+          "content": "**Note:** For a single Gaussian with full-rank empirical covariance, shrinking a variance incurs a penalty proportional to its reciprocal, which grows faster than the logarithmic gain. The optimum is the empirical mean and covariance. A fixed-responsibility M-step with positive counts and full-rank weighted covariances likewise has a finite maximum, even though the mixture likelihood is unbounded."
         }
       ],
       "traps": [
@@ -833,18 +833,18 @@
       "steps": [
         {
           "label": "(a) Compare component widths and weights",
-          "content": "**1 → (a)** has a narrow peak at $3$ because $\\sigma_3=0.5$. **2 → (c)** has the narrow peak at $-3$ and a broad central component of weight $0.6$. **3 → (b)** has the largest left peak because the first component carries weight $0.6$ with unit standard deviation.\n\nOne correct match earns 1 point. All three earn 2 points.",
+          "content": "**Official solution:**\n\n(1) is (a), (2) is (c), (3) is (b).\n\n**Explanation:** Case 1 has a narrow peak at $3$ and case 2 at $-3$ because the corresponding standard deviation is $0.5$. Case 3 has the largest left peak because its weight is $0.6$ with unit standard deviation.\n\n**Note:** At least one correct match earns 1 point. All three earn 2 points.",
           "points": "2 pts"
         },
         {
           "label": "(b) Marginalize both indices",
           "points": "1.5 pts",
-          "content": "Apply the sum rule over all $(j, k) \\in \\{1,\\dots,M\\} \\times \\{1,\\dots,L\\}$ and factor the joint distribution $p(x_i, m_i=j, v_i=k \\mid \\boldsymbol{\\theta}) = p(m_i=j)\\,p(v_i=k)\\,p(x_i \\mid m_i=j, v_i=k, \\boldsymbol{\\theta})$:\n$$p(x_i \\mid \\boldsymbol{\\theta}) = \\sum_{j=1}^M \\sum_{k=1}^L p(m_i=j)\\,p(v_i=k)\\,p(x_i \\mid m_i=j, v_i=k, \\boldsymbol{\\theta}) = \\sum_{j=1}^M \\pi_j \\sum_{k=1}^L q_k\\,\\mathcal{N}(x_i \\mid \\mu_j, \\sigma_k^2)$$"
+          "content": "**Official solution:**\n\nBy marginalizing over both labels we get\n$$p(x_i\\mid\\theta)=\\sum_{j=1}^M\\pi_j\\sum_{k=1}^L q_k\\,\\mathcal N(x_i\\mid\\mu_j,\\sigma_k^2).$$\n\n**Explanation:** Each mean can be paired with every variance. The independent priors give each pair weight $\\pi_jq_k$."
         },
         {
           "label": "(b) Apply Bayes’ rule",
           "points": "1.5 pts",
-          "content": "Apply Bayes' rule to compute the posterior over the pair $(m_i, v_i)$:\n$$p(m_i = j, v_i = k \\mid x_i, \\boldsymbol{\\theta}) = \\frac{p(x_i, m_i = j, v_i = k \\mid \\boldsymbol{\\theta})}{p(x_i \\mid \\boldsymbol{\\theta})} = \\frac{p(m_i=j)\\,p(v_i=k)\\,p(x_i \\mid m_i=j, v_i=k, \\boldsymbol{\\theta})}{p(x_i \\mid \\boldsymbol{\\theta})}$$\nSubstituting the marginal likelihood with fresh dummy summation indices $j', k'$ in the denominator:\n$$\\gamma_{i, j, k} = p(m_i = j, v_i = k \\mid x_i, \\boldsymbol{\\theta}) = \\frac{\\pi_j\\, q_k\\, \\mathcal{N}(x_i \\mid \\mu_j, \\sigma_k^2)}{\\sum_{j'=1}^M \\pi_{j'} \\sum_{k'=1}^L q_{k'}\\, \\mathcal{N}(x_i \\mid \\mu_{j'}, \\sigma_{k'}^2)}$$"
+          "content": "**Official solution:**\n\nBy Bayes' rule,\n$$\\begin{aligned}\n\\gamma_{i,j,k}&=p(m_i=j,v_i=k\\mid x_i,\\theta)\\\\\n&=\\frac{p(x_i,m_i=j,v_i=k\\mid\\theta)}{p(x_i\\mid\\theta)}\\\\\n&=\\frac{\\pi_jq_k\\,\\mathcal N(x_i\\mid\\mu_j,\\sigma_k^2)}\n{\\sum_{j'=1}^M\\pi_{j'}\\sum_{k'=1}^L q_{k'}\\,\\mathcal N(x_i\\mid\\mu_{j'},\\sigma_{k'}^2)}.\n\\end{aligned}$$\n\n**Explanation:** The numerator uses one mean and variance pair. The denominator sums over all pairs, so the responsibilities add up to one."
         }
       ],
       "traps": [

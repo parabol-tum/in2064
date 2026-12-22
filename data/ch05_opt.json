@@ -211,16 +211,16 @@
       ],
       "steps": [
         {
-          "label": "(a) Differentiate on the interval",
-          "content": "Here $f'(x)=1/x-3x^2$ and $f''(x)=-1/x^2-6x<0$ for $x>1$. The function is strictly concave and fails convexity."
+          "label": "(a) Second derivative",
+          "content": "**Official solution:** $f'(x)=1/x-3x^2$ and $f''(x)=-1/x^2-6x<0$ for $x>1$. Therefore $f$ is not convex.\n\n**Explanation:** A twice differentiable convex function must have a nonnegative second derivative throughout the interval."
         },
         {
-          "label": "(b) Rewrite the outer sign",
-          "content": "The expression equals $\\max\\{-\\log(3x+1),x^4+3x^2-8x+42\\}$. The branches have second derivatives $9/(3x+1)^2$ and $12x^2+6$, both positive on the stated domain. A pointwise maximum of convex functions is convex, since each branch at a mixture is bounded by the mixture of the endpoint maxima."
+          "label": "(b) Pointwise maximum",
+          "content": "**Official solution:**\n$$f(x)=\\max\\{-\\log(3x+1),x^4+3x^2-8x+42\\}.$$\nBoth functions are convex since their second derivatives are $9/(3x+1)^2>0$ and $12x^2+6>0$. Their maximum is convex.\n\n**Explanation:** The minus sign turns the minimum into a maximum. Each branch lies below the line joining the two endpoint maxima."
         },
         {
-          "label": "(c) Test a horizontal segment",
-          "content": "At $y=1$ the restriction is $x^3-x^2+6$. The endpoints $(-4,1)$ and $(0,1)$ have values $-74$ and $6$, averaging $-34$. At their midpoint $(-2,1)$ the value is $-6$. Since $-6>-34$, the convexity inequality fails inside the square."
+          "label": "(c) Counterexample",
+          "content": "**Official solution:** Take $y=1$, $x_1=-4$, $x_2=0$ and $\\lambda=0.5$.\n$$\\tfrac12 f(-4,1)+\\tfrac12 f(0,1)=\\tfrac12(-74)+\\tfrac12(6)=-34.$$\nSince $f(-2,1)=-6>-34$, $f$ is not convex.\n\n**Explanation:** At the midpoint the function lies above the line joining the two endpoint values."
         }
       ],
       "traps": [
@@ -255,20 +255,20 @@
       ],
       "steps": [
         {
-          "label": "Simplify one loss",
-          "content": "Since $\\sigma(z)=e^z/(1+e^z)$ and $1-\\sigma(z)=\\sigma(-z)=1/(1+e^z)$, we have\n$$\\log\\sigma(z)=z-\\log(1+e^z),\\qquad \\log(1-\\sigma(z))=-\\log(1+e^z).$$\nSubstitute $z_i=w^\\top x_i$. The coefficients of $\\log(1+e^{z_i})$ add to $y_i+(1-y_i)=1$, giving\n$$f(w)=\\sum_{i=1}^N\\left[-y_iw^\\top x_i+\\log(1+e^{w^\\top x_i})\\right].$$"
+          "label": "Simplify the loss",
+          "content": "**Official solution:** Let $z_i=w^\\top x_i$. Since $\\sigma(z)=e^z/(1+e^z)$ and $1-\\sigma(z)=1/(1+e^z)$,\n$$\\begin{aligned}\\log\\sigma(z)&=z-\\log(1+e^z),\\\\\\log(1-\\sigma(z))&=-\\log(1+e^z).\\end{aligned}$$\nHence $f(w)=\\sum_i[-y_i z_i+\\log(1+e^{z_i})]$.\n\n**Explanation:** The coefficients of the log term add to $y_i+(1-y_i)=1$."
         },
         {
-          "label": "Check convexity and monotonicity of the outer function",
-          "content": "Let $g(z)=\\log(1+e^z)$. Then\n$$g'(z)=\\frac{e^z}{1+e^z}=\\sigma(z)>0,\\qquad g''(z)=\\sigma(z)\\sigma(-z)>0.$$\nThus $g$ is increasing and convex. The derivative of the entire row loss is $\\sigma(z)-y_i$, which can be negative."
+          "label": "Check the outer function",
+          "content": "**Official solution:** For $g(z)=\\log(1+e^z)$,\n$$g'(z)=\\sigma(z)>0,\\qquad g''(z)=\\sigma(z)\\sigma(-z)>0.$$\nThus $g$ is nondecreasing and convex.\n\n**Explanation:** The first derivative tells us that $g$ increases, the second that its slope increases. The full loss for one observation has derivative $\\sigma(z)-y_i$, which can be negative."
         },
         {
-          "label": "Apply the convexity rules",
-          "content": "The map $w\\mapsto w^\\top x_i$ is affine and hence convex. Composing it with the convex nondecreasing function $g$ gives a convex function of $w$. Adding the linear term $-y_iw^\\top x_i$ preserves convexity. Summing over all observations proves that $f$ is convex."
+          "label": "Convexity of the sum",
+          "content": "**Official solution:** $w^\\top x_i$ is linear and $g$ is convex and nondecreasing. Thus $g(w^\\top x_i)$ is convex. The term $-y_iw^\\top x_i$ is linear, so the sum $f$ is convex.\n\n**Explanation:** Adding a linear term changes the slope without changing the curvature."
         },
         {
-          "label": "Alternative check using the Hessian",
-          "content": "Since $\\nabla z_i=x_i$, the Hessian is $\\nabla^2f=\\sum_i p_i(1-p_i)x_ix_i^\\top$. For any $v$, $v^\\top\\nabla^2 f\\,v=\\sum_i p_i(1-p_i)(x_i^\\top v)^2\\ge0$. This proves convexity on the whole domain."
+          "label": "Alternative Hessian check",
+          "content": "**Note:** $\\nabla^2 f=\\sum_i p_i(1-p_i)x_ix_i^\\top$. For any $v$,\n$$v^\\top\\nabla^2 f\\,v=\\sum_i p_i(1-p_i)(x_i^\\top v)^2\\ge0.$$\nThis also proves convexity."
         }
       ],
       "traps": [
@@ -301,16 +301,16 @@
       ],
       "steps": [
         {
-          "label": "(a) Test a possible descent direction",
-          "content": "Suppose $g=\\nabla f(x^*)\\ne0$. Differentiability gives $f(x^*-tg)=f(x^*)-t\\|g\\|^2+o(t)$ as $t\\downarrow0$. For sufficiently small positive $t$, the remainder has magnitude below $t\\|g\\|^2/2$."
+          "label": "(a) Negative gradient direction",
+          "content": "**Official solution:** Suppose $g=\\nabla f(x^*)\\ne0$. For sufficiently small $t>0$,\n$$f(x^*-tg)=f(x^*)-t\\|g\\|^2+o(t)<f(x^*).$$\n\n**Explanation:** The negative linear term dominates because $o(t)/t\\to0$.\n\n**Note:** Differentiability suffices for the $o(t)$ remainder. The sheet's second-order bound would need extra assumptions."
         },
         {
-          "label": "Use local minimality",
-          "content": "This step gives a smaller value arbitrarily close to $x^*$, contradicting the local minimum. Thus $g=0$. Differentiability alone suffices for this part on the full space."
+          "label": "(a) Necessary condition",
+          "content": "**Official solution:** This contradicts local minimality. Therefore $\\nabla f(x^*)=0$.\n\n**Explanation:** We can choose $t$ small enough to stay inside any neighborhood of $x^*$."
         },
         {
-          "label": "(b) Compare all points",
-          "content": "Convexity gives $f(y)\\ge f(x^*)+\\nabla f(x^*)^\\top(y-x^*)$ for every $y$. With zero gradient this becomes $f(y)\\ge f(x^*)$. Combining the implications proves the claim."
+          "label": "(b) Global minimum",
+          "content": "**Official solution:** By the first-order criterion for convexity,\n$$f(y)\\ge f(x^*)+(y-x^*)^\\top\\nabla f(x^*)=f(x^*)$$\nfor all $y$. Thus $x^*$ is a global minimum.\n\n**Explanation:** At a stationary point the tangent plane is horizontal. Convexity keeps the graph above that plane everywhere."
         }
       ],
       "traps": [
@@ -342,20 +342,20 @@
       ],
       "steps": [
         {
-          "label": "(a) Try a decreasing affine function",
-          "content": "Take $f(x)=x^2$ and $g(z)=-z$. Both are convex since $f''(x)=2$ and $g''(z)=0$. The sheet prints $g(z)=-x$ with mismatched variables."
+          "label": "(a) Counterexample",
+          "content": "**Official solution:** False. Take $f(x)=x^2$ and $g(z)=-z$.\n\n**Explanation:** Both functions are convex since $f''(x)=2$ and $g''(z)=0$.\n\n**Note:** The sheet prints $g(z)=-x$. The argument should be $z$."
         },
         {
-          "label": "Check the second derivative",
-          "content": "The composition is $h(x)=-x^2$, so $h''(x)=-2<0$ everywhere. A twice differentiable convex function must have nonnegative second derivative. Thus (a) is false."
+          "label": "(a) Second derivative",
+          "content": "**Official solution:** $h(x)=g(f(x))=-x^2$, so $h''(x)=-2<0$. Thus $h$ is not convex.\n\n**Explanation:** The decreasing outer function reverses the inequality for $f$."
         },
         {
           "label": "(b) Use monotonicity",
-          "content": "Take $t\\in[0,1]$ and $z=tx+(1-t)y$. Convexity gives $f(z)\\le tf(x)+(1-t)f(y)$. Because $g$ is nondecreasing, $g(f(z))\\le g(tf(x)+(1-t)f(y))$."
+          "content": "**Official solution:** True. Let $x_\\lambda=\\lambda x_1+(1-\\lambda)x_0$, with $\\lambda\\in[0,1]$. By convexity of $f$,\n$$f(x_\\lambda)\\le\\lambda f(x_1)+(1-\\lambda)f(x_0).$$\nSince $g$ is nondecreasing,\n$$g(f(x_\\lambda))\\le g(\\lambda f(x_1)+(1-\\lambda)f(x_0)).$$\n\n**Explanation:** Monotonicity lets us apply $g$ to both sides without reversing the inequality."
         },
         {
-          "label": "Apply the outer inequality",
-          "content": "By convexity of $g$, the right side is at most $tg(f(x))+(1-t)g(f(y))=th(x)+(1-t)h(y)$. This is the defining inequality for $h$, so (b) is true."
+          "label": "(b) Use convexity of the outer function",
+          "content": "**Official solution:** By convexity of $g$,\n$$\\begin{aligned}g(\\lambda f(x_1)+(1-\\lambda)f(x_0))&\\le\\lambda g(f(x_1))+(1-\\lambda)g(f(x_0))\\\\&=\\lambda h(x_1)+(1-\\lambda)h(x_0).\\end{aligned}$$\nHence $h(x_\\lambda)\\le\\lambda h(x_1)+(1-\\lambda)h(x_0)$, so $h$ is convex.\n\n**Explanation:** The two inequalities together give the definition of convexity for $h$."
         }
       ],
       "traps": [
@@ -388,20 +388,20 @@
       ],
       "steps": [
         {
-          "label": "(a) Find the stationary point",
-          "content": "The two squared terms are convex, and the remaining terms are affine or constant. Their sum is convex, so a zero of the gradient is a global minimizer.\n$$\\nabla f(x)=\\begin{pmatrix}x_1+2\\\\2x_2+1\\end{pmatrix}=\\begin{pmatrix}0\\\\0\\end{pmatrix}\n\\quad\\Longrightarrow\\quad x^*=\\begin{pmatrix}-2\\\\-1/2\\end{pmatrix}.$$\nThis is the only solution of the stationarity equations."
+          "label": "(a) Global minimizer",
+          "content": "**Official solution:** As $f$ is a sum of convex functions, it is convex. Set the gradient to zero.\n$$\\nabla f(x)=\\begin{pmatrix}x_1+2\\\\2x_2+1\\end{pmatrix}=\\begin{pmatrix}0\\\\0\\end{pmatrix}\\quad\\Rightarrow\\quad x^*=\\begin{pmatrix}-2\\\\-1/2\\end{pmatrix}.$$\n\n**Explanation:** The cosine term is constant. The two equations have only one solution, so the minimizer is unique."
         },
         {
-          "label": "(b) Apply two updates with unit step size",
-          "content": "Use $x^{(k+1)}=x^{(k)}-\\tau\\nabla f(x^{(k)})$ with $\\tau=1$.\n$$x^{(1)}=\\begin{pmatrix}0\\\\0\\end{pmatrix}-\\begin{pmatrix}2\\\\1\\end{pmatrix}=\\begin{pmatrix}-2\\\\-1\\end{pmatrix}.$$\n$$x^{(2)}=\\begin{pmatrix}-2\\\\-1\\end{pmatrix}-\\begin{pmatrix}0\\\\-1\\end{pmatrix}=\\begin{pmatrix}-2\\\\0\\end{pmatrix}.$$"
+          "label": "(b) Two gradient steps",
+          "content": "**Official solution:** With $\\tau=1$, $x^{(k+1)}=x^{(k)}-\\nabla f(x^{(k)})$.\n$$x^{(1)}=\\begin{pmatrix}0\\\\0\\end{pmatrix}-\\begin{pmatrix}2\\\\1\\end{pmatrix}=\\begin{pmatrix}-2\\\\-1\\end{pmatrix}.$$\n$$x^{(2)}=\\begin{pmatrix}-2\\\\-1\\end{pmatrix}-\\begin{pmatrix}0\\\\-1\\end{pmatrix}=\\begin{pmatrix}-2\\\\0\\end{pmatrix}.$$"
         },
         {
-          "label": "(c) Check one more iterate",
-          "content": "$$x^{(3)}=\\begin{pmatrix}-2\\\\0\\end{pmatrix}-\\begin{pmatrix}0\\\\1\\end{pmatrix}=\\begin{pmatrix}-2\\\\-1\\end{pmatrix}=x^{(1)}.$$\nThe same update from the same point repeats the two-step cycle forever. Neither point is the minimizer. Reduce the learning rate, for example to $\\tau=1/2$."
+          "label": "(c) Convergence",
+          "content": "**Official solution:** No. One more step gives\n$$x^{(3)}=\\begin{pmatrix}-2\\\\0\\end{pmatrix}-\\begin{pmatrix}0\\\\1\\end{pmatrix}=\\begin{pmatrix}-2\\\\-1\\end{pmatrix}=x^{(1)}.$$\nWe alternate between $x^{(1)}$ and $x^{(2)}$ forever. Decrease the learning rate.\n\n**Explanation:** The second coordinate jumps between $-1$ and $0$, crossing $-1/2$ each time. Taking $\\tau=1/2$ puts it at $-1/2$ in one step."
         },
         {
-          "label": "Note on the range of step sizes",
-          "content": "Subtracting $x^*$ from the update shows that the two coordinate errors are multiplied by $1-\\tau$ and $1-2\\tau$, respectively. Both absolute multipliers must be below one for convergence from arbitrary starts. Their common interval is $0<\\tau<1$. For example, $\\tau=1/2$ halves the first error and eliminates the second immediately."
+          "label": "Convergent step sizes",
+          "content": "**Note:** Each step multiplies the coordinate errors by $1-\\tau$ and $1-2\\tau$. Both have magnitude below one exactly when $0<\\tau<1$. At $\\tau=1/2$ the first error halves and the second vanishes."
         }
       ],
       "traps": [
@@ -460,29 +460,29 @@
       ],
       "steps": [
         {
-          "label": "1. Compute probabilities",
-          "content": "The solution notebook returns `1.0 / (1.0 + np.exp(-t))`. NumPy applies the sigmoid elementwise and preserves the input shape."
+          "label": "1. Sigmoid",
+          "content": "**Official solution:** Return `1.0 / (1.0 + np.exp(-t))`.\n\n**Explanation:** NumPy applies the sigmoid elementwise and preserves the input shape."
         },
         {
-          "label": "2. Sum the log losses",
-          "content": "Set `scores = sigmoid(np.dot(X, w))` and `eps = 1e-15`. The notebook returns `-np.sum(y*np.log(scores+eps) + (1-y)*np.log(1-scores+eps))`. Adding the small constant to each logarithm's argument avoids taking the logarithm of zero. The training objective divides the sum by $N$ and adds the penalty. At zero weights the exact mean loss is $\\ln 2$. The notebook evaluates $-\\ln(0.5+10^{-15})$, also $0.6931$ to four decimals."
+          "label": "2. Negative log-likelihood",
+          "content": "**Official solution:** Set `scores = sigmoid(np.dot(X, w))` and `eps = 1e-15`. Return `-np.sum(y*np.log(scores+eps) + (1-y)*np.log(1-scores+eps))`.\n\n**Explanation:** The small constant prevents taking the log of zero. The training loss divides the sum by $N$ and adds the penalty.\n\n**Note:** At zero weights the exact mean loss is $\\ln 2$. The notebook gives $-\\ln(0.5+10^{-15})$, also $0.6931$ to four decimals."
         },
         {
-          "label": "3. Form a batch gradient",
-          "content": "Use `B = mini_batch_indices`, `A = X[B]` and `r = sigmoid(A @ w) - y[B]`. Then `g = A.T @ r / len(B)` has one entry per weight. Add `g[1:] += lmbda * w[1:]` and return `g`. This implements the gradient of the mean with an unpenalized intercept."
+          "label": "3. Batch gradient",
+          "content": "**Official solution:** Set `B = mini_batch_indices`, `A = X[B]` and `r = sigmoid(A @ w) - y[B]`. Compute `g = A.T @ r / len(B)`, add `g[1:] += lmbda * w[1:]` and return `g`.\n\n**Explanation:** Divide by the actual batch size, including the last short batch. Starting at index 1 leaves the bias unpenalized."
         },
         {
-          "label": "4. Predict and count updates",
-          "content": "Return `(sigmoid(X @ w) > 0.5).astype(int)`. For each shuffled batch update $w\\leftarrow w-10^{-5}g$. Full batches make one update per pass. Batches of 50 make seven updates on 50 rows and one on 48 rows, for eight total. Each trace contains 160 full training losses."
+          "label": "4. Prediction and updates",
+          "content": "**Official solution:** Return `(sigmoid(X @ w) > 0.5).astype(int)`. Update $w\\leftarrow w-10^{-5}g$ once per batch.\n\n**Explanation:** A probability of exactly $0.5$ gives class 0. With $398=7\\cdot50+48$ rows, each pass has eight mini-batch updates or one full-batch update."
         },
         {
-          "label": "Read the evaluation",
-          "content": "Plot the full training loss against record index $k=0,\\ldots,159$. Record $k$ follows the updates in pass $50k$, so the first point already includes one full-batch update or eight mini-batch updates. The curves below trace the saved notebook plot. Both drop sharply after early spikes. The mini-batch curve continues to fluctuate as the full-batch curve smooths out.\n\nThe supplied notebook reports accuracy and F1 of $0.9240$ and $0.9384$ for full batches, versus $0.9415$ and $0.9533$ for mini-batches. These reference scores can vary. Both are higher for mini-batches in this run, which makes eight times as many updates per pass. Use the held-out labels only for evaluation.",
+          "label": "Training curves and test scores",
+          "content": "**Official solution:** Full batch gave accuracy $0.9240$ and F1 $0.9384$. Mini-batches gave accuracy $0.9415$ and F1 $0.9533$.\n\n**Explanation:** Both losses fall sharply after early spikes, but the mini-batch curve keeps fluctuating. Mini-batches scored higher in this run with eight times as many updates per pass.\n\n**Note:** Each trace has 160 points. Point $k=0,\\ldots,159$ records the full training loss after pass $50k$, so the first point already includes updates. Test labels are used only for evaluation, and scores may vary.",
           "figureId": "fig-ex06-loss-traces"
         },
         {
-          "label": "Note on numerical stability",
-          "content": "For binary labels, `z = X @ w` followed by `np.logaddexp(0, np.where(y == 1, -z, z)).sum()` computes the unmodified negative log likelihood stably. At extreme scores this can differ from the notebook loss because adding epsilon caps the penalty for a very unlikely label."
+          "label": "Numerical stability",
+          "content": "**Note:** For binary labels, use `z = X @ w` followed by `np.logaddexp(0, np.where(y == 1, -z, z)).sum()` to compute the unmodified negative log-likelihood stably. Adding epsilon caps the loss for very unlikely labels, so the two values can differ at extreme scores."
         }
       ],
       "traps": [
@@ -540,22 +540,22 @@
       ],
       "steps": [
         {
-          "label": "(a) Test two tips",
-          "content": "Take $A=(1,3.5)$ and $B=(3.5,6)$. Both are in $S$. Their midpoint $(2.25,4.75)$ lies outside. For $x_1=2.25$, the upper edge of the left arm lies below $x_2=4$. This segment violates convexity. Figure (b) connects all four tips to show the convex hull. Its upper-left edge contains the infeasible midpoint.",
+          "label": "(a) Convexity of the region",
+          "content": "**Official solution:** No. The line segment joining $(1,3.5)$ and $(3.5,6)$ does not lie entirely in $S$.\n\n**Explanation:** Both tips belong to $S$, but their midpoint $(2.25,4.75)$ lies outside. At $x_1=2.25$ the upper edge of the left arm is below $x_2=4$.",
           "figureId": "fig-ex06-convex-hull"
         },
         {
-          "label": "(b) Cover the central region",
-          "content": "Take the central square $S_5=[2.5,4.5]\\times[2.5,4.5]$. Each of its four sides has a central segment running from coordinate $3$ to $4$. Join each such segment to the corresponding outer tip to form a triangle."
+          "label": "(b) Five convex regions",
+          "content": "**Official solution:** Partition $S$ into five convex regions $S_1,\\ldots,S_5$ as in figure (c).\n\n**Explanation:** Use the central square $S_5=[2.5,4.5]^2$ and the four triangular arms. The convex hull in figure (b) would include points outside $S$."
         },
         {
-          "label": "Identify the four triangles in figure (c)",
-          "content": "The left triangle $S_1$ and right triangle $S_3$ have bases at $x_1=2.5$ and $x_1=4.5$ with $3\\le x_2\\le4$. Their tips are $(1,3.5)$ and $(6,3.5)$.\n\nThe upper triangle $S_2$ and lower triangle $S_4$ have bases at $x_2=4.5$ and $x_2=2.5$ with $3\\le x_1\\le4$. Their tips are $(3.5,6)$ and $(3.5,1)$. Together with $S_5$, these closed convex sets cover exactly $S$.",
+          "label": "(b) The four triangles",
+          "content": "**Official solution:** The left, top, right and bottom triangles are $S_1,S_2,S_3,S_4$, respectively.\n\n**Explanation:** The left and right bases lie at $x_1=2.5$ and $4.5$ with $3\\le x_2\\le4$, facing tips $(1,3.5)$ and $(6,3.5)$. The top and bottom bases lie at $x_2=4.5$ and $2.5$ with $3\\le x_1\\le4$, facing tips $(3.5,6)$ and $(3.5,1)$.",
           "figureId": "fig-ex06-partition"
         },
         {
-          "label": "Compare the returned values",
-          "content": "Run the solver once on each convex piece.\n$$m_i=\\min_{x\\in S_i}f(x)=\\mathrm{ConvOpt}(f,S_i),\\qquad i=1,\\ldots,5.$$\nEvery feasible point belongs to at least one piece, and each piece lies inside $S$. Hence\n$$\\min_{x\\in S}f(x)=\\min_{1\\le i\\le5}m_i.$$"
+          "label": "(b) Global minimum",
+          "content": "**Official solution:** Run the algorithm separately on each region.\n$$m_i=\\min_{x\\in S_i}f(x)=\\mathrm{ConvOpt}(f,S_i),\\quad i=1,\\ldots,5.$$\nThen $\\min_{x\\in S}f(x)=\\min(m_1,\\ldots,m_5)$.\n\n**Explanation:** The five regions cover every feasible point and contain no points outside $S$."
         }
       ],
       "traps": [
@@ -746,25 +746,25 @@
       "steps": [
         {
           "label": "Answer key by part",
-          "content": "Select every entry marked Yes and leave every entry marked No unchecked. Apply the exact-match rule independently to each row.\n\n| Part | 1 | 2 | 3 | 4 | 5 |\n|---|:---:|:---:|:---:|:---:|:---:|\n| (a) | Yes | Yes | No | Yes | No |\n| (b) | No | Yes | No | Yes | No |\n| (c) | Yes | No | No | Yes | No |\n| (d) | No | Yes | No | Yes | No |\n\nThe paper awards 6 points in total, with 2 each for (b) and (d) and 2 combined for (a) and (c)."
+          "content": "**Official solution:**\n\n| Part | 1 | 2 | 3 | 4 | 5 |\n|---|:---:|:---:|:---:|:---:|:---:|\n| (a) | Yes | Yes | No | Yes | No |\n| (b) | No | Yes | No | Yes | No |\n| (c) | Yes | No | No | Yes | No |\n| (d) | No | Yes | No | Yes | No |\n\n**Explanation:** Select exactly the entries marked Yes in each row. A missing or extra selection costs all points for that part only.\n\n**Note:** The paper gives 6 points in total, with 2 each for (b) and (d) and 2 combined for (a) and (c)."
         },
         {
           "label": "(a) General properties",
-          "content": "1. **True.** This is the definition of convexity.\n2. **True.** A segment toward any better point would give better points arbitrarily close to the local minimum.\n3. **False.** For $f(x)=x^3$, $f''(1)=6$ but $f''(x)<0$ for $x<0$.\n4. **True.** Add the two convexity inequalities.\n5. **False.** Take $f(u)=-u$ and $g(x)=x^2$. Then $f(g(x))=-x^2$. A convex nondecreasing outer function is sufficient for a convex inner function. Monotonicity in that direction is unnecessary for some pairs, as $f(u)=-u$ with $g(x)=x$ gives an affine function."
+          "content": "**Official solution:** Select 1, 2 and 4. The inequality defines convexity, every local minimum is global, and the sum of two convex functions is convex.\n\n**Explanation:** For $f(x)=x^3$, $f''(1)=6$ but $f''(x)<0$ for $x<0$. For $f(u)=-u$ and $g(x)=x^2$, both are convex but $f(g(x))=-x^2$.\n\n**Note:** A better point would give lower values arbitrarily close to a local minimum along the connecting segment. Adding two convexity inequalities proves the sum rule. A nondecreasing convex outer function suffices for composition, though $f(u)=-u$ and $g(x)=x$ also give a convex result."
         },
         {
-          "label": "(b) Quadratic plus a linear term",
+          "label": "(b) Quadratic function",
           "points": "2 pts",
-          "content": "1. **False.** On the line $x=y=t$, $f(t,t)=t$ is affine.\n2. **True.** The Hessian is positive semidefinite and the restriction to $x=y$ is affine.\n3. **False.** Positive diagonals alone do not establish this. The matrix $\\begin{pmatrix}1&2\\\\2&1\\end{pmatrix}$ has eigenvalues $3$ and $-1$.\n4. **True.** The Hessian $\\begin{pmatrix}2&-2\\\\-2&2\\end{pmatrix}$ has trace $4$ and determinant $0$, hence eigenvalues $0$ and $4$.\n5. **False.** Along the diagonal, $f(t,t)=t\\to-\\infty$ as $t\\to-\\infty$."
+          "content": "**Official solution:** Select 2 and 4. The function is convex but not strictly convex. The Hessian is positive semidefinite because all its eigenvalues are nonnegative.\n\n**Explanation:** $\\nabla^2 f=\\begin{pmatrix}2&-2\\\\-2&2\\end{pmatrix}$ has eigenvalues $0$ and $4$. Along $x=y=t$, $f(t,t)=t$ is linear and tends to $-\\infty$ as $t\\to-\\infty$, so there is no minimum.\n\n**Note:** Positive diagonal entries alone do not suffice. The matrix $\\begin{pmatrix}1&2\\\\2&1\\end{pmatrix}$ has eigenvalues $3$ and $-1$."
         },
         {
-          "label": "(c) Stationary point of a convex function",
-          "content": "1. **True.** Convexity gives $f(x)\\ge f(x^*)+\\nabla f(x^*)^\\top(x-x^*)=f(x^*)$.\n2. **False.** For $f(x,y)=x^2$, every point on the $y$-axis minimizes $f$.\n3. **False.** The convex function $f(x)=x^4$ has $f'(0)=f''(0)=0$.\n4. **True.** For $f(x,y)=x^2$, the points $(0,0)$ and $(0,1)$ both attain zero.\n5. **False.** There is no point with a lower function value."
+          "label": "(c) Stationary point",
+          "content": "**Official solution:** Select 1 and 4. The point $x^*$ is a global minimizer. Other points may have the same value.\n\n**Explanation:** Convexity gives $f(x)\\ge f(x^*)+\\nabla f(x^*)^\\top(x-x^*)=f(x^*)$, ruling out a saddle point. For $f(x,y)=x^2$, both $(0,0)$ and $(0,1)$ minimize $f$.\n\n**Note:** The Hessian need not be positive definite. For $f(x)=x^4$, $f'(0)=f''(0)=0$."
         },
         {
-          "label": "(d) Exponential of a sum",
+          "label": "(d) Exponential function",
           "points": "2 pts",
-          "content": "1. **False.** Its rows coincide.\n2. **True.** $\\nabla^2 h=e^{x+y}\\begin{pmatrix}1&1\\\\1&1\\end{pmatrix}$ has eigenvalues $0$ and $2e^{x+y}>0$.\n3. **False.** It is constant on each line $x+y=c$.\n4. **True.** Its Hessian is positive semidefinite and $h(t,-t)=1$ for every $t$.\n5. **False.** $h(x,y)\\to0$ as $x+y\\to-\\infty$, yet $h(x,y)>0$ at every finite point."
+          "content": "**Official solution:** Select 2 and 4. The Hessian has rank 1 everywhere. The function is convex but not strictly convex.\n\n**Explanation:** $\\nabla^2h=e^{x+y}\\begin{pmatrix}1&1\\\\1&1\\end{pmatrix}$ has eigenvalues $0$ and $2e^{x+y}>0$. The function is constant along $x+y=c$, for example $h(t,-t)=1$.\n\n**Note:** There is no global minimum because $h$ tends to zero as $x+y\\to-\\infty$ and is positive at every finite point."
         }
       ],
       "traps": [
@@ -800,19 +800,19 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Expand the Right-Hand Side of the Strong Convexity Definition",
+          "label": "Gradient of the objective",
           "points": "2 pts",
-          "content": "For arbitrary $\\mathbf{x}, \\mathbf{y} \\in \\mathbb{R}^d$ and a candidate $\\mu > 0$, start from the RHS for $h(\\mathbf{w}) = E(\\mathbf{w}) + \\frac{\\lambda}{2}\\|\\mathbf{w}\\|_2^2$:\n$$\\begin{aligned}\n(\\mathbf{y} - \\mathbf{x})^\\top \\nabla h(\\mathbf{x}) + \\frac{\\mu}{2}\\|\\mathbf{y} - \\mathbf{x}\\|_2^2 &= (\\mathbf{y} - \\mathbf{x})^\\top \\nabla E(\\mathbf{x}) + (\\mathbf{y} - \\mathbf{x})^\\top (\\lambda \\mathbf{x}) + \\frac{\\mu}{2}\\|\\mathbf{y} - \\mathbf{x}\\|_2^2\n\\end{aligned}$$"
+          "content": "**Official solution:** $\\nabla h(\\mathbf x)=\\nabla E(\\mathbf x)+\\lambda\\mathbf x$. Put $\\mathbf d=\\mathbf y-\\mathbf x$.\n$$\\mathbf d^\\top\\nabla h(\\mathbf x)+\\frac\\mu2\\|\\mathbf d\\|_2^2=\\mathbf d^\\top\\nabla E(\\mathbf x)+\\lambda\\mathbf d^\\top\\mathbf x+\\frac\\mu2\\|\\mathbf d\\|_2^2.$$"
         },
         {
-          "label": "Step 2 — Apply Convexity of E and Expand the Squared Norm",
+          "label": "Convexity of the loss",
           "points": "2.5 pts",
-          "content": "Since $E$ is convex, $(\\mathbf{y} - \\mathbf{x})^\\top \\nabla E(\\mathbf{x}) \\le E(\\mathbf{y}) - E(\\mathbf{x})$. Substituting this inequality and expanding $\\|\\mathbf{y} - \\mathbf{x}\\|_2^2 = \\|\\mathbf{y}\\|_2^2 - 2\\mathbf{y}^\\top \\mathbf{x} + \\|\\mathbf{x}\\|_2^2$:\n$$\\begin{aligned}\n(\\mathbf{y} - \\mathbf{x})^\\top \\nabla h(\\mathbf{x}) + \\frac{\\mu}{2}\\|\\mathbf{y} - \\mathbf{x}\\|_2^2 &\\le E(\\mathbf{y}) - E(\\mathbf{x}) + \\lambda \\mathbf{y}^\\top \\mathbf{x} - \\lambda\\|\\mathbf{x}\\|_2^2 + \\frac{\\mu}{2}\\|\\mathbf{y}\\|_2^2 - \\mu \\mathbf{y}^\\top \\mathbf{x} + \\frac{\\mu}{2}\\|\\mathbf{x}\\|_2^2\n\\end{aligned}$$"
+          "content": "**Official solution:** Since $E$ is convex, $\\mathbf d^\\top\\nabla E(\\mathbf x)\\le E(\\mathbf y)-E(\\mathbf x)$. Hence\n$$\\begin{aligned}\\mathbf d^\\top\\nabla h(\\mathbf x)+\\frac\\mu2\\|\\mathbf d\\|_2^2&\\le E(\\mathbf y)-E(\\mathbf x)\\\\&\\quad+\\lambda\\mathbf d^\\top\\mathbf x+\\frac\\mu2\\|\\mathbf d\\|_2^2.\\end{aligned}$$\n\n**Explanation:** This bounds the loss term without computing its gradient. Only the quadratic terms remain to be combined."
         },
         {
-          "label": "Step 3 — Choose μ = λ to Recover h(y) − h(x)",
+          "label": "Strong convexity constant",
           "points": "1.5 pts",
-          "content": "Setting **$\\mu = \\lambda > 0$** cancels the cross term $(\\lambda - \\mu)\\mathbf{y}^\\top \\mathbf{x} = 0$ and combines $(-\\lambda + \\frac{\\lambda}{2})\\|\\mathbf{x}\\|_2^2 = -\\frac{\\lambda}{2}\\|\\mathbf{x}\\|_2^2$:\n$$\\begin{aligned}\n(\\mathbf{y} - \\mathbf{x})^\\top \\nabla h(\\mathbf{x}) + \\frac{\\lambda}{2}\\|\\mathbf{y} - \\mathbf{x}\\|_2^2 &\\le E(\\mathbf{y}) - E(\\mathbf{x}) + \\frac{\\lambda}{2}\\|\\mathbf{y}\\|_2^2 - \\frac{\\lambda}{2}\\|\\mathbf{x}\\|_2^2 = h(\\mathbf{y}) - h(\\mathbf{x})\n\\end{aligned}$$\nTherefore $h(\\mathbf{w})$ is **strongly convex with parameter $\\mu = \\lambda > 0$**, which guarantees a unique global minimum!"
+          "content": "**Official solution:** Choose $\\mu=\\lambda$. Then\n$$\\lambda\\mathbf d^\\top\\mathbf x+\\frac\\lambda2\\|\\mathbf d\\|_2^2=\\frac\\lambda2(\\|\\mathbf y\\|_2^2-\\|\\mathbf x\\|_2^2).$$\nThus $\\mathbf d^\\top\\nabla h(\\mathbf x)+\\frac\\lambda2\\|\\mathbf d\\|_2^2\\le h(\\mathbf y)-h(\\mathbf x)$. Hence $h$ is strongly convex with parameter $\\mu=\\lambda>0$.\n\n**Explanation:** Expanding $\\|\\mathbf y-\\mathbf x\\|_2^2$ cancels the cross term when $\\mu=\\lambda$. Strong convexity guarantees a unique global minimum."
         }
       ],
       "traps": [
@@ -842,19 +842,19 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Part (a): Prove Lₚ Norm Convexity Directly From Axioms",
+          "label": "(a) Convexity of the norm",
           "points": "2 pts",
-          "content": "Let $\\mathbf{v}, \\mathbf{w} \\in \\mathbb{R}^d$ and $\\lambda \\in [0, 1]$. Apply the triangle inequality, then absolute homogeneity:\n$$\\begin{aligned}\n\\|\\lambda \\mathbf{v} + (1 - \\lambda)\\mathbf{w}\\|_p &\\le \\|\\lambda \\mathbf{v}\\|_p + \\|(1 - \\lambda)\\mathbf{w}\\|_p && (\\text{triangle inequality}) \\\\\n&= |\\lambda|\\|\\mathbf{v}\\|_p + |1 - \\lambda|\\|\\mathbf{w}\\|_p && (\\text{absolute homogeneity}) \\\\\n&= \\lambda\\|\\mathbf{v}\\|_p + (1 - \\lambda)\\|\\mathbf{w}\\|_p && (\\text{since } \\lambda \\in [0, 1] \\implies \\lambda \\ge 0,\\; 1 - \\lambda \\ge 0)\n\\end{aligned}$$\nHence $\\|\\cdot\\|_p$ is convex on $\\mathbb{R}^d$ for all $p \\ge 1$."
+          "content": "**Official solution:** For $p\\ge1$ and $\\lambda\\in[0,1]$, the triangle inequality and absolute homogeneity give\n$$\\begin{aligned}\\|\\lambda v+(1-\\lambda)w\\|_p&\\le\\|\\lambda v\\|_p+\\|(1-\\lambda)w\\|_p\\\\&=|\\lambda|\\|v\\|_p+|1-\\lambda|\\|w\\|_p\\\\&=\\lambda\\|v\\|_p+(1-\\lambda)\\|w\\|_p.\\end{aligned}$$\nThus $\\|\\cdot\\|_p$ is convex.\n\n**Explanation:** The absolute values disappear because both $\\lambda$ and $1-\\lambda$ are nonnegative."
         },
         {
-          "label": "Step 2 — Part (b): Disprove L₀ Convexity via Concrete Counterexample",
+          "label": "(b) Counterexample for the nonzero count",
           "points": "2 pts",
-          "content": "For $d\\ge2$, take the first two coordinate vectors $v=e_1$ and $w=e_2$. For every $0<\\lambda<1$, both displayed coordinates are nonzero, so\n$$\\|\\lambda v+(1-\\lambda)w\\|_0=\\|(\\lambda,1-\\lambda,0,\\ldots,0)^\\top\\|_0=2.$$\nYet $\\lambda\\|v\\|_0+(1-\\lambda)\\|w\\|_0=\\lambda+(1-\\lambda)=1$. This violates the convexity inequality.\n\nFor $d=1$, take the midpoint of $0$ and $1$. Then $\\|1/2\\|_0=1>(\\|0\\|_0+\\|1\\|_0)/2=1/2$. Thus the count is nonconvex in every positive dimension."
+          "content": "**Official solution:** Take $v=(1,0)^\\top$, $w=(0,1)^\\top$ and $0<\\lambda<1$. Then\n$$\\begin{aligned}\\|\\lambda v+(1-\\lambda)w\\|_0&=\\|(\\lambda,1-\\lambda)^\\top\\|_0=2,\\\\\\lambda\\|v\\|_0+(1-\\lambda)\\|w\\|_0&=\\lambda+1-\\lambda=1.\\end{aligned}$$\nSince $2>1$, $\\|\\cdot\\|_0$ is not convex.\n\n**Explanation:** Each endpoint has one nonzero entry. Every interior point on the segment has two.\n\n**Note:** For $d>2$, append zeros to both vectors. For $d=1$, $\\|1/2\\|_0=1>(\\|0\\|_0+\\|1\\|_0)/2=1/2$."
         },
         {
-          "label": "Step 3 — Part (c): Global Optimality of L_reg(ω)",
+          "label": "(c) Regularized loss",
           "points": "1.5 pts",
-          "content": "**Yes.**\n1. From Part (a), $\\|\\boldsymbol{\\omega}\\|_p$ is convex for $p \\ge 1$.\n2. Multiplying a convex function by a non-negative scalar $\\lambda \\ge 0$ preserves convexity, so $\\lambda\\|\\boldsymbol{\\omega}\\|_p$ is convex.\n3. The sum of two convex functions $L(\\boldsymbol{\\omega})$ and $\\lambda\\|\\boldsymbol{\\omega}\\|_p$ is convex.\n4. For any convex function on $\\mathbb{R}^d$, **every local minimizer is a global minimizer**."
+          "content": "**Official solution:** Yes. For $p\\ge1$ the $L_p$ norm is convex. Since $\\lambda\\ge0$, the regularization term is convex. The sum of two convex functions is convex. Every local minimum of a convex function is global.\n\n**Explanation:** If a lower value existed elsewhere, moving even a small distance toward that point would decrease the loss."
         }
       ],
       "traps": [
@@ -886,19 +886,19 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Write One Gradient Descent Update",
+          "label": "Gradient descent update",
           "points": "1.5 pts",
-          "content": "Differentiating gives $f'(x) = 2a(x - b)$. Therefore the GD update is:\n$$x^{(t+1)} = x^{(t)} - 2\\tau a (x^{(t)} - b)$$\nSubtract $b$ from both sides to isolate the error $x^{(t+1)} - b$:\n$$x^{(t+1)} - b = (1 - 2\\tau a)(x^{(t)} - b)$$"
+          "content": "**Official solution:** $f'(x)=2a(x-b)$, so\n$$x^{(t+1)}=x^{(t)}-2\\tau a(x^{(t)}-b).$$\nHence $x^{(t+1)}-b=(1-2\\tau a)(x^{(t)}-b)$."
         },
         {
-          "label": "Step 2 — Substitute Into f(x⁽ᵗ⁺¹⁾) < f(x⁽ᵗ⁾)",
+          "label": "Strict decrease",
           "points": "2 pts",
-          "content": "Evaluate $f$ at the updated point:\n$$f(x^{(t+1)}) = a(x^{(t+1)} - b)^2 + c = a(1 - 2\\tau a)^2 (x^{(t)} - b)^2 + c$$\nImpose strict decrease $f(x^{(t+1)}) < f(x^{(t)})$ for $x^{(t)} \\ne b$ (so $a(x^{(t)} - b)^2 > 0$):\n$$a(1 - 2\\tau a)^2(x^{(t)} - b)^2 + c < a(x^{(t)} - b)^2 + c \\iff (1 - 2\\tau a)^2 < 1$$"
+          "content": "**Official solution:**\n$$f(x^{(t+1)})=a(1-2\\tau a)^2(x^{(t)}-b)^2+c.$$\nFor $x^{(t)}\\ne b$,\n$$f(x^{(t+1)})<f(x^{(t)})\\iff(1-2\\tau a)^2<1.$$\n\n**Explanation:** The constant $c$ cancels and $a(x^{(t)}-b)^2$ is positive."
         },
         {
-          "label": "Step 3 — Solve Inequality for τ > 0",
+          "label": "Learning rate",
           "points": "1.5 pts",
-          "content": "Taking square roots:\n$$-1 < 1 - 2\\tau a < 1 \\iff 0 < 2\\tau a < 2 \\iff \\mathbf{0 < \\tau < \\frac{1}{a} = \\frac{2}{f''(x)}}$$\nNotice the regimes:\n- **$0 < \\tau < \\frac{1}{2a}$**: monotonic convergence from one side.\n- **$\\tau = \\frac{1}{2a}$**: exact 1-step convergence ($x^{(1)} = b$, identical to Newton's method!).\n- **$\\frac{1}{2a} < \\tau < \\frac{1}{a}$**: damped oscillation converging to $b$.\n- **$\\tau \\ge \\frac{1}{a}$**: perpetual oscillation ($\\tau = 1/a$) or exponential divergence ($\\tau > 1/a$)."
+          "content": "**Official solution:**\n$$-1<1-2\\tau a<1\\iff 0<2\\tau a<2\\iff 0<\\tau<\\frac1a=\\frac2{f''(x)}.$$\nGradient descent converges to $b$ exactly for $0<\\tau<1/a$.\n\n**Explanation:** The error is $(1-2\\tau a)^t(x^{(0)}-b)$, so it tends to zero exactly when the multiplier has magnitude below one.\n\n**Note:** For $0<\\tau<1/(2a)$ the iterates approach from one side. At $\\tau=1/(2a)$ one step reaches $b$, as in Newton's method. Larger steps oscillate with decreasing amplitude below $1/a$, constant amplitude at $1/a$, and exponentially increasing amplitude above $1/a$."
         }
       ],
       "traps": [

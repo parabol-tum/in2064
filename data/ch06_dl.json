@@ -336,12 +336,12 @@
       ],
       "steps": [
         {
-          "label": "Exponentiate both sides",
-          "content": "Let $y=\\log\\sum_{i=1}^N e^{x_i}$. Then $e^y=\\sum_i e^{x_i}$. Multiply both sides by $e^{-a}$ for any real $a$.\n$$e^{-a}e^y=e^{-a}\\sum_i e^{x_i}\\quad\\Longrightarrow\\quad e^{y-a}=\\sum_i e^{x_i-a}.$$"
+          "label": "Exponentiate and shift",
+          "content": "**Official solution:**\n\nLet $y=\\log\\sum_i e^{x_i}$. Then $e^y=\\sum_i e^{x_i}$.\n$$e^{y-a}=e^{-a}\\sum_i e^{x_i}=\\sum_i e^{x_i-a}.$$"
         },
         {
-          "label": "Take logarithms and isolate the result",
-          "content": "The sum is positive, so $y-a=\\log\\sum_i e^{x_i-a}$. Adding $a$ gives\n$$\\log\\sum_i e^{x_i}=a+\\log\\sum_i e^{x_i-a}.$$\nFor $a=\\max_i x_i$, every shifted exponent is nonpositive and at least one is zero. Thus $1\\le\\sum_i e^{x_i-a}\\le N$, preventing exponential overflow and a zero argument to the logarithm."
+          "label": "Take logarithms",
+          "content": "**Official solution:**\n\n$$y-a=\\log\\sum_i e^{x_i-a}\\quad\\Rightarrow\\quad y=a+\\log\\sum_i e^{x_i-a}.$$\nChoosing $a=\\max_i x_i$ makes the largest shifted score zero.\n\n**Explanation:** Each exponential is at most one, and at least one equals one. Thus $1\\le\\sum_i e^{x_i-a}\\le N$ even if small terms underflow."
         }
       ],
       "traps": [
@@ -373,11 +373,11 @@
       "steps": [
         {
           "label": "Scale the ratio",
-          "content": "For any $C>0$, write $C=e^{\\log C}$. Then\n$$\\pi_i=\\frac{e^{x_i}}{\\sum_j e^{x_j}}=\\frac{C e^{x_i}}{C\\sum_j e^{x_j}}=\\frac{e^{x_i+\\log C}}{\\sum_j e^{x_j+\\log C}}.$$"
+          "content": "**Official solution:**\n\nFor any $C>0$,\n$$\\pi_i=\\frac{e^{x_i}}{\\sum_j e^{x_j}}=\\frac{C e^{x_i}}{C\\sum_j e^{x_j}}=\\frac{e^{x_i+\\log C}}{\\sum_j e^{x_j+\\log C}}.$$"
         },
         {
           "label": "Choose the shift",
-          "content": "Set $\\log C=-a$, or $C=e^{-a}$. This gives $\\pi_i=e^{x_i-a}/\\sum_j e^{x_j-a}$. In code subtract the maximum separately in each row before exponentiating. The largest exponential is then 1 and the class probabilities are unchanged."
+          "content": "**Official solution:**\n\nSince $C$ is arbitrary, set $\\log C=-a$. Then\n$$\\pi_i=\\frac{e^{x_i-a}}{\\sum_j e^{x_j-a}}.$$\n\n**Explanation:** Subtracting the row maximum makes the largest exponential one. The common factor $e^{-a}$ cancels, so the probabilities stay the same."
         }
       ],
       "traps": [
@@ -548,16 +548,16 @@
       ],
       "steps": [
         {
-          "label": "Embed the linear fit",
-          "content": "Set every hidden matrix to the identity. Because the inputs are nonnegative, ReLU preserves them. The output can use any linear weights, so $L^*_{NN}\\le L^*_{LS}$ in both parts."
+          "label": "Both parts: represent a linear model",
+          "content": "**Official solution:**\n\nLinear regression is a special case of this network. Hence $L^*_{NN}\\le L^*_{LS}$.\n\n**Explanation:** Set all hidden matrices to the identity. ReLU leaves each nonnegative input unchanged, so the output layer can use any linear weights."
         },
         {
-          "label": "Use the network assumption",
-          "content": "In (a), each hidden output remains nonnegative and ReLU acts as the identity. The matrix product defines one linear predictor. Least squares can match its loss or improve it. Combining inequalities gives equality of losses."
+          "label": "(a) Nonnegative network weights",
+          "content": "**Official solution:**\n\nEvery ReLU layer acts as a linear layer at the optimum.\n$$f_{W^*}(x_i)=x_i^\\top W_1^*\\cdots W_{L+1}^*=x_i^\\top w^*_{NN}.$$\nThus $L^*_{LS}\\le L^*_{NN}$, and together we get $L^*_{NN}=L^*_{LS}$.\n\n**Explanation:** Nonnegative inputs and weights keep every hidden input nonnegative. Least squares can therefore match the optimal network.\n\n**Note:** The losses agree even if the least-squares weights are not unique."
         },
         {
-          "label": "Change the assumption",
-          "content": "In (b), signs of the optimal hidden matrices are unknown. Only $L^*_{NN}\\le L^*_{LS}$ is guaranteed. For example, on $(1,0),(0,1),(1,1)$ with targets $1,1,0$, linear least squares gives $(1/3,1/3)$. Two ReLUs computing $|x_1-x_2|$ fit exactly."
+          "label": "(b) Nonnegative least-squares weights",
+          "content": "**Official solution:**\n\nWe only know $L^*_{NN}\\le L^*_{LS}$. Nonnegative $w^*_{LS}$ tells us nothing about the signs of the optimal network weights.\n\n**Explanation:** For $(1,0),(0,1),(1,1)$ with targets $1,1,0$, least squares gives $(1/3,1/3)$. Two ReLUs can fit all three targets exactly by computing $|x_1-x_2|$."
         }
       ],
       "traps": [
@@ -640,20 +640,20 @@
       ],
       "steps": [
         {
-          "label": "(a) Draw the forward graph",
-          "content": "Draw two edges out of $x$. One enters the matrix product with $W$ and the other goes directly to the addition. The sum reduces the squared vector to a scalar.",
+          "label": "(a) Forward graph",
+          "content": "**Official solution:**\n\n$z=\\operatorname{matmul}(W,x)$, $y=\\operatorname{add}(z,x)$, $s=\\operatorname{square}(y)$, $L=\\operatorname{sum}(s)$.\n$$(W,x)\\to z\\to y\\to s\\to L,\\qquad x\\to y.$$\n\n**Explanation:** Draw two arrows from $x$. One goes to the product and one goes straight to the sum $z+x$.",
           "points": "2 pts",
           "figureId": "fig-r26-residual"
         },
         {
-          "label": "Step 2 — Part (b): Chain Rule Expressions for ∂L/∂W and ∂L/∂x",
+          "label": "(b) Chain rule",
           "points": "2 pts",
-          "content": "$W$ influences $L$ along a single path ($W \\to \\mathbf{z} \\to \\mathbf{y} \\to \\mathbf{s} \\to L$):\n$$\\frac{\\partial L}{\\partial W} = \\frac{\\partial L}{\\partial \\mathbf{s}} \\cdot \\frac{\\partial \\mathbf{s}}{\\partial \\mathbf{y}} \\cdot \\frac{\\partial \\mathbf{y}}{\\partial \\mathbf{z}} \\cdot \\frac{\\partial \\mathbf{z}}{\\partial W}$$\nMeanwhile $\\mathbf{x}$ fans out along **two** paths ($\\mathbf{x} \\to \\mathbf{z} \\to \\mathbf{y} \\to \\mathbf{s} \\to L$ and the skip path $\\mathbf{x} \\to \\mathbf{y} \\to \\mathbf{s} \\to L$), so by the multivariate chain rule we **sum** both contributions:\n$$\\frac{\\partial L}{\\partial \\mathbf{x}} = \\frac{\\partial L}{\\partial \\mathbf{s}} \\cdot \\frac{\\partial \\mathbf{s}}{\\partial \\mathbf{y}} \\cdot \\frac{\\partial \\mathbf{y}}{\\partial \\mathbf{z}} \\cdot \\frac{\\partial \\mathbf{z}}{\\partial \\mathbf{x}} + \\frac{\\partial L}{\\partial \\mathbf{s}} \\cdot \\frac{\\partial \\mathbf{s}}{\\partial \\mathbf{y}} \\cdot \\frac{\\partial \\mathbf{y}}{\\partial \\mathbf{x}}$$\nThe last factor on the skip path is the local derivative with $z$ fixed. With column gradients this gives $\\nabla_W L=2yx^\\top$ and $\\nabla_x L=2W^\\top y+2y$."
+          "content": "**Official solution:**\n\n$$\\frac{\\partial L}{\\partial W} = \\frac{\\partial L}{\\partial \\mathbf{s}} \\cdot \\frac{\\partial \\mathbf{s}}{\\partial \\mathbf{y}} \\cdot \\frac{\\partial \\mathbf{y}}{\\partial \\mathbf{z}} \\cdot \\frac{\\partial \\mathbf{z}}{\\partial W}$$\n$$\\frac{\\partial L}{\\partial \\mathbf{x}} = \\frac{\\partial L}{\\partial \\mathbf{s}} \\cdot \\frac{\\partial \\mathbf{s}}{\\partial \\mathbf{y}} \\cdot \\frac{\\partial \\mathbf{y}}{\\partial \\mathbf{z}} \\cdot \\frac{\\partial \\mathbf{z}}{\\partial \\mathbf{x}} + \\frac{\\partial L}{\\partial \\mathbf{s}} \\cdot \\frac{\\partial \\mathbf{s}}{\\partial \\mathbf{y}} \\cdot \\frac{\\partial \\mathbf{y}}{\\partial \\mathbf{x}}$$\n\n**Explanation:** Add both paths from $x$, holding $z$ fixed on the direct path. In column notation, $\\nabla_W L=2yx^\\top$ and $\\nabla_x L=2W^\\top y+2y$."
         },
         {
-          "label": "Step 3 — Part (c): Minimal Cached Intermediates",
+          "label": "(c) What to cache",
           "points": "2 pts",
-          "content": "Inspect the local derivative of every operation in reverse order:\n1. `sum`: $\\frac{\\partial L}{\\partial s_i} = 1$ (constant) $\\implies$ **no cache needed** (do not need $\\mathbf{s}$).\n2. `square`: $\\frac{\\partial s_i}{\\partial y_i} = 2 y_i$ (depends explicitly on $\\mathbf{y}$) $\\implies$ **must cache $\\mathbf{y}$**.\n3. `add`: $\\frac{\\partial \\mathbf{y}}{\\partial \\mathbf{z}} = I$ and $\\frac{\\partial \\mathbf{y}}{\\partial \\mathbf{x}} = I$ (constants) $\\implies$ **no cache needed** (do not need $\\mathbf{z}$).\n4. `matmul`: $\\frac{\\partial \\mathbf{z}}{\\partial W}$ depends only on $\\mathbf{x}$, and $\\frac{\\partial \\mathbf{z}}{\\partial \\mathbf{x}} = W$ depends only on $W$ — both are already available inputs.\n\n**Conclusion**: The **only** intermediate value that must be cached is **$\\mathbf{y}$**."
+          "content": "**Official solution:**\n\nOnly $y$ must be cached.\n\n1. Sum: $\\partial L/\\partial s_i=1$.\n2. Square: $\\partial s_i/\\partial y_i=2y_i$, so we need $y$.\n3. Addition: both local derivatives are $I$.\n4. Matrix product: $x$ and $W$ are already available.\n\n**Explanation:** The square is the only operation whose derivative needs an intermediate value. We can discard $s$ and $z$."
         }
       ],
       "traps": [
@@ -688,19 +688,19 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Part (a): Partial Derivative ∂f/∂x_d",
-          "points": "2 pts",
-          "content": "Apply linearity of differentiation and the chain rule to each hidden neuron $k = 1, \\dots, K$:\n$$\\frac{\\partial f(\\mathbf{x})}{\\partial x_d} = \\sum_{k=1}^K v_k \\operatorname{ReLU}'\\!\\left(\\mathbf{w}_k^\\top \\mathbf{x} + b_k\\right) \\frac{\\partial}{\\partial x_d}\\!\\left(\\mathbf{w}_k^\\top \\mathbf{x} + b_k\\right)$$\nUsing $\\frac{\\partial}{\\partial x_d}(\\mathbf{w}_k^\\top \\mathbf{x} + b_k) = W_{k,d}$ and $\\operatorname{ReLU}'(t) = \\mathbb{I}[t > 0]$:\n$$\\frac{\\partial f(\\mathbf{x})}{\\partial x_d} = \\sum_{k=1}^K v_k\\,\\mathbb{I}\\!\\left[\\mathbf{w}_k^\\top \\mathbf{x} + b_k > 0\\right] W_{k,d}$$"
+          "label": "(a) Input derivative",
+          "points": "3 pts",
+          "content": "**Official solution:**\n\nLet $t_k=\\mathbf w_k^\\top\\mathbf x+b_k$. Then $\\partial t_k/\\partial x_d=W_{k,d}$ and $\\operatorname{ReLU}'(t)=\\mathbf1[t>0]$.\n$$\\frac{\\partial f}{\\partial x_d}=\\sum_{k=1}^K v_k\\operatorname{ReLU}'(t_k)W_{k,d}=\\sum_{k=1}^K v_k\\mathbf1[t_k>0]W_{k,d}.$$"
         },
         {
-          "label": "Step 2 — Part (b): Maximum Distinct Gradient Vectors Under ReLU",
+          "label": "(b) ReLU gradients",
           "points": "2 pts",
-          "content": "Stacking all $d = 1, \\dots, D$ gives $\\nabla_{\\mathbf{x}} f(\\mathbf{x}) = \\sum_{k=1}^K a_k(\\mathbf{x})\\, v_k \\mathbf{w}_k$, where each activation indicator is binary:\n$$a_k(\\mathbf{x}) = \\mathbb{I}\\!\\left[\\mathbf{w}_k^\\top \\mathbf{x} + b_k > 0\\right] \\in \\{0, 1\\}$$\nEvery binary activation pattern $(a_1(\\mathbf{x}), \\dots, a_K(\\mathbf{x})) \\in \\{0, 1\\}^K$ determines a single constant gradient vector. Because there are $2^K$ possible binary tuples, $\\nabla_{\\mathbf{x}} f(\\mathbf{x})$ can take **at most $2^K$** distinct values."
+          "content": "**Official solution:**\n\nEvery hidden unit is either active or inactive. Each pattern $(a_1,\\ldots,a_K)$ gives one gradient, so there are at most $2^K$ distinct gradients.\n\n**Explanation:** With $a_k=\\mathbf1[t_k>0]$, the gradient is $\\sum_k a_k v_k\\mathbf w_k$. It stays fixed until an activation changes."
         },
         {
-          "label": "Step 3 — Part (c): Maximum Distinct Gradient Vectors Under LeakyReLU",
-          "points": "2 pts",
-          "content": "**Correction to the exam solution.** The stated slopes of 1 on the positive side and $\\alpha$ on the negative side assume $0<\\alpha<1$. For the full range $\\alpha>0$, the larger coefficient wins when $t>0$ and the smaller one wins when $t<0$. With the prescribed convention at zero,\n$$\\operatorname{LeakyReLU}'(t)=\\begin{cases}\\max(1,\\alpha)&t>0,\\\\ \\alpha&t=0,\\\\ \\min(1,\\alpha)&t<0.\\end{cases}$$\nFor $\\alpha>1$ the positive slope is $\\alpha$ and the negative slope is 1. Each unit still has at most two slopes, so there are at most $2^K$ gradients. At $\\alpha=1$ every slope is 1 and the gradient is constant."
+          "label": "(c) LeakyReLU gradients",
+          "points": "1 pt",
+          "content": "**Official solution:**\n\nEach hidden unit has a slope in $\\{1,\\alpha\\}$. The gradient can take at most $2^K$ distinct values.\n\n**Explanation:** Each unit still has at most two choices. If $\\alpha=1$, the gradient is constant.\n\n**Note:** The exam's positive-side slope of $1$ assumes $0<\\alpha<1$. For $\\alpha>1$ the slopes swap. With the given convention at zero,\n$$\\operatorname{LeakyReLU}'(t)=\\begin{cases}\\max(1,\\alpha)&t>0,\\\\ \\alpha&t=0,\\\\ \\min(1,\\alpha)&t<0.\\end{cases}$$"
         }
       ],
       "traps": [
@@ -745,23 +745,23 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Part (a): Expected Pre-Activation & Threshold μ*",
+          "label": "(a) Saturation threshold",
           "points": "3 pts",
-          "content": "Apply linearity of expectation and independence between $w_i$ and $x_i$:\n$$\\mathbb{E}\\!\\left[\\sum_{i=1}^2 w_i x_i\\right] = \\sum_{i=1}^2 \\mathbb{E}[w_i x_i] = \\sum_{i=1}^2 \\mathbb{E}[w_i]\\,\\mathbb{E}[x_i] = \\sum_{i=1}^2 \\mu \\cdot 2 = 4\\mu$$\nSetting the expected pre-activation above the saturation threshold $z > 4$:\n$$4\\mu > 4 \\iff \\mu > \\mathbf{1}$$\nThus for $\\mu > \\mu^* = 1$, $\\sigma(\\mathbb{E}[\\mathbf{w}^\\top \\mathbf{x}]) \\approx 1$."
+          "content": "**Official solution:**\n\n$$\\mathbb{E}\\!\\left[\\sum_{i=1}^2 w_i x_i\\right] = \\sum_{i=1}^2 \\mathbb{E}[w_i x_i] = \\sum_{i=1}^2 \\mathbb{E}[w_i]\\,\\mathbb{E}[x_i] = \\sum_{i=1}^2 \\mu \\cdot 2 = 4\\mu$$\nSince $\\sigma(z)\\approx1$ for $z>4$, we need $4\\mu>4$, i.e. $\\mu>1$.\n\n**Explanation:** Linearity gives the sum of expectations. Independence lets us multiply the means $\\mu$ and $2$ in each term."
         },
         {
-          "label": "(b) Differentiate with respect to a weight",
-          "content": "With $z=w^\\top x$, the chain rule gives\n$$\\frac{\\partial y}{\\partial w_i}=\\sigma'(z)\\frac{\\partial z}{\\partial w_i}=y(1-y)x_i\\longrightarrow0$$\nas $y\\to1$ for fixed finite $x_i$.",
+          "label": "(b) Weight derivative",
+          "content": "**Official solution:**\n\nWith $z=w^\\top x$, the chain rule gives\n$$\\frac{\\partial y}{\\partial w_i}=\\sigma'(z)\\frac{\\partial z}{\\partial w_i}=y(1-y)x_i\\longrightarrow0$$\nas $y\\to1$ for fixed finite $x_i$.",
           "points": "1 pt"
         },
         {
-          "label": "(b) Explain the effect on learning",
-          "content": "For bounded upstream derivative $\\partial L/\\partial y$, the update $\\Delta w_i=-\\eta(\\partial L/\\partial y)y(1-y)x_i$ becomes very small. Learning slows or stalls.",
+          "label": "(b) Effect on learning",
+          "content": "**Official solution:**\n\nThe small gradients slow down learning, as the weights are hardly updated.\n\n**Explanation:** For bounded $\\partial L/\\partial y$, the update $\\Delta w_i=-\\eta(\\partial L/\\partial y)y(1-y)x_i$ becomes tiny as $y$ approaches one.",
           "points": "1 pt"
         },
         {
           "label": "Additional self-checks",
-          "content": "The strict condition $\\mu>1$ has threshold 1. The maximum slope is $\\max_{0<p<1}p(1-p)=1/4$ because $p(1-p)=1/4-(p-1/2)^2$."
+          "content": "**Note:** The strict condition $\\mu>1$ has threshold 1. The maximum slope is $\\max_{0<p<1}p(1-p)=1/4$ because $p(1-p)=1/4-(p-1/2)^2$."
         }
       ],
       "traps": [
@@ -802,14 +802,14 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Part (a): Complete Multivariate Chain-Rule Factorization",
+          "label": "(a) Chain rule",
           "points": "2 pts",
-          "content": "Since $x_i$ influences every output $y_j$ ($j = 1, \\dots, m$) through $\\hat{x}_j$, we sum over all $j$:\n$$\\frac{d\\mathcal{L}}{dx_i} = \\sum_{j=1}^m \\frac{d\\mathcal{L}}{dy_j}\\,\\frac{\\partial y_j}{\\partial \\hat{x}_j}\\,\\frac{d\\hat{x}_j}{dx_i}$$\nExpanding the total derivative $\\frac{d\\hat{x}_j}{dx_i}$ across its three paths ($x_i$ direct, via $\\mu$, and via $\\sigma^2$):\n$$\\frac{d\\hat{x}_j}{dx_i} = \\frac{\\partial \\hat{x}_j}{\\partial x_i} + \\frac{\\partial \\hat{x}_j}{\\partial \\mu}\\frac{\\partial \\mu}{\\partial x_i} + \\frac{\\partial \\hat{x}_j}{\\partial \\sigma^2}\\frac{d\\sigma^2}{dx_i}, \\qquad \\frac{d\\sigma^2}{dx_i} = \\frac{\\partial \\sigma^2}{\\partial x_i} + \\frac{\\partial \\sigma^2}{\\partial \\mu}\\frac{\\partial \\mu}{\\partial x_i}$$"
+          "content": "**Official solution:**\n\n$$\\frac{d\\mathcal{L}}{dx_i} = \\sum_{j=1}^m \\frac{d\\mathcal{L}}{dy_j}\\,\\frac{\\partial y_j}{\\partial \\hat{x}_j}\\,\\frac{d\\hat{x}_j}{dx_i}$$\n$$\\frac{d\\hat{x}_j}{dx_i} = \\frac{\\partial \\hat{x}_j}{\\partial x_i} + \\frac{\\partial \\hat{x}_j}{\\partial \\mu}\\frac{\\partial \\mu}{\\partial x_i} + \\frac{\\partial \\hat{x}_j}{\\partial \\sigma^2}\\frac{d\\sigma^2}{dx_i},$$\n$$\\frac{d\\sigma^2}{dx_i} = \\frac{\\partial \\sigma^2}{\\partial x_i} + \\frac{\\partial \\sigma^2}{\\partial \\mu}\\frac{\\partial \\mu}{\\partial x_i}$$\n\n**Explanation:** Changing $x_i$ affects every output through the shared mean and variance. The direct path contributes only for $i=j$."
         },
         {
-          "label": "Step 2 — Part (b): Individual Partial Derivatives",
+          "label": "(b) Individual factors",
           "points": "2 pts",
-          "content": "Evaluate each partial derivative factor:\n1. $\\frac{\\partial y_j}{\\partial \\hat{x}_j} = \\gamma$ (and $0$ for $k \\ne j$)\n2. $\\frac{\\partial \\hat{x}_j}{\\partial x_i} = \\frac{\\delta_{ij}}{\\sqrt{\\sigma^2 + \\epsilon}}$ (equals $\\frac{1}{\\sqrt{\\sigma^2+\\epsilon}}$ if $i=j$, else $0$)\n3. $\\frac{\\partial \\hat{x}_j}{\\partial \\mu} = -\\frac{1}{\\sqrt{\\sigma^2 + \\epsilon}}$ and $\\frac{\\partial \\mu}{\\partial x_i} = \\frac{1}{m}$\n4. $\\frac{\\partial \\hat{x}_j}{\\partial \\sigma^2} = -\\frac{1}{2}(x_j - \\mu)(\\sigma^2 + \\epsilon)^{-3/2}$\n5. $\\frac{\\partial \\sigma^2}{\\partial x_i} = \\frac{2}{m}(x_i - \\mu)$\n6. $\\frac{\\partial \\sigma^2}{\\partial \\mu} = -\\frac{2}{m}\\sum_{k=1}^m (x_k - \\mu) = -\\frac{2}{m}\\!\\left(\\sum_{k=1}^m x_k - m\\mu\\right) = \\mathbf{0}$\n\nBecause $\\frac{\\partial \\sigma^2}{\\partial \\mu} = 0$, we have $\\frac{d\\sigma^2}{dx_i} = \\frac{2}{m}(x_i - \\mu)$ cleanly!"
+          "content": "**Official solution:**\n\nLet $r=\\sqrt{\\sigma^2+\\epsilon}$.\n$$\\frac{\\partial y_j}{\\partial\\hat x_k}=\\gamma\\delta_{jk},\\qquad\n\\frac{\\partial\\hat x_j}{\\partial x_i}=\\frac{\\delta_{ij}}{r}.$$\n$$\\frac{\\partial\\hat x_j}{\\partial\\mu}=-\\frac1r,\\qquad\n\\frac{\\partial\\mu}{\\partial x_i}=\\frac1m,\\qquad\n\\frac{\\partial\\hat x_j}{\\partial\\sigma^2}=-\\frac{x_j-\\mu}{2r^3}.$$\n$$\\frac{\\partial\\sigma^2}{\\partial x_i}=\\frac2m(x_i-\\mu),\\qquad\n\\frac{\\partial\\sigma^2}{\\partial\\mu}=-\\frac2m\\sum_k(x_k-\\mu)=0.$$\n\n**Explanation:** The centered inputs sum to $\\sum_k x_k-m\\mu=0$. Thus $d\\sigma^2/dx_i=2(x_i-\\mu)/m$.\n\n**Note:** The variance derivative of $\\hat x_j$ uses $x_j-\\mu$, and the direct derivative uses $\\delta_{ij}$."
         }
       ],
       "traps": [
