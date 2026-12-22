@@ -110,10 +110,13 @@ export function renderQuestions(list: QuestionItem[]): RenderedQuestion[] {
       textHtml: renderInlineMarkdown(o.text),
       correct: o.correct,
       whyHtml: renderInlineMarkdown(o.why),
+      group: o.group,
+      groupPoints: o.groupPoints,
     })),
     steps: q.steps.map((s) => ({
       label: s.label,
       points: s.points,
+      figureId: s.figureId,
       contentHtml: renderRichText(s.content),
     })),
     trapsHtml: q.traps.map((t) => renderInlineMarkdown(t)),

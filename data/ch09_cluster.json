@@ -314,7 +314,7 @@
       "givens": [
         "You know the membership probabilities from the preceding step. Freeze them while choosing new parameters.",
         "Separate the logarithm of the component weight from the Gaussian log density. Which parameters couple different components?",
-        "For a mean, collect the weighted residuals. For a covariance, express the quadratic term as a trace and choose a convenient matrix variable."
+        "Write each quadratic form as a trace. Which matrix derivative lets you optimize the covariance directly?"
       ],
       "atomRefs": [
         "S10",
@@ -327,16 +327,20 @@
       ],
       "steps": [
         {
-          "label": "Collect effective counts",
-          "content": "Let $N_k=\\sum_i\\gamma_{ik}$. The weight term is $\\sum_k N_k\\log\\pi_k$. Adding $\\lambda(1-\\sum_k\\pi_k)$ gives $N_k/\\pi_k=\\lambda$. Summing yields $\\lambda=N$, so $\\pi_k=N_k/N$."
+          "label": "Split the expected complete-data log likelihood",
+          "content": "Hold $\\gamma_{ik}=\\mathbb E_\\gamma[z_{ik}]$ fixed and write $N_k=\\sum_i\\gamma_{ik}$, so $\\sum_k N_k=N$.\n$$\\begin{aligned}Q&=\\mathbb E_\\gamma[\\log p(X,Z\\mid\\theta)]\\\\\n&=\\sum_{i,k}\\gamma_{ik}\\left[\\log\\pi_k+\\log\\mathcal N(x_i\\mid\\mu_k,\\Sigma_k)\\right]=L_z+L_x.\n\\end{aligned}$$\nOnly $L_z=\\sum_k N_k\\log\\pi_k$ depends on the mixing weights."
         },
         {
-          "label": "Solve for the mean",
-          "content": "Differentiating in $\\mu_k$ gives $\\Sigma_k^{-1}\\sum_i\\gamma_{ik}(x_i-\\mu_k)=0$. Thus $\\mu_k=\\sum_i\\gamma_{ik}x_i/N_k$."
+          "label": "Minimize the dual for the weights",
+          "content": "Set $\\mathcal L=L_z+\\lambda(1-\\sum_k\\pi_k)$. Stationarity gives $N_k/\\pi_k-\\lambda=0$, hence $\\pi_k=N_k/\\lambda$. Substitution yields\n$$g(\\lambda)=\\max_{\\pi_k>0}\\mathcal L=\\sum_k N_k\\log(N_k/\\lambda)+\\lambda-N,\\qquad \\lambda>0.$$\nSince $g'(\\lambda)=1-N/\\lambda$ and $g''(\\lambda)=N/\\lambda^2>0$, the minimum is at $\\lambda=N$. Thus $\\pi_k^{\\rm new}=N_k/N$."
         },
         {
-          "label": "Use the precision matrix",
-          "content": "Let $S_k=\\sum_i\\gamma_{ik}(x_i-\\mu_k)(x_i-\\mu_k)^\\top$ at the new mean and $B=\\Sigma_k^{-1}$. The objective in $B$ is $(N_k\\log\\det B-\\operatorname{tr}(BS_k))/2$. Stationarity gives $N_kB^{-1}=S_k$, hence $\\Sigma_k=S_k/N_k$."
+          "label": "Differentiate with respect to the means",
+          "content": "With $r_{ik}=x_i-\\mu_k$,\n$$L_x=-\\tfrac12\\sum_{i,k}\\gamma_{ik}\\left[D\\log(2\\pi)+\\log\\det\\Sigma_k+r_{ik}^\\top\\Sigma_k^{-1}r_{ik}\\right].$$\nUse $\\nabla_r(r^\\top A r)=(A+A^\\top)r$ and $\\partial r_{ik}/\\partial\\mu_k=-I$. For symmetric covariances,\n$$\\nabla_{\\mu_k} L_x=\\sum_i\\gamma_{ik}\\Sigma_k^{-1}r_{ik}=0\n\\quad\\Longrightarrow\\quad \\mu_k^{\\rm new}=\\frac{\\sum_i\\gamma_{ik}x_i}{N_k}.$$"
+        },
+        {
+          "label": "Differentiate the covariance directly",
+          "content": "Recompute residuals at the new mean and set $S_k=\\sum_i\\gamma_{ik}r_{ik}r_{ik}^\\top$. The weighted quadratic term is $\\operatorname{tr}(\\Sigma_k^{-1}S_k)$. Use\n$$dA^{-1}=-A^{-1}(dA)A^{-1},\\qquad \\nabla_A\\log\\det A=A^{-\\top},$$\n$$\\nabla_A\\operatorname{tr}(A^{-1}S)=-A^{-\\top}S^\\top A^{-\\top}.$$\nAs $S_k$ is symmetric,\n$$\\frac{\\partial L_x}{\\partial\\Sigma_k}=-\\tfrac12(N_kI-\\Sigma_k^{-\\top}S_k)\\Sigma_k^{-\\top}=0.$$\nMultiplying through by $\\Sigma_k^\\top$ and using symmetry gives $\\Sigma_k^{\\rm new}=S_k/N_k$."
         }
       ],
       "traps": [
@@ -373,8 +377,12 @@
           "content": "For each image and component form $a_{ik}=\\prod_d\\theta_{kd}^{x_{id}}(1-\\theta_{kd})^{1-x_{id}}$. The common prior cancels, so $\\gamma_{ik}=a_{ik}/\\sum_j a_{ij}$."
         },
         {
-          "label": "Collect a pixel’s contribution",
-          "content": "Write $s=\\sum_i\\gamma_{ik}x_{id}$ and $N_k=\\sum_i\\gamma_{ik}$. The relevant term is $s\\log\\theta+(N_k-s)\\log(1-\\theta)$."
+          "label": "Expand the expectation over all pixels",
+          "content": "Use $\\mathbb E_\\gamma[z_{ik}]=\\gamma_{ik}$. The fixed uniform prior contributes $C=-N\\log K$.\n$$\\begin{aligned}\nQ&=\\mathbb E_\\gamma\\left[\\sum_{i,k}z_{ik}\\log(a_{ik}/K)\\right]\\\\\n&=C+\\sum_{i,k}\\gamma_{ik}\\sum_d\\left[x_{id}\\log\\theta_{kd}+(1-x_{id})\\log(1-\\theta_{kd})\\right].\n\\end{aligned}$$"
+        },
+        {
+          "label": "Differentiate one parameter",
+          "content": "Every term with a different component or pixel index has zero derivative. For $s=\\sum_i\\gamma_{ik}x_{id}$ and $N_k=\\sum_i\\gamma_{ik}$,\n$$\\frac{\\partial Q}{\\partial\\theta_{kd}}=\\sum_i\\gamma_{ik}\\left[\\frac{x_{id}}{\\theta_{kd}}-\\frac{1-x_{id}}{1-\\theta_{kd}}\\right]\n=\\frac{s}{\\theta_{kd}}-\\frac{N_k-s}{1-\\theta_{kd}}=0.$$"
         },
         {
           "label": "Refit the pixel",
@@ -452,16 +460,20 @@
       ],
       "steps": [
         {
-          "label": "Express the ratios",
-          "content": "Let $d_k=\\|x_i-\\mu_k\\|^2$ and let $r$ minimize $d_k$. For fixed positive weights, $\\gamma_{ik}/\\gamma_{ir}=(\\pi_k/\\pi_r)\\exp(-(d_k-d_r)/(2\\sigma^2))$."
+          "label": "Apply Bayes’ rule and insert the densities",
+          "content": "Fix $x_i$, the means and positive priors. Write $d_l=\\|x_i-\\mu_l\\|^2$ and $C=(2\\pi\\sigma^2)^{-D/2}$.\n$$\\gamma_{ik}=\\frac{p(x_i\\mid z_i=k)p(z_i=k)}{\\sum_l p(x_i\\mid z_i=l)p(z_i=l)}\\tag{1}$$\n$$=\\frac{\\pi_k\\mathcal N(x_i\\mid\\mu_k,\\sigma^2I)}{\\sum_l\\pi_l\\mathcal N(x_i\\mid\\mu_l,\\sigma^2I)}\\tag{2}$$"
         },
         {
-          "label": "Take the limit",
-          "content": "Every strictly more distant component has limiting ratio zero. A unique nearest center therefore receives probability one. Tied minima share mass in proportion to their weights, unless an explicit hard tie rule is imposed."
+          "label": "Cancel the common factor and divide by the numerator",
+          "content": "Removing $C$ from every density gives\n$$\\gamma_{ik}=\\frac{\\pi_k\\exp[-d_k/(2\\sigma^2)]}{\\sum_l\\pi_l\\exp[-d_l/(2\\sigma^2)]}\\tag{3}$$\n$$=\\frac{1}{\\sum_l(\\pi_l/\\pi_k)\\exp[(d_k-d_l)/(2\\sigma^2)]}.\\tag{4}$$"
         },
         {
-          "label": "Update the parameters",
-          "content": "With unique nearest centers or explicit hard tie breaking, $\\mu_k^{new}=\\sum_i\\gamma_{ik}x_i/\\sum_i\\gamma_{ik}$ becomes the arithmetic mean of each nonempty group. These assignments and means are Lloyd’s updates. If ties keep fractional responsibilities, use the weighted mean instead. When weights are learned, $\\pi_k^{new}=\\sum_i\\gamma_{ik}/N$. A group of zero mass needs a separate rule."
+          "label": "Take the limit in (4)",
+          "content": "For the unique nearest $k$, the term $l=k$ is one and all other exponents tend to $-\\infty$. Thus $\\gamma_{ik}\\to1$. For any non-nearest $k$, some $d_l<d_k$, so the denominator diverges and $\\gamma_{ik}\\to0$. If several means tie for nearest, their limiting shares are $\\pi_k/\\sum_{l\\in T_i}\\pi_l$ for the tied set $T_i$."
+        },
+        {
+          "label": "Recover Lloyd’s update",
+          "content": "With unique assignments and $C_k$ the nonempty set assigned to $k$,\n$$\\mu_k^{\\rm new}=\\frac{\\sum_i\\gamma_{ik}x_i}{\\sum_i\\gamma_{ik}}\\longrightarrow\\frac{1}{|C_k|}\\sum_{i\\in C_k}x_i.$$\nThese are Lloyd’s assignment and averaging steps. Covariances remain fixed during fitting. An empty cluster needs a separate rule, such as keeping its previous center."
         }
       ],
       "traps": [
@@ -533,15 +545,18 @@
       "steps": [
         {
           "label": "Assign the original grid",
-          "content": "The first bisector is $x_1=4$. The first four columns form the left box and the last three the right box. Their means are $(2,1)$ and $(5.5,1)$."
+          "content": "The first bisector is $x_1=4$. The first four columns form the left box and the last three the right box. Their means are $(2,1)$ and $(5.5,1)$.",
+          "figureId": "fig-ex12-result"
         },
         {
           "label": "Check the stopping rule",
-          "content": "The new bisector is $x_1=3.75$, still between 3.5 and 4.5. No point changes sides. This takes one center-changing update plus the stability check."
+          "content": "The new bisector is $x_1=3.75$, still between 3.5 and 4.5. No point changes sides. This takes one center-changing update plus the stability check. For part (b), try marking two different initial centers on the blank grid below.",
+          "figureId": "fig-ex12-blank"
         },
         {
           "label": "Try an asymmetric start",
-          "content": "Use $(3.5,1.5)$ and $(5.5,0.5)$. The initial bisector is $x_1=4.5+(x_2-1)/2$. Only the upper point at $x_1=4.5$ joins the left group from the right. The new means are $(20.5/9,9.5/9)$ and $(28.5/5,4.5/5)$."
+          "content": "Use $(3.5,1.5)$ and $(5.5,0.5)$. The initial bisector is $x_1=4.5+(x_2-1)/2$. Only the upper point at $x_1=4.5$ joins the left group from the right. The groups contain 9 and 5 points. The new means are $(20.5/9,9.5/9)$ and $(28.5/5,4.5/5)$.",
+          "figureId": "fig-ex12-restart"
         },
         {
           "label": "Reassign and verify",
@@ -563,7 +578,7 @@
         {
           "label": "Right centroid horizontal coordinate (4 d.p.)",
           "expected": 5.5,
-          "tolerance": 5e-05,
+          "tolerance": 0.00005,
           "displayExpected": "5.5000",
           "placeholder": "Enter a fraction or decimal"
         },
@@ -583,9 +598,9 @@
       "tier": "textbook-exercise",
       "kind": "numeric",
       "difficulty": "medium",
-      "source": "Exercise 12 · Problem 9 (WS25/26) ? Notebook companion",
+      "source": "Exercise 12 · Problem 9 (WS25/26) · Notebook companion",
       "title": "Clustering notebook and a one-step check",
-      "prompt": "Complete and run `exercise_12_clustering.ipynb` as directed on the sheet. **Companion practice** uses observations $0,2,8,10$ and initial centers $0,8$. Perform one Lloyd update, compute the new squared error and compare with a soft update whose first-component responsibilities are $(0.9,0.8,0.2,0.1)$.",
+      "prompt": "Download the notebook from Moodle. Complete and run `exercise_12_clustering.ipynb` as directed on the sheet.\n\n**Independent companion practice** uses observations $0,2,8,10$ and initial centers $0,8$. Perform one Lloyd update, compute the new squared error and compare with a soft update whose first-component responsibilities are $(0.9,0.8,0.2,0.1)$.",
       "givens": [
         "For hard assignments, locate the midpoint of the old centers before fitting new ones.",
         "For the soft update, use the supplied memberships directly. What belongs in the second component’s column?",
@@ -623,7 +638,7 @@
         {
           "label": "Companion first soft center (4 d.p.)",
           "expected": 2.1,
-          "tolerance": 5e-05,
+          "tolerance": 0.00005,
           "displayExpected": "2.1000",
           "placeholder": "Enter a fraction or decimal"
         }
@@ -653,13 +668,13 @@
       "steps": [
         {
           "label": "Step 1 — Part (a): Ratio of Responsibilities & Limit as σ → 0",
-          "points": "4 pts",
+          "points": "4.5 pts",
           "content": "The E-step responsibility is:\n$$\\gamma_{ik} = \\frac{\\pi_k\\,\\mathcal{N}(\\mathbf{x}_i \\mid \\boldsymbol{\\mu}_k, \\sigma^2 I)}{\\sum_{j=1}^K \\pi_j\\,\\mathcal{N}(\\mathbf{x}_i \\mid \\boldsymbol{\\mu}_j, \\sigma^2 I)}$$\nTake the ratio $\\gamma_{ik^*} / \\gamma_{ik}$ for any $k \\ne k^*$; both the denominator sum and the Gaussian prefactor $(2\\pi\\sigma^2)^{-D/2}$ cancel completely:\n$$\\frac{\\gamma_{ik^*}}{\\gamma_{ik}} = \\frac{\\pi_{k^*}}{\\pi_k}\\exp\\!\\left(-\\frac{\\|\\mathbf{x}_i - \\boldsymbol{\\mu}_{k^*}\\|_2^2 - \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2}{2\\sigma^2}\\right) = \\frac{\\pi_{k^*}}{\\pi_k}\\exp\\!\\left(\\frac{\\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2 - \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_{k^*}\\|_2^2}{2\\sigma^2}\\right)$$\nBecause $\\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2 - \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_{k^*}\\|_2^2 > 0$, the positive exponent diverges to $+\\infty$ as $\\sigma \\to 0^+$, so $\\frac{\\gamma_{ik^*}}{\\gamma_{ik}} \\to +\\infty$ for every $k \\ne k^*$.\n\nSince $0 \\le \\gamma_{ik^*} \\le 1$ and $\\sum_{k=1}^K \\gamma_{ik} = 1$, every non-nearest responsibility must vanish ($\\gamma_{ik} \\to 0$ for all $k \\ne k^*$), leaving **$\\gamma_{ik^*} \\to 1$**:\n$$\\lim_{\\sigma \\to 0^+} \\gamma_{ik} = \\begin{cases} 1, & k = \\arg\\min_j \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_j\\|_2^2 \\\\ 0, & \\text{otherwise} \\end{cases}$$"
         },
         {
           "label": "Step 2 — Part (b): Resulting M-Step & Equivalence to K-Means",
-          "points": "2 pts",
-          "content": "In this limit:\n- The **E-step** becomes the exact **hard assignment step** of K-Means ($z_{ik} = 1$ for the nearest centroid $k^*$, $0$ otherwise).\n- The effective count becomes the hard cluster size $N_k = \\sum_{i=1}^N \\gamma_{ik} = n_k$, and the **M-step mean update** simplifies to:\n$$\\boldsymbol{\\mu}_k^{\\text{new}} = \\frac{1}{n_k}\\sum_{i:\\, \\gamma_{ik} = 1} \\mathbf{x}_i$$\nwhich is the exact **K-Means centroid update**! Therefore, K-Means is precisely the zero-variance ($\\sigma \\to 0$) limiting case of EM for a GMM with fixed shared isotropic covariances $\\Sigma_k = \\sigma^2 I$."
+          "points": "1.5 pts",
+          "content": "Assume every sample has a unique nearest mean. For each nonempty cluster $n_k>0$, the limit gives the following updates.\n- The **E-step** becomes the exact **hard assignment step** of K-Means ($z_{ik} = 1$ for the nearest centroid $k^*$, $0$ otherwise).\n- The effective count becomes the hard cluster size $N_k = \\sum_{i=1}^N \\gamma_{ik} = n_k$, and the **M-step mean update** simplifies to:\n$$\\boldsymbol{\\mu}_k^{\\text{new}} = \\frac{1}{n_k}\\sum_{i:\\, \\gamma_{ik} = 1} \\mathbf{x}_i$$\nwhich is the exact **K-Means centroid update**! Therefore, K-Means is precisely the zero-variance ($\\sigma \\to 0$) limiting case of EM for a GMM with fixed shared isotropic covariances $\\Sigma_k = \\sigma^2 I$."
         }
       ],
       "traps": [
@@ -681,12 +696,12 @@
       "difficulty": "medium",
       "source": "Exam 2025 · P9 (3 pts)",
       "examYear": "2025",
-      "title": "Exact K-Means++ Cluster-Separation Probability on D = {0, 1, 3}",
-      "prompt": "Consider the 1-dimensional dataset $D = \\{0, 1, 3\\}$ consisting of two intuitive clusters: $C_1 = \\{0, 1\\}$ and $C_2 = \\{3\\}$. We initialize $K = 2$ centroids using the **K-Means++** algorithm:\n1. Choose the first centroid $c_1$ uniformly at random from $D$.\n2. Choose the second centroid $c_2$ from $D$ with probability proportional to its **squared** Euclidean distance to $c_1$: $P(c_2 = x \\mid c_1) = \\frac{(x - c_1)^2}{\\sum_{x' \\in D} (x' - c_1)^2}$.\n\n**(a)** Compute the conditional probability that $c_1$ and $c_2$ land in **different** clusters ($\\{0,1\\}$ vs $\\{3\\}$) given each of the three initial draws $c_1 = 0$, $c_1 = 1$, and $c_1 = 3$.\n**(b)** Compute the exact **total probability** that K-Means++ initializes one centroid in $\\{0, 1\\}$ and one in $\\{3\\}$, and compare this against plain uniform random sampling without replacement.",
+      "title": "Two GMM fits and K-means++ initialization",
+      "prompt": "**(a)** The four downward triangles are observations at $(\\pm4,\\pm2)$ with all sign combinations. Sketch two possible optima of a two-component GMM fitted by EM. Mark each mean with a cross and represent the covariance by an ellipse.\n\n**(b)** For $D=\\{0,1,3\\}$, initialize two centroids with K-means++. What is the probability of choosing one centroid in $\\{0,1\\}$ and one in $\\{3\\}$? Justify your answer.",
       "givens": [
-        "The first center is random, and the second draw depends on it. Make one branch for each possible first center.",
+        "Which pairs share a coordinate? For each pairing, compare the spread along the two axes.",
         "Within a branch, square each remaining point’s distance to the selected center. Which remaining points satisfy the separation event?",
-        "Normalize within each branch before averaging over first draws. Recompute the comparison using equal weights without replacement."
+        "Condition on each possible first center, then average the conditional probabilities."
       ],
       "formulaRefs": [
         "F9.2"
@@ -716,14 +731,15 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Part (a): Conditional Separation Probabilities",
-          "points": "1.5 pts",
-          "content": "Let $E$ be the event that the two chosen centroids fall in different subsets ($\\{0,1\\}$ and $\\{3\\}$):\n- **Case $c_1 = 3$** (prob $1/3$): Since $D(3)^2 = 0$, the second centroid MUST be chosen from $\\{0, 1\\}$, so $P(E \\mid c_1 = 3) = \\mathbf{1}$.\n- **Case $c_1 = 0$** (prob $1/3$): Squared distances are $D(0)^2 = 0$, $D(1)^2 = 1^2 = 1$, $D(3)^2 = 3^2 = 9$. To separate clusters we must pick $c_2 = 3$:\n$$P(E \\mid c_1 = 0) = \\frac{3^2}{3^2 + 1^2} = \\mathbf{\\frac{9}{10} = 0.9}$$\n- **Case $c_1 = 1$** (prob $1/3$): Squared distances are $D(0)^2 = 1^2 = 1$, $D(1)^2 = 0$, $D(3)^2 = 2^2 = 4$. To separate clusters we must pick $c_2 = 3$:\n$$P(E \\mid c_1 = 1) = \\frac{2^2}{2^2 + 1^2} = \\mathbf{\\frac{4}{5} = 0.8}$$"
+          "label": "(a) Group by column or by row",
+          "content": "The column pairing gives means $(-4,0),(4,0)$ and vertical ellipses. The row pairing gives means $(0,-2),(0,2)$ and horizontal ellipses. These sketches use a small positive minor radius to illustrate the limiting fits. Each exact two-point scatter matrix has rank one.",
+          "points": "1 pt",
+          "figureId": "fig-e25-ellipses"
         },
         {
-          "label": "Step 2 — Part (b): Law of Total Probability & Comparison vs. Uniform",
-          "points": "1.5 pts",
-          "content": "Apply the law of total probability:\n$$P(E) = \\frac{1}{3}\\!\\left(1 + \\frac{9}{10} + \\frac{4}{5}\\right) = \\frac{1}{3}\\cdot\\frac{10 + 9 + 8}{10} = \\frac{27}{30} = \\mathbf{\\frac{9}{10} = 0.9}$$\nBy contrast, uniform random sampling of 2 distinct points out of 3 picks the pair $\\{0, 1\\}$ with prob $1/3$ and separates the clusters with prob only **$2/3 \\approx 0.667$**—K-Means++ jumps from $66.7\\%$ to **$90\\%$**!"
+          "label": "(b) Condition on the first centroid",
+          "content": "Each first draw has probability $1/3$. The second draw uses squared distance.\n\n| First draw | Probability of different groups |\n| --- | --- |\n| $3$ | $1$ because both remaining points are in the other group |\n| $0$ | $3^2/(3^2+1^2)=9/10$ |\n| $1$ | $2^2/(2^2+1^2)=4/5$ |\n\nThus $P=\\tfrac13(1+9/10+4/5)=27/30=9/10$.\n\n**Extension.** Uniform sampling without replacement gives two favorable unordered pairs out of three, hence $2/3$.",
+          "points": "2 pts"
         }
       ],
       "traps": [
@@ -733,7 +749,8 @@
       "atomRefs": [
         "S20",
         "M12"
-      ]
+      ],
+      "figureId": "fig-e25-triangles"
     },
     {
       "id": "e23-p9-gmm-cov-singularity",
@@ -745,7 +762,7 @@
       "source": "Exam 2023 · P9 (4 pts)",
       "examYear": "2023",
       "title": "Covariance geometry and mixture likelihoods",
-      "prompt": "**(a)** Suppose you fit a $K = 3$ Gaussian Mixture Model on 2D data under three different covariance parameterizations:\n- **(i)** Isotropic: $\\Sigma_k = \\sigma_k^2 I$ (different radius per cluster)\n- **(ii)** Full: unconstrained symmetric positive-definite $\\Sigma_k \\in \\mathbb{R}^{2\\times 2}$\n- **(iii)** Diagonal: $\\Sigma_k = \\operatorname{diag}(\\sigma_{k,1}^2, \\sigma_{k,2}^2)$\n\nExplain how to distinguish which parameterization produced a given 2D clustering fit when observing: **(A)** three circular clusters of noticeably different diameters, **(B)** two axis-aligned elongated clusters plus one tilted cluster poorly fit by a flat horizontal ellipse, and **(C)** three sharply separated diagonal/correlated ellipses.\n\n**(b)** For $K\\ge2$ show that the observed-data log-likelihood with unrestricted positive definite covariances is unbounded above. Contrast this with a fixed-responsibility M-step and a single Gaussian on data with full-rank empirical covariance.",
+      "prompt": "**(a)** Each panel shows the most likely assignments after fitting a three-component GMM by EM. Match each plot to one row of the table and justify the match.\n\n| Method | Covariance of component $k$ |\n| --- | --- |\n| (i) GMM | $\\Sigma_k=\\sigma_k I$ with a positive scalar for each component |\n| (ii) GMM | Unrestricted positive-definite $\\Sigma_k$ |\n| (iii) GMM | Diagonal $\\Sigma_k$ |\n\n**(b)** Show that there is a degenerate case in which the EM proxy objective $Q$ and the GMM likelihood are unbounded above. Explain how the responsibilities and covariance behave.",
       "givens": [
         "Each covariance restriction controls axis lengths and orientation. Determine which restrictions can produce each outline.",
         "To study likelihood, isolate one observation and shrink a component around it. Track both the density normalization and the exponent.",
@@ -763,12 +780,17 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Part (a): Matching Covariance Constraints to Cluster Geometry",
-          "points": "2 pts",
-          "content": "- **Plot (A) $\\to$ (i) Isotropic ($\\Sigma_k = \\sigma_k^2 I$)**: Each cluster has equal variance in $x_1$ and $x_2$ (circular contours) with zero correlation, while allowing different scalar variances $\\sigma_k^2$ across clusters.\n- **Plot (B) $\\to$ (iii) Diagonal ($\\Sigma_k$ diagonal)**: Clusters have unequal variances along $x_1$ and $x_2$ (non-circular), so isotropic fails; yet the model is forced to use axis-aligned ellipses (zero off-diagonal entries), causing a tilted/correlated cluster to be poorly approximated by a flat horizontal/vertical Gaussian.\n- **Plot (C) $\\to$ (ii) Full (unconstrained $\\Sigma_k$)**: Non-zero off-diagonal covariances allow arbitrarily rotated ellipses that tightly match diagonal/correlated clusters."
+          "label": "(a) Match the plots in order",
+          "content": "**(a) → (iii).** The blue and green groups have unequal horizontal and vertical spreads. A diagonal covariance permits axis-aligned ellipses. The flat Gaussian underfits the curved green group.\n\n**(b) → (ii).** All three groups tilt downward. Fitting their orientation requires nonzero off-diagonal covariance entries.\n\n**(c) → (i).** The groups are approximately circular with different scales. Each component has its own isotropic covariance.",
+          "points": "2 pts"
         },
         {
-          "label": "Concentrate one component",
+          "label": "(b) Collapse a component in the EM objective",
+          "content": "Let $r_{ik}=x_i-\\mu_k$. For fixed responsibilities and weights, the component contribution is\n$$Q_k=C-\\tfrac12\\sum_i\\gamma_{ik}\\left[r_{ik}^\\top\\Sigma_k^{-1}r_{ik}+\\log\\det\\Sigma_k\\right].$$\nConsider the limiting assignment with $\\gamma_{jk}>0$ at one observation and $\\gamma_{ik}=0$ elsewhere. Set $\\mu_k=x_j$ and $\\Sigma_k=\\epsilon^2 I$. The weighted quadratic term vanishes, while $\\log\\det\\Sigma_k=2D\\log\\epsilon$. Hence $Q_k=C-D\\gamma_{jk}\\log\\epsilon\\to+\\infty$ as $\\epsilon\\downarrow0$.\n\nThe printed argument needs the other residual penalties to vanish too. With a fixed positive-weight background Gaussian and distinct observations, the collapsing component's posterior tends to one at $x_j$. Elsewhere it decays as $O(\\epsilon^{-D}\\exp[-\\|x_i-x_j\\|^2/(2\\epsilon^2)])$, fast enough to offset the inverse variance.",
+          "points": "2 pts"
+        },
+        {
+          "label": "Verify the observed likelihood",
           "content": "Fix a weight $0<\\pi<1$ and center its Gaussian at one sample $x_1$ with covariance $\\epsilon^2 I$. Its contribution there is $\\pi(2\\pi)^{-D/2}\\epsilon^{-D}$, which diverges as $\\epsilon\\downarrow0$. Keep a second positive-weight Gaussian fixed with full support. It bounds every other sample density away from zero, so the sum of log densities diverges."
         },
         {
@@ -778,7 +800,8 @@
       ],
       "traps": [
         "Full rank matters. A single Gaussian can also collapse along a direction with zero empirical variance."
-      ]
+      ],
+      "figureId": "fig-e23-covariance"
     },
     {
       "id": "r23-p9-factored-gmm-em",
@@ -789,9 +812,10 @@
       "difficulty": "hard",
       "source": "Retake 2023 · P9 (5 pts)",
       "examYear": "2023R",
-      "title": "Two-Latent-Variable Factored GMM: Marginal Likelihood & Joint EM Responsibilities",
-      "prompt": "Consider 1D data $X = \\{x_i\\}_{i=1}^N$ ($x_i \\in \\mathbb{R}$) modeled with **two** independent discrete latent variables per sample: $Z = \\{(m_i, v_i)\\}_{i=1}^N$, where $m_i \\in \\{1, \\dots, M\\}$ selects a mean $\\mu_j$ and $v_i \\in \\{1, \\dots, L\\}$ selects a variance $\\sigma_k^2$.\n- Independent categorical priors: $p(m_i = j) = \\pi_j$ and $p(v_i = k) = q_k$ (with $\\sum_{j=1}^M \\pi_j = 1$, $\\sum_{k=1}^L q_k = 1$).\n- Conditional observation model: $p(x_i \\mid m_i = j, v_i = k, \\boldsymbol{\\theta}) = \\mathcal{N}(x_i \\mid \\mu_j, \\sigma_k^2)$,\nwhere $\\boldsymbol{\\theta} = \\{\\mu_1,\\dots,\\mu_M,\\; \\pi_1,\\dots,\\pi_M,\\; \\sigma_1^2,\\dots,\\sigma_L^2,\\; q_1,\\dots,q_L\\}$.\n\n**(a)** Derive the marginal observation likelihood $p(x_i \\mid \\boldsymbol{\\theta})$.\n**(b)** Derive the joint posterior responsibilities $p(m_i = j, v_i = k \\mid x_i, \\boldsymbol{\\theta})$ required for the EM E-step.",
+      "title": "Mixture density curves and a factored latent model",
+      "prompt": "**(a)** Fix the means at $(-3,0,3)$. Match each row to the density curve (a), (b) or (c) for $p(x)=\\sum_{j=1}^3\\pi_j\\mathcal N(x\\mid\\mu_j,\\sigma_j^2)$. The last three columns give standard deviations.\n\n| Case | $\\pi_1$ | $\\pi_2$ | $\\pi_3$ | $\\sigma_1$ | $\\sigma_2$ | $\\sigma_3$ |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 | 0.4 | 0.4 | 0.2 | 1 | 2 | 0.5 |\n| 2 | 0.2 | 0.6 | 0.2 | 0.5 | 2 | 1 |\n| 3 | 0.6 | 0.2 | 0.2 | 1 | 2 | 1 |\n\n**(b)** Consider 1D data $X = \\{x_i\\}_{i=1}^N$ ($x_i \\in \\mathbb{R}$) modeled with **two** independent discrete latent variables per sample: $Z = \\{(m_i, v_i)\\}_{i=1}^N$, where $m_i \\in \\{1, \\dots, M\\}$ selects a mean $\\mu_j$ and $v_i \\in \\{1, \\dots, L\\}$ selects a variance $\\sigma_k^2$.\n- Independent categorical priors: $p(m_i = j) = \\pi_j$ and $p(v_i = k) = q_k$ (with $\\sum_{j=1}^M \\pi_j = 1$, $\\sum_{k=1}^L q_k = 1$).\n- Conditional observation model: $p(x_i \\mid m_i = j, v_i = k, \\boldsymbol{\\theta}) = \\mathcal{N}(x_i \\mid \\mu_j, \\sigma_k^2)$,\nwhere $\\boldsymbol{\\theta} = \\{\\mu_1,\\dots,\\mu_M,\\; \\pi_1,\\dots,\\pi_M,\\; \\sigma_1^2,\\dots,\\sigma_L^2,\\; q_1,\\dots,q_L\\}$.\n\nDerive the marginal observation likelihood $p(x_i \\mid \\boldsymbol{\\theta})$.\nDerive the joint posterior responsibilities $p(m_i = j, v_i = k \\mid x_i, \\boldsymbol{\\theta})$ required for the EM E-step.",
       "givens": [
+        "A component's peak contribution scales with its weight divided by its standard deviation.",
         "A hidden mean index and a hidden variance index together specify one Gaussian. The observation alone reveals neither choice.",
         "Write the probability weight of one pair of indices times its conditional density. Use the independence assumption only where it applies.",
         "For the marginal, enumerate all pairs. For the posterior, keep one pair in the numerator and check that the whole table sums to one."
@@ -808,20 +832,26 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Part (a): Marginalize Over Both Latent Variables mᵢ and vᵢ",
-          "points": "2.5 pts",
+          "label": "(a) Compare component widths and weights",
+          "content": "**1 → (a)** has a narrow peak at $3$ because $\\sigma_3=0.5$. **2 → (c)** has the narrow peak at $-3$ and a broad central component of weight $0.6$. **3 → (b)** has the largest left peak because the first component carries weight $0.6$ with unit standard deviation.\n\nOne correct match earns 1 point. All three earn 2 points.",
+          "points": "2 pts"
+        },
+        {
+          "label": "(b) Marginalize both indices",
+          "points": "1.5 pts",
           "content": "Apply the sum rule over all $(j, k) \\in \\{1,\\dots,M\\} \\times \\{1,\\dots,L\\}$ and factor the joint distribution $p(x_i, m_i=j, v_i=k \\mid \\boldsymbol{\\theta}) = p(m_i=j)\\,p(v_i=k)\\,p(x_i \\mid m_i=j, v_i=k, \\boldsymbol{\\theta})$:\n$$p(x_i \\mid \\boldsymbol{\\theta}) = \\sum_{j=1}^M \\sum_{k=1}^L p(m_i=j)\\,p(v_i=k)\\,p(x_i \\mid m_i=j, v_i=k, \\boldsymbol{\\theta}) = \\sum_{j=1}^M \\pi_j \\sum_{k=1}^L q_k\\,\\mathcal{N}(x_i \\mid \\mu_j, \\sigma_k^2)$$"
         },
         {
-          "label": "Step 2 — Part (b): Joint E-Step Responsibilities via Bayes' Rule",
-          "points": "2.5 pts",
-          "content": "Apply Bayes' rule to compute the posterior over the pair $(m_i, v_i)$:\n$$p(m_i = j, v_i = k \\mid x_i, \\boldsymbol{\\theta}) = \\frac{p(x_i, m_i = j, v_i = k \\mid \\boldsymbol{\\theta})}{p(x_i \\mid \\boldsymbol{\\theta})} = \\frac{p(m_i=j)\\,p(v_i=k)\\,p(x_i \\mid m_i=j, v_i=k, \\boldsymbol{\\theta})}{p(x_i \\mid \\boldsymbol{\\theta})}$$\nSubstituting part (a) with fresh dummy summation indices $j', k'$ in the denominator:\n$$\\gamma_{i, j, k} = p(m_i = j, v_i = k \\mid x_i, \\boldsymbol{\\theta}) = \\frac{\\pi_j\\, q_k\\, \\mathcal{N}(x_i \\mid \\mu_j, \\sigma_k^2)}{\\sum_{j'=1}^M \\pi_{j'} \\sum_{k'=1}^L q_{k'}\\, \\mathcal{N}(x_i \\mid \\mu_{j'}, \\sigma_{k'}^2)}$$"
+          "label": "(b) Apply Bayes’ rule",
+          "points": "1.5 pts",
+          "content": "Apply Bayes' rule to compute the posterior over the pair $(m_i, v_i)$:\n$$p(m_i = j, v_i = k \\mid x_i, \\boldsymbol{\\theta}) = \\frac{p(x_i, m_i = j, v_i = k \\mid \\boldsymbol{\\theta})}{p(x_i \\mid \\boldsymbol{\\theta})} = \\frac{p(m_i=j)\\,p(v_i=k)\\,p(x_i \\mid m_i=j, v_i=k, \\boldsymbol{\\theta})}{p(x_i \\mid \\boldsymbol{\\theta})}$$\nSubstituting the marginal likelihood with fresh dummy summation indices $j', k'$ in the denominator:\n$$\\gamma_{i, j, k} = p(m_i = j, v_i = k \\mid x_i, \\boldsymbol{\\theta}) = \\frac{\\pi_j\\, q_k\\, \\mathcal{N}(x_i \\mid \\mu_j, \\sigma_k^2)}{\\sum_{j'=1}^M \\pi_{j'} \\sum_{k'=1}^L q_{k'}\\, \\mathcal{N}(x_i \\mid \\mu_{j'}, \\sigma_{k'}^2)}$$"
         }
       ],
       "traps": [
         "Re-using the free indices $j, k$ as summation indices in the denominator—always use dummy indices $j', k'$ to avoid ambiguous notation!",
         "Assuming $m_i$ and $v_i$ remain conditionally independent given $x_i$: they are independent in the **prior**, but observing $x_i$ couples them in the **posterior** (explaining away!), so you MUST compute the joint responsibility $\\gamma_{i,j,k}$."
-      ]
+      ],
+      "figureId": "fig-r23-densities"
     },
     {
       "id": "tb-bishop-92-em-step",
@@ -830,12 +860,12 @@
       "tier": "textbook-exercise",
       "kind": "numeric",
       "difficulty": "medium",
-      "source": "Bishop PRML · Ch. 9.2 & Murphy MLAPP 11.4",
+      "source": "Original practice table · Bishop PRML · Ch. 9.2 & Murphy MLAPP 11.4",
       "provenance": "Hands-on E-step and M-step walkthrough reinforcing prior weighting π_k and effective cluster counts N_k.",
       "title": "Executing One Complete 1D GMM EM Iteration by Hand (E-Step & M-Step)",
-      "prompt": "You are fitting a 2-component 1D GMM to $N = 3$ points: $x_1 = 0$, $x_2 = 2$, $x_3 = 4$. At iteration $t$, the mixing weights are **$\\pi_1 = 0.25$** and **$\\pi_2 = 0.75$**, and the component likelihood densities $p_k(x_i) = \\mathcal{N}(x_i \\mid \\mu_k^{(t)}, \\sigma_k^{2(t)})$ have been pre-evaluated as:\n\n| Sample $x_i$ | Component 1 density $p_1(x_i)$ | Component 2 density $p_2(x_i)$ |\n| :---: | :---: | :---: |\n| $x_1 = 0$ | $0.36$ | $0.04$ |\n| $x_2 = 2$ | $0.24$ | $0.08$ |\n| $x_3 = 4$ | $0.12$ | $0.12$ |\n\n**(a)** Perform the **E-step**: compute all six responsibilities $\\gamma_{i1}, \\gamma_{i2}$ ($i = 1, 2, 3$).\n**(b)** Perform the **M-step**: compute the effective counts $N_1, N_2$, the updated mixing weights $\\pi_1^{\\text{new}}, \\pi_2^{\\text{new}}$, and the updated means $\\mu_1^{\\text{new}}, \\mu_2^{\\text{new}}$.",
+      "prompt": "You are fitting a 2-component 1D GMM to $N = 3$ points: $x_1 = 0$, $x_2 = 2$, $x_3 = 4$. At iteration $t$, the mixing weights are **$\\pi_1 = 0.25$** and **$\\pi_2 = 0.75$**, and the table gives scaled relative likelihoods $\\ell_{ik}=c_i\\,p(x_i\\mid k)$ with the same positive factor $c_i$ for both entries in each row. These values are for practice and are not normalized Gaussian densities.\n\n| Sample $x_i$ | Component 1 score $\\ell_{i1}$ | Component 2 score $\\ell_{i2}$ |\n| :---: | :---: | :---: |\n| $x_1 = 0$ | $0.36$ | $0.04$ |\n| $x_2 = 2$ | $0.24$ | $0.08$ |\n| $x_3 = 4$ | $0.12$ | $0.12$ |\n\n**(a)** Perform the **E-step**: compute all six responsibilities $\\gamma_{i1}, \\gamma_{i2}$ ($i = 1, 2, 3$).\n**(b)** Perform the **M-step**: compute the effective counts $N_1, N_2$, the updated mixing weights $\\pi_1^{\\text{new}}, \\pi_2^{\\text{new}}$, and the updated means $\\mu_1^{\\text{new}}, \\mu_2^{\\text{new}}$.",
       "givens": [
-        "The table gives densities conditional on each component. The E-step asks for component probabilities conditional on each observation.",
+        "Each row has an unknown common scale factor. What happens to it during normalization?",
         "Multiply each entry by the corresponding mixing weight. Which entries compete to explain the same observation?",
         "After normalizing rows, read down a column to compute effective membership and its weighted mean. Check the total effective count."
       ],
@@ -875,7 +905,7 @@
         {
           "label": "Step 1 — Part (a): E-Step Responsibilities γᵢₖ",
           "points": "2 pts",
-          "content": "Multiply each density by its mixing prior $\\pi_1 = 0.25$ or $\\pi_2 = 0.75$, then normalize row-wise:\n- **$x_1 = 0$**: $\\pi_1 p_1 = 0.25(0.36) = 0.09$, $\\pi_2 p_2 = 0.75(0.04) = 0.03$, sum $= 0.12$\n  $\\implies \\gamma_{1,1} = \\frac{0.09}{0.12} = \\mathbf{0.75}, \\quad \\gamma_{1,2} = \\mathbf{0.25}$.\n- **$x_2 = 2$**: $\\pi_1 p_1 = 0.25(0.24) = 0.06$, $\\pi_2 p_2 = 0.75(0.08) = 0.06$, sum $= 0.12$\n  $\\implies \\gamma_{2,1} = \\frac{0.06}{0.12} = \\mathbf{0.50}, \\quad \\gamma_{2,2} = \\mathbf{0.50}$.\n- **$x_3 = 4$**: $\\pi_1 p_1 = 0.25(0.12) = 0.03$, $\\pi_2 p_2 = 0.75(0.12) = 0.09$, sum $= 0.12$\n  $\\implies \\gamma_{3,1} = \\frac{0.03}{0.12} = \\mathbf{0.25}, \\quad \\gamma_{3,2} = \\mathbf{0.75}$."
+          "content": "The factor $c_i$ cancels in $\\gamma_{ik}=\\pi_k\\ell_{ik}/\\sum_j\\pi_j\\ell_{ij}$. Multiply each score by its mixing prior $\\pi_1 = 0.25$ or $\\pi_2 = 0.75$, then normalize row-wise:\n- **$x_1 = 0$**: $\\pi_1 \\ell_{i1} = 0.25(0.36) = 0.09$, $\\pi_2 \\ell_{i2} = 0.75(0.04) = 0.03$, sum $= 0.12$\n  $\\implies \\gamma_{1,1} = \\frac{0.09}{0.12} = \\mathbf{0.75}, \\quad \\gamma_{1,2} = \\mathbf{0.25}$.\n- **$x_2 = 2$**: $\\pi_1 \\ell_{i1} = 0.25(0.24) = 0.06$, $\\pi_2 \\ell_{i2} = 0.75(0.08) = 0.06$, sum $= 0.12$\n  $\\implies \\gamma_{2,1} = \\frac{0.06}{0.12} = \\mathbf{0.50}, \\quad \\gamma_{2,2} = \\mathbf{0.50}$.\n- **$x_3 = 4$**: $\\pi_1 \\ell_{i1} = 0.25(0.12) = 0.03$, $\\pi_2 \\ell_{i2} = 0.75(0.12) = 0.09$, sum $= 0.12$\n  $\\implies \\gamma_{3,1} = \\frac{0.03}{0.12} = \\mathbf{0.25}, \\quad \\gamma_{3,2} = \\mathbf{0.75}$."
         },
         {
           "label": "Step 2 — Part (b): M-Step Effective Counts, Mixing Weights & Means",
@@ -898,10 +928,10 @@
       "source": "Exam 2022 · P9 (2 pts) · Bishop PRML 9.1",
       "examYear": "2022",
       "title": "K-Means Optimal Centroids, Unscaled Axis Distortion & Voronoi Test Inference",
-      "prompt": "Consider four 2D training points forming two tight pairs along widely separated $x_2$-scales:\n- Pair A: $(0, 35)$ and $(1, 45)$\n- Pair B: $(4, 10)$ and $(5, 20)$\n\n**(a)** Compute the globally optimal $K = 2$ K-Means centroids $\\boldsymbol{\\mu}_1, \\boldsymbol{\\mu}_2$ and the optimal objective value $J^* = \\sum_{i=1}^4 \\sum_{k=1}^2 z_{ik}\\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2$.\n**(b)** Without updating the centroids, assign the new test point $\\mathbf{x}_{\\text{new}} = (6, 30)$ to its closest cluster center. Explain why it lands in that cluster despite its $x_1$-coordinate ($6$) sitting right next to Pair B.",
+      "prompt": "The training data are $(0,35),(1,45),(4,10),(4,20),(5,10),(5,20)$.\n\n**(a)** Find the globally optimal centers for $K=2$ under $J=\\sum_{i=1}^6\\sum_{k=1}^2 z_{ik}\\|x_i-\\mu_k\\|_2^2$. Justify your answer.\n\n**(b)** Without updating the centers, assign the new observation $(6,30)$ to a cluster and justify your choice.\n\n**Extra practice.** Compute the optimal training SSE and the squared distance from the test point to its assigned center.",
       "givens": [
         "You need a globally optimal partition and a prediction using the fitted centers. Keep the test point outside the fitting calculation.",
-        "For a proposed pair, use its midpoint and compute the squared residuals. To establish optimality, bound the cost of mixing observations from different pairs.",
+        "Compute each group mean. To rule out a lower cost, compare the vertical spread of any mixed group with the candidate SSE.",
         "For the new point, compare coordinate contributions before summing. Which contribution changes most if you change measurement units?"
       ],
       "formulaRefs": [
@@ -910,9 +940,9 @@
       "numericChecks": [
         {
           "label": "Optimal K-Means objective value J*",
-          "expected": 101,
+          "expected": 151.5,
           "tolerance": 0,
-          "displayExpected": "101",
+          "displayExpected": "151.5",
           "placeholder": "Enter a fraction or decimal"
         },
         {
@@ -925,14 +955,16 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Part (a): Optimal Centroids & Objective J*",
+          "label": "(a) Fit the two centers",
+          "content": "The two upper points average to $(0.5,40)$. The four lower points average to $(4.5,15)$. The orange crosses mark these means.\n\n**SSE check.** Each residual has absolute coordinates $(0.5,5)$, so $J^*=2(25.25)+4(25.25)=151.5$.\n\nTo verify optimality, any different partition mixes upper and lower points. A cluster containing height 45 and a lower point costs at least $(45-20)^2/2=312.5$ in the vertical coordinate alone. Otherwise 45 must be alone and the second cluster contains 35 and 10, giving the same lower bound. This uses the minimum two-point squared error at their midpoint.",
           "points": "1 pt",
-          "content": "The optimal partition groups the two close pairs together:\n- $\\boldsymbol{\\mu}_1 = \\frac{(0,35) + (1,45)}{2} = \\mathbf{(0.5,\\; 40)}$\n- $\\boldsymbol{\\mu}_2 = \\frac{(4,10) + (5,20)}{2} = \\mathbf{(4.5,\\; 15)}$\n\nCompute squared distances to assigned centroids:\n- Cluster 1: $\\|(0,35)-(0.5,40)\\|_2^2 + \\|(1,45)-(0.5,40)\\|_2^2 = (0.25 + 25) + (0.25 + 25) = 50.5$\n- Cluster 2: $\\|(4,10)-(4.5,15)\\|_2^2 + \\|(5,20)-(4.5,15)\\|_2^2 = (0.25 + 25) + (0.25 + 25) = 50.5$\n- Total distortion: **$J^* = 50.5 + 50.5 = 101$**."
+          "figureId": "fig-e22-centers"
         },
         {
-          "label": "Step 2 — Part (b): Voronoi Inference on (6, 30) & Scale Dominance",
+          "label": "(b) Assign the orange test point",
+          "content": "Keep both training means fixed. The squared distances are\n$$d_1^2=(6-0.5)^2+(30-40)^2=130.25,$$\n$$d_2^2=(6-4.5)^2+(30-15)^2=227.25.$$\nThe point joins the upper-left group with center $(0.5,40)$. The vertical difference outweighs the horizontal one.",
           "points": "1 pt",
-          "content": "Compare squared Euclidean distances from $\\mathbf{x}_{\\text{new}} = (6, 30)$ to both centroids:\n- To $\\boldsymbol{\\mu}_1 = (0.5, 40)$: $(6 - 0.5)^2 + (30 - 40)^2 = 30.25 + 100 = \\mathbf{130.25}$\n- To $\\boldsymbol{\\mu}_2 = (4.5, 15)$: $(6 - 4.5)^2 + (30 - 15)^2 = 2.25 + 225 = \\mathbf{227.25}$\n\nSince $130.25 < 227.25$, $\\mathbf{x}_{\\text{new}}$ is assigned to **Cluster 1 ($\\boldsymbol{\\mu}_1 = (0.5, 40)$)**! Even though $x_1 = 6$ is much closer to $4.5$ than to $0.5$, the $x_2$-axis spans $[10, 45]$ (vastly larger than $x_1 \\in [0, 6]$), so the $x_2$ difference dominates Euclidean distance—demonstrating why K-Means is **scale-sensitive**."
+          "figureId": "fig-e22-test"
         }
       ],
       "traps": [
@@ -942,7 +974,8 @@
         "S18",
         "M13",
         "S22"
-      ]
+      ],
+      "figureId": "fig-e22-training"
     },
     {
       "id": "pred-cluster-aon",
@@ -954,7 +987,7 @@
       "source": "Exam Prediction · Exam 2024 P9 × Retake 2022 P9 × Bishop Ch. 9",
       "provenance": "Synthesizes Retake 2026's strict all-or-nothing MC format with clustering theory traps across Bishop 9.1–9.3 and past TUM Problem 9 exams.",
       "title": "Strict All-or-Nothing Challenge: K-Means, K-Means++, GMMs & EM Guarantees",
-      "prompt": "**TUM All-or-Nothing Scoring Rule:** Full credit is awarded **if and only if** you select the exact set of true statements.\n\nSelect **all true statements** about K-Means, GMMs, and the EM algorithm:",
+      "prompt": "**Prediction practice.** Select exactly the true statements for full credit. Assume exact EM iterations with well-defined updates.\n\n**Extra practice (unscored).** The panels show ground-truth groups A (blue circles), B (orange crosses) and, in (c), C (green triangles). Each ellipse is a $4\\sigma$ contour. Sketch the optimal K-means decision boundaries using $K=2,2,3$ respectively. Choose K-means or a full-covariance GMM for each dataset and justify your choice.",
       "givens": [
         "Mark whether a statement concerns initialization, one iteration or the final fit. Identify which objective each algorithm tracks.",
         "Test universal convergence claims with different starting centers. Separate improvement of the objective from global optimality.",
@@ -975,9 +1008,9 @@
       ],
       "options": [
         {
-          "text": "The standard K-Means algorithm is guaranteed to converge in a finite number of iterations, though the final partition may be only a local minimum of $J(Z, \\boldsymbol{\\mu})$.",
+          "text": "Lloyd’s algorithm terminates in finitely many iterations with fixed initial centers, deterministic ties resolved by lowest index and empty centers left unchanged. The result can be suboptimal.",
           "correct": true,
-          "why": "**True** (Bishop 9.1): $J \\ge 0$ is non-increasing at each step and only finitely many hard partitions exist, ensuring finite termination—but non-convexity means initialization can trap K-Means in a suboptimal local minimum."
+          "why": "**True.** Assignments never increase SSE. Every nontrivial mean update strictly decreases it. Each center can only be an initial center or the mean of a nonempty subset, so there are finitely many center configurations. With unchanged centers the tie rule reproduces the same partition."
         },
         {
           "text": "Every complete iteration (E-step followed by M-step) of the EM algorithm is guaranteed not to decrease the observed-data log-likelihood $\\log p(X \\mid \\boldsymbol{\\theta})$.",
@@ -987,12 +1020,12 @@
         {
           "text": "Because EM monotonically increases the GMM log-likelihood, running EM until convergence is guaranteed to find the global maximum of the GMM likelihood regardless of initialization.",
           "correct": false,
-          "why": "**False** (Exam 2025 P9a & Bishop 9.2): The GMM log-likelihood is highly non-convex (and even unbounded at singularities!), so EM converges only to a **local** stationary point/optimum that depends strongly on initialization."
+          "why": "**False.** Monotonicity does not ensure global optimality. Depending on initialization, EM can approach a local solution or a degenerate fit with a collapsing covariance."
         },
         {
           "text": "Key advantages of full-covariance GMMs over K-Means include soft probabilistic cluster assignments, the ability to model elliptical/correlated clusters, and handling clusters of different sizes/variances.",
           "correct": true,
-          "why": "**True** (Exam 2024 P9 & Retake 2022 P9b): K-Means assumes hard Voronoi assignments and equal isotropic spheres, whereas GMMs estimate $\\pi_k$ and $\\Sigma_k$ flexibly."
+          "why": "**True.** Full covariances allow different scales and orientations. Posterior probabilities express uncertainty near a boundary. K-means assigns each observation to a nearest center."
         },
         {
           "text": "In the GMM E-step, the responsibilities satisfy $\\sum_{i=1}^N \\gamma_{ik} = 1$ for every component $k$ and $\\sum_{k=1}^K \\gamma_{ik} = N_k$ for every data point $i$.",
@@ -1008,7 +1041,7 @@
       "steps": [
         {
           "label": "Evaluate statement 1",
-          "content": "The standard K-Means algorithm is guaranteed to converge in a finite number of iterations, though the final partition may be only a local minimum of $J(Z, \\boldsymbol{\\mu})$.\n\n**True** (Bishop 9.1): $J \\ge 0$ is non-increasing at each step and only finitely many hard partitions exist, ensuring finite termination—but non-convexity means initialization can trap K-Means in a suboptimal local minimum."
+          "content": "Lloyd’s algorithm terminates in finitely many iterations with fixed initial centers, deterministic ties resolved by lowest index and empty centers left unchanged. The result can be suboptimal.\n\n**True.** Assignments never increase SSE. Every nontrivial mean update strictly decreases it. Each center can only be an initial center or the mean of a nonempty subset, so there are finitely many center configurations. With unchanged centers the tie rule reproduces the same partition."
         },
         {
           "label": "Evaluate statement 2",
@@ -1016,11 +1049,11 @@
         },
         {
           "label": "Evaluate statement 3",
-          "content": "Because EM monotonically increases the GMM log-likelihood, running EM until convergence is guaranteed to find the global maximum of the GMM likelihood regardless of initialization.\n\n**False** (Exam 2025 P9a & Bishop 9.2): The GMM log-likelihood is highly non-convex (and even unbounded at singularities!), so EM converges only to a **local** stationary point/optimum that depends strongly on initialization."
+          "content": "Because EM monotonically increases the GMM log-likelihood, running EM until convergence is guaranteed to find the global maximum of the GMM likelihood regardless of initialization.\n\n**False.** Monotonicity does not ensure global optimality. Depending on initialization, EM can approach a local solution or a degenerate fit with a collapsing covariance."
         },
         {
           "label": "Evaluate statement 4",
-          "content": "Key advantages of full-covariance GMMs over K-Means include soft probabilistic cluster assignments, the ability to model elliptical/correlated clusters, and handling clusters of different sizes/variances.\n\n**True** (Exam 2024 P9 & Retake 2022 P9b): K-Means assumes hard Voronoi assignments and equal isotropic spheres, whereas GMMs estimate $\\pi_k$ and $\\Sigma_k$ flexibly."
+          "content": "Key advantages of full-covariance GMMs over K-Means include soft probabilistic cluster assignments, the ability to model elliptical/correlated clusters, and handling clusters of different sizes/variances.\n\n**True.** Full covariances allow different scales and orientations. Posterior probabilities express uncertainty near a boundary. K-means assigns each observation to a nearest center."
         },
         {
           "label": "Evaluate statement 5",
@@ -1029,11 +1062,17 @@
         {
           "label": "Evaluate statement 6",
           "content": "On well-separated, equal-variance spherical Gaussian clusters, K-Means is often preferred over a full-covariance GMM because it achieves comparable clusters at much lower computational cost.\n\n**True** (Retake 2022 P9b): When clusters are isotropic and equally sized, K-Means avoids inverting $K$ covariance matrices per EM iteration and runs much faster."
+        },
+        {
+          "label": "Extra practice · Draw the nearest-center boundaries",
+          "content": "For each pair, draw the perpendicular bisector $2(\\mu_j-\\mu_i)^\\top x=\\|\\mu_j\\|^2-\\|\\mu_i\\|^2$. Keep only the portion where no third center is closer.\n\n**(a)** The boundary slopes downward. K-means is cheaper and suits the similarly sized spherical groups.\n\n**(b)** The steep negative slope cuts across the tilted groups. Choose a GMM to model their nonzero off-diagonal covariances.\n\n**(c)** Three Voronoi edges meet at a point equidistant from all three centers. Choose a GMM because the groups have different covariances.",
+          "figureId": "fig-r22-voronoi"
         }
       ],
       "traps": [
         "Always check summation indices in GMM statements: summing over **clusters $k$** gives $1$ (posterior over $z_i$), while summing over **samples $i$** gives $N_k$ (soft cluster size)."
-      ]
+      ],
+      "figureId": "fig-r22-clusters"
     }
   ]
 }

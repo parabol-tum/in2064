@@ -1,4 +1,8 @@
 import { url } from "../lib/paths";
+import { FIGURES_CH01 } from "./figures_ch01";
+import { FIGURES_CH04_05 } from "./figures_ch04_05";
+import { FIGURES_CH06_07 } from "./figures_ch06_07";
+import { FIGURES_CH08_09 } from "./figures_ch08_09";
 
 function sheetPlot(name: string, alt: string, width = 420) {
   const src = url(`/assets/exercises/${name}.png`);
@@ -159,4 +163,8 @@ export const EXAM_FIGURES: Record<string, string> = {
   <rect x="256" y="148" width="10" height="10" rx="2" fill="#e11d48"/>
   <text x="162" y="202" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Root (5 C0, 5 C1) → Left (4 C0, 1 C1) | Right (1 C0, 4 C1)</text>
 </svg>`,
+  ...FIGURES_CH01,
+  ...FIGURES_CH04_05,
+  ...FIGURES_CH06_07,
+  ...FIGURES_CH08_09,
 };

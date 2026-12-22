@@ -61,6 +61,8 @@ const questionOption = z.object({
   text: z.string(),
   correct: z.boolean(),
   why: z.string(),
+  group: z.string().optional(),
+  groupPoints: z.number().positive().optional(),
 });
 
 const numericCheck = z.object({
@@ -75,6 +77,7 @@ const solutionStep = z.object({
   label: z.string(),
   content: z.string(),
   points: z.string().optional(),
+  figureId: z.string().optional(),
 });
 
 const question = z

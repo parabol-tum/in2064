@@ -364,16 +364,16 @@
       ],
       "steps": [
         {
-          "label": "Parameterize the separator",
-          "content": "Let $m_i=(2y_i-1)u^\\top x_i>0$ and try $w=tu$ with $t>0$. The probability of the observed label is $\\sigma(tm_i)$ for either label. The negative log likelihood is $L(tu)=\\sum_i\\log(1+e^{-tm_i})$."
+          "label": "Write the Bernoulli cross-entropy",
+          "content": "Maximizing likelihood is equivalent to minimizing $L(w)=-\\log p(y\\mid X,w)$. Set $w=tu$ with $t>0$ and $s_i=tu^\\top x_i$. Then\n$$L(tu)=-\\sum_{i=1}^N\\left[y_i\\log\\sigma(s_i)+(1-y_i)\\log(1-\\sigma(s_i))\\right].$$"
         },
         {
-          "label": "Find the best attainable limit",
-          "content": "Each term decreases to zero as $t\\to\\infty$. Thus the infimum of the loss is zero. Every finite vector gives strictly positive loss because every fitted probability is strictly between zero and one."
+          "label": "Take the limit separately for each class",
+          "content": "For $y_i=1$, $u^\\top x_i>0$, so $s_i\\to+\\infty$ and $\\sigma(s_i)\\to1$. The loss is $-\\log\\sigma(s_i)\\to-\\log 1=0$.\n\nFor $y_i=0$, $u^\\top x_i<0$, so $s_i\\to-\\infty$ and $\\sigma(s_i)\\to0$. The loss is $-\\log(1-\\sigma(s_i))\\to-\\log(1-0)=0$.\n\nTaking limits term by term in the finite sum gives\n$$\\lim_{t\\to\\infty}L(tu)=-\\sum_{i:y_i=1}\\log 1-\\sum_{i:y_i=0}\\log(1-0)=0.$$\nEvery finite weight vector assigns probabilities strictly between zero and one, so its loss is strictly positive. The infimum is zero and is never attained."
         },
         {
           "label": "Rule out bounded maximizing sequences",
-          "content": "For the sum to approach zero, each signed score must diverge to $+\\infty$. Since $|w^\\top x_i|\\le\\|w\\|\\|x_i\\|$ with each $x_i$ fixed, this requires $\\|w\\|\\to\\infty$. There is no finite MLE."
+          "content": "For the sum to approach zero, each signed score $(2y_i-1)w^\\top x_i$ must diverge to $+\\infty$. Since $|w^\\top x_i|\\le\\|w\\|\\|x_i\\|$ with each $x_i$ fixed, this requires $\\|w\\|\\to\\infty$. There is no finite MLE."
         },
         {
           "label": "Control the size of the weights",
@@ -386,7 +386,7 @@
       "givens": [
         "Separate getting every label right from maximizing the probabilities assigned to those labels.",
         "The separating direction is known. What can you change about the vector while preserving every predicted class?",
-        "Express a row's likelihood using the signed margin $(2y_i-1)u^\\top x_i$. Compare finite scale with the limiting scale."
+        "Write out the two label cases in the cross-entropy. Which logarithm remains for each label as the scale increases?"
       ],
       "atomRefs": [
         "S6",
@@ -585,10 +585,10 @@
       "source": "Retake 2026 · P4 (4 pts)",
       "examYear": "2026R",
       "title": "Decision scores for two Laplace classes",
-      "prompt": "Consider a 1D binary generative classifier with class priors $p(y = 0) = \\pi_0$ and $p(y = 1) = 1 - \\pi_0$ ($\\pi_0 \\in (0, 1)$), and Laplacian class-conditional densities:\n$$p(x \\mid y = c) = \\frac{1}{2b} \\exp\\!\\left(-\\frac{|x - \\mu_c|}{b}\\right), \\qquad c \\in \\{0, 1\\}, \\; b > 0, \\; \\mu_0 \\ne \\mu_1.$$\n\n**(a)** Is this classifier **linear** in $x$? Justify your answer mathematically by deriving the decision boundary equation.\n**(b)** State one advantage of using a Laplace distribution instead of a Gaussian distribution for the class-conditional density $p(x \\mid y)$.",
+      "prompt": "Consider a 1D binary generative classifier with class priors $p(y = 0) = \\pi_0$ and $p(y = 1) = 1 - \\pi_0$ ($\\pi_0 \\in [0, 1]$), and Laplacian class-conditional densities:\n$$p(x \\mid y = c) = \\frac{1}{2b} \\exp\\!\\left(-\\frac{|x - \\mu_c|}{b}\\right), \\qquad c \\in \\{0, 1\\}, \\; b > 0, \\; \\mu_c \\in \\mathbb R.$$\n\n**(a) 3 pts.** Is this classifier **linear** in $x$? Justify your answer mathematically by deriving the decision boundary equation.\n\n**(b) 1 pt.** State one advantage of using a Laplace distribution instead of a Gaussian distribution for the class-conditional density $p(x \\mid y)$.",
       "givens": [
         "You have class priors and densities conditional on each class. Classification asks which posterior is larger for a fixed observation.",
-        "Take the log of the ratio of the two joint scores. Mark both locations on a number line before simplifying absolute values.",
+        "Check whether either prior vanishes before taking the log of the joint score ratio. Mark both locations on a number line.",
         "Check each interval separately. Distinguish the shape of the log odds from the number of times its sign can change."
       ],
       "formulaRefs": [
@@ -596,18 +596,18 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Part (a): Derive the Log-Odds Decision Boundary",
-          "points": "2.5 pts",
-          "content": "Set $p(y = 1 \\mid x) = p(y = 0 \\mid x)$. By Bayes' rule (canceling $p(x)$ and $\\frac{1}{2b}$):\n$$\\frac{p(x \\mid y=1)p(y=1)}{p(x \\mid y=0)p(y=0)} = 1 \\iff \\frac{\\exp(-|x - \\mu_1|/b)(1 - \\pi_0)}{\\exp(-|x - \\mu_0|/b)\\pi_0} = 1$$\nTaking the natural logarithm of both sides gives the log-odds equation:\n$$a(x) = \\frac{1}{b}\\Big(|x - \\mu_0| - |x - \\mu_1|\\Big) + \\ln\\!\\left(\\frac{1 - \\pi_0}{\\pi_0}\\right) = 0$$\nBecause $|x - \\mu_0| - |x - \\mu_1|$ is **piecewise linear** (it has kinks at $x = \\mu_0$ and $x = \\mu_1$, and saturates to a constant $\\pm(\\mu_1 - \\mu_0)$ outside $[\\min(\\mu_0,\\mu_1), \\max(\\mu_0,\\mu_1)]$), $a(x)$ cannot be written as $w_1 x + w_0$."
+          "label": "(a) Compare the posterior probabilities",
+          "points": "3 pts",
+          "content": "If $\\pi_0=0$, always predict class 1. If $\\pi_0=1$, always predict class 0. Both densities are positive everywhere, so in either case the class with positive prior has posterior probability one.\n\nFor $0<\\pi_0<1$, the boundary satisfies $p(y=1\\mid x)=p(y=0\\mid x)$. Bayes' rule cancels the evidence and the common factor $1/(2b)$.\n$$1=\\frac{p(x\\mid y=1)p(y=1)}{p(x\\mid y=0)p(y=0)}=\\frac{e^{-|x-\\mu_1|/b}(1-\\pi_0)}{e^{-|x-\\mu_0|/b}\\pi_0}.$$\nTaking logarithms gives\n$$a(x)=\\frac{|x-\\mu_0|-|x-\\mu_1|}{b}+\\ln\\frac{1-\\pi_0}{\\pi_0}=0.$$\nFor distinct centers the log odds are constant on each outer interval and have slope $2/b$ or $-2/b$ between the centers. This piecewise affine score is **nonlinear in general**. If $\\mu_0=\\mu_1$, only the constant log prior odds remain. Equal priors then give a tie everywhere."
         },
         {
-          "label": "Distinguish a score from a decision",
-          "content": "The log odds are not globally affine. In one dimension they are monotone, with flat tails and a linear middle. The class decision can therefore be implemented by one threshold or a constant prediction with a consistent tie rule. Equal priors put the crossing at the midpoint."
+          "label": "Note on one-dimensional decisions",
+          "content": "With distinct centers and positive priors, the score is monotone. A consistent tie rule gives a single threshold or a constant prediction. For equal priors the threshold is the midpoint."
         },
         {
-          "label": "Step 2 — Part (b): Advantage of Laplace Over Gaussian Class-Conditionals",
-          "points": "1.5 pts",
-          "content": "Any of the following receives full credit:\n- **Robustness to outliers**: Laplace penalizes deviations from $\\mu_c$ **linearly** ($|x - \\mu_c|$) instead of quadratically ($(x - \\mu_c)^2$), so extreme observations do not skew parameter estimates or posterior odds as severely.\n- **Heavier tails**: Better models real-world features with frequent extreme values / spiky distributions."
+          "label": "(b) Give one advantage of the Laplace density",
+          "points": "1 pt",
+          "content": "The negative log density grows linearly in $|x-\\mu_c|$, whereas the Gaussian penalty grows quadratically. This makes Laplace location estimates more robust to outliers. Its heavier tails also suit data with frequent extreme observations."
         }
       ],
       "traps": [
@@ -727,7 +727,7 @@
       "source": "Retake 2022 · P4 (4 pts)",
       "examYear": "2022R",
       "title": "Mixed Bernoulli + Uniform Naive Bayes Classification & Open-Support Traps",
-      "prompt": "You are given a Naive Bayes classifier on features $\\mathbf{x} = (x_1, x_2)^\\top \\in \\{0, 1\\} \\times \\mathbb{R}$ with classes $y \\in \\{1, 2\\}$, priors $p(y=1) = 0.7$, $p(y=2) = 0.3$, and conditionally independent feature distributions:\n$$p(x_1 \\mid y = 1) = \\operatorname{Bern}(x_1 \\mid 1), \\qquad p(x_1 \\mid y = 2) = \\operatorname{Bern}(x_1 \\mid 0.7)$$\n$$p(x_2 \\mid y = 1) = U(x_2 \\mid 0, 5), \\qquad p(x_2 \\mid y = 2) = U(x_2 \\mid 0, 1)$$\nwhere $U(x \\mid a, b) = \\frac{1}{b-a}$ if $x \\in (a, b)$ and $0$ otherwise (strictly open interval!).\n\nClassify all four test points:\n- $\\mathbf{x}^{(1)} = (1,\\; 0.7)^\\top$\n- $\\mathbf{x}^{(2)} = (1,\\; 3.5)^\\top$\n- $\\mathbf{x}^{(3)} = (1,\\; 1.0)^\\top$\n- $\\mathbf{x}^{(4)} = (0,\\; 0.4)^\\top$",
+      "prompt": "You are given a Naive Bayes classifier on features $\\mathbf{x} = (x_1, x_2)^\\top \\in [0,1] \\times \\mathbb{R}$ with classes $y \\in \\{1, 2\\}$, priors $p(y=1) = 0.7$, $p(y=2) = 0.3$, and conditionally independent feature distributions:\n$$p(x_1 \\mid y = 1) = \\operatorname{Bern}(x_1 \\mid 1), \\qquad p(x_1 \\mid y = 2) = \\operatorname{Bern}(x_1 \\mid 0.7)$$\n$$p(x_2 \\mid y = 1) = U(x_2 \\mid 0, 5), \\qquad p(x_2 \\mid y = 2) = U(x_2 \\mid 0, 1)$$\nwhere $U(x \\mid a, b) = \\frac{1}{b-a}$ if $x \\in (a, b)$ and $0$ otherwise (strictly open interval!).\n\nThe Bernoulli feature takes values in $\\{0,1\\}$. Classify the four samples below.\n\n| Feature | Sample 1 | Sample 2 | Sample 3 | Sample 4 |\n|---|---:|---:|---:|---:|\n| $x_1$ | 1 | 1 | 1 | 0 |\n| $x_2$ | 0.7 | 3.5 | 1.0 | 0.4 |",
       "givens": [
         "One coordinate is discrete and the other continuous. For each point you need two prior-weighted class scores.",
         "The uniform intervals are **open**. Test membership separately for each class before doing any multiplication.",
@@ -744,13 +744,15 @@
       "steps": [
         {
           "label": "Step 1 — Evaluate Unnormalized Scores for x⁽¹⁾ = (1, 0.7) and x⁽²⁾ = (1, 3.5)",
-          "points": "2 pts",
-          "content": "- **$\\mathbf{x}^{(1)} = (1, 0.7)$**:\n  - Class 1: $0.7 \\times 1 \\times 0.2 = 0.14$\n  - Class 2: $0.3 \\times 0.7 \\times 1.0 = 0.21$\n  - Since $0.21 > 0.14 \\implies \\mathbf{\\hat{y}_1 = 2}$.\n- **$\\mathbf{x}^{(2)} = (1, 3.5)$**:\n  - Class 1: $0.7 \\times 1 \\times 0.2 = 0.14$\n  - Class 2: $0.3 \\times 0.7 \\times 0 = 0$ (since $3.5 \\notin (0, 1)$)\n  - $\\implies \\mathbf{\\hat{y}_2 = 1}$."
+          "content": "The paper abbreviates the Bernoulli mass as $p$. This applies to $x_1=1$ only. For $x_1=0$ the mass is $1-p$. Multiply each prior by the two conditional factors.\n\n- **$\\mathbf{x}^{(1)} = (1, 0.7)$**:\n  - Class 1: $0.7 \\times 1 \\times 0.2 = 0.14$\n  - Class 2: $0.3 \\times 0.7 \\times 1.0 = 0.21$\n  - Since $0.21 > 0.14 \\implies \\mathbf{\\hat{y}_1 = 2}$.\n- **$\\mathbf{x}^{(2)} = (1, 3.5)$**:\n  - Class 1: $0.7 \\times 1 \\times 0.2 = 0.14$\n  - Class 2: $0.3 \\times 0.7 \\times 0 = 0$ (since $3.5 \\notin (0, 1)$)\n  - $\\implies \\mathbf{\\hat{y}_2 = 1}$."
         },
         {
           "label": "Step 2 — Evaluate Boundary & Zero-Support Points x⁽³⁾ = (1, 1.0) and x⁽⁴⁾ = (0, 0.4)",
-          "points": "2 pts",
-          "content": "- **$\\mathbf{x}^{(3)} = (1, 1.0)$**:\n  - Class 1: $0.7 \\times 1 \\times 0.2 = 0.14$ (since $1.0 \\in (0, 5)$)\n  - Class 2: $0.3 \\times 0.7 \\times 0 = 0$ (**open interval** $(0, 1)$ excludes $x_2 = 1.0$!)\n  - $\\implies \\mathbf{\\hat{y}_3 = 1}$.\n- **$\\mathbf{x}^{(4)} = (0, 0.4)$**:\n  - Class 1: $0.7 \\times 0 \\times 0.2 = 0$ (since $\\operatorname{Bern}(0 \\mid 1) = 1 - 1 = 0$)\n  - Class 2: $0.3 \\times (1 - 0.7) \\times 1.0 = 0.09$\n  - $\\implies \\mathbf{\\hat{y}_4 = 2}$.\n\nFinal assignments: **$(\\hat{y}_1, \\hat{y}_2, \\hat{y}_3, \\hat{y}_4) = (2, 1, 1, 2)$**."
+          "content": "- **$\\mathbf{x}^{(3)} = (1, 1.0)$**:\n  - Class 1: $0.7 \\times 1 \\times 0.2 = 0.14$ (since $1.0 \\in (0, 5)$)\n  - Class 2: $0.3 \\times 0.7 \\times 0 = 0$ (**open interval** $(0, 1)$ excludes $x_2 = 1.0$!)\n  - $\\implies \\mathbf{\\hat{y}_3 = 1}$.\n- **$\\mathbf{x}^{(4)} = (0, 0.4)$**:\n  - Class 1: $0.7 \\times 0 \\times 0.2 = 0$ (since $\\operatorname{Bern}(0 \\mid 1) = 1 - 1 = 0$)\n  - Class 2: $0.3 \\times (1 - 0.7) \\times 1.0 = 0.09$\n  - $\\implies \\mathbf{\\hat{y}_4 = 2}$."
+        },
+        {
+          "label": "Predicted classes",
+          "content": "| $\\hat y_1$ | $\\hat y_2$ | $\\hat y_3$ | $\\hat y_4$ |\n|---:|---:|---:|---:|\n| 2 | 1 | 1 | 2 |"
         }
       ],
       "traps": [
@@ -766,9 +768,9 @@
       "kind": "derivation",
       "difficulty": "medium",
       "source": "Bishop PRML · §4.2.2 & §4.3.2 (Eq. 4.88 & 4.91)",
-      "provenance": "Core textbook derivations for logistic cross-entropy gradient and shared-covariance cancellation in LDA.",
-      "title": "Bishop ?4.2?4.3 ? Logistic gradients and Gaussian class boundaries",
-      "prompt": "**(a)** Prove that the logistic sigmoid $\\sigma(a) = (1 + e^{-a})^{-1}$ satisfies $\\sigma'(a) = \\sigma(a)(1 - \\sigma(a))$, and use this identity to derive the gradient $\\nabla_{\\mathbf{w}} E(\\mathbf{w})$ of the binary cross-entropy loss:\n$$E(\\mathbf{w}) = -\\sum_{n=1}^N \\Big[y_n \\ln \\hat{y}_n + (1 - y_n)\\ln(1 - \\hat{y}_n)\\Big], \\qquad \\hat{y}_n = \\sigma(\\mathbf{w}^\\top \\boldsymbol{\\phi}_n).$$\n**(b)** In Gaussian generative classification with $p(\\mathbf{x} \\mid y = c) = \\mathcal{N}(\\mathbf{x} \\mid \\boldsymbol{\\mu}_c, \\Sigma_c)$, show briefly why $\\Sigma_0 = \\Sigma_1 = \\Sigma$ (**LDA**) yields a linear decision boundary, whereas $\\Sigma_0 \\ne \\Sigma_1$ (**QDA**) yields a quadratic decision boundary.",
+      "provenance": "Combined textbook exercise based on Bishop §§4.2.2 and 4.3.2. Step scores are for practice.",
+      "title": "Logistic gradients and Gaussian class boundaries",
+      "prompt": "**(a)** Prove that the logistic sigmoid $\\sigma(a) = (1 + e^{-a})^{-1}$ satisfies $\\sigma'(a) = \\sigma(a)(1 - \\sigma(a))$, and use this identity to derive the gradient $\\nabla_{\\mathbf{w}} E(\\mathbf{w})$ of the binary cross-entropy loss:\n$$E(\\mathbf{w}) = -\\sum_{n=1}^N \\Big[y_n \\ln \\hat{y}_n + (1 - y_n)\\ln(1 - \\hat{y}_n)\\Big], \\qquad \\hat{y}_n = \\sigma(\\mathbf{w}^\\top \\boldsymbol{\\phi}_n).$$\n**(b)** In Gaussian generative classification with $p(\\mathbf{x} \\mid y = c) = \\mathcal{N}(\\mathbf{x} \\mid \\boldsymbol{\\mu}_c, \\Sigma_c)$, show briefly why $\\Sigma_0 = \\Sigma_1 = \\Sigma$ (**LDA**) gives affine log odds, whereas $\\Sigma_0 \\ne \\Sigma_1$ (**QDA**) gives a quadratic boundary equation.",
       "givens": [
         "Part (a) differentiates a conditional model. Part (b) compares two generative scores. Keep the two derivations separate.",
         "For one observation, differentiate the loss with respect to the probability, then the score, then the weights. Check the gradient shape.",
@@ -787,22 +789,22 @@
       "steps": [
         {
           "label": "Step 1 — Part (a): Prove σ'(a) = σ(a)(1 − σ(a))",
-          "points": "1 pt",
+          "points": "1 pt (practice)",
           "content": "Differentiate $\\sigma(a) = (1 + e^{-a})^{-1}$:\n$$\\sigma'(a) = \\frac{e^{-a}}{(1 + e^{-a})^2} = \\frac{1}{1 + e^{-a}} \\cdot \\frac{e^{-a}}{1 + e^{-a}} = \\sigma(a)\\!\\left(1 - \\frac{1}{1 + e^{-a}}\\right) = \\sigma(a)(1 - \\sigma(a))$$"
         },
         {
           "label": "Step 2 — Derive Cross-Entropy Gradient via Chain Rule",
-          "points": "1.5 pts",
+          "points": "1.5 pts (practice)",
           "content": "For term $n$ with $\\hat{y}_n = \\sigma(a_n)$:\n$$\\nabla_{\\mathbf{w}} E_n = -\\left(\\frac{y_n}{\\hat{y}_n} - \\frac{1 - y_n}{1 - \\hat{y}_n}\\right) \\underbrace{\\hat{y}_n(1 - \\hat{y}_n)}_{\\sigma'(a_n)} \\boldsymbol{\\phi}_n = -\\Big(y_n(1 - \\hat{y}_n) - (1 - y_n)\\hat{y}_n\\Big)\\boldsymbol{\\phi}_n = (\\hat{y}_n - y_n)\\boldsymbol{\\phi}_n$$\nSumming over $n = 1, \\dots, N$ gives:\n$$\\nabla_{\\mathbf{w}} E(\\mathbf{w}) = \\sum_{n=1}^N \\big(\\sigma(\\mathbf{w}^\\top \\boldsymbol{\\phi}_n) - y_n\\big)\\boldsymbol{\\phi}_n$$"
         },
         {
           "label": "Step 3 — Part (b): Shared vs. Distinct Covariance in Log-Odds",
-          "points": "1.5 pts",
-          "content": "Expand the log-odds $a(\\mathbf{x}) = \\ln \\frac{\\mathcal{N}(\\mathbf{x} \\mid \\boldsymbol{\\mu}_1, \\Sigma_1) p(y=1)}{\\mathcal{N}(\\mathbf{x} \\mid \\boldsymbol{\\mu}_0, \\Sigma_0) p(y=0)}$:\n$$a(\\mathbf{x}) = -\\frac{1}{2}\\mathbf{x}^\\top (\\Sigma_1^{-1} - \\Sigma_0^{-1})\\mathbf{x} + (\\boldsymbol{\\mu}_1^\\top \\Sigma_1^{-1} - \\boldsymbol{\\mu}_0^\\top \\Sigma_0^{-1})\\mathbf{x} + w_0$$\n- When **$\\Sigma_0 = \\Sigma_1 = \\Sigma$ (LDA)**: $\\Sigma_1^{-1} - \\Sigma_0^{-1} = \\mathbf{0}$, so the quadratic term **cancels identically**, leaving $a(\\mathbf{x}) = \\mathbf{w}^\\top \\mathbf{x} + w_0$ with $\\mathbf{w} = \\Sigma^{-1}(\\boldsymbol{\\mu}_1 - \\boldsymbol{\\mu}_0)$ (linear boundary).\n- When **$\\Sigma_0 \\ne \\Sigma_1$ (QDA)**: $\\Sigma_1^{-1} - \\Sigma_0^{-1} \\ne \\mathbf{0}$, so the quadratic form in $\\mathbf{x}$ survives, producing a curved (conic) quadratic decision boundary."
+          "points": "1.5 pts (practice)",
+          "content": "Expand the log-odds $a(\\mathbf{x}) = \\ln \\frac{\\mathcal{N}(\\mathbf{x} \\mid \\boldsymbol{\\mu}_1, \\Sigma_1) p(y=1)}{\\mathcal{N}(\\mathbf{x} \\mid \\boldsymbol{\\mu}_0, \\Sigma_0) p(y=0)}$:\n$$a(\\mathbf{x}) = -\\frac{1}{2}\\mathbf{x}^\\top (\\Sigma_1^{-1} - \\Sigma_0^{-1})\\mathbf{x} + (\\boldsymbol{\\mu}_1^\\top \\Sigma_1^{-1} - \\boldsymbol{\\mu}_0^\\top \\Sigma_0^{-1})\\mathbf{x} + w_0$$\n- When **$\\Sigma_0 = \\Sigma_1 = \\Sigma$ (LDA)**: $\\Sigma_1^{-1} - \\Sigma_0^{-1} = \\mathbf{0}$, so the quadratic term **cancels identically**, leaving $a(\\mathbf{x}) = \\mathbf{w}^\\top \\mathbf{x} + w_0$ with $\\mathbf{w} = \\Sigma^{-1}(\\boldsymbol{\\mu}_1 - \\boldsymbol{\\mu}_0)$ (a hyperplane when the means differ).\n- When **$\\Sigma_0 \\ne \\Sigma_1$ (QDA)**: $\\Sigma_1^{-1} - \\Sigma_0^{-1} \\ne \\mathbf{0}$, so the quadratic form in $\\mathbf{x}$ survives, so $a(\\mathbf{x})=0$ is a quadratic equation. Its zero set may be degenerate or empty."
         }
       ],
       "traps": [
-        "Flipping the sign of the cross-entropy gradient to $(y_n - \\hat{y}_n)\\boldsymbol{\\phi}_n$: remember $E(\\mathbf{w})$ is the **negative** log-likelihood, so when $\\hat{y}_n < y_n$, $\\nabla E$ points in the $-\\boldsymbol{\\phi}_n$ direction and GD ($-\\eta \\nabla E$) moves $+\\boldsymbol{\\phi}_n$ to raise $\\hat{y}_n$!"
+        "The gradient of a single negative log-likelihood term is $(\\hat y_n-y_n)\\boldsymbol{\\phi}_n$. Reversing this sign gives the gradient of the log likelihood."
       ]
     },
     {
@@ -837,27 +839,27 @@
         {
           "text": "A generative binary classifier with Gaussian class-conditionals $\\mathcal{N}(\\boldsymbol{\\mu}_0, \\Sigma_0)$ and $\\mathcal{N}(\\boldsymbol{\\mu}_1, \\Sigma_1)$ always produces a linear decision boundary whenever $\\boldsymbol{\\mu}_0 \\ne \\boldsymbol{\\mu}_1$.",
           "correct": false,
-          "why": "**False** (F4.3): The boundary is linear (LDA) only when the covariances are **shared** ($\\Sigma_0 = \\Sigma_1$); distinct covariances give a quadratic boundary (QDA)."
+          "why": "**False.** Distinct means alone do not cancel the quadratic term $\\tfrac12 x^\\top(\\Sigma_0^{-1}-\\Sigma_1^{-1})x$. Shared covariance makes the log odds affine."
         },
         {
-          "text": "A generative binary classifier with Laplacian class-conditionals sharing the same scale parameter $b$ produces a linear decision boundary in $x$.",
+          "text": "For two Laplace densities on $\\mathbb R$ with a common scale $b>0$, distinct centers and $0<\\pi_0<1$, the posterior log odds are globally affine in $x$.",
           "correct": false,
-          "why": "**False** (Retake 2026 P4): The log-odds is $\\frac{1}{b}(|x-\\mu_0| - |x-\\mu_1|) + \\ln\\frac{1-\\pi_0}{\\pi_0}$, which is **piecewise linear**, not linear in $x$!"
+          "why": "**False.** The score $\\frac{|x-\\mu_0|-|x-\\mu_1|}{b}+\\ln\\frac{1-\\pi_0}{\\pi_0}$ has a change of slope at each center."
         },
         {
-          "text": "Using a polynomial feature map $\\boldsymbol{\\phi}_d(x) = (1, x, \\dots, x^d)^\\top$ in logistic regression yields a decision boundary described by a degree-$d$ polynomial equation $\\sum_{k=0}^d \\alpha_k x^k = 0$.",
+          "text": "Using a polynomial feature map $\\boldsymbol{\\phi}_d(x) = (1, x, \\dots, x^d)^\\top$ in logistic regression yields a decision boundary described by a polynomial equation of degree at most $d$ given by $\\sum_{k=0}^d \\alpha_k x^k = 0$.",
           "correct": true,
-          "why": "**True** (Exam 2023 P4): Setting $p(y=1 \\mid x) = p(y=0 \\mid x) \\iff \\sigma(\\mathbf{w}^\\top \\boldsymbol{\\phi}_d(x)) = 1/2 \\iff \\mathbf{w}^\\top \\boldsymbol{\\phi}_d(x) = \\sum_{k=0}^d w_{k+1} x^k = 0$."
+          "why": "**True** (Exam 2023 P4): Setting $p(y=1 \\mid x) = p(y=0 \\mid x) \\iff \\sigma(\\mathbf{w}^\\top \\boldsymbol{\\phi}_d(x)) = 1/2 \\iff \\mathbf{w}^\\top \\boldsymbol{\\phi}_d(x) = \\sum_{k=0}^d w_{k+1} x^k = 0$. The degree is exactly $d$ only if $w_{d+1}\\ne0$."
         },
         {
-          "text": "Unlike discriminative classifiers, generative classifiers learn the joint distribution $p(\\mathbf{x}, y) = p(\\mathbf{x} \\mid y)p(y)$ and can therefore generate synthetic input samples $\\mathbf{x}$ and detect out-of-distribution inputs via $p(\\mathbf{x})$.",
+          "text": "Unlike discriminative classifiers, generative classifiers learn the joint distribution $p(\\mathbf{x}, y) = p(\\mathbf{x} \\mid y)p(y)$ and can therefore generate synthetic input samples $\\mathbf{x}$ and screen for unusual inputs using $p(\\mathbf{x})$.",
           "correct": true,
-          "why": "**True** (Bishop §1.5.4 & §4.2): Modeling $p(\\mathbf{x} \\mid y)$ and $p(y)$ lets you sample new data and compute the marginal density $p(\\mathbf{x}) = \\sum_c p(\\mathbf{x} \\mid y=c)p(y=c)$."
+          "why": "**True** (Bishop §1.5.4 & §4.2): Modeling $p(\\mathbf{x} \\mid y)$ and $p(y)$ lets you sample new data and compute the marginal density $p(\\mathbf{x}) = \\sum_c p(\\mathbf{x} \\mid y=c)p(y=c)$. Low marginal density can flag unusual observations, but detection is not guaranteed."
         },
         {
           "text": "Applying the elementwise logistic sigmoid $\\sigma(a_k)$ independently to $K = 4$ class logits always yields valid normalized multiclass probabilities summing to $1$.",
           "correct": false,
-          "why": "**False** (Exam 2022 P5b & F4.5): Independent sigmoids do not sum to $1$ (they model independent binary multi-labels); mutually exclusive multiclass probabilities require **Softmax**."
+          "why": "**False.** Four zero logits yield four probabilities of $1/2$, which sum to $2$. The exam implementation uses softmax along the class dimension to normalize them."
         }
       ],
       "steps": [
@@ -867,23 +869,23 @@
         },
         {
           "label": "Evaluate statement 2",
-          "content": "A generative binary classifier with Gaussian class-conditionals $\\mathcal{N}(\\boldsymbol{\\mu}_0, \\Sigma_0)$ and $\\mathcal{N}(\\boldsymbol{\\mu}_1, \\Sigma_1)$ always produces a linear decision boundary whenever $\\boldsymbol{\\mu}_0 \\ne \\boldsymbol{\\mu}_1$.\n\n**False** (F4.3): The boundary is linear (LDA) only when the covariances are **shared** ($\\Sigma_0 = \\Sigma_1$); distinct covariances give a quadratic boundary (QDA)."
+          "content": "A generative binary classifier with Gaussian class-conditionals $\\mathcal{N}(\\boldsymbol{\\mu}_0, \\Sigma_0)$ and $\\mathcal{N}(\\boldsymbol{\\mu}_1, \\Sigma_1)$ always produces a linear decision boundary whenever $\\boldsymbol{\\mu}_0 \\ne \\boldsymbol{\\mu}_1$.\n\n**False.** Distinct means alone do not cancel the quadratic term $\\tfrac12 x^\\top(\\Sigma_0^{-1}-\\Sigma_1^{-1})x$. Shared covariance makes the log odds affine."
         },
         {
           "label": "Evaluate statement 3",
-          "content": "A generative binary classifier with Laplacian class-conditionals sharing the same scale parameter $b$ produces a linear decision boundary in $x$.\n\n**False** (Retake 2026 P4): The log-odds is $\\frac{1}{b}(|x-\\mu_0| - |x-\\mu_1|) + \\ln\\frac{1-\\pi_0}{\\pi_0}$, which is **piecewise linear**, not linear in $x$!"
+          "content": "For two Laplace densities on $\\mathbb R$ with a common scale $b>0$, distinct centers and $0<\\pi_0<1$, the posterior log odds are globally affine in $x$.\n\n**False.** The score $\\frac{|x-\\mu_0|-|x-\\mu_1|}{b}+\\ln\\frac{1-\\pi_0}{\\pi_0}$ has a change of slope at each center."
         },
         {
           "label": "Evaluate statement 4",
-          "content": "Using a polynomial feature map $\\boldsymbol{\\phi}_d(x) = (1, x, \\dots, x^d)^\\top$ in logistic regression yields a decision boundary described by a degree-$d$ polynomial equation $\\sum_{k=0}^d \\alpha_k x^k = 0$.\n\n**True** (Exam 2023 P4): Setting $p(y=1 \\mid x) = p(y=0 \\mid x) \\iff \\sigma(\\mathbf{w}^\\top \\boldsymbol{\\phi}_d(x)) = 1/2 \\iff \\mathbf{w}^\\top \\boldsymbol{\\phi}_d(x) = \\sum_{k=0}^d w_{k+1} x^k = 0$."
+          "content": "Using a polynomial feature map $\\boldsymbol{\\phi}_d(x) = (1, x, \\dots, x^d)^\\top$ in logistic regression yields a decision boundary described by a polynomial equation of degree at most $d$ given by $\\sum_{k=0}^d \\alpha_k x^k = 0$.\n\n**True** (Exam 2023 P4): Setting $p(y=1 \\mid x) = p(y=0 \\mid x) \\iff \\sigma(\\mathbf{w}^\\top \\boldsymbol{\\phi}_d(x)) = 1/2 \\iff \\mathbf{w}^\\top \\boldsymbol{\\phi}_d(x) = \\sum_{k=0}^d w_{k+1} x^k = 0$. The degree is exactly $d$ only if $w_{d+1}\\ne0$."
         },
         {
           "label": "Evaluate statement 5",
-          "content": "Unlike discriminative classifiers, generative classifiers learn the joint distribution $p(\\mathbf{x}, y) = p(\\mathbf{x} \\mid y)p(y)$ and can therefore generate synthetic input samples $\\mathbf{x}$ and detect out-of-distribution inputs via $p(\\mathbf{x})$.\n\n**True** (Bishop §1.5.4 & §4.2): Modeling $p(\\mathbf{x} \\mid y)$ and $p(y)$ lets you sample new data and compute the marginal density $p(\\mathbf{x}) = \\sum_c p(\\mathbf{x} \\mid y=c)p(y=c)$."
+          "content": "Unlike discriminative classifiers, generative classifiers learn the joint distribution $p(\\mathbf{x}, y) = p(\\mathbf{x} \\mid y)p(y)$ and can therefore generate synthetic input samples $\\mathbf{x}$ and screen for unusual inputs using $p(\\mathbf{x})$.\n\n**True** (Bishop §1.5.4 & §4.2): Modeling $p(\\mathbf{x} \\mid y)$ and $p(y)$ lets you sample new data and compute the marginal density $p(\\mathbf{x}) = \\sum_c p(\\mathbf{x} \\mid y=c)p(y=c)$. Low marginal density can flag unusual observations, but detection is not guaranteed."
         },
         {
           "label": "Evaluate statement 6",
-          "content": "Applying the elementwise logistic sigmoid $\\sigma(a_k)$ independently to $K = 4$ class logits always yields valid normalized multiclass probabilities summing to $1$.\n\n**False** (Exam 2022 P5b & F4.5): Independent sigmoids do not sum to $1$ (they model independent binary multi-labels); mutually exclusive multiclass probabilities require **Softmax**."
+          "content": "Applying the elementwise logistic sigmoid $\\sigma(a_k)$ independently to $K = 4$ class logits always yields valid normalized multiclass probabilities summing to $1$.\n\n**False.** Four zero logits yield four probabilities of $1/2$, which sum to $2$. The exam implementation uses softmax along the class dimension to normalize them."
         }
       ],
       "traps": [

@@ -27,8 +27,15 @@ export function renderLatex(tex: string, displayMode = false): string {
 }
 
 export function renderInlineMarkdown(text: string): string {
+  const codeTokens: string[] = [];
+  let s = text.replace(/`([^`]+)`/g, (_, code: string) => {
+    const idx = codeTokens.length;
+    codeTokens.push(`<code>${escapeHtml(code)}</code>`);
+    return `@@CODE_${idx}@@`;
+  });
+
   const mathTokens: string[] = [];
-  let s = text.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex: string) => {
+  s = s.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex: string) => {
     const idx = mathTokens.length;
     mathTokens.push(`<div class="katex-block-wrap">${renderLatex(tex, true)}</div>`);
     return `@@MATH_${idx}@@`;
@@ -41,11 +48,11 @@ export function renderInlineMarkdown(text: string): string {
   });
 
   s = escapeHtml(s);
-  s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
   s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   s = s.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
 
   s = s.replace(/@@MATH_(\d+)@@/g, (_, idx: string) => mathTokens[Number(idx)] ?? "");
+  s = s.replace(/@@CODE_(\d+)@@/g, (_, idx: string) => codeTokens[Number(idx)] ?? "");
   return s;
 }
 

@@ -63,6 +63,8 @@ export interface QuestionOption {
   text: string;
   correct: boolean;
   why: string;
+  group?: string;
+  groupPoints?: number;
 }
 
 export interface NumericCheck {
@@ -77,6 +79,7 @@ export interface SolutionStep {
   label: string;
   content: string;
   points?: string;
+  figureId?: string;
 }
 
 export interface QuestionItem {
@@ -122,8 +125,8 @@ export interface RenderedQuestion extends Omit<QuestionItem, "prompt" | "options
   titleHtml: string;
   promptHtml: string;
   givensHtml: string[];
-  options?: { textHtml: string; correct: boolean; whyHtml: string }[];
-  steps: { label: string; contentHtml: string; points?: string }[];
+  options?: { textHtml: string; correct: boolean; whyHtml: string; group?: string; groupPoints?: number }[];
+  steps: { label: string; contentHtml: string; points?: string; figureId?: string }[];
   trapsHtml: string[];
   raw: QuestionAiContext;
 }

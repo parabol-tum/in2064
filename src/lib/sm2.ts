@@ -189,6 +189,56 @@ export function parseNumericInput(raw: string): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+export interface AonGroupResult {
+  group: string;
+  exact: boolean;
+  earned: number;
+  total: number;
+}
+
+export interface AonScoreSummary {
+  grouped: boolean;
+  earned: number;
+  total: number;
+  exact: boolean;
+  parts: AonGroupResult[];
+}
+
+export function scoreAonOptions(
+  options: { correct: boolean; group?: string; groupPoints?: number }[] | undefined,
+  selected: Record<number, boolean> | undefined
+): AonScoreSummary {
+  if (!options || options.length === 0) {
+    return { grouped: false, earned: 0, total: 1, exact: false, parts: [] };
+  }
+  const hasGroups = options.some((o) => !!o.group);
+  if (!hasGroups) {
+    const exact = options.every((o, i) => !!selected?.[i] === o.correct);
+    return { grouped: false, earned: exact ? 1 : 0, total: 1, exact, parts: [] };
+  }
+  const order: string[] = [];
+  const buckets = new Map<string, { idx: number; correct: boolean; points?: number }[]>();
+  options.forEach((o, idx) => {
+    const key = o.group ?? "Other";
+    if (!buckets.has(key)) {
+      order.push(key);
+      buckets.set(key, []);
+    }
+    buckets.get(key)!.push({ idx, correct: o.correct, points: o.groupPoints });
+  });
+  let earned = 0;
+  let total = 0;
+  const parts: AonGroupResult[] = order.map((group) => {
+    const items = buckets.get(group)!;
+    const pts = items.find((it) => it.points !== undefined)?.points ?? 1;
+    const exact = items.every((it) => !!selected?.[it.idx] === it.correct);
+    total += pts;
+    if (exact) earned += pts;
+    return { group, exact, earned: exact ? pts : 0, total: pts };
+  });
+  return { grouped: true, earned, total, exact: earned === total, parts };
+}
+
 export function exportBackupJson(): string {
   return JSON.stringify(loadStore(), null, 2);
 }

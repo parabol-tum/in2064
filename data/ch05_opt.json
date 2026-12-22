@@ -202,7 +202,7 @@
       "tier": "textbook-exercise",
       "kind": "derivation",
       "difficulty": "medium",
-      "source": "Exercise 06 · Problem 1 (WS25/26)",
+      "source": "Exercise 06 · Problem 1 (WS2022)",
       "title": "Curvature on three domains",
       "prompt": "For each function decide whether it is convex on the specified domain. Give a proof or counterexample.\n\n**(a)** $f(x)=\\log x-x^3$ for $x>1$.\n\n**(b)** $f(x)=-\\min\\{\\log(3x+1),-x^4-3x^2+8x-42\\}$ on $\\mathbb R_+$.\n\n**(c)** $f(x,y)=yx^3-yx^2+y^2+y+4$ for $(x,y)\\in(-10,10)^2$.",
       "formulaRefs": [
@@ -246,7 +246,7 @@
       "tier": "textbook-exercise",
       "kind": "derivation",
       "difficulty": "medium",
-      "source": "Exercise 06 · Problem 2 (WS25/26)",
+      "source": "Exercise 06 · Problem 2 (WS2022)",
       "title": "Curvature of the binary log loss",
       "prompt": "For fixed $x_i\\in\\mathbb R^d$ and $y_i\\in\\{0,1\\}$, let $p_i=\\sigma(w^\\top x_i)$ with $\\sigma(z)=1/(1+e^{-z})$. Prove that the binary logistic negative log likelihood\n\n$$f(w)=-\\sum_{i=1}^N[y_i\\log p_i+(1-y_i)\\log(1-p_i)]$$\n\nis convex on $\\mathbb R^d$.",
       "formulaRefs": [
@@ -256,14 +256,18 @@
       "steps": [
         {
           "label": "Simplify one loss",
-          "content": "Use $\\log\\sigma(z)=z-\\log(1+e^z)$ and $\\log(1-\\sigma(z))=-\\log(1+e^z)$. The row contributes $\\ell_i(z)=\\log(1+e^z)-y_i z$."
+          "content": "Since $\\sigma(z)=e^z/(1+e^z)$ and $1-\\sigma(z)=\\sigma(-z)=1/(1+e^z)$, we have\n$$\\log\\sigma(z)=z-\\log(1+e^z),\\qquad \\log(1-\\sigma(z))=-\\log(1+e^z).$$\nSubstitute $z_i=w^\\top x_i$. The coefficients of $\\log(1+e^{z_i})$ add to $y_i+(1-y_i)=1$, giving\n$$f(w)=\\sum_{i=1}^N\\left[-y_iw^\\top x_i+\\log(1+e^{w^\\top x_i})\\right].$$"
         },
         {
-          "label": "Compute the curvature",
-          "content": "Differentiation gives $\\ell_i'(z)=\\sigma(z)-y_i$ and $\\ell_i''(z)=\\sigma(z)(1-\\sigma(z))\\ge0$. The label appears only in the linear term of the loss."
+          "label": "Check convexity and monotonicity of the outer function",
+          "content": "Let $g(z)=\\log(1+e^z)$. Then\n$$g'(z)=\\frac{e^z}{1+e^z}=\\sigma(z)>0,\\qquad g''(z)=\\sigma(z)\\sigma(-z)>0.$$\nThus $g$ is increasing and convex. The derivative of the entire row loss is $\\sigma(z)-y_i$, which can be negative."
         },
         {
-          "label": "Lift the result to the weights",
+          "label": "Apply the convexity rules",
+          "content": "The map $w\\mapsto w^\\top x_i$ is affine and hence convex. Composing it with the convex nondecreasing function $g$ gives a convex function of $w$. Adding the linear term $-y_iw^\\top x_i$ preserves convexity. Summing over all observations proves that $f$ is convex."
+        },
+        {
+          "label": "Alternative check using the Hessian",
           "content": "Since $\\nabla z_i=x_i$, the Hessian is $\\nabla^2f=\\sum_i p_i(1-p_i)x_ix_i^\\top$. For any $v$, $v^\\top\\nabla^2 f\\,v=\\sum_i p_i(1-p_i)(x_i^\\top v)^2\\ge0$. This proves convexity on the whole domain."
         }
       ],
@@ -273,7 +277,7 @@
       "givens": [
         "The target is convexity in the weights with every training row fixed.",
         "A row depends on the weights through the single number $z_i=w^\\top x_i$.",
-        "Write both log probabilities with the same denominator. Differentiate a row first in its scalar score, then along an arbitrary weight direction."
+        "Write both log probabilities with the same denominator. Separate the linear term and examine the remaining scalar function before composing it with the score."
       ],
       "atomRefs": [
         "S5",
@@ -289,7 +293,7 @@
       "tier": "textbook-exercise",
       "kind": "derivation",
       "difficulty": "medium",
-      "source": "Exercise 06 · Problem 3 (WS25/26)",
+      "source": "Exercise 06 · Problem 3 (WS2022)",
       "title": "From a nearby comparison to a global one",
       "prompt": "Suppose $f$ is differentiable and convex on all of $\\mathbb R^d$. Prove that every local minimum is global by establishing both claims.\n\n**(a)** If $x^*$ is a local minimizer, then $\\nabla f(x^*)=0$.\n\n**(b)** If $\\nabla f(x^*)=0$, then $x^*$ is a global minimizer.",
       "formulaRefs": [
@@ -330,20 +334,20 @@
       "tier": "textbook-exercise",
       "kind": "derivation",
       "difficulty": "medium",
-      "source": "Exercise 06 · Problem 4 (WS25/26)",
+      "source": "Exercise 06 · Problem 4 (WS2022)",
       "title": "Two claims about nested functions",
-      "prompt": "Let $f$ and $g$ be real-valued convex functions on the whole real line. Decide each assertion about $h(x)=g(f(x))$ and prove your answer. Work directly from the convexity inequality or give an explicit counterexample. Do not invoke a lecture rule for preserving convexity under composition.\n\n**(a)** The composition is convex for any such pair.\n\n**(b)** The composition is convex if $g$ is also nondecreasing.",
+      "prompt": "Let $f$ and $g$ be real-valued convex functions on the whole real line. Decide each assertion about $h(x)=g(f(x))$ and prove your answer. Do not use the convexity-preserving operations from the lecture.\n\n**(a)** The composition is convex for any such pair.\n\n**(b)** The composition is convex if $g$ is also nondecreasing.",
       "formulaRefs": [
         "F5.1"
       ],
       "steps": [
         {
           "label": "(a) Try a decreasing affine function",
-          "content": "Choose $f(x)=x^2$ and $g(u)=-u$. The first is convex since $tx^2+(1-t)y^2-[tx+(1-t)y]^2=t(1-t)(x-y)^2\\ge0$ for $0\\le t\\le1$. The second has equality in the convexity inequality."
+          "content": "Take $f(x)=x^2$ and $g(z)=-z$. Both are convex since $f''(x)=2$ and $g''(z)=0$. The sheet prints $g(z)=-x$ with mismatched variables."
         },
         {
-          "label": "Test the composition",
-          "content": "Here $h(x)=-x^2$. At the midpoint of $-1$ and $1$, $h(0)=0$ exceeds the endpoint average $-1$. Thus (a) is false."
+          "label": "Check the second derivative",
+          "content": "The composition is $h(x)=-x^2$, so $h''(x)=-2<0$ everywhere. A twice differentiable convex function must have nonnegative second derivative. Thus (a) is false."
         },
         {
           "label": "(b) Use monotonicity",
@@ -375,7 +379,7 @@
       "tier": "textbook-exercise",
       "kind": "numeric",
       "difficulty": "medium",
-      "source": "Exercise 06 · Problem 5 (WS25/26)",
+      "source": "Exercise 06 · Problem 5 (WS2022)",
       "title": "Two updates on a quadratic surface",
       "prompt": "Consider the following function on $\\mathbb R^2$.\n\n$$f(x_1,x_2)=\\tfrac12x_1^2+x_2^2+2x_1+x_2+\\cos(\\sin(\\sqrt{\\pi})).$$\n\n**(a)** Find its minimizer analytically and justify optimality.\n\n**(b)** Starting from $x^{(0)}=(0,0)$, compute two gradient descent iterates with constant step size $\\tau=1$.\n\n**(c)** Will this run converge to the minimizer? Prove your conclusion and, if necessary, give a step size that fixes the problem.",
       "formulaRefs": [
@@ -384,20 +388,20 @@
       ],
       "steps": [
         {
-          "label": "(a) Solve for the minimizer",
-          "content": "The gradient is $(x_1+2,2x_2+1)^\\top$ and the Hessian is $\\operatorname{diag}(1,2)$. It is positive definite, so the zero of the gradient $x^*=(-2,-1/2)$ is the unique global minimum point."
+          "label": "(a) Find the stationary point",
+          "content": "The two squared terms are convex, and the remaining terms are affine or constant. Their sum is convex, so a zero of the gradient is a global minimizer.\n$$\\nabla f(x)=\\begin{pmatrix}x_1+2\\\\2x_2+1\\end{pmatrix}=\\begin{pmatrix}0\\\\0\\end{pmatrix}\n\\quad\\Longrightarrow\\quad x^*=\\begin{pmatrix}-2\\\\-1/2\\end{pmatrix}.$$\nThis is the only solution of the stationarity equations."
         },
         {
-          "label": "(b) Perform the updates",
-          "content": "At the origin the gradient is $(2,1)$, giving $x^{(1)}=(-2,-1)$. There the gradient is $(0,-1)$, so $x^{(2)}=(-2,0)$."
+          "label": "(b) Apply two updates with unit step size",
+          "content": "Use $x^{(k+1)}=x^{(k)}-\\tau\\nabla f(x^{(k)})$ with $\\tau=1$.\n$$x^{(1)}=\\begin{pmatrix}0\\\\0\\end{pmatrix}-\\begin{pmatrix}2\\\\1\\end{pmatrix}=\\begin{pmatrix}-2\\\\-1\\end{pmatrix}.$$\n$$x^{(2)}=\\begin{pmatrix}-2\\\\-1\\end{pmatrix}-\\begin{pmatrix}0\\\\-1\\end{pmatrix}=\\begin{pmatrix}-2\\\\0\\end{pmatrix}.$$"
         },
         {
-          "label": "(c) Follow the errors",
-          "content": "Let $e^{(k)}=x^{(k)}-x^*$. Each update multiplies the first error by $1-\\tau$ and the second by $1-2\\tau$. At $\\tau=1$ these are $0$ and $-1$. The nonzero second error changes sign forever, so the iterates alternate between $(-2,-1)$ and $(-2,0)$."
+          "label": "(c) Check one more iterate",
+          "content": "$$x^{(3)}=\\begin{pmatrix}-2\\\\0\\end{pmatrix}-\\begin{pmatrix}0\\\\1\\end{pmatrix}=\\begin{pmatrix}-2\\\\-1\\end{pmatrix}=x^{(1)}.$$\nThe same update from the same point repeats the two-step cycle forever. Neither point is the minimizer. Reduce the learning rate, for example to $\\tau=1/2$."
         },
         {
-          "label": "Choose a contracting step",
-          "content": "Both absolute multipliers must be below one for convergence from arbitrary starts. Their common interval is $0<\\tau<1$. For example, $\\tau=1/2$ halves the first error and eliminates the second immediately."
+          "label": "Note on the range of step sizes",
+          "content": "Subtracting $x^*$ from the update shows that the two coordinate errors are multiplied by $1-\\tau$ and $1-2\\tau$, respectively. Both absolute multipliers must be below one for convergence from arbitrary starts. Their common interval is $0<\\tau<1$. For example, $\\tau=1/2$ halves the first error and eliminates the second immediately."
         }
       ],
       "traps": [
@@ -419,7 +423,7 @@
         {
           "label": "Second coordinate of the minimizer (4 d.p.)",
           "expected": -0.5,
-          "tolerance": 5e-05,
+          "tolerance": 0.00005,
           "displayExpected": "-0.5000",
           "placeholder": "Enter a fraction or decimal"
         },
@@ -446,7 +450,7 @@
       "tier": "textbook-exercise",
       "kind": "numeric",
       "difficulty": "hard",
-      "source": "Exercise 06 · Problem 6 (WS25/26)",
+      "source": "Exercise 06 · Problem 6 (WS2022)",
       "title": "Training a classifier with two batch sizes",
       "prompt": "Complete the four functions in `exercise_06_notebook.ipynb` using Python and NumPy only for your implementations. The supplied loader provides 569 Wisconsin diagnostic examples with 30 features, 212 malignant (0) and 357 benign (1). Prepend a column of ones for the bias. The supplied split uses `np.random.seed(123)` followed by `train_test_split` with test fraction $0.3$ and no stratification, giving 398 training and 171 test rows.\n\nFor an augmented $N\\times D$ matrix $X$, binary vector $y$ and $D$ weights, put $p_i=\\sigma(x_i^\\top w)$. The loss is the **mean** Bernoulli negative log likelihood plus $\\lambda\\sum_{j=1}^{D-1}w_j^2/2$, with indices starting at zero.\n\n**Tasks 1–2.** Implement an elementwise `sigmoid(t)` that preserves shape and `negative_log_likelihood(X, y, w)` returning the unregularized **sum**.\n\n**Tasks 3–4.** Implement `get_gradient(X, y, w, mini_batch_indices, lmbda)` for the regularized mean loss on the selected rows, and `predict(X, w)` returning integer labels, assigning 1 for probabilities strictly above $0.5$.\n\nRun the supplied loop from zero separately for full batches and batches of 50. Use 8,000 shuffled passes, learning rate $10^{-5}$ and $\\lambda=0.1$. Update once per batch, including any short last batch. Record full training loss after passes indexed $0,50,\\ldots,7950$. Plot both traces, compare held-out accuracy and F1 for class 1, and include the evaluated notebook as a PDF with the assignment. For a hand check, compute the initial mean loss and updates per pass.",
       "formulaRefs": [
@@ -457,11 +461,11 @@
       "steps": [
         {
           "label": "1. Compute probabilities",
-          "content": "One stable implementation returns `np.exp(-np.logaddexp(0, -np.asarray(t, dtype=float)))`. This equals $1/(1+e^{-t})$ elementwise and keeps the input shape."
+          "content": "The solution notebook returns `1.0 / (1.0 + np.exp(-t))`. NumPy applies the sigmoid elementwise and preserves the input shape."
         },
         {
           "label": "2. Sum the log losses",
-          "content": "Set `z = X @ w`. Return `np.logaddexp(0, np.where(y == 1, -z, z)).sum()` for the supplied integer labels. The two possible terms are $\\log(1+e^z)$ and $\\log(1+e^{-z})$. The provided loss divides by $N$ and adds the penalty. At zero weights it equals $\\log 2\\approx0.6931$."
+          "content": "Set `scores = sigmoid(np.dot(X, w))` and `eps = 1e-15`. The notebook returns `-np.sum(y*np.log(scores+eps) + (1-y)*np.log(1-scores+eps))`. Adding the small constant to each logarithm's argument avoids taking the logarithm of zero. The training objective divides the sum by $N$ and adds the penalty. At zero weights the exact mean loss is $\\ln 2$. The notebook evaluates $-\\ln(0.5+10^{-15})$, also $0.6931$ to four decimals."
         },
         {
           "label": "3. Form a batch gradient",
@@ -473,7 +477,12 @@
         },
         {
           "label": "Read the evaluation",
-          "content": "Plot the traces against `50*np.arange(len(trace))`. The supplied notebook reports accuracy and F1 of $0.9240$ and $0.9384$ for full batches, versus $0.9415$ and $0.9533$ for mini-batches. These reference scores can vary. Both are higher for mini-batches in this run, which makes eight times as many updates per pass. Use the held-out labels only for evaluation."
+          "content": "Plot the full training loss against record index $k=0,\\ldots,159$. Record $k$ follows the updates in pass $50k$, so the first point already includes one full-batch update or eight mini-batch updates. The curves below trace the saved notebook plot. Both drop sharply after early spikes. The mini-batch curve continues to fluctuate as the full-batch curve smooths out.\n\nThe supplied notebook reports accuracy and F1 of $0.9240$ and $0.9384$ for full batches, versus $0.9415$ and $0.9533$ for mini-batches. These reference scores can vary. Both are higher for mini-batches in this run, which makes eight times as many updates per pass. Use the held-out labels only for evaluation.",
+          "figureId": "fig-ex06-loss-traces"
+        },
+        {
+          "label": "Note on numerical stability",
+          "content": "For binary labels, `z = X @ w` followed by `np.logaddexp(0, np.where(y == 1, -z, z)).sum()` computes the unmodified negative log likelihood stably. At extreme scores this can differ from the notebook loss because adding epsilon caps the penalty for a very unlikely label."
         }
       ],
       "traps": [
@@ -496,7 +505,7 @@
         {
           "label": "Initial regularized mean loss (4 d.p.)",
           "expected": 0.6931471805599453,
-          "tolerance": 5e-05,
+          "tolerance": 0.00005,
           "displayExpected": "0.6931",
           "placeholder": "Enter a fraction or decimal"
         },
@@ -523,7 +532,7 @@
       "tier": "textbook-exercise",
       "kind": "derivation",
       "difficulty": "medium",
-      "source": "Exercise 06 · Problem 7 (WS25/26)",
+      "source": "Exercise 06 · Problem 7 (WS2022)",
       "title": "Optimizing over a shaded polygon",
       "prompt": "Let $f(x_1,x_2)=e^{x_1+x_2}-5\\log x_2$, convex for $x_2>0$. The shaded set $S$ is the filled polygon including its boundary. To reconstruct the figure, connect the following vertices in order, then close the path back to the first vertex.\n\n$(1,3.5),(2.5,4),(2.5,4.5),(3,4.5),$\n\n$(3.5,6),(4,4.5),(4.5,4.5),(4.5,4),$\n\n$(6,3.5),(4.5,3),(4.5,2.5),(4,2.5),$\n\n$(3.5,1),(3,2.5),(2.5,2.5),(2.5,3)$.\n\n**(a)** Is $S$ convex? Justify your answer.\n\n**(b)** An algorithm `ConvOpt(f, D)` returns the minimum value of any convex objective on a convex region $D$. Explain how to obtain the global minimum value over $S$ using this algorithm, and justify your procedure.",
       "formulaRefs": [
@@ -532,19 +541,21 @@
       "steps": [
         {
           "label": "(a) Test two tips",
-          "content": "Take $A=(1,3.5)$ and $B=(3.5,6)$. Both are in $S$. Their midpoint $(2.25,4.75)$ lies outside. For $x_1=2.25$, the upper edge of the left arm lies below $x_2=4$. This segment violates convexity."
+          "content": "Take $A=(1,3.5)$ and $B=(3.5,6)$. Both are in $S$. Their midpoint $(2.25,4.75)$ lies outside. For $x_1=2.25$, the upper edge of the left arm lies below $x_2=4$. This segment violates convexity. Figure (b) connects all four tips to show the convex hull. Its upper-left edge contains the infeasible midpoint.",
+          "figureId": "fig-ex06-convex-hull"
         },
         {
           "label": "(b) Cover the central region",
-          "content": "Take the closed square $[2.5,4.5]\\times[2.5,4.5]$. Each of its four sides has a central segment running from coordinate $3$ to $4$. Join each such segment to the corresponding outer tip to form a triangle."
+          "content": "Take the central square $S_5=[2.5,4.5]\\times[2.5,4.5]$. Each of its four sides has a central segment running from coordinate $3$ to $4$. Join each such segment to the corresponding outer tip to form a triangle."
         },
         {
-          "label": "Specify the four remaining pieces",
-          "content": "The vertical bases are at $x_1=2.5,4.5$ with $3\\le x_2\\le4$ and tips $(1,3.5),(6,3.5)$ respectively. The horizontal bases are at $x_2=2.5,4.5$ with $3\\le x_1\\le4$ and tips $(3.5,1),(3.5,6)$. The square and four closed triangles are convex, lie in $x_2>0$ and cover exactly $S$."
+          "label": "Identify the four triangles in figure (c)",
+          "content": "The left triangle $S_1$ and right triangle $S_3$ have bases at $x_1=2.5$ and $x_1=4.5$ with $3\\le x_2\\le4$. Their tips are $(1,3.5)$ and $(6,3.5)$.\n\nThe upper triangle $S_2$ and lower triangle $S_4$ have bases at $x_2=4.5$ and $x_2=2.5$ with $3\\le x_1\\le4$. Their tips are $(3.5,6)$ and $(3.5,1)$. Together with $S_5$, these closed convex sets cover exactly $S$.",
+          "figureId": "fig-ex06-partition"
         },
         {
           "label": "Compare the returned values",
-          "content": "Call the five pieces $D_j$. Compute $m_j=\\mathrm{ConvOpt}(f,D_j)$ on each and return $\\min_{1\\le j\\le5}m_j$. Every feasible point belongs to a piece, and each piece minimum is attained in $S$. These two facts prove equality with the global minimum over $S$."
+          "content": "Run the solver once on each convex piece.\n$$m_i=\\min_{x\\in S_i}f(x)=\\mathrm{ConvOpt}(f,S_i),\\qquad i=1,\\ldots,5.$$\nEvery feasible point belongs to at least one piece, and each piece lies inside $S$. Hence\n$$\\min_{x\\in S}f(x)=\\min_{1\\le i\\le5}m_i.$$"
         }
       ],
       "traps": [
@@ -572,8 +583,8 @@
       "difficulty": "hard",
       "source": "Retake 2026 · P5 (6 pts)",
       "examYear": "2026R",
-      "title": "All-or-Nothing Hessian & Convexity Gauntlet ($x^2 - 2xy + y^2 + x$ & $e^{x+y}$)",
-      "prompt": "**TUM All-or-Nothing Scoring Rule (Retake 2026 P5):** Full credit is awarded **if and only if** you select the exact set of true statements (0 points for any missing or extra selection).\n\nLet all functions below be twice continuously differentiable on $\\mathbb{R}^n$ (or $\\mathbb{R}^2$). Select **all true statements**:",
+      "title": "Convexity and the Hessian",
+      "prompt": "**Four independent multiple-choice parts (6 points).** Select all correct statements in each group of five. A missing or extra selection earns zero for that part only. Parts (b) and (d) carry 2 points each. The paper leaves the remaining 2 points for (a) and (c) without specifying their individual weights.\n\n**(a)** Let $f:\\mathbb R^n\\to\\mathbb R$ be twice continuously differentiable. Which statements hold?\n\n**(b)** Consider $f(x,y)=x^2-2xy+y^2+x$ on $\\mathbb R^2$. Which statements hold?\n\n**(c)** Let $f:\\mathbb R^n\\to\\mathbb R$ be twice continuously differentiable and convex, with $\\nabla f(x^*)=0$. Which statements hold?\n\n**(d)** Consider $h(x,y)=e^{x+y}$ on $\\mathbb R^2$. Which statements hold?\n\nEach part (a)–(d) is auto-graded independently all-or-nothing (1 + 2 + 1 + 2 = 6 pts; the exam sheet specifies 2 pts each for (b) and (d) and 2 pts combined across (a) and (c)).",
       "givens": [
         "Separate statements about one point from those about the whole domain. Mark where differentiability and stationarity are assumed.",
         "For each explicit function, compute the two first partials and both mixed partials. Look for a direction with zero curvature.",
@@ -592,65 +603,173 @@
       ],
       "options": [
         {
-          "text": "If $f : \\mathbb{R}^n \\to \\mathbb{R}$ is convex, then every local minimum of $f$ is a global minimum.",
+          "text": "**(a1)** $f$ is convex if and only if $f(\\lambda x+(1-\\lambda)y)\\le\\lambda f(x)+(1-\\lambda)f(y)$ for all $x,y\\in\\mathbb R^n$ and $\\lambda\\in[0,1]$.",
           "correct": true,
-          "why": "**True** (Retake 2026 P5a): Fundamental theorem of convex optimization—any local minimizer of a convex function on a convex domain is globally optimal."
+          "why": "**True.** This is the definition of convexity.",
+          "group": "Part (a)",
+          "groupPoints": 1
         },
         {
-          "text": "If $\\nabla^2 f(\\mathbf{x}_0)$ has all eigenvalues $> 0$ at a single point $\\mathbf{x}_0$, then $f$ is strictly convex on $\\mathbb{R}^n$.",
-          "correct": false,
-          "why": "**False** (Retake 2026 P5a): Positive definiteness at one point only proves local strict convexity near $\\mathbf{x}_0$, NOT globally (e.g., $f(x) = x^3$ has $f''(1) = 6 > 0$ yet is concave for $x < 0$)."
-        },
-        {
-          "text": "If $f$ and $g$ are both convex functions, then their composition $f \\circ g$ is always convex.",
-          "correct": false,
-          "why": "**False** (Retake 2026 P5a): Composition requires $f$ to be non-decreasing too! Counterexample: $g(x) = x^2 - 1$ (convex) and $f(z) = z^2$ (convex), yet $f(g(x)) = (x^2 - 1)^2$ is a non-convex double well."
-        },
-        {
-          "text": "For $f(x, y) = x^2 - 2xy + y^2 + x$, the Hessian is positive semidefinite because all eigenvalues are $\\ge 0$, so $f$ is convex but not strictly convex.",
+          "text": "**(a2)** If $f$ is convex, every local minimum is a global minimum.",
           "correct": true,
-          "why": "**True** (Retake 2026 P5b): $\\mathbf{H} = \\begin{pmatrix} 2 & -2 \\\\ -2 & 2 \\end{pmatrix}$ has $\\operatorname{tr}(\\mathbf{H}) = 4$ and $\\det(\\mathbf{H}) = 0$, so its eigenvalues are $0$ and $4$ (PSD, not PD; flat along $x = y$, where $f(t, t) = t$ is linear!)."
+          "why": "**True.** A segment toward any better point would give better points arbitrarily close to the local minimum.",
+          "group": "Part (a)",
+          "groupPoints": 1
         },
         {
-          "text": "For $h(x, y) = e^{x+y}$, the Hessian has rank $1$ everywhere, and $h$ is convex but not strictly convex (and has no global minimum).",
-          "correct": true,
-          "why": "**True** (Retake 2026 P5d): $\\mathbf{H} = e^{x+y}\\begin{pmatrix} 1 & 1 \\\\ 1 & 1 \\end{pmatrix} = e^{x+y}\\mathbf{1}\\mathbf{1}^\\top$ has rank $1$ (eigenvalues $0$ and $2e^{x+y} > 0$), is constant along $x + y = c$, and approaches $0$ as $x+y \\to -\\infty$ without ever attaining it."
-        },
-        {
-          "text": "If $f$ is convex and $\\nabla f(\\mathbf{x}^*) = \\mathbf{0}$, then $\\mathbf{x}^*$ must be the unique global minimum and $\\nabla^2 f(\\mathbf{x}^*)$ must be positive definite.",
+          "text": "**(a3)** If $\\nabla^2 f(x_0)$ has only positive eigenvalues at a single point $x_0$, then $f$ is strictly convex.",
           "correct": false,
-          "why": "**False** (Retake 2026 P5c): $\\mathbf{x}^*$ IS a global minimum, but there may be other points $\\mathbf{x}' \\ne \\mathbf{x}^*$ with $f(\\mathbf{x}') = f(\\mathbf{x}^*)$ (e.g., $f(x, y) = x^2$ along the entire $y$-axis), and $\\nabla^2 f(\\mathbf{x}^*)$ can be singular PSD (e.g., $f(x) = x^4$ at $x=0$)."
+          "why": "**False.** For $f(x)=x^3$, $f''(1)=6$ but $f''(x)<0$ for $x<0$.",
+          "group": "Part (a)",
+          "groupPoints": 1
+        },
+        {
+          "text": "**(a4)** The sum of two convex functions is always convex.",
+          "correct": true,
+          "why": "**True.** Add the two convexity inequalities.",
+          "group": "Part (a)",
+          "groupPoints": 1
+        },
+        {
+          "text": "**(a5)** If $f$ and $g$ are convex, then $f\\circ g$ is convex.",
+          "correct": false,
+          "why": "**False.** Take $f(u)=-u$ and $g(x)=x^2$. Then $f(g(x))=-x^2$. A convex nondecreasing outer function is sufficient for a convex inner function. Monotonicity in that direction is unnecessary for some pairs, as $f(u)=-u$ with $g(x)=x$ gives an affine function.",
+          "group": "Part (a)",
+          "groupPoints": 1
+        },
+        {
+          "text": "**(b1)** $f$ is strictly convex.",
+          "correct": false,
+          "why": "**False.** On the line $x=y=t$, $f(t,t)=t$ is affine.",
+          "group": "Part (b)",
+          "groupPoints": 2
+        },
+        {
+          "text": "**(b2)** $f$ is convex but not strictly convex.",
+          "correct": true,
+          "why": "**True.** The Hessian is positive semidefinite and the restriction to $x=y$ is affine.",
+          "group": "Part (b)",
+          "groupPoints": 2
+        },
+        {
+          "text": "**(b3)** The Hessian is positive semidefinite because all diagonal entries are positive.",
+          "correct": false,
+          "why": "**False.** Positive diagonals alone do not establish this. The matrix $\\begin{pmatrix}1&2\\\\2&1\\end{pmatrix}$ has eigenvalues $3$ and $-1$.",
+          "group": "Part (b)",
+          "groupPoints": 2
+        },
+        {
+          "text": "**(b4)** The Hessian is positive semidefinite because all eigenvalues are $\\ge 0$.",
+          "correct": true,
+          "why": "**True.** The Hessian $\\begin{pmatrix}2&-2\\\\-2&2\\end{pmatrix}$ has trace $4$ and determinant $0$, hence eigenvalues $0$ and $4$.",
+          "group": "Part (b)",
+          "groupPoints": 2
+        },
+        {
+          "text": "**(b5)** $f$ has a unique global minimum.",
+          "correct": false,
+          "why": "**False.** Along the diagonal, $f(t,t)=t\\to-\\infty$ as $t\\to-\\infty$.",
+          "group": "Part (b)",
+          "groupPoints": 2
+        },
+        {
+          "text": "**(c1)** $x^*$ is a global minimum of $f$.",
+          "correct": true,
+          "why": "**True.** Convexity gives $f(x)\\ge f(x^*)+\\nabla f(x^*)^\\top(x-x^*)=f(x^*)$.",
+          "group": "Part (c)",
+          "groupPoints": 1
+        },
+        {
+          "text": "**(c2)** $x^*$ is the unique global minimum of $f$.",
+          "correct": false,
+          "why": "**False.** For $f(x,y)=x^2$, every point on the $y$-axis minimizes $f$.",
+          "group": "Part (c)",
+          "groupPoints": 1
+        },
+        {
+          "text": "**(c3)** $\\nabla^2 f(x^*)$ must be positive definite.",
+          "correct": false,
+          "why": "**False.** The convex function $f(x)=x^4$ has $f'(0)=f''(0)=0$.",
+          "group": "Part (c)",
+          "groupPoints": 1
+        },
+        {
+          "text": "**(c4)** There may exist other points $x'\\ne x^*$ with $f(x')=f(x^*)$.",
+          "correct": true,
+          "why": "**True.** For $f(x,y)=x^2$, the points $(0,0)$ and $(0,1)$ both attain zero.",
+          "group": "Part (c)",
+          "groupPoints": 1
+        },
+        {
+          "text": "**(c5)** $x^*$ is a saddle point.",
+          "correct": false,
+          "why": "**False.** There is no point with a lower function value.",
+          "group": "Part (c)",
+          "groupPoints": 1
+        },
+        {
+          "text": "**(d1)** The Hessian of $h$ has rank 2 everywhere.",
+          "correct": false,
+          "why": "**False.** Its rows coincide.",
+          "group": "Part (d)",
+          "groupPoints": 2
+        },
+        {
+          "text": "**(d2)** The Hessian of $h$ has rank 1 everywhere.",
+          "correct": true,
+          "why": "**True.** $\\nabla^2 h=e^{x+y}\\begin{pmatrix}1&1\\\\1&1\\end{pmatrix}$ has eigenvalues $0$ and $2e^{x+y}>0$.",
+          "group": "Part (d)",
+          "groupPoints": 2
+        },
+        {
+          "text": "**(d3)** $h$ is strictly convex.",
+          "correct": false,
+          "why": "**False.** It is constant on each line $x+y=c$.",
+          "group": "Part (d)",
+          "groupPoints": 2
+        },
+        {
+          "text": "**(d4)** $h$ is convex but not strictly convex.",
+          "correct": true,
+          "why": "**True.** Its Hessian is positive semidefinite and $h(t,-t)=1$ for every $t$.",
+          "group": "Part (d)",
+          "groupPoints": 2
+        },
+        {
+          "text": "**(d5)** $h$ has a global minimum.",
+          "correct": false,
+          "why": "**False.** $h(x,y)\\to0$ as $x+y\\to-\\infty$, yet $h(x,y)>0$ at every finite point.",
+          "group": "Part (d)",
+          "groupPoints": 2
         }
       ],
       "steps": [
         {
-          "label": "Evaluate statement 1",
-          "content": "If $f : \\mathbb{R}^n \\to \\mathbb{R}$ is convex, then every local minimum of $f$ is a global minimum.\n\n**True** (Retake 2026 P5a): Fundamental theorem of convex optimization—any local minimizer of a convex function on a convex domain is globally optimal."
+          "label": "Answer key by part",
+          "content": "Select every entry marked Yes and leave every entry marked No unchecked. Apply the exact-match rule independently to each row.\n\n| Part | 1 | 2 | 3 | 4 | 5 |\n|---|:---:|:---:|:---:|:---:|:---:|\n| (a) | Yes | Yes | No | Yes | No |\n| (b) | No | Yes | No | Yes | No |\n| (c) | Yes | No | No | Yes | No |\n| (d) | No | Yes | No | Yes | No |\n\nThe paper awards 6 points in total, with 2 each for (b) and (d) and 2 combined for (a) and (c)."
         },
         {
-          "label": "Evaluate statement 2",
-          "content": "If $\\nabla^2 f(\\mathbf{x}_0)$ has all eigenvalues $> 0$ at a single point $\\mathbf{x}_0$, then $f$ is strictly convex on $\\mathbb{R}^n$.\n\n**False** (Retake 2026 P5a): Positive definiteness at one point only proves local strict convexity near $\\mathbf{x}_0$, NOT globally (e.g., $f(x) = x^3$ has $f''(1) = 6 > 0$ yet is concave for $x < 0$)."
+          "label": "(a) General properties",
+          "content": "1. **True.** This is the definition of convexity.\n2. **True.** A segment toward any better point would give better points arbitrarily close to the local minimum.\n3. **False.** For $f(x)=x^3$, $f''(1)=6$ but $f''(x)<0$ for $x<0$.\n4. **True.** Add the two convexity inequalities.\n5. **False.** Take $f(u)=-u$ and $g(x)=x^2$. Then $f(g(x))=-x^2$. A convex nondecreasing outer function is sufficient for a convex inner function. Monotonicity in that direction is unnecessary for some pairs, as $f(u)=-u$ with $g(x)=x$ gives an affine function."
         },
         {
-          "label": "Evaluate statement 3",
-          "content": "If $f$ and $g$ are both convex functions, then their composition $f \\circ g$ is always convex.\n\n**False** (Retake 2026 P5a): Composition requires $f$ to be non-decreasing too! Counterexample: $g(x) = x^2 - 1$ (convex) and $f(z) = z^2$ (convex), yet $f(g(x)) = (x^2 - 1)^2$ is a non-convex double well."
+          "label": "(b) Quadratic plus a linear term",
+          "points": "2 pts",
+          "content": "1. **False.** On the line $x=y=t$, $f(t,t)=t$ is affine.\n2. **True.** The Hessian is positive semidefinite and the restriction to $x=y$ is affine.\n3. **False.** Positive diagonals alone do not establish this. The matrix $\\begin{pmatrix}1&2\\\\2&1\\end{pmatrix}$ has eigenvalues $3$ and $-1$.\n4. **True.** The Hessian $\\begin{pmatrix}2&-2\\\\-2&2\\end{pmatrix}$ has trace $4$ and determinant $0$, hence eigenvalues $0$ and $4$.\n5. **False.** Along the diagonal, $f(t,t)=t\\to-\\infty$ as $t\\to-\\infty$."
         },
         {
-          "label": "Evaluate statement 4",
-          "content": "For $f(x, y) = x^2 - 2xy + y^2 + x$, the Hessian is positive semidefinite because all eigenvalues are $\\ge 0$, so $f$ is convex but not strictly convex.\n\n**True** (Retake 2026 P5b): $\\mathbf{H} = \\begin{pmatrix} 2 & -2 \\\\ -2 & 2 \\end{pmatrix}$ has $\\operatorname{tr}(\\mathbf{H}) = 4$ and $\\det(\\mathbf{H}) = 0$, so its eigenvalues are $0$ and $4$ (PSD, not PD; flat along $x = y$, where $f(t, t) = t$ is linear!)."
+          "label": "(c) Stationary point of a convex function",
+          "content": "1. **True.** Convexity gives $f(x)\\ge f(x^*)+\\nabla f(x^*)^\\top(x-x^*)=f(x^*)$.\n2. **False.** For $f(x,y)=x^2$, every point on the $y$-axis minimizes $f$.\n3. **False.** The convex function $f(x)=x^4$ has $f'(0)=f''(0)=0$.\n4. **True.** For $f(x,y)=x^2$, the points $(0,0)$ and $(0,1)$ both attain zero.\n5. **False.** There is no point with a lower function value."
         },
         {
-          "label": "Evaluate statement 5",
-          "content": "For $h(x, y) = e^{x+y}$, the Hessian has rank $1$ everywhere, and $h$ is convex but not strictly convex (and has no global minimum).\n\n**True** (Retake 2026 P5d): $\\mathbf{H} = e^{x+y}\\begin{pmatrix} 1 & 1 \\\\ 1 & 1 \\end{pmatrix} = e^{x+y}\\mathbf{1}\\mathbf{1}^\\top$ has rank $1$ (eigenvalues $0$ and $2e^{x+y} > 0$), is constant along $x + y = c$, and approaches $0$ as $x+y \\to -\\infty$ without ever attaining it."
-        },
-        {
-          "label": "Evaluate statement 6",
-          "content": "If $f$ is convex and $\\nabla f(\\mathbf{x}^*) = \\mathbf{0}$, then $\\mathbf{x}^*$ must be the unique global minimum and $\\nabla^2 f(\\mathbf{x}^*)$ must be positive definite.\n\n**False** (Retake 2026 P5c): $\\mathbf{x}^*$ IS a global minimum, but there may be other points $\\mathbf{x}' \\ne \\mathbf{x}^*$ with $f(\\mathbf{x}') = f(\\mathbf{x}^*)$ (e.g., $f(x, y) = x^2$ along the entire $y$-axis), and $\\nabla^2 f(\\mathbf{x}^*)$ can be singular PSD (e.g., $f(x) = x^4$ at $x=0$)."
+          "label": "(d) Exponential of a sum",
+          "points": "2 pts",
+          "content": "1. **False.** Its rows coincide.\n2. **True.** $\\nabla^2 h=e^{x+y}\\begin{pmatrix}1&1\\\\1&1\\end{pmatrix}$ has eigenvalues $0$ and $2e^{x+y}>0$.\n3. **False.** It is constant on each line $x+y=c$.\n4. **True.** Its Hessian is positive semidefinite and $h(t,-t)=1$ for every $t$.\n5. **False.** $h(x,y)\\to0$ as $x+y\\to-\\infty$, yet $h(x,y)>0$ at every finite point."
         }
       ],
       "traps": [
-        "Believing 'positive diagonal entries $\\implies$ PSD'—always check $\\det(\\mathbf{H}) \\ge 0$ (for $2 \\times 2$) or eigenvalues $\\ge 0$!",
-        "Assuming every convex function has a global minimum—both $f(x,y) = (x-y)^2 + x$ and $h(x,y) = e^{x+y}$ are counterexamples!"
+        "Positive diagonal entries alone do not certify a positive semidefinite Hessian. Check the eigenvalues.",
+        "Convexity alone does not guarantee that the infimum is attained."
       ]
     },
     {
@@ -711,7 +830,7 @@
       "source": "Retake 2023 · P5 (5.5 pts)",
       "examYear": "2023R",
       "title": "$L_p$-Norm Convexity Proof, $L_0$ Counterexample & Global Regularized Minima",
-      "prompt": "For $p \\ge 1$, the $L_p$-norm $\\|\\mathbf{v}\\|_p = \\left(\\sum_{i=1}^d |v_i|^p\\right)^{1/p}$ satisfies the norm axioms: (i) non-negativity, (ii) absolute homogeneity $\\|\\alpha \\mathbf{v}\\|_p = |\\alpha|\\|\\mathbf{v}\\|_p$, and (iii) triangle inequality $\\|\\mathbf{v} + \\mathbf{w}\\|_p \\le \\|\\mathbf{v}\\|_p + \\|\\mathbf{w}\\|_p$.\n\n**(a)** Prove that for $p \\ge 1$, $\\|\\cdot\\|_p$ is convex on $\\mathbb{R}^d$.\n**(b)** The $L_0$-pseudo-norm $\\|\\mathbf{v}\\|_0 = \\sum_{i=1}^d \\mathbb{I}(v_i \\ne 0)$ counts non-zero entries. Prove or disprove whether $\\|\\cdot\\|_0$ is convex on $\\mathbb{R}^d$ (for $d \\ge 2$).\n**(c)** Given a convex loss $L(\\boldsymbol{\\omega})$, we form $L_{\\text{reg}}(\\boldsymbol{\\omega}) = L(\\boldsymbol{\\omega}) + \\lambda \\|\\boldsymbol{\\omega}\\|_p$ with $p \\ge 1$ and $\\lambda \\ge 0$. Will every local minimizer of $L_{\\text{reg}}$ be a global minimizer? Justify your answer.",
+      "prompt": "For $p \\ge 1$, the $L_p$-norm $\\|\\mathbf{v}\\|_p = \\left(\\sum_{i=1}^d |v_i|^p\\right)^{1/p}$ satisfies the norm axioms: (i) non-negativity with $\\|\\mathbf v\\|_p=0$ if and only if $\\mathbf v=0$, (ii) absolute homogeneity $\\|\\alpha \\mathbf{v}\\|_p = |\\alpha|\\|\\mathbf{v}\\|_p$, and (iii) triangle inequality $\\|\\mathbf{v} + \\mathbf{w}\\|_p \\le \\|\\mathbf{v}\\|_p + \\|\\mathbf{w}\\|_p$.\n\n**(a)** Prove that for $p \\ge 1$, $\\|\\cdot\\|_p$ is convex on $\\mathbb{R}^d$.\n**(b)** The $L_0$-pseudo-norm $\\|\\mathbf{v}\\|_0 = \\sum_{i=1}^d \\mathbb{I}(v_i \\ne 0)$ counts non-zero entries. Prove or disprove whether $\\|\\cdot\\|_0$ is convex on $\\mathbb{R}^d$.\n**(c)** Given a convex loss $L(\\boldsymbol{\\omega})$, we form $L_{\\text{reg}}(\\boldsymbol{\\omega}) = L(\\boldsymbol{\\omega}) + \\lambda \\|\\boldsymbol{\\omega}\\|_p$ with $p \\ge 1$ and $\\lambda \\ge 0$. Will every local minimizer of $L_{\\text{reg}}$ be a global minimizer? Justify your answer.",
       "givens": [
         "The first claim concerns a norm for $p\\ge1$. The second counts nonzero entries. Start with the convex combination inequality itself.",
         "For a norm, apply the triangle inequality and scaling. For a count, try two vectors with different supports and inspect their midpoint.",
@@ -729,12 +848,12 @@
         },
         {
           "label": "Step 2 — Part (b): Disprove L₀ Convexity via Concrete Counterexample",
-          "points": "1.5 pts",
-          "content": "**False ($\\|\\cdot\\|_0$ is NOT convex).** Choose $\\mathbf{v} = (1, 0)^\\top$, $\\mathbf{w} = (0, 1)^\\top$ (pad with zeros if $d > 2$), and $\\lambda = \\frac{1}{2} \\in (0, 1)$:\n- LHS: $\\|\\lambda \\mathbf{v} + (1 - \\lambda)\\mathbf{w}\\|_0 = \\|(0.5, 0.5)^\\top\\|_0 = \\mathbf{2}$.\n- RHS: $\\lambda\\|\\mathbf{v}\\|_0 + (1 - \\lambda)\\|\\mathbf{w}\\|_0 = \\frac{1}{2}(1) + \\frac{1}{2}(1) = \\mathbf{1}$.\n\nSince $2 > 1$, the convexity inequality is violated!"
+          "points": "2 pts",
+          "content": "For $d\\ge2$, take the first two coordinate vectors $v=e_1$ and $w=e_2$. For every $0<\\lambda<1$, both displayed coordinates are nonzero, so\n$$\\|\\lambda v+(1-\\lambda)w\\|_0=\\|(\\lambda,1-\\lambda,0,\\ldots,0)^\\top\\|_0=2.$$\nYet $\\lambda\\|v\\|_0+(1-\\lambda)\\|w\\|_0=\\lambda+(1-\\lambda)=1$. This violates the convexity inequality.\n\nFor $d=1$, take the midpoint of $0$ and $1$. Then $\\|1/2\\|_0=1>(\\|0\\|_0+\\|1\\|_0)/2=1/2$. Thus the count is nonconvex in every positive dimension."
         },
         {
           "label": "Step 3 — Part (c): Global Optimality of L_reg(ω)",
-          "points": "2 pts",
+          "points": "1.5 pts",
           "content": "**Yes.**\n1. From Part (a), $\\|\\boldsymbol{\\omega}\\|_p$ is convex for $p \\ge 1$.\n2. Multiplying a convex function by a non-negative scalar $\\lambda \\ge 0$ preserves convexity, so $\\lambda\\|\\boldsymbol{\\omega}\\|_p$ is convex.\n3. The sum of two convex functions $L(\\boldsymbol{\\omega})$ and $\\lambda\\|\\boldsymbol{\\omega}\\|_p$ is convex.\n4. For any convex function on $\\mathbb{R}^d$, **every local minimizer is a global minimizer**."
         }
       ],
@@ -798,9 +917,9 @@
       "kind": "derivation",
       "difficulty": "medium",
       "source": "Boyd & Vandenberghe §3.1.5 & §3.2.3 · Retake 2022 P5 & Exam 2022 P4(b)",
-      "provenance": "Two iconic Boyd textbook proofs that appeared verbatim as TUM Problem 4/5 exams in 2022.",
+      "provenance": "Combined practice exercise. Part (a) is Retake 2022 P5 (4 points) and part (b) is Exam 2022 P4(b) (3 points).",
       "title": "Boyd Classics: Quadratic-Over-Linear $x^2/y$ via Hessian & Pointwise Max From Scratch",
-      "prompt": "**(a)** *(Retake 2022 P5 / Boyd §3.1.5)* Prove that the quadratic-over-linear function $f(x, y) = \\frac{x^2}{y}$ is **convex** on the open half-plane $\\mathcal{X} = \\mathbb{R} \\times \\mathbb{R}_{>0} = \\{(x, y) \\in \\mathbb{R}^2 \\mid y > 0\\}$ by showing its Hessian is positive semidefinite.\n**(b)** *(Exam 2022 P4b / Boyd §3.2.3)* Let $f_1, f_2 : \\mathbb{R}^d \\to \\mathbb{R}$ be convex functions. Prove from the **definition of convexity alone** (without citing convexity-preservation rules) that $h(\\mathbf{x}) = \\max\\{f_1(\\mathbf{x}), f_2(\\mathbf{x})\\}$ is convex.",
+      "prompt": "**(a)** *(Retake 2022 P5, 4 pts / Boyd §3.1.5)* Prove that the quadratic-over-linear function $f(x, y) = \\frac{x^2}{y}$ is **convex** on the open half-plane $\\mathcal{X} = \\mathbb{R} \\times \\mathbb{R}_{>0} = \\{(x, y) \\in \\mathbb{R}^2 \\mid y > 0\\}$ by showing its Hessian is positive semidefinite.\n**(b)** *(Exam 2022 P4b, 3 pts / Boyd §3.2.3)* Let $f_1, f_2 : \\mathbb{R}^d \\to \\mathbb{R}$ be convex functions. Prove from the **definition of convexity alone** (without citing convexity-preservation rules) that $h(\\mathbf{x}) = \\max\\{f_1(\\mathbf{x}), f_2(\\mathbf{x})\\}$ is convex.",
       "givens": [
         "The first proof allows a Hessian and assumes $y>0$. The second requires the definition alone.",
         "For the quotient, compute the mixed derivative carefully. Try writing the directional quadratic form as a square times a scalar.",
@@ -817,22 +936,21 @@
       "steps": [
         {
           "label": "Step 1 — Part (a): Compute Gradient & Hessian of f(x, y) = x²/y",
-          "points": "1.5 pts",
           "content": "First partial derivatives: $\\frac{\\partial f}{\\partial x} = \\frac{2x}{y}$ and $\\frac{\\partial f}{\\partial y} = -\\frac{x^2}{y^2}$. Differentiating again gives the symmetric Hessian:\n$$\\nabla^2 f(x, y) = \\begin{pmatrix} \\frac{2}{y} & -\\frac{2x}{y^2} \\\\ -\\frac{2x}{y^2} & \\frac{2x^2}{y^3} \\end{pmatrix}$$"
         },
         {
           "label": "Step 2 — Factor zᵀ∇²f(x, y)z Into a Perfect Square",
-          "points": "1.5 pts",
-          "content": "For any $\\mathbf{z} = (z_1, z_2)^\\top \\in \\mathbb{R}^2$:\n$$\\begin{aligned}\n\\mathbf{z}^\\top \\nabla^2 f(x, y)\\mathbf{z} &= \\frac{2}{y} z_1^2 - \\frac{4x}{y^2} z_1 z_2 + \\frac{2x^2}{y^3} z_2^2 \\\\\n&= \\frac{2}{y^3}\\left(z_1^2 y^2 - 2 z_1 y z_2 x + z_2^2 x^2\\right) \\\\\n&= \\frac{2}{y^3}(z_1 y - z_2 x)^2 \\ge 0\n\\end{aligned}$$\nThe final inequality holds because $(z_1 y - z_2 x)^2 \\ge 0$ and **$y > 0 \\implies y^3 > 0$**. Thus $\\nabla^2 f(x, y) \\succeq 0$ everywhere on the convex domain $\\mathbb{R} \\times \\mathbb{R}_{>0}$, proving $f$ is convex."
+          "points": "4 pts for (a)",
+          "content": "Let $H=\\nabla^2 f(x,y)$ and $z=(z_1,z_2)^\\top$ be arbitrary. First multiply by the column vector.\n$$Hz=\\begin{pmatrix}2/y&-2x/y^2\\\\-2x/y^2&2x^2/y^3\\end{pmatrix}\n\\begin{pmatrix}z_1\\\\z_2\\end{pmatrix}\n=\\begin{pmatrix}2z_1/y-2xz_2/y^2\\\\-2xz_1/y^2+2x^2z_2/y^3\\end{pmatrix}.$$\nNow multiply from the left by the row vector.\n$$z^\\top Hz=\\begin{pmatrix}z_1&z_2\\end{pmatrix}\\begin{pmatrix}2z_1/y-2xz_2/y^2\\\\-2xz_1/y^2+2x^2z_2/y^3\\end{pmatrix}.$$\n$$\\begin{aligned}\n\\mathbf{z}^\\top \\nabla^2 f(x, y)\\mathbf{z} &= \\frac{2}{y} z_1^2 - \\frac{4x}{y^2} z_1 z_2 + \\frac{2x^2}{y^3} z_2^2 \\\\\n&= \\frac{2}{y^3}\\left(z_1^2 y^2 - 2 z_1 y z_2 x + z_2^2 x^2\\right) \\\\\n&= \\frac{2}{y^3}(z_1 y - z_2 x)^2 \\ge 0\n\\end{aligned}$$\nThe final inequality holds because $(z_1 y - z_2 x)^2 \\ge 0$ and **$y > 0 \\implies y^3 > 0$**. Thus $\\nabla^2 f(x, y) \\succeq 0$ everywhere on the convex domain $\\mathbb{R} \\times \\mathbb{R}_{>0}$, proving $f$ is convex.\n\n**Correction.** The opening line of the retake solution says “positive definite”. The final calculation establishes positive semidefiniteness. Indeed, the nonzero vector $z=(x,y)^\\top$ gives equality."
         },
         {
           "label": "Step 3 — Part (b): First-Principles Proof for h(x) = max{f₁(x), f₂(x)}",
-          "points": "2 pts",
-          "content": "Let $\\mathbf{x}, \\mathbf{y} \\in \\mathbb{R}^d$ and $\\lambda \\in [0, 1]$. Using convexity of $f_1$ and $f_2$:\n$$\\begin{aligned}\nh(\\lambda \\mathbf{x} + (1 - \\lambda)\\mathbf{y}) &= \\max\\big\\{f_1(\\lambda \\mathbf{x} + (1 - \\lambda)\\mathbf{y}),\\; f_2(\\lambda \\mathbf{x} + (1 - \\lambda)\\mathbf{y})\\big\\} \\\\\n&\\le \\max\\big\\{\\lambda f_1(\\mathbf{x}) + (1 - \\lambda)f_1(\\mathbf{y}),\\; \\lambda f_2(\\mathbf{x}) + (1 - \\lambda)f_2(\\mathbf{y})\\big\\} \\\\\n&\\le \\max\\big\\{\\lambda f_1(\\mathbf{x}),\\; \\lambda f_2(\\mathbf{x})\\big\\} + \\max\\big\\{(1 - \\lambda)f_1(\\mathbf{y}),\\; (1 - \\lambda)f_2(\\mathbf{y})\\big\\} \\\\\n&= \\lambda \\max\\{f_1(\\mathbf{x}), f_2(\\mathbf{x})\\} + (1 - \\lambda)\\max\\{f_1(\\mathbf{y}), f_2(\\mathbf{y})\\} \\\\\n&= \\lambda h(\\mathbf{x}) + (1 - \\lambda)h(\\mathbf{y})\n\\end{aligned}$$\nFactoring out $\\lambda$ and $1 - \\lambda$ from $\\max$ is valid because $\\lambda \\ge 0$ and $1 - \\lambda \\ge 0$. Hence $h$ is convex."
+          "points": "3 pts",
+          "content": "Let $\\mathbf{x}, \\mathbf{y} \\in \\mathbb{R}^d$ and $\\lambda \\in [0, 1]$. Using convexity of $f_1$ and $f_2$:\n$$\\begin{aligned}\nh(\\lambda \\mathbf{x} + (1 - \\lambda)\\mathbf{y}) &= \\max\\big\\{f_1(\\lambda \\mathbf{x} + (1 - \\lambda)\\mathbf{y}),\\; f_2(\\lambda \\mathbf{x} + (1 - \\lambda)\\mathbf{y})\\big\\} \\\\\n&\\le \\max\\big\\{\\lambda f_1(\\mathbf{x}) + (1 - \\lambda)f_1(\\mathbf{y}),\\; \\lambda f_2(\\mathbf{x}) + (1 - \\lambda)f_2(\\mathbf{y})\\big\\} \\\\\n&\\le \\max\\big\\{\\lambda f_1(\\mathbf{x}),\\; \\lambda f_2(\\mathbf{x})\\big\\} + \\max\\big\\{(1 - \\lambda)f_1(\\mathbf{y}),\\; (1 - \\lambda)f_2(\\mathbf{y})\\big\\} \\\\\n&= \\lambda \\max\\{f_1(\\mathbf{x}), f_2(\\mathbf{x})\\} + (1 - \\lambda)\\max\\{f_1(\\mathbf{y}), f_2(\\mathbf{y})\\} \\\\\n&= \\lambda h(\\mathbf{x}) + (1 - \\lambda)h(\\mathbf{y})\n\\end{aligned}$$\nFactoring out $\\lambda$ and $1 - \\lambda$ from $\\max$ is valid because $\\lambda \\ge 0$ and $1 - \\lambda \\ge 0$. Hence $h$ is convex.\n\n**Correction.** In Exam 2022 equation (4.8), the first maximum should be $\\max\\{\\lambda f_1(\\mathbf{x}),\\lambda f_2(\\mathbf{x})\\}$, as used above."
         }
       ],
       "traps": [
-        "In Part (a), notice $\\det(\\nabla^2 f) = \\frac{4x^2}{y^4} - \\frac{4x^2}{y^4} = 0$! So $f(x, y) = x^2/y$ is PSD (convex) everywhere on $y > 0$, NOT strictly positive definite (it is linear along every ray $x = c y$)."
+        "A zero determinant rules out positive definiteness here. To prove positive semidefiniteness, check $z^\\top Hz\\ge0$ for every $z$."
       ]
     },
     {
@@ -845,7 +963,7 @@
       "source": "Exam Prediction · Boyd Ch. 9 × Exam 2023 P5 & Exam 2024 P4",
       "provenance": "Combines Exam 2023 P5's GD step-size ceiling with Exam 2024 P4's 2nd-order Newton update on an ill-conditioned 2D quadratic.",
       "title": "Fixed-step descent and Newton’s method on a quadratic",
-      "prompt": "Consider the strictly convex 2D quadratic objective:\n$$f(x_1, x_2) = 2x_1^2 + \\frac{1}{2}x_2^2 - 4x_1 - 2x_2$$\nstarting from $\\mathbf{x}^{(0)} = (0, 0)^\\top$.\n\n**(a)** Compute the gradient $\\nabla f(\\mathbf{x})$ and Hessian $\\mathbf{H} = \\nabla^2 f(\\mathbf{x})$, and find the **maximum fixed GD step size $\\tau_{\\max}$** below which gradient descent converges from any starting point ($0 < \\tau < \\tau_{\\max}$).\n**(b)** Compute the exact **Newton update** $\\mathbf{x}^{(1)} = \\mathbf{x}^{(0)} - \\mathbf{H}^{-1}\\nabla f(\\mathbf{x}^{(0)})$ from $\\mathbf{x}^{(0)} = (0, 0)^\\top$, and verify that $\\mathbf{x}^{(1)}$ is already the exact global minimizer.",
+      "prompt": "Consider the strictly convex 2D quadratic objective:\n$$f(x_1, x_2) = 2x_1^2 + \\frac{1}{2}x_2^2 - 4x_1 - 2x_2$$\nstarting from $\\mathbf{x}^{(0)} = (0, 0)^\\top$.\n\n**(a)** Compute the gradient $\\nabla f(\\mathbf{x})$ and Hessian $\\mathbf{H} = \\nabla^2 f(\\mathbf{x})$, and find the **supremum of admissible fixed GD step sizes $\\tau_{\\max}$** below which gradient descent converges from any starting point ($0 < \\tau < \\tau_{\\max}$).\n**(b)** Compute the exact **Newton update** $\\mathbf{x}^{(1)} = \\mathbf{x}^{(0)} - \\mathbf{H}^{-1}\\nabla f(\\mathbf{x}^{(0)})$ from $\\mathbf{x}^{(0)} = (0, 0)^\\top$, and verify that $\\mathbf{x}^{(1)}$ is already the exact global minimizer.",
       "givens": [
         "You need a step-size boundary valid for every starting direction and a Newton iterate from one specified point.",
         "Diagonalize the Hessian or read off its eigenvalues. Which direction places the tightest restriction on the error multiplier?",
@@ -888,7 +1006,7 @@
         {
           "label": "Step 1 — Part (a): Gradient, Hessian & GD Stability Ceiling",
           "points": "1.5 pts",
-          "content": "Differentiate $f(x_1, x_2) = 2x_1^2 + \\frac{1}{2}x_2^2 - 4x_1 - 2x_2$:\n$$\\nabla f(\\mathbf{x}) = \\begin{pmatrix} 4x_1 - 4 \\\\ x_2 - 2 \\end{pmatrix}, \\qquad \\mathbf{H} = \\nabla^2 f(\\mathbf{x}) = \\begin{pmatrix} 4 & 0 \\\\ 0 & 1 \\end{pmatrix}$$\nThe eigenvalues are $\\lambda_{\\max} = 4$ and $\\lambda_{\\min} = 1$ (condition number $\\kappa = 4$). By `F5.4`, GD converges iff:\n$$0 < \\tau < \\tau_{\\max} = \\frac{2}{\\lambda_{\\max}(\\mathbf{H})} = \\frac{2}{4} = \\mathbf{0.5}$$"
+          "content": "Differentiate $f(x_1, x_2) = 2x_1^2 + \\frac{1}{2}x_2^2 - 4x_1 - 2x_2$:\n$$\\nabla f(\\mathbf{x}) = \\begin{pmatrix} 4x_1 - 4 \\\\ x_2 - 2 \\end{pmatrix}, \\qquad \\mathbf{H} = \\nabla^2 f(\\mathbf{x}) = \\begin{pmatrix} 4 & 0 \\\\ 0 & 1 \\end{pmatrix}$$\nThe eigenvalues are $\\lambda_{\\max} = 4$ and $\\lambda_{\\min} = 1$ (condition number $\\kappa = 4$). By `F5.4`, GD converges iff:\n$$0 < \\tau < \\tau_{\\max} = \\frac{2}{\\lambda_{\\max}(\\mathbf{H})} = \\frac{2}{4} = \\mathbf{0.5}$$\n\nAt $\\tau=0.5$ the first error multiplier is $1-4\\tau=-1$, so the supremum is excluded."
         },
         {
           "label": "Step 2 — Part (b): Exact 1-Step Newton Update",
@@ -924,9 +1042,9 @@
       ],
       "options": [
         {
-          "text": "On a general non-convex twice-differentiable function, pure Newton's method is NOT guaranteed to decrease $f(\\mathbf{x}^{(t)})$ at every iteration because it can jump toward a local maximum where the Hessian is negative definite.",
+          "text": "On a twice differentiable nonconvex function, a pure Newton step can increase the objective value.",
           "correct": true,
-          "why": "**True** (Exam 2024 P4a): At a concave point ($f''(x_t) < 0$), the 2nd-order Taylor parabola opens downward, so Newton's stationary point maximizes the parabola and increases $f$."
+          "why": "**True.** In Exam 2024 P4(a), the green quadratic model at $x_t=0$ opens downward. Newton's step lands at its vertex, where the plotted original function satisfies $f(x_{t+1})>f(x_t)$. The downward curvature alone identifies a maximum of the model. The comparison on the original curve establishes the increase in this example."
         },
         {
           "text": "If a symmetric matrix $\\mathbf{H} \\in \\mathbb{R}^{D \\times D}$ has strictly positive diagonal entries $H_{ii} > 0$ for all $i$, then $\\mathbf{H}$ is guaranteed to be positive semidefinite.",
@@ -957,7 +1075,7 @@
       "steps": [
         {
           "label": "Evaluate statement 1",
-          "content": "On a general non-convex twice-differentiable function, pure Newton's method is NOT guaranteed to decrease $f(\\mathbf{x}^{(t)})$ at every iteration because it can jump toward a local maximum where the Hessian is negative definite.\n\n**True** (Exam 2024 P4a): At a concave point ($f''(x_t) < 0$), the 2nd-order Taylor parabola opens downward, so Newton's stationary point maximizes the parabola and increases $f$."
+          "content": "On a twice differentiable nonconvex function, a pure Newton step can increase the objective value.\n\n**True.** In Exam 2024 P4(a), the green quadratic model at $x_t=0$ opens downward. Newton's step lands at its vertex, where the plotted original function satisfies $f(x_{t+1})>f(x_t)$. The downward curvature alone identifies a maximum of the model. The comparison on the original curve establishes the increase in this example."
         },
         {
           "label": "Evaluate statement 2",

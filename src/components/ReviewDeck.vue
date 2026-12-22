@@ -76,6 +76,7 @@
         <div class="fc-steps">
           <div v-for="(st, si) in currentCard.steps" :key="si" class="fc-step">
             <div class="fc-step-lbl">{{ st.label }}</div>
+            <div v-if="st.figureId && figures[st.figureId]" class="fc-fig" v-html="figures[st.figureId]"></div>
             <div v-html="st.contentHtml"></div>
           </div>
         </div>

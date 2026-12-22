@@ -202,7 +202,7 @@
                   Reset Selection
                 </button>
                 <span v-if="aonChecked[q.id]" class="aon-verdict" :class="aonPerfect(q) ? 'ok' : 'bad'">
-                  {{ aonPerfect(q) ? "✓ Exact match — Full Credit!" : "✗ Not exact — 0 pts under TUM All-or-Nothing rule (flagged to Wrong Book)" }}
+                  {{ aonVerdictText(q) }}
                 </span>
               </div>
             </div>
@@ -289,6 +289,7 @@
                     <span class="step-label">{{ st.label }}</span>
                     <span v-if="st.points" class="step-pts">{{ st.points }}</span>
                   </div>
+                  <div v-if="st.figureId && figures[st.figureId]" class="step-figure" v-html="figures[st.figureId]"></div>
                   <div class="step-body" v-html="st.contentHtml"></div>
                 </div>
               </div>
@@ -349,7 +350,7 @@ import { ref, reactive, computed, nextTick, onMounted, onUnmounted, watch } from
 import AtomDeck from "./AtomDeck.vue";
 import { APP_CONFIG } from "../lib/config";
 import type { RenderedAtom, RenderedQuestion, RenderedFormula, NumericCheck, QuestionTier } from "../lib/types";
-import { toggleSavedId, loadStore, saveStore, applySm2, parseNumericInput, type Rating, emptyStore } from "../lib/sm2";
+import { toggleSavedId, loadStore, saveStore, applySm2, parseNumericInput, scoreAonOptions, type Rating, emptyStore } from "../lib/sm2";
 
 const props = defineProps<{
   atoms?: Record<string, RenderedAtom>;
@@ -495,9 +496,24 @@ function toggleOption(qid: string, idx: number) {
   if (!aonSelections[qid]) aonSelections[qid] = {};
   aonSelections[qid][idx] = !aonSelections[qid][idx];
 }
+function aonSummary(q: RenderedQuestion) {
+  return scoreAonOptions(q.options, aonSelections[q.id]);
+}
 function aonPerfect(q: RenderedQuestion) {
-  if (!q.options) return false;
-  return q.options.every((opt, idx) => !!aonSelections[q.id]?.[idx] === opt.correct);
+  return aonSummary(q).exact;
+}
+function aonVerdictText(q: RenderedQuestion) {
+  const s = aonSummary(q);
+  if (!s.grouped) {
+    return s.exact
+      ? "✓ Exact match — Full Credit!"
+      : "✗ Not exact — 0 pts under TUM All-or-Nothing rule (flagged to Wrong Book)";
+  }
+  const breakdown = s.parts.map((p) => `${p.group} ${p.exact ? "✓" : "✗"} (${p.earned}/${p.total})`).join(" · ");
+  if (s.exact) {
+    return `✓ All parts exact — Full Credit (${s.earned}/${s.total} pts)! ${breakdown}`;
+  }
+  return `◐ ${s.earned}/${s.total} pts by independent part — ${breakdown} (flagged to Wrong Book)`;
 }
 function checkAon(q: RenderedQuestion) {
   aonChecked[q.id] = true;
@@ -853,7 +869,8 @@ function askAiAbout(q: RenderedQuestion) {
   border-radius: 8px;
 }
 
-.q-figure {
+.q-figure,
+.step-figure {
   display: flex;
   justify-content: center;
   padding: 0.6rem;
@@ -861,7 +878,11 @@ function askAiAbout(q: RenderedQuestion) {
   border: 1px solid var(--border-subtle);
   border-radius: 10px;
 }
-.q-figure :deep(svg) {
+.step-figure {
+  margin: 0.55rem 0 0.7rem;
+}
+.q-figure :deep(svg),
+.step-figure :deep(svg) {
   max-width: 420px;
   width: 100%;
   height: auto;

@@ -311,7 +311,7 @@
           <div v-if="q.kind === 'all-or-nothing' && q.options" class="auto-box">
             <div class="auto-lbl">
               All-or-Nothing Auto-Grade:
-              <strong>{{ aonIsExact(q) ? "✓ Exact match (6.0 / 6)" : "✗ Missed exact match (0.0 / 6)" }}</strong>
+              <strong>{{ aonReviewSummary(q) }}</strong>
             </div>
             <ul class="aon-review-list">
               <li v-for="(opt, oi) in q.options" :key="oi" :class="optReviewCls(q.id, oi, opt.correct)">
@@ -372,6 +372,7 @@
                   <strong>{{ st.label }}</strong>
                   <span v-if="st.points" class="r-pts">{{ st.points }}</span>
                 </div>
+                <div v-if="st.figureId && figures[st.figureId]" class="es-fig" v-html="figures[st.figureId]"></div>
                 <div v-html="st.contentHtml"></div>
               </div>
             </div>
@@ -391,7 +392,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, onUnmounted, watch, nextTick } from "vue";
 import type { NumericCheck, RenderedFormula, RenderedQuestion } from "../lib/types";
-import { loadStore, saveStore, parseNumericInput, emptyStore } from "../lib/sm2";
+import { loadStore, saveStore, parseNumericInput, scoreAonOptions, emptyStore } from "../lib/sm2";
 import { APP_CONFIG } from "../lib/config";
 import { pairsSampleUrl } from "../lib/paths";
 import { trackEvent } from "../lib/client/analytics";
@@ -598,9 +599,23 @@ function onSupportClick() {
   trackEvent("support_click", { location: "simulator" });
 }
 
+function aonSummary(q: RenderedQuestion) {
+  return scoreAonOptions(q.options, aonAns[q.id]);
+}
+
 function aonIsExact(q: RenderedQuestion): boolean {
-  if (!q.options) return false;
-  return q.options.every((opt, oi) => !!aonAns[q.id]?.[oi] === opt.correct);
+  return aonSummary(q).exact;
+}
+
+function aonReviewSummary(q: RenderedQuestion): string {
+  const s = aonSummary(q);
+  const scaled = ((s.earned / s.total) * 6).toFixed(1);
+  if (!s.grouped) {
+    return s.exact ? "✓ Exact match (6.0 / 6)" : "✗ Missed exact match (0.0 / 6)";
+  }
+  const breakdown = s.parts.map((p) => `${p.group} ${p.exact ? "✓" : "✗"} (${p.earned}/${p.total})`).join(" · ");
+  const mark = s.exact ? "✓" : s.earned > 0 ? "◐" : "✗";
+  return `${mark} ${s.earned}/${s.total} exam pts (${scaled} / 6 scaled) — ${breakdown}`;
 }
 
 function numericIsCorrect(qid: string, ni: number, nc: NumericCheck): boolean {
@@ -615,7 +630,8 @@ function needsSelfGrade(q: RenderedQuestion): boolean {
 
 function problemScore(q: RenderedQuestion): number {
   if (q.kind === "all-or-nothing" && q.options) {
-    return aonIsExact(q) ? 6 : 0;
+    const s = aonSummary(q);
+    return (s.earned / s.total) * 6;
   }
   if (q.numericChecks && q.numericChecks.length) {
     const right = q.numericChecks.filter((nc, ni) => numericIsCorrect(q.id, ni, nc)).length;
