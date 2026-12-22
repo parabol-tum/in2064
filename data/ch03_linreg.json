@@ -11,195 +11,201 @@
     {
       "id": "sec-ols-ridge",
       "navLabel": "OLS & Ridge",
-      "eyebrow": "01 · OLS, Singularity & Ridge Regression",
-      "title": "Normal Equations, Invertibility Proofs & the Dual Trick",
-      "keyIdea": "Ordinary Least Squares solves $(\\mathbf{\\Phi}^\\top \\mathbf{\\Phi})\\mathbf{w} = \\mathbf{\\Phi}^\\top \\mathbf{y}$, which breaks whenever $\\mathbf{\\Phi}^\\top \\mathbf{\\Phi}$ is singular (collinear features or $D > N$). **Ridge regression** adds $\\lambda \\mathbf{I}$ ($\\lambda > 0$), lifting every eigenvalue above $0$ and admitting a fast **$N \\times N$ dual form** when $D \\gg N$.",
+      "eyebrow": "01 · Linear basis functions and least squares",
+      "title": "From house prices to the normal equations",
+      "keyIdea": "The **design matrix** determines which fitted vectors are possible. Least squares chooses the closest one to $\\mathbf{y}$. Ridge also charges for the size of the weights.",
       "cards": [
         {
-          "kicker": "Singularity · Exam 2023 P3",
-          "title": "Why OLS Breaks",
-          "body": "Design matrix $\\mathbf{\\Phi} \\in \\mathbb{R}^{N \\times D}$ is rarely square, so $\\mathbf{\\Phi}^{-1}$ does not exist. Even $\\mathbf{\\Phi}^\\top \\mathbf{\\Phi}$ becomes **singular** if columns are linearly dependent or $D > N$."
+          "kicker": "Ordinary least squares",
+          "title": "When is the solution unique?",
+          "body": "If the columns of $\\Phi$ are independent, $\\mathbf{w}^*=(\\Phi^\\top\\Phi)^{-1}\\Phi^\\top\\mathbf{y}$. Otherwise different weights give the same fitted vector. The pseudoinverse $\\Phi^\\dagger\\mathbf{y}$ selects the solution with minimum Euclidean norm."
         },
         {
-          "kicker": "Eigenvalue Proof · Exam 2023 P3(c)",
-          "title": "Ridge Guarantees Invertibility",
-          "body": "Since $\\mathbf{\\Phi}^\\top \\mathbf{\\Phi}$ is PSD (all $\\lambda_k \\ge 0$), shifting by $\\mu \\mathbf{I}$ ($\\mu > 0$) gives eigenvalues $\\lambda_k + \\mu > 0$: strictly positive definite and **always invertible**."
+          "kicker": "Ridge regression",
+          "title": "Why does the inverse exist?",
+          "body": "Take any nonzero vector $\\mathbf{v}$ of length $M+1$. Then $\\mathbf{v}^\\top(\\Phi^\\top\\Phi+\\lambda\\mathbf{I})\\mathbf{v}=\\|\\Phi\\mathbf{v}\\|^2+\\lambda\\|\\mathbf{v}\\|^2>0$. The matrix is positive definite even if $M+1>N$."
         },
         {
-          "kicker": "Computational Scaling · Retake 2026 P3",
-          "title": "Primal ($D \\times D$) vs. Dual ($N \\times N$)",
-          "body": "$(\\mathbf{X}^\\top \\mathbf{X} + \\lambda \\mathbf{I}_D)^{-1}\\mathbf{X}^\\top \\mathbf{y} = \\mathbf{X}^\\top(\\mathbf{X}\\mathbf{X}^\\top + \\lambda \\mathbf{I}_N)^{-1}\\mathbf{y}$. When $D \\gg N$, inverting the $N \\times N$ Gram matrix is dramatically faster."
+          "kicker": "Computation",
+          "title": "Which system is smaller?",
+          "body": "The primal system has one unknown per weight. The dual system has one per training observation. If $M+1$ greatly exceeds $N$, solving the dual system can save work."
         }
       ],
       "equation": {
-        "title": "Ridge Regression: Primal & Dual Equivalence",
+        "title": "Two equivalent forms of the ridge solution",
         "formulaBadge": "F3.1 · F3.2",
-        "latex": "\\mathbf{w}^*_{\\text{ridge}} = (\\mathbf{X}^\\top \\mathbf{X} + \\lambda \\mathbf{I}_D)^{-1}\\mathbf{X}^\\top \\mathbf{y} = \\mathbf{X}^\\top (\\mathbf{X}\\mathbf{X}^\\top + \\lambda \\mathbf{I}_N)^{-1}\\mathbf{y}, \\qquad \\lambda > 0",
+        "latex": "\\begin{aligned}\n\\mathbf{w}_{\\mathrm{ridge}}&=(\\Phi^\\top\\Phi+\\lambda\\mathbf{I}_{M+1})^{-1}\\Phi^\\top\\mathbf{y}\\\\\n&=\\Phi^\\top(\\Phi\\Phi^\\top+\\lambda\\mathbf{I}_N)^{-1}\\mathbf{y}\n\\end{aligned}",
         "legend": [
-          "**Proof move:** Insert $(\\mathbf{X}\\mathbf{X}^\\top + \\lambda\\mathbf{I})(\\mathbf{X}\\mathbf{X}^\\top + \\lambda\\mathbf{I})^{-1} = \\mathbf{I}$ on the right and factor out $(\\mathbf{X}^\\top\\mathbf{X} + \\lambda\\mathbf{I})$.",
-          "**Bias term:** Usually excluded from $\\lambda\\|\\mathbf{w}\\|_2^2$ so shifting all targets $y_i + c$ shifts predictions by $+c$."
+          "**Identity** Expand both sides of $(\\Phi^\\top\\Phi+\\lambda\\mathbf{I}_{M+1})\\Phi^\\top=\\Phi^\\top(\\Phi\\Phi^\\top+\\lambda\\mathbf{I}_N)$.",
+          "**Derivation** For $\\lambda>0$, multiply on the left and right by the respective inverses, then apply the result to $\\mathbf{y}$."
         ]
       },
       "labId": "ridge-bias-lab",
       "callout": {
         "tone": "neutral",
-        "title": "Guided Exploration",
-        "body": "Slide the regularization strength $\\lambda$ and polynomial degree in the **Ridge & Bias-Variance Lab** above to watch high-degree polynomials oscillate wildly at $\\lambda = 0$ (high variance) and flatten smoothly into an underfitting line as $\\lambda \\to \\infty$ (high bias)."
+        "title": "Compare fit and weight size",
+        "body": "Increase the polynomial degree $M$ with a small penalty. Then hold $M$ fixed and raise $\\log_{10}\\lambda$. Compare the fitted curve, weight norm and both errors. The lab varies the penalty on $w_1,\\ldots,w_M$ and uses only a fixed $10^{-9}$ diagonal adjustment for the intercept."
       },
-      "prose": "Two instruments record exactly the same feature. If their weights are $2$ and $3$, would the predictions change if you used $1$ and $4$? Every row sees the same sum, so the data cannot distinguish the two fits. That is what a singular Gram matrix means here.\n\nRidge adds a cost for the size of the weights. Among pairs with sum $5$, the smallest squared length occurs at $(2.5,2.5)$. The full ridge fit can also change the sum. The normal equations balance the resulting prediction error against the smaller weights."
+      "prose": "### Start with one input and one target\n\nLecture 4 asks how to predict a house price from its area. In the training set $\\mathcal D=\\{(x_i,y_i)\\}_{i=1}^N$, $x_i$ is the area of house $i$ and $y_i$ is its price. A straight line predicts $w_0+w_1x$, where $w_0$ is the intercept and $w_1$ is the change in predicted price per unit of area.\n\nWe can include the intercept in a dot product by using the features $1$ and $x$. For a curved fit, change the features. Let $\\phi_0(x)=1$ and choose $M$ further basis functions. Stack the $M+1$ values in $\\boldsymbol{\\phi}(x)$ and their weights in $\\mathbf{w}$.\n\n$$f_{\\mathbf{w}}(x)=w_0+\\sum_{j=1}^M w_j\\phi_j(x)=\\mathbf{w}^\\top\\boldsymbol{\\phi}(x).$$\n\nFor polynomials, $\\phi_j(x)=x^j$. Gaussian and logistic sigmoid basis functions are other choices in the lecture. The prediction can curve with $x$ while remaining linear in the unknown weights.\n\n### Stack predictions and minimize the residuals\n\nRow $i$ of the design matrix $\\Phi$ is $\\boldsymbol{\\phi}(x_i)^\\top$. Thus $\\Phi$ has $N$ rows and $M+1$ columns. Stack the prices in $\\mathbf{y}$. The vector $\\Phi\\mathbf{w}-\\mathbf{y}$ contains one residual per house. Expand half its squared length to see how each term depends on the weights.\n\n$$\\begin{aligned}\nE_{\\mathrm{LS}}(\\mathbf{w})&=\\tfrac12\\|\\Phi\\mathbf{w}-\\mathbf{y}\\|_2^2\\\\\n&=\\tfrac12\\mathbf{w}^\\top\\Phi^\\top\\Phi\\mathbf{w}-\\mathbf{w}^\\top\\Phi^\\top\\mathbf{y}+\\tfrac12\\mathbf{y}^\\top\\mathbf{y}.\n\\end{aligned}$$\n\nThe last term is constant. The matrix $\\Phi^\\top\\Phi$ is symmetric, so differentiation gives $\\Phi^\\top\\Phi\\mathbf{w}-\\Phi^\\top\\mathbf{y}$. Setting this gradient to zero gives the **normal equations**\n\n$$\\Phi^\\top\\Phi\\mathbf{w}=\\Phi^\\top\\mathbf{y}.$$\n\nEquivalently, every column of $\\Phi$ is perpendicular to the residual vector. The fitted prices are the orthogonal projection of $\\mathbf{y}$ onto the column space of $\\Phi$.\n\n### Why penalize large weights?\n\nThe lecture compares degrees $M=0,1,3,9$. The degree-nine fit follows the training observations closely but oscillates between them. Ridge adds $\\lambda\\|\\mathbf{w}\\|_2^2/2$ to the loss, where $\\lambda>0$ controls the cost of large weights. Differentiating adds $\\lambda\\mathbf{w}$ to the gradient, so the system becomes\n\n$$(\\Phi^\\top\\Phi+\\lambda\\mathbf{I})\\mathbf{w}=\\Phi^\\top\\mathbf{y}.$$\n\nHere $\\mathbf{I}$ is the identity matrix of size $M+1$. The lecture includes $w_0$ in this penalty."
     },
     {
       "id": "sec-prob-reg",
       "navLabel": "Priors & GLMs",
-      "eyebrow": "02 · Probabilistic Views & Non-Gaussian Likelihoods",
-      "title": "Every Loss Is a Negative Log-Likelihood; Every Penalty Is a Log-Prior",
-      "keyIdea": "Swapping the **prior** changes the weight regularizer (Gaussian $\\to L_2$ Ridge; Laplace $\\to L_1$ LASSO sparsity). Swapping the **likelihood** changes the data-fit loss (Gaussian $\\to$ MSE; Laplace $\\to$ outlier-robust MAE; Poisson $\\to$ count GLM).",
+      "eyebrow": "02 · Probabilistic linear regression",
+      "title": "Why Gaussian noise gives least squares and a Gaussian prior gives ridge",
+      "keyIdea": "The Gaussian **likelihood** puts a squared penalty on residuals. The Gaussian **prior** puts a squared penalty on weights. Their relative precisions determine the strength of ridge regularization.",
       "cards": [
         {
-          "kicker": "Prior Choice · Exam 2022 P3",
-          "title": "Gaussian ($L_2$) vs. Laplace ($L_1$) Prior",
-          "body": "A Gaussian prior shrinks all weights smoothly toward $0$. A **Laplace prior** has heavier tails and a sharp cusp at $0$, pushing small weights to **exact zero** (feature selection / sparsity)."
+          "kicker": "Likelihood",
+          "title": "Which constants can we drop?",
+          "body": "For fixed $\\beta$, the Gaussian normalizer is constant in $\\mathbf{w}$. When estimating $\\beta$, keep $-N\\log(\\beta)/2$. A perfect fit lets the likelihood grow without bound as $\\beta$ increases."
         },
         {
-          "kicker": "Likelihood Choice · Retake 2023 P3",
-          "title": "Laplace Likelihood → Robust $L_1$ Error",
-          "body": "Assuming $y_i \\sim \\operatorname{Laplace}(\\mathbf{x}_i^\\top \\mathbf{w}, \\vartheta)$ turns MLE into minimizing $\\sum_i |y_i - \\mathbf{x}_i^\\top \\mathbf{w}|$, which penalizes extreme target outliers linearly instead of quadratically."
+          "kicker": "Prior",
+          "title": "What changes with a Laplace prior?",
+          "body": "Bishop's generalized prior with exponent one has a negative log density proportional to $\\sum_j|w_j|$ up to a constant. With Gaussian noise this gives the lasso objective. Its minimum can have exactly zero weights."
         },
         {
-          "kicker": "Count Data · Exam 2025 P3",
-          "title": "Poisson Regression (Log-Link GLM)",
-          "body": "Setting $\\lambda_i = e^{\\boldsymbol{\\theta}^\\top \\mathbf{x}_i}$ guarantees **non-negative** rate predictions for unbounded counts $y_i \\in \\mathbb{N}_0$, trained via GD with gradient $\\sum_i (e^{\\boldsymbol{\\theta}^\\top \\mathbf{x}_i} - y_i)\\mathbf{x}_i$."
+          "kicker": "Noise model",
+          "title": "What if the noise is Laplace?",
+          "body": "With independent Laplace errors of common fixed scale, the negative log likelihood is proportional to $\\sum_i|y_i-\\mathbf{w}^\\top\\boldsymbol{\\phi}(\\mathbf{x}_i)|$ up to a constant. Large residuals now incur a cost that grows linearly."
         }
       ],
       "equation": {
-        "title": "MAP Negative Log-Posterior (Gaussian Likelihood + Lp Prior)",
+        "title": "The MAP normal equations",
         "formulaBadge": "F3.3 · F3.4",
-        "latex": "-\\log p(\\mathbf{w} \\mid \\mathbf{X}, \\mathbf{y}) = \\frac{1}{2\\sigma^2}\\sum_{i=1}^N (y_i - \\mathbf{x}_i^\\top \\mathbf{w})^2 + \\lambda \\|\\mathbf{w}\\|_p^p + \\text{const}",
+        "latex": "(\\beta\\Phi^\\top\\Phi+\\alpha\\mathbf{I})\\mathbf{w}_{\\mathrm{MAP}}=\\beta\\Phi^\\top\\mathbf{y}",
         "legend": [
-          "**$p=2$ (Gaussian prior):** Ridge regression — smooth, strictly convex, closed-form solution.",
-          "**$p=1$ (Laplace prior):** LASSO regression — convex, non-differentiable at $0$, sparse solutions."
+          "**Gradient** Differentiate the negative log posterior to obtain $\\beta\\Phi^\\top(\\Phi\\mathbf{w}-\\mathbf{y})+\\alpha\\mathbf{w}$.",
+          "**Scale** With half the sum of squared residuals as the data term, dividing by $\\beta$ gives $\\lambda=\\alpha/\\beta$."
         ]
       },
-      "prose": "Two measurements disagree. One has noise variance $1$ and the other has noise variance $9$. Should a one-unit miss count equally for both? In a Gaussian model that miss contributes $1/2$ to the first negative log likelihood and $1/18$ to the second, apart from fixed terms.\n\nThat calculation explains weighted least squares. To choose a loss, write down how the observations vary around a prediction. To regularize the coefficients, make a separate assumption about plausible weights. A Gaussian weight prior adds a quadratic penalty, while a Laplace prior adds an absolute-value penalty."
+      "prose": "### Give the residuals a distribution\n\nLet $\\mathbf{x}_i$ be input $i$ and $y_i$ its target. The model predicts $\\mathbf{w}^\\top\\boldsymbol{\\phi}(\\mathbf{x}_i)$ using weights $\\mathbf{w}$ and features $\\boldsymbol{\\phi}(\\mathbf{x}_i)$. Suppose each target differs from this prediction by an independent Gaussian error $\\epsilon_i$ with mean zero and variance $\\sigma^2$. Write $\\beta=1/\\sigma^2$ for the noise precision.\n\n$$y_i=\\mathbf{w}^\\top\\boldsymbol{\\phi}(\\mathbf{x}_i)+\\epsilon_i,\\qquad \\epsilon_i\\sim\\mathcal N(0,\\beta^{-1}).$$\n\nLet $\\mathcal D$ denote all training pairs. Stack the inputs in $\\mathbf X$, the feature rows in $\\Phi$ and the $N$ targets in $\\mathbf{y}$. Conditional independence gives the likelihood\n\n$$p(\\mathbf{y}\\mid\\mathbf X,\\mathbf{w},\\beta)=\\prod_{i=1}^N\\mathcal N(y_i\\mid \\mathbf{w}^\\top\\boldsymbol{\\phi}(\\mathbf{x}_i),\\beta^{-1}).$$\n\n### Take the negative logarithm\n\nEach Gaussian contributes a factor $\\sqrt{\\beta/(2\\pi)}$ and an exponential of a negative squared residual. The negative logarithm turns the product into a sum.\n\n$$E_{\\mathrm{ML}}(\\mathbf{w},\\beta)=\\frac{\\beta}{2}\\|\\Phi\\mathbf{w}-\\mathbf{y}\\|^2-\\frac N2\\log\\beta+\\frac N2\\log(2\\pi).$$\n\nFor fixed $\\beta>0$, only the first term depends on $\\mathbf{w}$. Dividing it by $\\beta$ recovers the least squares objective. If we also estimate $\\beta$, the logarithmic term matters. At the fitted weights $\\mathbf{w}_{\\mathrm{ML}}$, setting the derivative in $\\beta$ to zero gives\n\n$$\\tfrac12\\|\\Phi\\mathbf{w}_{\\mathrm{ML}}-\\mathbf{y}\\|^2=\\frac{N}{2\\beta_{\\mathrm{ML}}}.$$\n\nThus the fitted noise variance equals the mean squared residual when the residual sum of squares is positive.\n\n### Add a Gaussian prior over weights\n\nKeep $\\beta$ fixed. Give each weight an independent zero-mean Gaussian prior with precision $\\alpha>0$. The joint prior has covariance $\\alpha^{-1}\\mathbf{I}$. Bayes' rule adds the negative log prior to the negative log likelihood, up to a constant $C$ independent of $\\mathbf{w}$.\n\n$$-\\log p(\\mathbf{w}\\mid\\mathcal D)=\\frac{\\beta}{2}\\|\\Phi\\mathbf{w}-\\mathbf{y}\\|^2+\\frac{\\alpha}{2}\\|\\mathbf{w}\\|^2+C.$$\n\nDivide by $\\beta$ again. The MAP estimate solves exactly the ridge problem with $\\lambda=\\alpha/\\beta$. Greater prior precision favors smaller weights. Greater noise precision gives the observed targets more influence."
     },
     {
       "id": "sec-bias-variance",
       "navLabel": "Bias-Variance",
-      "eyebrow": "03 · Generalization Theory",
-      "title": "The Bias-Variance-Noise Trade-Off",
-      "keyIdea": "Expected squared prediction error decomposes cleanly into **$\\text{Bias}^2 + \\text{Variance} + \\sigma^2$**. Regularization $\\lambda$ deliberately injects small bias to crush large estimation variance—while irreducible noise $\\sigma^2$ sets an unbreakable floor.",
+      "eyebrow": "03 · Generalization and model complexity",
+      "title": "How training data affect prediction error",
+      "keyIdea": "At one input, **bias** measures the error of the average fit. **Variance** measures the spread of individual fits around that average. A fresh target also contains noise.",
       "cards": [
         {
-          "kicker": "Underfitting (Large λ / Low Degree)",
-          "title": "High Bias, Low Variance",
-          "body": "The average model $\\mathbb{E}_{\\mathcal{D}}[\\hat{f}_{\\mathcal{D}}]$ systematically misses the true function $f(\\mathbf{x})$, though predictions barely change across different training draws."
+          "kicker": "Underfitting",
+          "title": "Look at the average curve",
+          "body": "With strong regularization, the fitted curves may agree closely while missing the peaks and troughs of the sine curve. This is evidence of large bias."
         },
         {
-          "kicker": "Overfitting (Small λ / High Degree)",
-          "title": "Low Bias, High Variance",
-          "body": "The model fits every training wrinkle (including noise), causing predictions to swing wildly from one training set $\\mathcal{D}$ to another."
+          "kicker": "Overfitting",
+          "title": "Look at the individual curves",
+          "body": "With weak regularization, the average curve may follow the sine closely even though individual fits differ substantially. One training set alone cannot reveal this spread."
         }
       ],
       "equation": {
-        "title": "Bishop Eq. 3.41 — Bias-Variance-Noise Decomposition",
+        "title": "Expected squared error at a fixed input",
         "formulaBadge": "F3.5",
-        "latex": "\\mathbb{E}_{\\mathcal{D}, y}\\!\\left[(y - \\hat{f}_{\\mathcal{D}}(\\mathbf{x}))^2\\right] = \\left(\\mathbb{E}_{\\mathcal{D}}[\\hat{f}_{\\mathcal{D}}(\\mathbf{x})] - f(\\mathbf{x})\\right)^2 + \\mathbb{E}_{\\mathcal{D}}\\!\\left[\\left(\\hat{f}_{\\mathcal{D}}(\\mathbf{x}) - \\mathbb{E}_{\\mathcal{D}}[\\hat{f}_{\\mathcal{D}}(\\mathbf{x})]\\right)^2\\right] + \\sigma^2",
+        "latex": "\\begin{aligned}\n\\mathrm{Bias}(\\mathbf{x})&=m(\\mathbf{x})-h(\\mathbf{x})\\\\\n\\mathrm{Variance}(\\mathbf{x})&=\\mathbb E_{\\mathcal D}[(\\hat f_{\\mathcal D}(\\mathbf{x})-m(\\mathbf{x}))^2]\\\\\n\\mathrm{MSE}(\\mathbf{x})&=\\mathrm{Bias}(\\mathbf{x})^2+\\mathrm{Variance}(\\mathbf{x})+\\sigma^2\n\\end{aligned}",
         "legend": [
-          "**Zero cross-terms:** Noise $\\epsilon = y - f(\\mathbf{x})$ has mean $0$ and is independent of $\\mathcal{D}$.",
-          "**Sweet spot:** Optimal $\\lambda^*$ minimizes the sum $\\text{Bias}^2(\\lambda) + \\text{Variance}(\\lambda)$ on validation data."
+          "**Pointwise error** The expectation includes a fresh target at the given input.",
+          "**Overall error** Average over the input distribution to obtain the decomposition in Bishop's Section 3.2."
         ]
       },
       "callout": {
         "tone": "amber",
-        "title": "Watch the Likelihood vs. Prior Distinction!",
-        "body": "TUM exams deliberately test BOTH sides of the Laplace distribution: a **Laplace prior** on $\\mathbf{w}$ (Exam 2022 P3) creates **$L_1$ sparsity** in the weights, whereas a **Laplace likelihood** on $y_i$ (Retake 2023 P3) creates **$L_1$ robustness to outliers** in the targets. Always check which variable sits inside the Laplace density!"
+        "title": "What the ridge lab measures",
+        "body": "Change $M$ and $\\lambda$ and compare Train MSE with Test MSE. The lab evaluates Test MSE against the noiseless sine curve on a grid. It uses one training set, so it cannot separate squared bias from variance. That separation requires repeated fits."
       },
-      "prose": "Imagine fitting a line to ten new samples from the same curved relationship every morning. At a fixed input, record the prediction each day. If the average prediction misses the true curve, the gap measures bias. If the predictions move around their average, their spread measures variance.\n\nA more flexible model can follow the curve and still produce unstable predictions across mornings. With squared error and fresh zero-mean independent noise, expected test error adds squared bias, prediction variance and noise variance. Even knowing the exact curve leaves that final term."
+      "prose": "### Fix the input and repeat the fit\n\nThe polynomial plots in Lecture 4 show one fitted curve for each degree. To study how reliable a fit is, keep the degree and the ridge penalty fixed. Draw a fresh training set $\\mathcal D$ of the same size and fit again. At a fixed input $\\mathbf{x}$, let $\\hat f_{\\mathcal D}(\\mathbf{x})$ be the resulting prediction.\n\nTwo averages matter. The true regression function $h(\\mathbf{x})=\\mathbb E[y\\mid\\mathbf{x}]$ averages new targets at this input. The mean prediction $m(\\mathbf{x})=\\mathbb E_{\\mathcal D}[\\hat f_{\\mathcal D}(\\mathbf{x})]$ averages fitted models across training sets. The difference $m(\\mathbf{x})-h(\\mathbf{x})$ is the bias.\n\n### Split the error around the two averages\n\nSuppress the fixed input for clarity. Write a fresh target as $y=h+\\epsilon$ with mean-zero noise $\\epsilon$ of variance $\\sigma^2$. Add and subtract $m$ in the prediction error.\n\n$$\\hat f_{\\mathcal D}-y=(\\hat f_{\\mathcal D}-m)+(m-h)-\\epsilon.$$\n\nThe first term measures how far one fit lies from the average fit. The second measures how far that average lies from the true function. Square the expression and average over both the training set and the fresh target.\n\nThe first term has mean zero by definition, so its product with the fixed bias averages to zero. The new noise is independent of the training set and has mean zero, so both cross terms involving noise vanish. This leaves\n\n$$\\mathbb E_{\\mathcal D,y}[(\\hat f_{\\mathcal D}-y)^2]=(m-h)^2+\\mathbb E_{\\mathcal D}[(\\hat f_{\\mathcal D}-m)^2]+\\sigma^2.$$\n\n### Read Bishop's repeated fits\n\nIn Figure 3.5, Bishop fits 24 Gaussian basis functions and an intercept to each of 100 data sets with 25 observations each. The left column displays 20 fitted curves. At a fixed horizontal position, their vertical spread shows how much predictions vary. The right column compares the average of all 100 fits with the true sine curve.\n\nStrong regularization brings the fits close together but can flatten their average too much. Weak regularization lets individual fits vary more. The best prediction error depends on both effects. Changing the penalty leaves the noise in a fresh target unchanged."
     },
     {
       "id": "sec-playbook",
       "navLabel": "Playbook",
-      "eyebrow": "04 · Exam Playbook",
-      "title": "Regression Models & Exam Signal Matrix",
+      "eyebrow": "04 · Bayesian linear regression",
+      "title": "From a distribution over weights to a prediction",
       "tables": [
         {
-          "heading": "Probabilistic Regression Mapping",
+          "heading": "How the probability model determines the fit",
           "headers": [
-            "Likelihood $p(y \\mid \\mathbf{x}, \\mathbf{w})$",
-            "Prior $p(\\mathbf{w})$",
-            "Resulting Objective",
-            "Key Exam Property"
+            "Observation model",
+            "Weight prior",
+            "Method",
+            "What to check"
           ],
           "rows": [
             [
-              "Gaussian $\\mathcal{N}(\\mathbf{x}^\\top\\mathbf{w}, \\sigma^2)$",
-              "None (MLE)",
-              "Ordinary Least Squares (MSE)",
-              "Closed form; fails if $\\mathbf{X}^\\top\\mathbf{X}$ singular"
+              "Gaussian",
+              "None",
+              "Least squares by ML",
+              "A unique weight vector requires independent design columns."
             ],
             [
-              "Gaussian $\\mathcal{N}(\\mathbf{x}^\\top\\mathbf{w}, \\sigma^2)$",
-              "Gaussian $\\mathcal{N}(\\mathbf{0}, \\tau^2\\mathbf{I})$",
-              "Ridge Regression ($L_2$)",
-              "Always invertible ($\\lambda > 0$); primal & dual"
+              "Gaussian",
+              "Gaussian with precision $\\alpha$",
+              "Ridge by MAP",
+              "$\\lambda=\\alpha/\\beta$ for the summed loss."
             ],
             [
-              "Gaussian $\\mathcal{N}(\\mathbf{x}^\\top\\mathbf{w}, \\sigma^2)$",
-              "Laplace $\\propto e^{-\\|\\mathbf{w}\\|_1/\\lambda}$",
-              "LASSO Regression ($L_1$)",
-              "Induces **exact sparsity**; no closed form"
+              "Gaussian",
+              "Independent Laplace",
+              "Lasso by MAP",
+              "The $L_1$ penalty acts on weights and can give exact zeros."
             ],
             [
-              "Laplace $\\operatorname{Lap}(\\mathbf{x}^\\top\\mathbf{w}, \\vartheta)$",
-              "None (MLE)",
-              "Least Absolute Deviations ($L_1$ loss)",
-              "**Robust to target outliers** (linear penalty)"
+              "Laplace with fixed scale",
+              "None",
+              "Least absolute deviations",
+              "The $L_1$ loss acts on residuals."
             ],
             [
-              "Poisson $\\operatorname{Poi}(e^{\\boldsymbol{\\theta}^\\top\\mathbf{x}})$",
-              "None (MLE)",
-              "Poisson GLM ($\\sum e^{\\boldsymbol{\\theta}^\\top\\mathbf{x}_i} - y_i\\boldsymbol{\\theta}^\\top\\mathbf{x}_i$)",
-              "Non-negative unbounded count predictions"
+              "Poisson with mean $\\exp(\\mathbf{w}^\\top\\boldsymbol{\\phi}(\\mathbf{x}))$",
+              "None",
+              "Poisson regression by ML",
+              "A log link gives a positive mean for nonnegative integer targets."
+            ],
+            [
+              "Gaussian",
+              "Gaussian with precision $\\alpha$",
+              "Bayesian prediction",
+              "Include $\\mathbf{z}^\\top\\boldsymbol{\\Sigma}\\mathbf{z}$ when integrating over the weights."
             ]
           ]
         },
         {
-          "heading": "Exam Signal → Action Playbook",
+          "heading": "How to approach regression questions",
           "headers": [
-            "When the exam mentions…",
-            "Immediate move",
-            "Watch out for"
+            "Question",
+            "First step",
+            "Check"
           ],
           "rows": [
             [
-              "\"Prove $\\mathbf{\\Phi}^\\top\\mathbf{\\Phi} + \\mu\\mathbf{I}$ is invertible\"",
-              "Take eigenpair $(\\lambda, \\mathbf{v})$ of PSD $\\mathbf{\\Phi}^\\top\\mathbf{\\Phi}$ $\\to$ show $\\lambda + \\mu > 0$ (`F3.2`)",
-              "State explicitly that $\\mathbf{\\Phi}^\\top\\mathbf{\\Phi}$ is PSD ($\\lambda \\ge 0$) and $\\mu > 0$."
+              "Is the ridge system invertible?",
+              "Evaluate its quadratic form at a nonzero $\\mathbf{v}$.",
+              "The contribution $\\lambda\\|\\mathbf{v}\\|^2$ is strictly positive for $\\lambda>0$."
             ],
             [
-              "\"Derive dual Ridge form\"",
-              "Insert $(\\mathbf{X}\\mathbf{X}^\\top + \\lambda\\mathbf{I})(\\mathbf{X}\\mathbf{X}^\\top + \\lambda\\mathbf{I})^{-1} = \\mathbf{I}$ (`F3.2`)",
-              "Dual wins computationally when **$D \\gg N$**, not $N \\gg D$!"
+              "Which ridge system should I solve?",
+              "Compare $M+1$ weights with $N$ observations.",
+              "The dual system has one row per observation."
             ],
             [
-              "\"Derive $-\\log p(\\mathbf{w} \\mid \\mathbf{X}, \\mathbf{y})$ up to a constant\"",
-              "Apply Bayes' rule, drop $p(\\mathbf{y} \\mid \\mathbf{X})$ & normalizing constants (`F3.3`)",
-              "Keep track of the **minus sign** in $-\\log$ so both data & penalty terms are positive!"
+              "Which terms belong in a MAP objective?",
+              "Add the negative log likelihood and negative log prior.",
+              "Drop only terms independent of the variable being optimized."
             ],
             [
-              "\"Generalized Gaussian / Poisson / Logistic prior\"",
-              "Write $\\prod_i$ first, take $-\\log$ to turn into $\\sum_i$, then differentiate (`F3.4`)",
-              "In GD for **NLL** (minimization), subtract $\\eta \\nabla \\text{NLL}$; for **log-likelihood** (ascent), add!"
+              "How do I derive a new likelihood loss?",
+              "Multiply the conditional densities for independent targets, then take the negative logarithm.",
+              "Keep every normalizer that depends on an unknown parameter being fitted."
             ],
             [
-              "\"Bias-variance as $\\lambda$ increases\"",
-              "Bias² $\\uparrow$, Variance $\\downarrow$, Irreducible noise $\\sigma^2$ unchanged (`F3.5`)",
-              "Training error rises monotonically with $\\lambda$, while test error is U-shaped."
+              "Which variance is being requested?",
+              "Check whether the training set changes.",
+              "Repeated fits measure sampling variance. Bayesian prediction conditions on the observed data."
             ]
           ]
         }
       ],
-      "prose": "You can fit a line or a cubic to yesterday's observations. Which will predict tomorrow better? The cubic can reproduce any line by setting two coefficients to zero. A smaller training residual alone tells you little about its future performance.\n\nChoose candidate features and penalties on training data, then compare the candidates on validation rows. Keep a separate test set for the final evaluation. When solving each fit, check the number of independent columns before assuming a matrix inverse exists."
+      "prose": "### Recover the full Gaussian posterior\n\nPreviously we varied the training set. Bayesian regression keeps the observed data $\\mathcal D$ fixed and asks which weights $\\mathbf{w}$ are plausible. Use the same design matrix $\\Phi$, target vector $\\mathbf{y}$, prior precision $\\alpha$ and noise precision $\\beta$ as in the MAP derivation.\n\nExpand the two squares in the negative log posterior. Collect the quadratic and linear terms in $\\mathbf{w}$ and put all remaining terms in $C$.\n\n$$\\tfrac12\\mathbf{w}^\\top(\\alpha\\mathbf{I}+\\beta\\Phi^\\top\\Phi)\\mathbf{w}-\\mathbf{w}^\\top\\beta\\Phi^\\top\\mathbf{y}+C.$$\n\nA Gaussian with mean $\\boldsymbol{\\mu}$ and covariance $\\boldsymbol{\\Sigma}$ has negative log density $\\tfrac12(\\mathbf{w}-\\boldsymbol{\\mu})^\\top\\boldsymbol{\\Sigma}^{-1}(\\mathbf{w}-\\boldsymbol{\\mu})$ plus a constant. Matching quadratic terms gives the precision matrix $\\boldsymbol{\\Sigma}^{-1}$. Matching linear terms gives $\\boldsymbol{\\Sigma}^{-1}\\boldsymbol{\\mu}=\\beta\\Phi^\\top\\mathbf{y}$. Therefore\n\n$$\\boldsymbol{\\Sigma}^{-1}=\\alpha\\mathbf{I}+\\beta\\Phi^\\top\\Phi,\\qquad \\boldsymbol{\\mu}=\\beta\\boldsymbol{\\Sigma}\\Phi^\\top\\mathbf{y}.$$\n\nThe posterior is $\\mathcal N(\\boldsymbol{\\mu},\\boldsymbol{\\Sigma})$. Its mean is also its mode, so $\\boldsymbol{\\mu}=\\mathbf{w}_{\\mathrm{MAP}}$. With no data, the posterior equals the prior.\n\n### Project the weights onto a new input\n\nLet $\\mathbf{z}=\\boldsymbol{\\phi}(\\mathbf{x}_{\\mathrm{new}})$ be the feature vector at a new input. The unknown function value $\\mathbf{w}^\\top\\mathbf{z}$ is a linear combination of Gaussian weights. Its mean is $\\boldsymbol{\\mu}^\\top\\mathbf{z}$ and its variance is $\\mathbf{z}^\\top\\boldsymbol{\\Sigma}\\mathbf{z}$. A new target $y_{\\mathrm{new}}$ adds independent noise of variance $\\beta^{-1}$.\n\n$$\\begin{aligned}\np(y_{\\mathrm{new}}\\mid \\mathbf{x}_{\\mathrm{new}},\\mathcal D)\n&=\\int p(y_{\\mathrm{new}}\\mid \\mathbf{x}_{\\mathrm{new}},\\mathbf{w})p(\\mathbf{w}\\mid\\mathcal D)\\,d\\mathbf{w}\\\\\n&=\\mathcal N(y_{\\mathrm{new}}\\mid \\boldsymbol{\\mu}^\\top\\mathbf{z},\\beta^{-1}+\\mathbf{z}^\\top\\boldsymbol{\\Sigma}\\mathbf{z}).\n\\end{aligned}$$\n\n### Interpret the shaded band in Lecture 4\n\nA MAP prediction plugs in the posterior mode. Its center matches the Bayesian prediction, but its variance is only $\\beta^{-1}$. The full prediction also accounts for uncertainty in the weights. The extra variance depends on the input through $\\mathbf{z}$. This explains why the shaded band can change width along the curve even with constant noise variance."
     }
   ],
   "questions": [

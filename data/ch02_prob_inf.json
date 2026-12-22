@@ -11,200 +11,200 @@
     {
       "id": "sec-bayes-mle",
       "navLabel": "Bayes & MLE",
-      "eyebrow": "01 · Bayes' Rule & Maximum Likelihood",
-      "title": "Likelihood vs. Posterior & When Derivatives Fail",
-      "keyIdea": "In probabilistic inference, only the **prior** $p(\\theta)$ and **posterior** $p(\\theta \\mid \\mathcal{D})$ are valid probability distributions over $\\theta$. **MLE** maximizes $\\sum_i \\log p(x_i \\mid \\theta)$, but support-constrained densities peak at the **domain boundary**, not where the derivative equals zero.",
+      "eyebrow": "01 · Maximum likelihood and Bayes' rule",
+      "title": "What do ten flips tell us about the next one?",
+      "keyIdea": "The **likelihood** compares values of $\\theta$ using the observed flips. The **posterior** also uses a prior and integrates to one over $\\theta$.",
       "cards": [
         {
-          "kicker": "Exam Classic · Retake 2023",
-          "title": "Valid Distributions Over θ",
-          "body": "**Prior** $p(\\theta)$ and **Posterior** $p(\\theta \\mid \\mathcal{D})$ integrate to $1$ over $\\theta$. The **Likelihood** $p(\\mathcal{D} \\mid \\theta)$ is a function of $\\theta$ that need NOT integrate to $1$, and the **Evidence** $p(\\mathcal{D})$ is constant in $\\theta$."
+          "kicker": "Likelihood",
+          "title": "What is held fixed?",
+          "body": "For fixed $\\theta$, sum the probabilities of all possible sequences of length $N$ to get one. For fixed $\\mathcal D$, the integral of $L(\\theta)$ over $\\theta$ need not equal one."
         },
         {
-          "kicker": "Smooth Interior Optimum",
-          "title": "Log-Likelihood Calculus",
-          "body": "For i.i.d. data, $\\log \\prod_i p(x_i \\mid \\theta) = \\sum_i \\log p(x_i \\mid \\theta)$. Differentiate w.r.t. $\\theta$, set to $0$, and check concavity (e.g., Bernoulli $\\hat{\\theta} = N_1 / N$)."
+          "kicker": "Maximum likelihood",
+          "title": "Check the endpoints",
+          "body": "If all $N>0$ flips are tails, $L(\\theta)=\\theta^N$ increases up to $\\theta=1$. An interior derivative test alone misses this solution."
         },
         {
-          "kicker": "Boundary Trap · Retake 2022 & 2026",
-          "title": "Support-Dependent Densities",
-          "body": "When the indicator $\\mathbb{I}(x_i \\ge \\theta)$ or $\\mathbb{I}(x_i \\le b)$ restricts $\\theta$, the likelihood is monotonic on its non-zero domain and peaks at $\\min_i x_i$ (shifted exponential) or $\\max_i x_i$ (Uniform)."
+          "kicker": "Evidence",
+          "title": "Where does the denominator come from?",
+          "body": "Average the likelihood under the prior to get $p(\\mathcal D)$. Dividing by this positive quantity gives the posterior unit area."
         }
       ],
       "equation": {
-        "title": "Bayes' Theorem & i.i.d. Log-Likelihood",
+        "title": "Bayes' rule for the coin",
         "formulaBadge": "F2.1 · F2.2",
-        "latex": "p(\\theta \\mid \\mathcal{D}) = \\frac{p(\\mathcal{D} \\mid \\theta)\\, p(\\theta)}{p(\\mathcal{D})}, \\qquad \\hat{\\theta}_{\\text{MLE}} = \\arg\\max_{\\theta} \\sum_{i=1}^N \\log p(x_i \\mid \\theta)",
+        "latex": "p(\\theta\\mid\\mathcal D)=\\frac{p(\\mathcal D\\mid\\theta)p(\\theta)}{p(\\mathcal D)}",
         "legend": [
-          "**Proportionality:** $p(\\theta \\mid \\mathcal{D}) \\propto p(\\mathcal{D} \\mid \\theta)\\, p(\\theta)$ drops the normalizing constant $p(\\mathcal{D})$.",
-          "**Boundary check:** Always write indicator functions $\\mathbb{I}(\\cdot)$ explicitly before optimizing!"
+          "**Evidence** $p(\\mathcal D)=\\int_0^1p(\\mathcal D\\mid\\theta)p(\\theta)\\,d\\theta$.",
+          "**MLE** $\\theta_{\\mathrm{MLE}}=\\arg\\max_{0\\leq\\theta\\leq1}p(\\mathcal D\\mid\\theta)$ uses the likelihood alone."
         ]
       },
       "labId": "prob-bayes-lab",
       "callout": {
         "tone": "neutral",
-        "title": "Guided Exploration",
-        "body": "Use the **Bayesian Updating Lab** above to watch how a $\\operatorname{Beta}(\\alpha, \\beta)$ prior shifts under coin flips: compare the **MLE** ($N_1/N$), the **MAP mode** ($\\frac{\\alpha+N_1-1}{\\alpha+\\beta+N-2}$), and the **Posterior Mean / Predictive** ($\\frac{\\alpha+N_1}{\\alpha+\\beta+N}$) as sample size $N$ grows."
+        "title": "Read the lab's horizontal axis",
+        "body": "The lab plots the probability of **heads**, $1-\\theta$. Choose **Flat Prior** with seven heads and three tails. Its MLE of $0.7$ corresponds to $0.3$ for tails. Switch to **Strong Prior**, then **Large N**. Compare the MLE, posterior mode (MAP) and posterior mean. The curves are scaled to the same peak height, so compare their positions and widths."
       },
-      "prose": "A sensor reports $2$ and $4$. Which value of its unknown center makes these readings most plausible? With independent Gaussian errors of equal variance, a center of $3$ gives squared errors $1+1$, whereas a center of $2$ gives $0+4$. A likelihood compares those explanations while holding the readings fixed.\n\nBefore differentiating, ask which centers the model permits. If the readings instead came from a uniform distribution on $[0,\\theta]$, any $\\theta<4$ would make the data impossible. On the remaining interval the likelihood is $1/\\theta^2$. The best endpoint would be easy to miss by looking only for a zero derivative."
+      "prose": "### Connect the next flip to the observations\n\nLecture 3 opens with the sequence $\\mathcal D=(H,T,H,H,T,H,H,H,T,H)$. Here $H$ means heads and $T$ means tails. What is the probability of tails on flip eleven? Let $F_i$ be the outcome of flip $i$ and let $\\theta$ be the probability of tails, $p(F_i=T\\mid\\theta)=\\theta$. If every flip had its own unrelated probability, the first ten would tell us nothing about the eleventh.\n\nAssume instead that all flips share the same $\\theta$ and are independent given $\\theta$. Each tail contributes a factor $\\theta$ and each head contributes $1-\\theta$. Write $|T|$ and $|H|$ for their counts and $N=|T|+|H|$ for the number of flips.\n\n### Build the likelihood and find its maximum\n\nFor a fixed sequence, independence lets us multiply the probabilities. Keeping the data fixed and varying $\\theta$ gives the likelihood\n\n$$L(\\theta)=p(\\mathcal D\\mid\\theta)=\\theta^{|T|}(1-\\theta)^{|H|}=\\theta^3(1-\\theta)^7.$$\n\nIf we record only the number of tails, the binomial probability includes the factor $\\binom{N}{|T|}$. It counts the possible orders. It is constant in $\\theta$, so both ways of recording the data give the same maximum likelihood estimate (MLE).\n\nThe logarithm preserves the order of positive likelihoods. When both outcomes occur, the endpoints have zero likelihood. Inside the interval, differentiate the log-likelihood $\\ell$.\n\n$$\\ell(\\theta)=|T|\\log\\theta+|H|\\log(1-\\theta)$$\n\n$$\\ell'(\\theta)=\\frac{|T|}{\\theta}-\\frac{|H|}{1-\\theta}=0\n\\quad\\Longrightarrow\\quad |T|(1-\\theta)=|H|\\theta.$$\n\nThe first fraction decreases with $\\theta$ and the subtracted fraction increases. The derivative therefore decreases strictly, so $\\theta_{\\mathrm{MLE}}=|T|/N$ is the maximum. Using it for the next flip gives $3/10$.\n\n### Check what happens with two heads\n\nFor the lecture's second sequence $H,H$, the likelihood $(1-\\theta)^2$ decreases on $[0,1]$. Its maximum is at $\\theta=0$. Yet a fair coin produces two heads with probability $1/4$. How can we include what we knew about the coin before these flips?\n\nBayes' rule starts with a prior density $p(\\theta)$. Express the joint density of the parameter and data in two ways, then divide by the probability of the data, $p(\\mathcal D)$.\n\n$$p(\\mathcal D\\mid\\theta)p(\\theta)=p(\\theta\\mid\\mathcal D)p(\\mathcal D).$$\n\nThe resulting posterior density $p(\\theta\\mid\\mathcal D)$ describes which values of $\\theta$ remain plausible."
     },
     {
       "id": "sec-map-priors",
       "navLabel": "MAP & Priors",
-      "eyebrow": "02 · MAP Estimation & Prior Geometry",
-      "title": "How Priors Shape Posteriors: Gaussian, Laplace, Uniform & MoG",
-      "keyIdea": "**MAP** adds $\\log p(\\theta)$ to the log-likelihood, pulling the estimate toward the prior when $N$ is small. The **tail heaviness** and **support** of the prior control how strongly the posterior resists distant data.",
+      "eyebrow": "02 · Conjugate priors and MAP estimation",
+      "title": "How a Beta prior changes the coin estimate",
+      "keyIdea": "Each tail adds one to the first Beta shape and each head adds one to the second. To find the **mode**, use the exponents of the posterior density.",
       "cards": [
         {
-          "kicker": "Exam 2023 P2 · Heavy vs. Light Tails",
-          "title": "Gaussian vs. Laplace Prior",
-          "body": "Under the same Gaussian likelihood, a **Gaussian prior** penalizes distance quadratically (pulling the posterior mode closer to the prior mean), whereas a heavier-tailed **Laplace prior** penalizes linearly (leaving the mode closer to the MLE)."
+          "kicker": "Prior support",
+          "title": "Which values can the data recover?",
+          "body": "If the prior assigns zero probability to an interval, multiplying by the coin likelihood leaves that interval with zero posterior probability."
         },
         {
-          "kicker": "Hard Support Constraints",
-          "title": "Uniform & Multimodal Priors",
-          "body": "A **Uniform prior** on $[a, b]$ truncates the likelihood cleanly to $[a, b]$ (zero outside). A **Mixture of Gaussians** prior can produce a **multimodal** posterior even with a unimodal Gaussian likelihood."
+          "kicker": "Sequential updating",
+          "title": "Can we process flips one at a time?",
+          "body": "Use the current posterior as the prior for the next flip. Adding the counts one at a time gives the same final shapes as adding all counts at once."
         },
         {
-          "kicker": "Small-N Overfitting · Exam 2025 P2",
-          "title": "Zero-Count Collapse & LOOCV",
-          "body": "Over-parameterized MLE models assign $0$ probability to any unseen cell, making held-out log-likelihood $\\log 0 = -\\infty$. Priors (smoothing) or factorized models prevent catastrophic zero-probability collapse."
+          "kicker": "Flat prior",
+          "title": "What if the posterior is uniform?",
+          "body": "For $A=B=1$ the density is constant. Every value in $[0,1]$ maximizes it. The interior mode formula would divide by zero."
         }
       ],
       "equation": {
-        "title": "MAP Objective & Beta-Binomial Posterior",
+        "title": "Beta posterior and its interior mode",
         "formulaBadge": "F2.3 · F2.4",
-        "latex": "\\hat{\\theta}_{\\text{MAP}} = \\arg\\max_{\\theta} \\Big[\\log p(\\mathcal{D} \\mid \\theta) + \\log p(\\theta)\\Big], \\qquad \\theta \\mid \\mathcal{D} \\sim \\operatorname{Beta}(\\alpha + N_1,\\; \\beta + N_0)",
+        "latex": "\\begin{aligned}\n\\theta\\mid\\mathcal D&\\sim\\operatorname{Beta}(a+|T|,b+|H|)\\\\\n\\theta_{\\mathrm{MAP}}&=\\frac{|T|+a-1}{|T|+|H|+a+b-2}\n\\end{aligned}",
         "legend": [
-          "**MAP mode (Beta):** $\\frac{\\alpha + N_1 - 1}{\\alpha + \\beta + N - 2}$ (requires $\\alpha+N_1>1,\\, \\beta+N_0>1$).",
-          "**Laplace smoothing:** $\\operatorname{Beta}(1, 1)$ prior gives posterior predictive $\\frac{N_1 + 1}{N + 2}$."
+          "**Condition** Both updated shapes must exceed one for this interior solution.",
+          "**Lab convention** For the probability of heads the order of the updated shapes reverses. The lecture's $\\operatorname{Beta}(A,B)$ becomes $\\operatorname{Beta}(B,A)$."
         ]
       },
-      "prose": "Suppose the same sensor usually reads near zero when calibrated. How much should two readings of $2$ and $4$ move your estimate? Give each reading unit variance and the center a Gaussian prior with mean zero and precision one. The prior adds the same quadratic cost as one extra reading of zero, so the posterior peaks at $(2+4+0)/3=2$.\n\nThe shape of that extra cost matters. A Laplace prior charges in proportion to distance from zero and has a corner there. A bounded uniform prior charges equally inside its interval and rules out everything outside it. Sketch the permitted range and the penalty before solving for the mode."
+      "prose": "### Choose a density for the probability of tails\n\nThe coin parameter $\\theta$ lies between zero and one. A Beta prior uses two positive shape parameters $a$ and $b$. Its density contains the same powers of $\\theta$ and $1-\\theta$ as the coin likelihood. Write $\\mathrm{B}(a,b)$ for the integral of these powers over $[0,1]$.\n\n$$p(\\theta)=\\frac{\\theta^{a-1}(1-\\theta)^{b-1}}{\\mathrm{B}(a,b)}.$$\n\nFor $a=b=1$ the density is constant. For $a=b=5$ it is largest at $1/2$ and small near either endpoint. Both choices allow the data to shift the estimate away from $1/2$.\n\n### Collect the powers in the posterior\n\nLet $\\mathcal D$ contain $|T|$ tails and $|H|$ heads. Bayes' rule gives the shape of the posterior before we compute its normalizing constant.\n\n$$\\begin{aligned}\np(\\theta\\mid\\mathcal D)&\\propto \\theta^{|T|}(1-\\theta)^{|H|}\\,\\theta^{a-1}(1-\\theta)^{b-1}\\\\\n&=\\theta^{a+|T|-1}(1-\\theta)^{b+|H|-1}.\n\\end{aligned}$$\n\nSet $A=a+|T|$ and $B=b+|H|$. The powers identify a Beta density with shapes $A,B$. Divide by the beta function $\\mathrm{B}(A,B)$ to normalize the density. This is **conjugacy**. After observing the flips, we can describe the posterior with the same family of densities as the prior.\n\n### Find the posterior mode\n\nThe maximum a posteriori estimate (MAP) maximizes the posterior density. Its normalizer is constant in $\\theta$. For $A>1$ and $B>1$, the density vanishes at both endpoints. The derivative of its logarithm gives\n\n$$\\frac{A-1}{\\theta}-\\frac{B-1}{1-\\theta}=0\n\\quad\\Longrightarrow\\quad (A+B-2)\\theta=A-1.$$\n\nThe log density is strictly concave here. With the lecture's $a=b=5$, four tails and eight heads give $A=9$ and $B=13$. The likelihood peaks at $4/12$, but the posterior peaks at $8/20=0.40$. The prior places more weight near a fair coin, so the mode moves toward $1/2$.\n\nIf either shape is at most one, inspect the endpoints. For example, a uniform prior and two heads give a density proportional to $(1-\\theta)^2$, whose mode remains zero."
     },
     {
       "id": "sec-conjugacy-predictive",
       "navLabel": "Full Bayes",
-      "eyebrow": "03 · Conjugacy & Posterior Predictive",
-      "title": "Point Estimates vs. Integrating Out Parameter Uncertainty",
-      "keyIdea": "A **conjugate prior** keeps the posterior in the same parametric family as the prior, yielding closed-form updates. Unlike plug-in MLE or MAP, the **posterior predictive** integrates over all $\\theta$, hedging against finite-sample uncertainty.",
+      "eyebrow": "03 · The posterior predictive distribution",
+      "title": "Predicting the next flip with the full posterior",
+      "keyIdea": "The posterior describes $\\theta$. The **posterior predictive distribution** describes $F$. Averaging the conditional probability of tails gives the posterior mean because that probability equals $\\theta$.",
       "cards": [
         {
-          "kicker": "Beta-Binomial",
-          "title": "Pseudo-Count Updating",
-          "body": "Starting from $\\operatorname{Beta}(\\alpha, \\beta)$, observing $N_1$ heads and $N_0$ tails simply adds counts: $\\alpha' = \\alpha + N_1$, $\\beta' = \\beta + N_0$. The predictive probability of a new head equals the posterior **mean** $\\frac{\\alpha'}{\\alpha'+\\beta'}$."
+          "kicker": "Flat prior",
+          "title": "Why can an unseen outcome still occur?",
+          "body": "With $a=b=1$, two heads give a predictive probability of $1/(2+2)=1/4$ for tails. Both the MLE and the posterior mode are zero."
         },
         {
-          "kicker": "Gaussian-Gaussian",
-          "title": "Precisions Add",
-          "body": "With known variance $\\sigma^2$ and prior $\\mathcal{N}(\\mu_0, \\sigma_0^2)$, posterior precision is $\\frac{1}{\\sigma_N^2} = \\frac{1}{\\sigma_0^2} + \\frac{N}{\\sigma^2}$. Posterior predictive variance widens to $\\sigma^2 + \\sigma_N^2$."
+          "kicker": "Sample size",
+          "title": "What does a point estimate hide?",
+          "body": "Lecture 3 compares one tail in five flips, ten in fifty and one hundred in five hundred. All give the same MLE. With the same uniform prior, the posterior becomes narrower as the sample grows."
         }
       ],
       "equation": {
-        "title": "Posterior Predictive Integral & Gaussian Update",
+        "title": "Two outcomes after a Beta update",
         "formulaBadge": "F2.5",
-        "latex": "p(\\tilde{x} \\mid \\mathcal{D}) = \\int p(\\tilde{x} \\mid \\theta)\\, p(\\theta \\mid \\mathcal{D})\\, d\\theta = \\mathcal{N}\\!\\left(\\tilde{x} \\;\\Big|\\; \\mu_N,\\; \\sigma^2 + \\sigma_N^2\\right)",
+        "latex": "p(F=T\\mid\\mathcal D)=\\frac{a+|T|}{a+b+N},\\qquad p(F=H\\mid\\mathcal D)=\\frac{b+|H|}{a+b+N}",
         "legend": [
-          "**Plug-in MLE/MAP** replaces the integral with $p(\\tilde{x} \\mid \\hat{\\theta})$ (overconfident when $N$ is small).",
-          "**Asymptotic collapse:** As $N \\to \\infty$, $\\sigma_N^2 \\to 0$ and Full Bayes, MAP, and MLE all agree."
+          "**Count check** $N=|T|+|H|$, so the two numerators sum to the denominator.",
+          "**Mode check** The interior MAP formula subtracts one from each shape. The predictive probabilities use the shapes directly."
         ]
       },
       "callout": {
         "tone": "rose",
-        "title": "Why TUM Loves Boundary-Support & Factorization Problems",
-        "body": "Between 2022 and 2026, Problem 2 tested boundary MLEs twice (Uniform $U(0, b)$ in Retake 2022; Shifted Exponential in Retake 2026) and factorized discrete MLEs twice (Phone Markov chain in Retake 2023; Biased coin + noisy sensor in Exam 2025). Always check the **indicator support** first and **factorize joint counts** cleanly!"
+        "title": "Compare two sample sizes in the lab",
+        "body": "Switch between **Strong Prior** and **Large N**. The fraction of heads stays fixed. Watch the posterior narrow and compare the distance from its mean to the MLE in both settings."
       },
-      "prose": "How uncertain is tomorrow's reading if the sensor center has posterior mean $2$ and variance $1/3$? Even a known center would leave one unit of noise variance. Write the next reading as the center plus fresh independent noise. Its mean is $2$ and its variance is $1/3+1$.\n\nThis distinction also matters for a coin. A posterior over the chance of tails describes an unknown parameter. To predict one toss, average the chance of tails across that posterior. To predict several tosses, remember that they all share the same uncertain coin."
+      "prose": "### Separate the unknown parameter from the next outcome\n\nAfter observing flips $\\mathcal D$, we have a density for the probability of tails $\\theta$. The next flip $F$ has only two possible outcomes. Write $f=1$ for tails and $f=0$ for heads. Given $\\theta$, the Bernoulli probability is $p(f\\mid\\theta)=\\theta^f(1-\\theta)^{1-f}$.\n\nA plug-in prediction substitutes one estimate of $\\theta$ into this expression. To use the whole posterior, start with the joint distribution of $f$ and $\\theta$ and integrate out $\\theta$. We keep the prior parameters fixed throughout.\n\n$$\\begin{aligned}\np(f\\mid\\mathcal D)&=\\int_0^1 p(f,\\theta\\mid\\mathcal D)\\,d\\theta\\\\\n&=\\int_0^1 p(f\\mid\\theta,\\mathcal D)p(\\theta\\mid\\mathcal D)\\,d\\theta.\n\\end{aligned}$$\n\nOnce $\\theta$ is known, the previous flips give no further information about $F$. This conditional independence lets us replace the first factor by $p(f\\mid\\theta)$.\n\n### Evaluate the integral for tails\n\nLet $A=a+|T|$ and $B=b+|H|$ be the posterior shapes. For tails the first factor is simply $\\theta$. Multiplying by it increases the power of $\\theta$ by one. The integral is therefore a ratio of beta functions.\n\n$$p(F=T\\mid\\mathcal D)=\\int_0^1\\theta\\,p(\\theta\\mid\\mathcal D)\\,d\\theta\n=\\frac{\\mathrm{B}(A+1,B)}{\\mathrm{B}(A,B)}=\\frac{A}{A+B}.$$\n\nTo simplify the ratio, use $\\mathrm{B}(A,B)=\\Gamma(A)\\Gamma(B)/\\Gamma(A+B)$, where $\\Gamma$ is the gamma function. Its recurrence $\\Gamma(u+1)=u\\Gamma(u)$ leaves a factor $A$ on top and $A+B$ below.\n\nThis is the posterior **mean** of $\\theta$. The remaining probability $B/(A+B)$ belongs to heads. Together these two probabilities specify the entire predictive distribution.\n\n### Compare three answers to the same question\n\nFor four tails, eight heads and $a=b=5$, Lecture 3 gives $4/12$ using the MLE, $8/20$ using MAP and $9/22$ using the posterior mean. The last two differ because the mode locates the highest density while the mean averages over the whole curve.\n\nFor $304$ tails and $306$ heads, the same three calculations give $304/610$, $308/618$ and $309/620$. All are close to $0.5$. The prior contributes the same fixed counts as before, but they now account for a much smaller fraction of the total."
     },
     {
       "id": "sec-playbook",
       "navLabel": "Playbook",
-      "eyebrow": "04 · Comparison & Exam Playbook",
-      "title": "MLE vs. MAP vs. Full Bayes & Exam Signal Matrix",
+      "eyebrow": "04 · Comparing inference methods",
+      "title": "From coin counts to a Gaussian mean",
       "tables": [
         {
-          "heading": "Three Inference Paradigms at a Glance",
+          "heading": "Which quantity does each method return?",
           "headers": [
-            "Property",
-            "MLE",
+            "Question",
+            "Maximum likelihood",
             "MAP",
-            "Full Bayesian"
+            "Full Bayesian inference"
           ],
           "rows": [
             [
-              "**Output**",
-              "Point estimate $\\hat{\\theta}_{\\text{MLE}}$",
-              "Posterior mode $\\hat{\\theta}_{\\text{MAP}}$",
-              "Full distribution $p(\\theta \\mid \\mathcal{D})$"
+              "What is estimated?",
+              "A likelihood maximizer",
+              "A posterior mode",
+              "A posterior distribution"
             ],
             [
-              "**Uses Prior $p(\\theta)$?**",
-              "No (or flat improper prior)",
-              "Yes (acts as regularizer)",
-              "Yes (updated via Bayes' rule)"
+              "How is the prior used?",
+              "No prior is needed.",
+              "Multiply the likelihood by the prior.",
+              "Update and normalize the product."
             ],
             [
-              "**Needs Evidence $p(\\mathcal{D})$?**",
-              "No",
-              "No (constant in $\\theta$)",
-              "Yes (required for normalization)"
+              "Is the evidence needed?",
+              "No.",
+              "It is constant in the parameter.",
+              "The posterior must integrate to one. Recognizing its family can supply the normalizer."
             ],
             [
-              "**Predictive $p(\\tilde{x} \\mid \\mathcal{D})$**",
-              "Plug-in $p(\\tilde{x} \\mid \\hat{\\theta}_{\\text{MLE}})$",
-              "Plug-in $p(\\tilde{x} \\mid \\hat{\\theta}_{\\text{MAP}})$",
-              "Marginalized $\\int p(\\tilde{x}\\mid\\theta)p(\\theta\\mid\\mathcal{D})d\\theta$"
+              "How is a new observation predicted?",
+              "Substitute $\\mu_{\\mathrm{ML}}$.",
+              "Substitute $\\mu_{\\mathrm{MAP}}$.",
+              "Average the conditional density over the posterior."
             ],
             [
-              "**Small-$N$ Behavior**",
-              "Overfits; zero-count $\\log 0 = -\\infty$",
-              "Regularized toward prior mode",
-              "Smoothed & captures uncertainty"
+              "What variance is reported for the new observation?",
+              "$\\sigma^2$",
+              "$\\sigma^2$",
+              "$\\sigma^2+\\sigma_N^2$"
             ]
           ]
         },
         {
-          "heading": "Exam Signal → Action Playbook",
+          "heading": "How to approach inference questions",
           "headers": [
-            "When the exam mentions…",
-            "Immediate move",
-            "Watch out for"
+            "Question",
+            "First step",
+            "Check"
           ],
           "rows": [
             [
-              "\"Which are valid distributions over $\\omega$?\"",
-              "Select **prior** & **posterior** only (`F2.1`)",
-              "Likelihood $p(\\mathcal{D}\\mid\\omega)$ does NOT integrate to $1$ over $\\omega$."
+              "Which terms in Bayes' rule are densities over the parameter?",
+              "Identify the variable on the left of the conditioning bar.",
+              "The prior and posterior normalize over the parameter."
             ],
             [
-              "Piecewise density ($x \\ge \\theta$ or $0 \\le x \\le b$)",
-              "Multiply indicators first $\\to$ check monotonicity (`F2.2`)",
-              "Never differentiate blindly; optimum sits at $\\min_i x_i$ or $\\max_i x_i$."
+              "Where is the maximum?",
+              "Find the feasible parameter values before differentiating.",
+              "Check endpoints and any points where the derivative fails to exist."
             ],
             [
-              "Beta($\\alpha, 1$) prior + Uniform($0, b$) likelihood",
-              "Combine exponent $b^{\\alpha - 1 - N}$ $\\to$ 3-way case split (`F2.3`)",
-              "Don't forget the boundary tie case $N = \\alpha - 1$ (any $b \\in [\\max x_i, 1]$)."
+              "How does a Beta prior update?",
+              "Add each count to the matching shape.",
+              "In the lecture, the first count is tails."
             ],
             [
-              "Matching priors to plotted posteriors",
-              "Uniform $\\to$ truncated; MoG $\\to$ multimodal; Laplace closer to MLE than Gaussian",
-              "Compute sample mean $\\bar{x}$ first to locate the likelihood peak!"
+              "How does a Gaussian prior move the estimate?",
+              "Weight $\\bar x$ by $N/\\sigma^2$ and $\\mu_0$ by $1/\\sigma_0^2$.",
+              "Divide by the sum of precisions."
             ],
             [
-              "LOOCV log-likelihood comparing 2 models",
-              "Check if any singleton event gets count $0$ when held out",
-              "A single $p = 0$ drives the entire LOOCV sum to $-\\infty$."
+              "What if one coin outcome is missing?",
+              "Evaluate the likelihood at the boundary.",
+              "A positive Beta shape still gives that outcome positive predictive probability."
             ],
             [
-              "Beta-Binomial predictive vs. MAP",
-              "Predictive = posterior **mean**; MAP = posterior **mode** (`F2.4`)",
-              "Off-by-one errors between $\\frac{\\alpha+N_1}{\\alpha+\\beta+N}$ and $\\frac{\\alpha+N_1-1}{\\alpha+\\beta+N-2}$."
+              "Is the question about a parameter or a future outcome?",
+              "Write down the variable being predicted.",
+              "A Gaussian posterior and its predictive distribution have different variances."
             ]
           ]
         }
       ],
-      "prose": "A coin lands tails three times in four tosses. What should you report? First underline the requested quantity. The likelihood peaks at $3/4$. A $\\mathrm{Beta}(2,2)$ prior changes the posterior to $\\mathrm{Beta}(5,3)$, whose mode is $4/6$.\n\nFor the chance of tails on the next toss, average over the posterior instead. That gives $5/8$. All three answers use the same observations. Check whether the question asks for a parameter fitted to data, the peak of an updated density, or a probability for a future outcome."
+      "prose": "### What changes when the observations are continuous?\n\nFor the coin we estimated a probability. In the Gaussian model of Bishop's Section 2.3.6, the unknown parameter is a mean $\\mu$ on the real line. Let $X=(x_1,\\ldots,x_N)$ be independent observations from $\\mathcal N(\\mu,\\sigma^2)$ with known variance $\\sigma^2>0$. Their average is $\\bar x=N^{-1}\\sum_{n=1}^N x_n$.\n\nTaking the logarithm of the product of Gaussian densities gives a constant $C$ independent of $\\mu$ and a sum of squared distances.\n\n$$\\log p(X\\mid\\mu)=C-\\frac{1}{2\\sigma^2}\\sum_{n=1}^N(x_n-\\mu)^2.$$\n\nDifferentiating gives $\\sum_n(x_n-\\mu)/\\sigma^2=N(\\bar x-\\mu)/\\sigma^2$. The derivative changes from positive to negative at $\\mu_{\\mathrm{ML}}=\\bar x$.\n\n### Add prior information in units of precision\n\nGive $\\mu$ a Gaussian prior with mean $\\mu_0$ and variance $\\sigma_0^2$. The negative log prior adds $(\\mu-\\mu_0)^2/(2\\sigma_0^2)$ up to a constant. Set the derivative of the combined negative log density to zero.\n\n$$\\frac{N}{\\sigma^2}(\\mu-\\bar x)+\\frac{1}{\\sigma_0^2}(\\mu-\\mu_0)=0.$$\n\nCollecting the terms in $\\mu$ gives the posterior precision (inverse variance) and the location of the minimum.\n\n$$\\frac{1}{\\sigma_N^2}=\\frac{1}{\\sigma_0^2}+\\frac{N}{\\sigma^2},\\qquad\n\\mu_N=\\sigma_N^2\\left(\\frac{\\mu_0}{\\sigma_0^2}+\\frac{N\\bar x}{\\sigma^2}\\right).$$\n\nThe negative log posterior is now $(\\mu-\\mu_N)^2/(2\\sigma_N^2)$ plus a constant. Hence the posterior is Gaussian and $\\mu_{\\mathrm{MAP}}=\\mu_N$ is also its mean. Bishop's Figure 2.12 shows the density narrowing as more observations contribute precision.\n\n### Predict a new observation\n\nA new observation $\\tilde x$ equals $\\mu$ plus independent Gaussian noise. Averaging over $\\mu$ leaves the mean at $\\mu_N$. Independence makes the variances add.\n\n$$p(\\tilde x\\mid X)=\\mathcal N(\\tilde x\\mid\\mu_N,\\sigma^2+\\sigma_N^2).$$\n\nPlugging in $\\mu_{\\mathrm{MAP}}$ gives the same center but only the noise variance $\\sigma^2$. The extra $\\sigma_N^2$ measures how uncertain we still are about the mean. The next lecture extends this calculation to a vector of regression weights."
     }
   ],
   "questions": [

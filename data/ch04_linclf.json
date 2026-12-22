@@ -12,193 +12,193 @@
       "id": "sec-geom-basis",
       "navLabel": "Geometry & Basis",
       "eyebrow": "01 · Hyperplanes & Basis Functions",
-      "title": "Linear in Feature Space, Curved in Input Space",
-      "keyIdea": "A linear classifier decides via the sign of $y(\\mathbf{x}) = \\mathbf{w}^\\top \\boldsymbol{\\phi}(\\mathbf{x}) + w_0$. The weight vector $\\mathbf{w}$ is **orthogonal** to the decision hyperplane, and applying a nonlinear feature map $\\boldsymbol{\\phi}(\\mathbf{x})$ bends the boundary in raw input space while keeping the classifier linear in $\\mathbf{w}$.",
+      "title": "From a Linear Score to a Decision Boundary",
+      "keyIdea": "A hyperplane is defined in the coordinates used by the score. With a fixed feature map $\\boldsymbol{\\phi}$, the equation $\\mathbf{w}^\\top\\boldsymbol{\\phi}(\\mathbf{x})+w_0=0$ can describe a curved boundary in the original coordinates.",
       "cards": [
         {
-          "kicker": "Hyperplane Geometry · Bishop §4.1.1",
-          "title": "Normal Vector & Distance",
-          "body": "For any $\\mathbf{x}_A, \\mathbf{x}_B$ on the boundary, $\\mathbf{w}^\\top(\\mathbf{x}_A - \\mathbf{x}_B) = 0$. The perpendicular distance from any point $\\mathbf{x}$ to the boundary is $d_\\perp(\\mathbf{x}) = \\frac{|\\mathbf{w}^\\top \\mathbf{x} + w_0|}{\\|\\mathbf{w}\\|_2}$."
+          "kicker": "Geometry",
+          "title": "What changes when the score is rescaled?",
+          "body": "Multiply both $\\mathbf{w}$ and $w_0$ by the same positive constant. The score and $\\|\\mathbf{w}\\|_2$ grow by the same factor, so the predicted class and the signed distance stay fixed."
         },
         {
-          "kicker": "Exam 2023 P4 · Polynomial Basis",
-          "title": "Degree-d Boundaries",
-          "body": "With $\\boldsymbol{\\phi}_d(x) = (1, x, x^2, \\dots, x^d)^\\top$, setting $p(y=1 \\mid x) = p(y=0 \\mid x) \\iff \\mathbf{w}^\\top \\boldsymbol{\\phi}_d(x) = 0$ yields a polynomial decision boundary $\\sum_{k=0}^d w_{k+1} x^k = 0$."
+          "kicker": "Perceptron",
+          "title": "How a mistake changes the boundary",
+          "body": "For a missed class $1$ sample, add $\\mathbf{x}_i$ to $\\mathbf{w}$ and one to $w_0$. For a missed class $0$ sample, subtract both. If a strict separator exists, the perceptron finds a separator after finitely many mistakes."
         },
         {
-          "kicker": "Exam 2024 P3 · Sinusoidal Lift",
-          "title": "Lifting Non-Separable Data",
-          "body": "Classes separated by $y = \\sin(x)$ cannot be split linearly in $(x, y)$, yet become trivially separable via $\\boldsymbol{\\phi}(x, y) = (x,\\; y - \\sin(x))^\\top$ and $\\mathbf{w} = (0, 1)^\\top$."
+          "kicker": "Multiple classes",
+          "title": "Which regions meet?",
+          "body": "For $C$ classes, give each class $c$ a score $f_c(\\mathbf{x})=\\mathbf{w}_c^\\top\\mathbf{x}+w_{0c}$. Predict a class with the largest score. A tie between two classes matters only where no other class scores higher."
         }
       ],
       "equation": {
-        "title": "Linear Discriminant & Signed Perpendicular Distance",
+        "title": "Signed and unsigned distance in input space",
         "formulaBadge": "F4.1",
-        "latex": "y(\\mathbf{x}) = \\mathbf{w}^\\top \\boldsymbol{\\phi}(\\mathbf{x}) + w_0 = 0, \\qquad d_\\perp(\\mathbf{x}) = \\frac{|\\mathbf{w}^\\top \\mathbf{x} + w_0|}{\\|\\mathbf{w}\\|_2}",
+        "latex": "r=\\frac{\\mathbf{w}^\\top\\mathbf{x}+w_0}{\\|\\mathbf{w}\\|_2},\\qquad d_\\perp(\\mathbf{x})=|r|",
         "legend": [
-          "**Origin distance:** Setting $\\mathbf{x} = \\mathbf{0}$ gives $d_{\\text{origin}} = |w_0| / \\|\\mathbf{w}\\|_2$.",
-          "**Least-squares failure:** Fitting binary $\\{0, 1\\}$ labels with squared error is wrecked by distant well-classified points; use cross-entropy instead."
+          "At the origin the distance is $|w_0|/\\|\\mathbf{w}\\|_2$. The bias is separate from the normal vector.",
+          "Using $\\boldsymbol{\\phi}(\\mathbf{x})$ in place of $\\mathbf{x}$ measures distance in feature space. A nonlinear map can change distances."
         ]
       },
       "labId": "linclf-boundary-lab",
       "callout": {
         "tone": "neutral",
-        "title": "Guided Exploration",
-        "body": "Toggle between **LDA (shared $\\Sigma$)**, **QDA (distinct $\\Sigma_c$)**, and **Logistic Regression** in the lab above to see when the decision boundary stays a straight line, when it curves into a conic section, and how extreme outliers perturb generative means vs. discriminative boundaries."
+        "title": "Find the boundary in the lab",
+        "body": "Start with **Shared $\\Sigma$** and vary the class 1 prior $\\pi_1$. Follow the crossing of the two weighted densities. Then select **Different $\\Sigma$** and vary the class 1 standard deviation $\\sigma_1$. Look for a second crossing. The next section explains why the number of crossings can change."
       },
-      "prose": "Four points sit at $(1,1),(-1,-1),(1,-1),(-1,1)$. The first two share one label and the others share the opposite label. Try to put one straight line between the groups. Each pair spans a diagonal through the origin, so the line would have to assign the origin to both sides.\n\nA new coordinate can change that geometry. Record whether the two input signs agree by computing $z=x_1x_2$. The first pair lands at $1$ and the second at $-1$. A linear score in $z$ now separates them. Always ask which coordinates the classifier uses."
+      "prose": "### How does a score give a class label?\n\nFor each of $N$ observations, the training set gives a feature vector $\\mathbf{x}_i\\in\\mathbb R^D$ and a label $y_i$. In the binary case $y_i$ is either $0$ or $1$. The zero-one loss counts errors in the predictions $\\hat y_i$ using the indicator $I$, which equals one when its argument is true.\n\n$$\\ell_{01}=\\sum_{i=1}^N I(\\hat y_i\\ne y_i).$$\n\nThe perceptron first computes a real score $y(\\mathbf{x})=\\mathbf{w}^\\top\\mathbf{x}+w_0$ using a nonzero weight vector $\\mathbf{w}$ and a bias $w_0$. It predicts class $1$ for a positive score and class $0$ otherwise. Here $y(\\mathbf{x})$ denotes the score in the lecture diagram, while $y_i$ denotes a label.\n\n### Why divide by the length of the normal?\n\nEvery point on the boundary has score zero. Subtract the equations for two boundary points $\\mathbf{x}_A$ and $\\mathbf{x}_B$. The bias cancels, giving $\\mathbf{w}^\\top(\\mathbf{x}_A-\\mathbf{x}_B)=0$. Thus $\\mathbf{w}$ is perpendicular to every direction along the boundary.\n\nLet $\\mathbf{x}_\\perp$ be the closest boundary point to $\\mathbf{x}$. Write the displacement as a signed distance $r$ times the unit normal. Substitution gives\n\n$$\\mathbf{x}=\\mathbf{x}_\\perp+r\\frac{\\mathbf{w}}{\\|\\mathbf{w}\\|_2},\\qquad y(\\mathbf{x})=\\underbrace{y(\\mathbf{x}_\\perp)}_{0}+r\\|\\mathbf{w}\\|_2.$$\n\nDividing by $\\|\\mathbf{w}\\|_2$ gives $r$. Its sign tells us which side contains $\\mathbf{x}$. Its absolute value is the shortest distance.\n\n### Why a circle becomes a line\n\nIn the lecture's basis function plot, triangles surround a cluster of dots. No straight line separates the classes in the original coordinates. The plot changes to polar coordinates $\\boldsymbol{\\phi}(\\mathbf{x})=(\\theta,r)$, where $\\theta$ is the angle and $r$ now denotes the radius $\\|\\mathbf{x}\\|_2$.\n\nChoose a radius $r_0$ between the two groups. The score $r-r_0$ is negative for the inner dots and positive for the outer triangles. Its zero set is a vertical line in the plot with radius on the horizontal axis. In the original plane the same equation is a circle. The sign gives a label, but how can we measure uncertainty?"
     },
     {
       "id": "sec-generative",
       "navLabel": "Generative & Log-Odds",
       "eyebrow": "02 · Generative Classifiers & The Log-Odds Test",
-      "title": "When Does a Generative Model Produce a Linear Boundary?",
-      "keyIdea": "For ANY binary generative classifier, $p(y = 1 \\mid \\mathbf{x}) = \\sigma(a(\\mathbf{x}))$ where $a(\\mathbf{x}) = \\ln \\frac{p(\\mathbf{x} \\mid y=1)p(y=1)}{p(\\mathbf{x} \\mid y=0)p(y=0)}$. The classifier is **linear in $\\mathbf{x}$** if and only if the log-odds $a(\\mathbf{x})$ simplifies to an affine function $\\mathbf{w}^\\top \\mathbf{x} + w_0$.",
+      "title": "From Class Densities to Posterior Probabilities",
+      "keyIdea": "The sigmoid converts log odds into a probability. The class densities determine whether those log odds are affine or quadratic in $\\mathbf{x}$.",
       "cards": [
         {
-          "kicker": "Linear Log-Odds · Exams 2023R & 2025",
-          "title": "LDA, Exponential & Poisson",
-          "body": "Shared-$\\Sigma$ Gaussians (quadratic terms cancel!), Exponential ($\\lambda_c e^{-\\lambda_c x}$), and Poisson ($e^{-\\lambda_c}\\lambda_c^x / x!$) all belong to the exponential family with linear log-odds."
+          "kicker": "LDA",
+          "title": "What does the prior change?",
+          "body": "With different means and fixed shared covariance, changing $\\theta_1/\\theta_0$ changes only $w_0$. The boundary shifts parallel to itself. The lab writes the priors as $\\pi_c$."
         },
         {
-          "kicker": "NOT Linear · Retake 2026 P4",
-          "title": "Laplace & QDA Break Linearity",
-          "body": "**Laplace** densities give $a(x) = \\frac{1}{b}(|x-\\mu_0| - |x-\\mu_1|) + \\ln\\frac{1-\\pi_0}{\\pi_0}$, which is **piecewise linear (not linear)**! Distinct-covariance Gaussians (**QDA**) leave quadratic terms $\\mathbf{x}^\\top(\\Sigma_0^{-1}-\\Sigma_1^{-1})\\mathbf{x}$."
+          "kicker": "QDA",
+          "title": "Keep the normalization term",
+          "body": "With distinct covariances, the Gaussian normalizers add $\\tfrac12\\log(|\\boldsymbol{\\Sigma}_0|/|\\boldsymbol{\\Sigma}_1|)$ to the intercept. Here $|\\boldsymbol{\\Sigma}_c|$ denotes the determinant. This term can move the boundary."
         },
         {
-          "kicker": "Conditional Independence · Retake 2022 P4",
-          "title": "Naive Bayes Factorization",
-          "body": "Assumes $p(\\mathbf{x} \\mid y = c) = \\prod_{j=1}^D p(x_j \\mid y = c)$, mixing discrete (Bernoulli) and continuous (Uniform/Gaussian) features effortlessly—watch for zero-density support boundaries!"
+          "kicker": "Naive Bayes",
+          "title": "How to combine different feature types",
+          "body": "The lecture uses a Gaussian for $x_1$ and a categorical distribution for $x_2$. Multiply their class conditionals and then include the prior once. This works because the product is conditional on $y=c$."
         }
       ],
       "equation": {
-        "title": "Binary Log-Odds Criterion & LDA Weight Vector",
+        "title": "Binary log odds and the Naive Bayes factorization",
         "formulaBadge": "F4.2 · F4.3",
-        "latex": "a(\\mathbf{x}) = \\ln \\frac{p(\\mathbf{x} \\mid y=1)\\, p(y=1)}{p(\\mathbf{x} \\mid y=0)\\, p(y=0)} = 0, \\qquad \\text{LDA: } \\mathbf{w} = \\Sigma^{-1}(\\boldsymbol{\\mu}_1 - \\boldsymbol{\\mu}_0)",
+        "latex": "\\begin{aligned}a&=\\log\\frac{\\theta_1 p(\\mathbf{x}\\mid y=1)}{\\theta_0 p(\\mathbf{x}\\mid y=0)}\\\\p(\\mathbf{x}\\mid y=c)&=\\prod_{j=1}^D p(x_j\\mid y=c)\\quad\\text{(Naive Bayes)}\\end{aligned}",
         "legend": [
-          "**Decision rule:** Predict $y = 1$ iff $a(\\mathbf{x}) > 0$ (equivalently $p(y=1 \\mid \\mathbf{x}) > 0.5$).",
-          "**Uniform priors:** When $p(y=k) = 1/K$, Bayes' rule reduces to $\\arg\\max_k p(\\mathbf{x} \\mid y=k)$."
+          "Choose the more probable class. A positive $a$ favors class $1$, and a negative $a$ favors class $0$.",
+          "For equal priors it suffices to compare the class conditionals. If one joint density is zero and the other is positive, compare them directly before taking logs."
         ]
       },
-      "prose": "An observation lies equally far from two class centers. Is it equally likely to belong to either class? Even if the two densities at that point match, a class seen three times as often has three times the posterior odds.\n\nFor a generative classifier, compare the prior times the class density on each side. Taking logs turns their ratio into a difference of scores. With a shared Gaussian covariance, the quadratic part is common to both scores and cancels. Different covariances can leave a curved boundary."
+      "prose": "### What does a generative classifier learn?\n\nFor each class $c$, estimate its prior $\\theta_c=p(y=c)$ and its class conditional $p(\\mathbf{x}\\mid y=c)$. The maximum likelihood estimate of $\\theta_c$ is the fraction of training labels equal to $c$. Multiplying the two model terms gives the joint density $q_c(\\mathbf{x})=\\theta_c p(\\mathbf{x}\\mid y=c)$.\n\nFor classes $0$ and $1$, Bayes' rule divides each joint density by their sum. At a fixed input with both densities positive, define the log odds $a=\\log(q_1/q_0)$. Divide numerator and denominator by $q_1$ to obtain the sigmoid $\\sigma$.\n\n$$p(y=1\\mid\\mathbf{x})=\\frac{q_1}{q_0+q_1}=\\frac{1}{1+e^{-a}}=\\sigma(a).$$\n\nThe two classes are equally probable when $a=0$. To find the shape of this boundary, expand the log odds.\n\n### Why the quadratic terms cancel in LDA\n\nLinear discriminant analysis (LDA) uses Gaussian densities with class means $\\boldsymbol{\\mu}_c$ and a shared invertible covariance $\\boldsymbol{\\Sigma}$. Write $\\mathbf{A}=\\boldsymbol{\\Sigma}^{-1}$. Expanding the Gaussian exponent gives\n\n$$-\\tfrac12(\\mathbf{x}-\\boldsymbol{\\mu}_c)^\\top\\mathbf{A}(\\mathbf{x}-\\boldsymbol{\\mu}_c)=-\\tfrac12\\mathbf{x}^\\top\\mathbf{A}\\mathbf{x}+\\boldsymbol{\\mu}_c^\\top\\mathbf{A}\\mathbf{x}-\\tfrac12\\boldsymbol{\\mu}_c^\\top\\mathbf{A}\\boldsymbol{\\mu}_c.$$\n\nSubtract the class $0$ log density from the class $1$ log density. The first term and the Gaussian normalization cancel. Adding the log prior ratio leaves $a=\\mathbf{w}^\\top\\mathbf{x}+w_0$, where\n\n$$\\begin{aligned}\\mathbf{w}&=\\mathbf{A}(\\boldsymbol{\\mu}_1-\\boldsymbol{\\mu}_0),\\\\w_0&=\\tfrac12(\\boldsymbol{\\mu}_0^\\top\\mathbf{A}\\boldsymbol{\\mu}_0-\\boldsymbol{\\mu}_1^\\top\\mathbf{A}\\boldsymbol{\\mu}_1)+\\log\\frac{\\theta_1}{\\theta_0}.\\end{aligned}$$\n\n### What changes with separate covariances?\n\nQuadratic discriminant analysis (QDA) allows a covariance $\\boldsymbol{\\Sigma}_c$ for each class. The difference now contains $\\tfrac12\\mathbf{x}^\\top(\\boldsymbol{\\Sigma}_0^{-1}-\\boldsymbol{\\Sigma}_1^{-1})\\mathbf{x}$. This explains why the lab can show two crossings in one dimension.\n\nNaive Bayes assumes the features are independent **given the class**. For Gaussian features this makes each covariance diagonal. The diagonal entries may still differ between classes, so squared terms can survive even when all cross terms vanish."
     },
     {
       "id": "sec-logreg",
       "navLabel": "Logistic & Softmax",
       "eyebrow": "03 · Discriminative Probabilistic Models",
-      "title": "Logistic Regression, Cross-Entropy & Multiclass Softmax",
-      "keyIdea": "**Logistic regression** models $p(y = 1 \\mid \\mathbf{x}) = \\sigma(\\mathbf{w}^\\top \\boldsymbol{\\phi}(\\mathbf{x}))$ directly, requiring $O(D)$ parameters instead of $O(D^2)$ covariance parameters. Its negative log-likelihood (**cross-entropy**) is **convex**, yet has no closed form and diverges to $\\|\\mathbf{w}\\| \\to \\infty$ on separable data unless regularized.",
+      "title": "Learning the Posterior with Logistic Regression",
+      "keyIdea": "The gradient uses the predicted **probability** $p_i$ and the observed label $y_i$. Replacing $p_i$ with the hard prediction $\\hat y_i$ would discard the change in confidence that cross-entropy measures.",
       "cards": [
         {
-          "kicker": "Key Identity · Bishop §4.3.2",
-          "title": "Sigmoid Derivative Cancellation",
-          "body": "Because $\\sigma'(a) = \\sigma(a)(1 - \\sigma(a))$, differentiating binary cross-entropy cancels the denominator cleanly to yield $\\nabla_{\\mathbf{w}} E(\\mathbf{w}) = \\sum_{n=1}^N (\\hat{y}_n - y_n)\\boldsymbol{\\phi}_n$."
+          "kicker": "Binary logistic regression",
+          "title": "Why the loss is convex",
+          "body": "Differentiate $p_i-y_i$ with respect to $a_i$ once more. The result is $p_i(1-p_i)\\ge0$. Thus each loss is convex in its score. The score is affine in $\\mathbf{w}$, so the sum is convex in $\\mathbf{w}$."
         },
         {
-          "kicker": "Separability Trap",
-          "title": "Why Unregularized MLE Diverges",
-          "body": "If classes are linearly separable, scaling $\\mathbf{w} \\to c\\mathbf{w}$ ($c \\to \\infty$) drives $\\sigma(\\mathbf{w}^\\top \\boldsymbol{\\phi}_n) \\to y_n$ and loss $\\to 0$. Adding $L_2$ regularization makes the objective **strongly convex** with a unique finite $\\mathbf{w}^*$."
+          "kicker": "Multiclass logistic regression",
+          "title": "One probability for each possible class",
+          "body": "For $C$ mutually exclusive classes, assign one weight vector $\\mathbf{w}_c$ to each class $c$. Softmax divides each exponentiated score by their sum. The probabilities add to one and the largest score gives the most probable class."
         }
       ],
       "equation": {
-        "title": "Binary Cross-Entropy Gradient & Multiclass Softmax",
+        "title": "Binary gradient and multiclass softmax",
         "formulaBadge": "F4.4 · F4.5",
-        "latex": "\\nabla_{\\mathbf{w}} E(\\mathbf{w}) = \\sum_{n=1}^N \\big(\\sigma(\\mathbf{w}^\\top \\boldsymbol{\\phi}_n) - y_n\\big)\\boldsymbol{\\phi}_n, \\qquad p(y=k \\mid \\mathbf{x}) = \\frac{\\exp(\\mathbf{w}_k^\\top \\boldsymbol{\\phi}(\\mathbf{x}))}{\\sum_{j=1}^K \\exp(\\mathbf{w}_j^\\top \\boldsymbol{\\phi}(\\mathbf{x}))}",
+        "latex": "\\begin{aligned}\\nabla E(\\mathbf{w})&=\\sum_{i=1}^N(p_i-y_i)\\mathbf{x}_i\\\\p(y=c\\mid\\mathbf{x})&=\\frac{\\exp(\\mathbf{w}_c^\\top\\mathbf{x})}{\\sum_{j=1}^C\\exp(\\mathbf{w}_j^\\top\\mathbf{x})}\\end{aligned}",
         "legend": [
-          "**Convexity:** The Hessian $\\mathbf{H} = \\mathbf{\\Phi}^\\top \\mathbf{R} \\mathbf{\\Phi}$ with $R_{nn} = \\hat{y}_n(1-\\hat{y}_n) > 0$ is PSD everywhere.",
-          "**Multiclass trap:** Never use independent sigmoids for mutually exclusive classes (Exam 2022 P5b)—always use **Softmax**!"
+          "For fixed basis functions, replace each augmented input by its feature vector, including the constant feature.",
+          "With two scores $a_0,a_1$, divide both parts of the class $1$ softmax by $e^{a_1}$ to recover $\\sigma(a_1-a_0)$."
         ]
       },
       "callout": {
         "tone": "rose",
-        "title": "TUM's Favorite Problem 4 Pattern (2023–2026)",
-        "body": "In Retake 2023 (Exponential), Exam 2025 (Poisson), and Retake 2026 (Laplace), Problem 4 handed out a **non-Gaussian** generative distribution $p(x \\mid y = c)$ and asked: *\"Is the classifier linear? Derive the decision boundary / weights!\"* Always jump straight to the **log-odds ratio** $a(x) = \\ln \\frac{p(x \\mid y=1)p(y=1)}{p(x \\mid y=0)p(y=0)}$ and check if $a(x) = w_1 x + w_0$!"
+        "title": "From the gradient to the Hessian",
+        "body": "Each $p_i$ depends on $\\mathbf{w}$ through the score $a_i$. Differentiating the gradient gives $\\nabla^2 E=\\sum_i p_i(1-p_i)\\mathbf{x}_i\\mathbf{x}_i^\\top$. In any direction $\\mathbf{z}$, the curvature is a sum of squares $(\\mathbf{x}_i^\\top\\mathbf{z})^2$ with nonnegative weights. The optimization lecture uses this test to verify convexity."
       },
-      "prose": "A model gives a positive case probability $0.51$ today and $0.99$ tomorrow. Both predictions pass a threshold of $0.5$. Does training have a reason to prefer one? For a true positive, the log loss drops from about $0.673$ to $0.010$.\n\nLogistic regression turns a linear score into a probability. The derivative of the loss with respect to that score is the predicted probability minus the observed label. For a confident correct prediction this difference is small. Softmax extends the comparison to several scores that share a single normalization."
+      "prose": "### Which parameters do we fit?\n\nLDA gives a sigmoid of an affine score. Logistic regression keeps that form and fits the weights and bias directly. As in the lecture, include a constant feature $x_0=1$ in $\\mathbf{x}$ and put the bias in $\\mathbf{w}$. For observation $i$, write $a_i=\\mathbf{w}^\\top\\mathbf{x}_i$ and $p_i=\\sigma(a_i)=p(y_i=1\\mid\\mathbf{x}_i,\\mathbf{w})$.\n\n### From a Bernoulli label to cross-entropy\n\nA label $y_i=1$ has probability $p_i$. A label $y_i=0$ has probability $1-p_i$. The exponents in the likelihood select the observed outcome for each of the $N$ independent samples.\n\n$$\\mathcal L(\\mathbf{w})=\\prod_{i=1}^N p_i^{y_i}(1-p_i)^{1-y_i}.$$\n\nTaking the negative logarithm turns the product into a sum. Maximizing the likelihood therefore minimizes the binary cross-entropy\n\n$$E(\\mathbf{w})=\\sum_i E_i=-\\sum_i[y_i\\log p_i+(1-y_i)\\log(1-p_i)].$$\n\n### Why does the gradient contain a difference?\n\nDifferentiate one loss $E_i$ with respect to $p_i$, then multiply by the sigmoid derivative $dp_i/da_i=p_i(1-p_i)$.\n\n$$\\frac{dE_i}{da_i}=\\left(-\\frac{y_i}{p_i}+\\frac{1-y_i}{1-p_i}\\right)p_i(1-p_i)=p_i-y_i.$$\n\nSince $\\nabla_{\\mathbf{w}}a_i=\\mathbf{x}_i$, each sample contributes $(p_i-y_i)\\mathbf{x}_i$ to the gradient. The probabilities depend on the unknown weights, so solving for a zero gradient generally requires iteration.\n\n### Why perfect classification can prevent a finite fit\n\nSuppose every class $1$ score is positive and every class $0$ score is negative. Scaling the entire weight vector by a factor greater than one leaves the boundary fixed. Each observed label becomes more probable, so every loss decreases. As the scale grows without bound, $E$ approaches zero but never reaches it at finite weights.\n\nA penalty $\\lambda\\|\\mathbf{w}\\|_2^2$ with $\\lambda>0$ makes this scaling costly. The next chapter explains why penalizing every coordinate gives a unique finite solution."
     },
     {
       "id": "sec-playbook",
       "navLabel": "Playbook",
       "eyebrow": "04 · Comparison & Exam Playbook",
-      "title": "Generative vs. Discriminative & Exam Signal Matrix",
+      "title": "How LDA and Logistic Regression Reach the Same Posterior Form",
       "tables": [
         {
-          "heading": "Linear Classifiers Compared",
+          "heading": "What each classifier estimates",
           "headers": [
             "Model",
-            "Type",
-            "Boundary in $\\mathbf{x}$",
-            "Closed-Form MLE?",
-            "Key Trade-Off"
+            "Fitted distribution",
+            "Boundary",
+            "How to fit",
+            "Main assumption or cost"
           ],
           "rows": [
             [
-              "**LDA** (shared $\\Sigma$)",
-              "Generative",
-              "Linear",
-              "Yes (means & pooled $\\Sigma$)",
-              "Data-efficient if Gaussian holds; sensitive to outliers"
+              "LDA",
+              "$p(\\mathbf{x},y)$",
+              "Affine scores",
+              "Class frequencies, means and pooled covariance",
+              "Classes share one Gaussian covariance."
             ],
             [
-              "**QDA** (distinct $\\Sigma_c$)",
-              "Generative",
-              "Quadratic",
-              "Yes (per-class $\\Sigma_c$)",
-              "Flexible curved boundary; needs $O(KD^2)$ params"
+              "QDA",
+              "$p(\\mathbf{x},y)$",
+              "Generally quadratic",
+              "Estimate a covariance per class",
+              "Each class needs enough data to estimate its covariance."
             ],
             [
-              "**Naive Bayes**",
-              "Generative",
-              "Linear (for exp. family)",
-              "Yes (per-feature)",
-              "Very few params ($O(KD)$); assumes $x_i \\perp x_j \\mid y$"
+              "Naive Bayes",
+              "$p(\\mathbf{x},y)$",
+              "Depends on feature distributions",
+              "Estimate a prior and one distribution per feature and class",
+              "Conditional independence can be restrictive for correlated features."
             ],
             [
-              "**Logistic Regression**",
-              "Discriminative",
-              "Linear in $\\boldsymbol{\\phi}(\\mathbf{x})$",
-              "No (convex GD / Newton)",
-              "No $p(\\mathbf{x} \\mid y)$ assumption; needs $L_2$ on separable data"
+              "Logistic regression",
+              "$p(y\\mid\\mathbf{x})$",
+              "Linear in the chosen features",
+              "Minimize cross-entropy numerically",
+              "Strict separation can prevent a finite maximum likelihood estimate."
             ]
           ]
         },
         {
-          "heading": "Exam Signal → Action Playbook",
+          "heading": "How to derive a decision rule",
           "headers": [
-            "When the exam mentions…",
-            "Immediate move",
-            "Watch out for"
+            "Given",
+            "First calculation",
+            "Check"
           ],
           "rows": [
             [
-              "\"Is this generative classifier linear in $x$?\"",
-              "Compute log-odds $a(x) = \\ln \\frac{p(x\\mid 1)p(1)}{p(x\\mid 0)p(0)}$ (`F4.2`)",
-              "Check for $|x - \\mu_c|$ (Laplace $\\to$ piecewise linear = NOT linear) or $x^2$ (QDA)."
+              "Two class densities and priors",
+              "Form $q_c=\\theta_c p(\\mathbf{x}\\mid y=c)$.",
+              "Compare the joint densities before canceling common factors."
             ],
             [
-              "\"Write $p(y=1 \\mid x) = \\sigma(w_1 x + w_0)$\"",
-              "Match $a(x)$ directly to $w_1 x + w_0$ (`F4.2`)",
-              "Watch the signs! Flipping $\\frac{y=1}{y=0}$ negates BOTH $w_1$ and $w_0$ (half-credit deduction!)."
+              "A binary sigmoid",
+              "Match $\\log(q_1/q_0)$ to $\\mathbf{w}^\\top\\mathbf{x}+w_0$.",
+              "Reversing the ratio reverses the sign of the score."
             ],
             [
-              "\"Classify point $x$ with Poisson / Naive Bayes\"",
-              "Compare unnormalized $p(x \\mid y=c)p(y=c)$ across $c$ (`F4.3`)",
-              "Check open vs. closed support bounds (e.g., $x_2 = 1.0 \\notin (0, 1) \\implies$ density $0$!)."
+              "Gaussian class conditionals",
+              "Subtract the log densities.",
+              "Shared covariance cancels quadratic terms. Diagonal covariance alone does not."
             ],
             [
-              "\"Can a linear classifier separate this curved plot?\"",
-              "Define nonlinear $\\boldsymbol{\\phi}(\\mathbf{x})$ + explicit linear rule $\\mathbb{I}(\\mathbf{w}^\\top \\boldsymbol{\\phi} > 0)$ (`F4.1`)",
-              "Specify BOTH $\\boldsymbol{\\phi}(\\mathbf{x})$ and $\\mathbf{w}$ completely."
+              "A nonlinear feature map",
+              "Solve $\\mathbf{w}^\\top\\boldsymbol{\\phi}(\\mathbf{x})+w_0=0$.",
+              "Express the resulting boundary in the original coordinates."
             ],
             [
-              "\"Polynomial feature map $\\boldsymbol{\\phi}_d(x)$ boundary\"",
-              "Set $\\sigma(\\mathbf{w}^\\top \\boldsymbol{\\phi}_d(x)) = 1/2 \\iff \\mathbf{w}^\\top \\boldsymbol{\\phi}_d(x) = 0$ (`F4.1`)",
-              "Show why $\\sigma(a) = \\sigma(-a) \\implies a = 0$ (strict monotonicity of $\\sigma$)."
+              "Several class scores",
+              "Equate the two competing scores.",
+              "Keep only the part where both attain the largest score."
             ]
           ]
         }
       ],
-      "prose": "A classifier must decide which machine made a part from its measured width. If you know the width distribution for each machine and its production share, multiply each density by its share and compare. This is the generative route.\n\nIf you instead have labeled examples and a fitted logistic score, you can read off the conditional probability directly. For either route, find the decision boundary by equating the two class scores. Then test a point on one side to see which label belongs there."
+      "prose": "### Start with the quantity being estimated\n\nFor a feature vector $\\mathbf{x}$ and label $y$, a generative model estimates the joint distribution $p(\\mathbf{x},y)$. It can generate a sample by drawing a class first and then drawing features from that class. A discriminative model estimates $p(y\\mid\\mathbf{x})$ directly. Either model can predict the class with the largest posterior probability.\n\n### Compare the scores for several classes\n\nLet $c$ index the $C$ classes. In LDA, class $c$ has prior $\\theta_c$, mean $\\boldsymbol{\\mu}_c$ and the same covariance $\\boldsymbol{\\Sigma}$ as every other class. Expand the log joint density as in the binary derivation. Drop terms shared by all classes to get the score\n\n$$a_c(\\mathbf{x})=\\boldsymbol{\\mu}_c^\\top\\boldsymbol{\\Sigma}^{-1}\\mathbf{x}-\\tfrac12\\boldsymbol{\\mu}_c^\\top\\boldsymbol{\\Sigma}^{-1}\\boldsymbol{\\mu}_c+\\log\\theta_c.$$\n\nWhy can we drop those terms? After exponentiation, they multiply every joint density by the same factor. It cancels when we divide by the sum. Thus the posterior for observation $i$ is\n\n$$p_{ic}=\\frac{\\exp(a_c(\\mathbf{x}_i))}{\\sum_{j=1}^C\\exp(a_j(\\mathbf{x}_i))}.$$\n\nMulticlass logistic regression uses the same softmax but fits the coefficients of each affine score directly. In both models, two classes share a boundary where their scores tie for first place.\n\n### Follow one label through the loss\n\nSet the one-hot entry $y_{ic}=I(y_i=c)$. Only the observed class contributes to the cross-entropy for observation $i$. Over $N$ samples the loss becomes\n\n$$E=-\\sum_{i=1}^N\\sum_{c=1}^C y_{ic}\\log p_{ic}=-\\sum_{i=1}^N\\log p_{i,y_i}.$$\n\nTo see how each score affects the loss, write $a_{ic}=a_c(\\mathbf{x}_i)$ and expand the logarithm for one observation. The one-hot entries sum to one, so the normalization term appears once.\n\n$$E_i=-\\sum_c y_{ic}a_{ic}+\\log\\sum_j e^{a_{ij}},\\qquad \\frac{\\partial E_i}{\\partial a_{ic}}=-y_{ic}+p_{ic}.$$\n\nWith the bias absorbed into the weights $\\mathbf{w}_c$, the score is $\\mathbf{w}_c^\\top\\mathbf{x}_i$. Its derivative is $\\mathbf{x}_i$, so the gradient for class $c$ is $\\sum_i(p_{ic}-y_{ic})\\mathbf{x}_i$. This is the binary probability error applied to each class."
     }
   ],
   "questions": [

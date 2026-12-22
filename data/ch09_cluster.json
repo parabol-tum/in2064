@@ -12,35 +12,35 @@
       "id": "sec-kmeans",
       "navLabel": "K-Means & ++",
       "eyebrow": "01 · Hard Partitioning & Smart Seeding",
-      "title": "K-Means Coordinate Descent, Voronoi Geometry & K-Means++",
-      "keyIdea": "K-Means minimizes within-cluster squared Euclidean distortion $J(Z, \\boldsymbol{\\mu})$ by alternating **hard nearest-centroid assignment** and **mean recomputation**. Because $J$ is non-convex, bad seeds trap it in local optima—so **K-Means++** spreads initial centroids with probability proportional to **$D(\\mathbf{x}_i)^2$**.",
+      "title": "K-Means and Lloyd's Algorithm",
+      "keyIdea": "K-means measures the squared distance to the assigned centroid. Lloyd's algorithm alternates two exact minimizations of this distortion, one over assignments and one over centroids.",
       "cards": [
         {
-          "kicker": "Convergence · Bishop 9.1",
-          "title": "Finite Steps, Local Minima",
-          "body": "Each E/M-like step never increases $J \\ge 0$, and there are only finitely many partitions ($K^N$). Thus K-Means always terminates—but is **not** guaranteed to find the global optimum."
+          "kicker": "Image segmentation",
+          "title": "What does a centroid represent?",
+          "body": "Bishop's Figure 9.3 compares $K=2,3,10$. Each output color is the mean color of a group. With fewer representatives, more distinct input colors must share the same output. Pixel positions do not enter the distance, so distant pixels can receive the same label."
         },
         {
-          "kicker": "Geometry · Exam 2022 P9",
-          "title": "Linear Voronoi & Scale Bias",
-          "body": "Decision boundaries are perpendicular bisectors between centroids (isotropic spheres). Unscaled features with large variance dominate $\\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2$ and distort cluster assignments."
+          "kicker": "Geometry",
+          "title": "Where can an assignment change?",
+          "body": "Set the squared distances to two distinct centroids equal. The $x^\\top x$ terms cancel, leaving a perpendicular bisector. Intersecting the nearest-centroid half-spaces gives a convex Voronoi cell. Outliers can move its centroid because large residuals are squared."
         },
         {
-          "kicker": "Seeding · Exam 2025 P9b",
-          "title": "K-Means++ Uses Squared D²",
-          "body": "Pick $c_1$ uniformly at random; pick each next centroid with probability $D(\\mathbf{x}_i)^2 / \\sum_j D(\\mathbf{x}_j)^2$, where $D(\\mathbf{x}_i)$ is the distance to the **nearest** chosen center."
+          "kicker": "Initialization",
+          "title": "Why repeat the fit?",
+          "body": "K-means++ gives more probability to points far from all current seeds. Lloyd's updates can still settle at different solutions. For a fixed $K$ and feature scale, compare the final distortion across starts."
         }
       ],
       "equation": {
-        "title": "K-Means Distortion Objective & K-Means++ Seeding Law",
+        "title": "Distortion, centroid update and K-means++ sampling",
         "formulaBadge": "F9.1 · F9.2",
-        "latex": "J(Z, \\boldsymbol{\\mu}) = \\sum_{i=1}^N \\sum_{k=1}^K z_{ik}\\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2, \\qquad P(\\text{pick } \\mathbf{x}_i) = \\frac{D(\\mathbf{x}_i)^2}{\\sum_{j=1}^N D(\\mathbf{x}_j)^2}",
+        "latex": "\\begin{aligned}J(X,Z,\\mu)&=\\sum_{i=1}^N\\sum_{k=1}^K z_{ik}\\|x_i-\\mu_k\\|_2^2\\\\ \\mu_k&=\\frac{1}{N_k}\\sum_i z_{ik}x_i\\\\ \\Pr(\\text{next seed index}=i)&=\\frac{D_i^2}{\\sum_j D_j^2}\\end{aligned}",
         "legend": [
-          "**Assignment:** $z_{ik} = 1$ iff $k = \\arg\\min_j \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_j\\|_2^2$",
-          "**Update:** $\\boldsymbol{\\mu}_k = \\frac{1}{|C_k|}\\sum_{i \\in C_k} \\mathbf{x}_i$ (exact minimizer of squared error)"
+          "Select one minimizing index per row. If $N_k=0$, the mean is undefined and the empty group needs a separate rule.",
+          "With selected centers $C$, use $D_i^2=\\min_{c\\in C}\\|x_i-c\\|_2^2$. The sampling formula requires a positive sum of squared distances."
         ]
       },
-      "prose": "Suppose one group contains the values $1,2,9$. A center at 2 gives squared error $1+0+49=50$. A center at 4 gives $9+4+25=38$. Under absolute error the same two centers cost 8 and 10. The right representative depends on the loss.\n\nIn Lloyd’s algorithm, freeze the centers while assigning observations, then freeze those assignments while fitting centers. Each move must improve or preserve the same objective. This explains descent, without promising a globally best partition.",
+      "prose": "### What counts as a good grouping?\n\nIn Bishop's image segmentation example, each pixel is represented by its red, green and blue intensities. Replacing each color by one of $K$ representative colors compresses the image. How should we choose the representatives and decide which one each pixel uses?\n\nLet $X$ contain $N$ vectors $x_i\\in\\mathbb R^D$. Each group $k$ has a centroid $\\mu_k$. The assignment matrix $Z$ has one row per observation. Exactly one entry $z_{ik}$ in each row is one and the rest are zero. Write $\\mu$ for all centroids. K-means measures distortion by\n\n$$J(X,Z,\\mu)=\\sum_{i=1}^N\\sum_{k=1}^K z_{ik}\\|x_i-\\mu_k\\|_2^2.$$\n\nOnly the chosen centroid contributes to the error of a pixel. Jointly choosing the labels and centroids is difficult, but each choice becomes simple when the other is fixed.\n\n### Minimize over assignments, then centroids\n\nFirst fix the centroids. Each row of $Z$ affects only one term in the outer sum. Assign $x_i$ to a nearest centroid, breaking ties consistently.\n\nNext fix $Z$. Let $N_k=\\sum_i z_{ik}$ count the members of group $k$. Differentiate the terms involving $\\mu_k$.\n\n$$\\nabla_{\\mu_k}J=2\\sum_i z_{ik}(\\mu_k-x_i)=2N_k\\mu_k-2\\sum_i z_{ik}x_i.$$\n\nFor $N_k>0$, setting this to zero gives the group mean. The objective is quadratic with positive curvature in that centroid, so the mean minimizes it. Lloyd's algorithm repeats both steps. Each step can only lower or preserve $J$.\n\n### Choose starting points and check the scale\n\nDifferent initial centroids can yield different final partitions. K-means++ draws the first centroid uniformly from the observations. Let $D_i^2$ be the squared distance from $x_i$ to its nearest selected centroid. Draw the next point with probability $D_i^2/\\sum_j D_j^2$, update all distances and repeat until there are $K$ seeds.\n\nFeature units also matter. Multiplying one coordinate by a factor $a$ multiplies its contribution to squared distance by $a^2$. This changes both the seeding probabilities and the assignment rule. Choose the feature scale according to the similarities the grouping should reflect.",
       "atomRefs": [
         "S18",
         "M13"
@@ -50,41 +50,41 @@
       "id": "sec-gmm-em",
       "navLabel": "GMM & EM",
       "eyebrow": "02 · Gaussian Mixture Models & Expectation-Maximization",
-      "title": "Soft Responsibilities, Closed-Form M-Step & the Singularity Trap",
-      "keyIdea": "A GMM models density as a weighted sum $p(\\mathbf{x}) = \\sum_k \\pi_k \\mathcal{N}(\\mathbf{x} \\mid \\boldsymbol{\\mu}_k, \\Sigma_k)$. Because $\\log\\sum_k$ has no closed-form MLE, **EM** alternates soft Bayes responsibilities $\\gamma_{ik}$ (E-step) and weighted parameter updates (M-step), monotonically increasing the log-likelihood.",
+      "title": "Gaussian Mixtures and the Two Steps of EM",
+      "keyIdea": "Expectation-maximization (EM) uses the current parameters to estimate component membership probabilities. It then fits each Gaussian with those probabilities as fixed observation weights.",
       "cards": [
         {
-          "kicker": "E-Step · Bayes' Rule",
-          "title": "Soft Responsibilities γᵢₖ",
-          "body": "$\\gamma_{ik} = p(z_i = k \\mid \\mathbf{x}_i, \\boldsymbol{\\theta})$ weights each component density by its mixing prior $\\pi_k$ and normalizes so $\\sum_{k=1}^K \\gamma_{ik} = 1$ for every data point."
+          "kicker": "E-step",
+          "title": "Normalize across components",
+          "body": "For a fixed point $i$, $\\sum_k\\gamma_{ik}=1$. In the lecture's inference plot, the colour of a point represents these probabilities. The generating label remains hidden during inference."
         },
         {
-          "kicker": "M-Step · Effective Counts",
-          "title": "Responsibility-Weighted MLE",
-          "body": "Let $N_k = \\sum_{i=1}^N \\gamma_{ik}$ be the soft cluster size. Then $\\boldsymbol{\\mu}_k, \\Sigma_k$ are weighted sample means/covariances, and $\\pi_k^{\\text{new}} = N_k / N$."
+          "kicker": "M-step",
+          "title": "Derive the covariance update",
+          "body": "Let $S_k=\\sum_i\\gamma_{ik}(x_i-\\mu_k^{\\rm new})(x_i-\\mu_k^{\\rm new})^\\top$. For precision $A_k=\\Sigma_k^{-1}$ the relevant terms of $2Q$ are $N_k\\log\\det A_k-\\operatorname{tr}(A_k S_k)$. Setting the derivative to zero gives $N_k A_k^{-1}=S_k$ for an interior optimum."
         },
         {
-          "kicker": "Pathology · Exam 2023 P9b",
-          "title": "Unbounded Singularity Spike",
-          "body": "If one component centers on a single point ($\\boldsymbol{\\mu}_k = \\mathbf{x}_i$) and shrinks $\\det(\\Sigma_k) \\to 0$, its Gaussian peak blows up to $+\\infty$ while other components fit the remaining data!"
+          "kicker": "Convergence",
+          "title": "What should increase?",
+          "body": "For well-defined exact EM steps, the observed log-likelihood cannot decrease. Monitor it between iterations. A higher value can also result from a Gaussian collapsing onto a point, so inspect the fitted covariances."
         }
       ],
       "equation": {
-        "title": "EM Algorithm for Gaussian Mixture Models",
+        "title": "One EM iteration for a Gaussian mixture",
         "formulaBadge": "F9.3 · F9.4",
-        "latex": "\\gamma_{ik} = \\frac{\\pi_k \\mathcal{N}(\\mathbf{x}_i \\mid \\boldsymbol{\\mu}_k, \\Sigma_k)}{\\sum_{j=1}^K \\pi_j \\mathcal{N}(\\mathbf{x}_i \\mid \\boldsymbol{\\mu}_j, \\Sigma_j)}, \\qquad \\boldsymbol{\\mu}_k^{\\text{new}} = \\frac{1}{N_k}\\sum_{i=1}^N \\gamma_{ik}\\mathbf{x}_i, \\qquad \\pi_k^{\\text{new}} = \\frac{N_k}{N}",
+        "latex": "\\begin{aligned}\\gamma_{ik}&=\\frac{\\pi_k^{(t)} f_{ik}^{(t)}}{\\sum_j\\pi_j^{(t)} f_{ij}^{(t)}}\\\\ N_k&=\\sum_i\\gamma_{ik},\\quad \\pi_k^{(t+1)}=N_k/N\\\\ \\mu_k^{(t+1)}&=\\frac{\\sum_i\\gamma_{ik}x_i}{N_k}\\\\ \\Sigma_k^{(t+1)}&=\\frac{1}{N_k}\\sum_i\\gamma_{ik}(x_i-\\mu_k^{(t+1)})(x_i-\\mu_k^{(t+1)})^\\top\\end{aligned}",
         "legend": [
-          "**Effective count:** $N_k = \\sum_{i=1}^N \\gamma_{ik}$ with $\\sum_{k=1}^K N_k = N$",
-          "**Covariance update:** $\\Sigma_k^{\\text{new}} = \\frac{1}{N_k}\\sum_{i=1}^N \\gamma_{ik}(\\mathbf{x}_i - \\boldsymbol{\\mu}_k^{\\text{new}})(\\mathbf{x}_i - \\boldsymbol{\\mu}_k^{\\text{new}})^\\top$"
+          "$f_{ik}^{(t)}$ is the density of observation $i$ under component $k$ before the update. Its responsibility includes the mixing weight.",
+          "The counts sum to $N$. The full covariance update uses the new mean and the same responsibilities as the mean update."
         ]
       },
       "labId": "gmm-em-lab",
       "callout": {
         "tone": "neutral",
-        "title": "Guided Exploration",
-        "body": "Step through E- and M-iterations in the interactive GMM/EM lab above. Toggle between **isotropic**, **diagonal**, and **full** covariances on tilted ellipses to see why isotropic models slice diagonal clusters in half, and watch the log-likelihood climb monotonically after every single EM iteration."
+        "title": "Read the E-step in the lab",
+        "body": "Move **Query Point** between the two fixed means. The black curve gives the responsibility of component 2. At the midpoint the two equal-weight components are equally likely. Move slightly away from it and reduce **Shared Std Dev**. Which responsibility approaches one?"
       },
-      "prose": "Two machines produce the same kind of part. Machine A supplies a quarter of production. At a particular measurement its density is three times that of B. The measurement favors A, but B starts with three times the share. Multiplying density by share gives equal weights, so each machine gets half the responsibility for this part.\n\nThe E-step repeats this comparison for every observation. The M-step treats these fractions as counts. A point with responsibility 0.2 for A contributes one fifth of an observation to the next estimate for A.",
+      "prose": "### Which component generated an observation?\n\nLecture 12 shows the same sample three ways in Bishop's Figure 9.5. First we see the generating components, then only the observed points. The last panel shows how probable each component is given a point. The distinction matters where the distributions overlap.\n\nA Gaussian mixture model (GMM) first draws a hidden one-hot vector $z_i$. Component $k$ has probability $\\pi_k$, with $\\pi_k\\ge0$ and $\\sum_k\\pi_k=1$. Given $z_{ik}=1$, draw $x_i$ from a Gaussian with mean $\\mu_k$ and covariance $\\Sigma_k$. Collect all parameters in $\\theta$ and write $f_{ik}=\\mathcal N(x_i\\mid\\mu_k,\\Sigma_k)$.\n\n### Sum over the missing labels\n\nThe joint density for $x_i$ and component $k$ is $\\pi_k f_{ik}$. Sum over all possible components to get the density of $x_i$. For $N$ independent observations $X$, multiply their densities and take the logarithm.\n\n$$p(x_i\\mid\\theta)=\\sum_k\\pi_k f_{ik},\\qquad \\log p(X\\mid\\theta)=\\sum_i\\log\\left(\\sum_k\\pi_k f_{ik}\\right).$$\n\nThe sum inside each logarithm couples the components. If the labels $Z$ were observed, each point would select a single term. Taking logs would give\n\n$\\log p(X,Z\\mid\\theta)=\\sum_{i,k}z_{ik}[\\log\\pi_k+\\log f_{ik}].$\n\n### Infer the missing assignments in the E-step\n\nAt iteration $t$, Bayes' rule divides each joint density by the observed density. The resulting responsibility is also the conditional mean of the binary indicator.\n\n$$\\gamma_t(z_{ik})=\\frac{\\pi_k^{(t)} f_{ik}^{(t)}}{\\sum_j\\pi_j^{(t)} f_{ij}^{(t)}}.$$\n\nReplace each indicator in the complete-data log-likelihood by this expectation. Write $\\gamma_{ik}=\\gamma_t(z_{ik})$ and hold these values fixed.\n\n### Fit with fractional counts in the M-step\n\nMaximize the expected complete-data log-likelihood\n\n$$Q(\\theta)=\\sum_{i,k}\\gamma_{ik}[\\log\\pi_k+\\log f_{ik}].$$\n\nLet $N_k=\\sum_i\\gamma_{ik}>0$. The weight term is $\\sum_k N_k\\log\\pi_k$. A multiplier $\\lambda$ for the sum constraint gives $N_k/\\pi_k=\\lambda$. Summing $N_k=\\lambda\\pi_k$ gives $\\lambda=N$.\n\nThe Gaussian mean derivative gives $\\Sigma_k^{-1}\\sum_i\\gamma_{ik}(x_i-\\mu_k)=0$. Thus the new mean is the weighted sum divided by $N_k$. Compute the weighted covariance around that new mean. Use all three updates together in the next E-step.",
       "atomRefs": [
         "S23",
         "S20"
@@ -94,40 +94,40 @@
       "id": "sec-geometry",
       "navLabel": "Covariance & Limit",
       "eyebrow": "03 · Covariance Hierarchy & Zero-Variance Limit",
-      "title": "Isotropic vs. Diagonal vs. Full Σₖ & K-Means as σ → 0",
-      "keyIdea": "Covariance constraints control cluster geometry (spheres vs. axis-aligned ellipses vs. rotated ellipses), and restricting a GMM to shared isotropic covariance $\\Sigma_k = \\sigma^2 I$ in the limit $\\sigma \\to 0$ recovers **exact K-Means**.",
+      "title": "Covariance Geometry, Singularities and the K-Means Limit",
+      "keyIdea": "Shrinking a single fitted covariance can make the likelihood unbounded. Taking a common fixed variance toward zero across all components explains how soft assignments become nearest-centroid assignments.",
       "cards": [
         {
-          "kicker": "Isotropic · Σₖ = σₖ² I",
-          "title": "Circular / Spherical Clusters",
-          "body": "Equal variance in every direction, zero correlation. Allows **different cluster radii** $\\sigma_k$, unlike plain K-Means, but cannot model elongated ellipses."
+          "kicker": "Spherical contours",
+          "title": "Shared or component-specific?",
+          "body": "With $\\Sigma_k=\\sigma_k^2 I$, each component can have its own radius at a given relative density. The K-means limit requires a common $\\sigma^2$ across components."
         },
         {
-          "kicker": "Diagonal · diag(σ²)",
-          "title": "Axis-Aligned Ellipses",
-          "body": "Different variances along $x_1$ and $x_2$, but zero off-diagonal covariance—cannot tilt to fit correlated diagonal clusters (Exam 2023 P9a)."
+          "kicker": "Elliptical contours",
+          "title": "What changes when features correlate?",
+          "body": "A diagonal covariance has zero off-diagonal entries. A tilted ellipse with unequal axes requires a nonzero off-diagonal covariance in the displayed coordinates. A full covariance can also represent circles."
         },
         {
-          "kicker": "Limit Proof · Retake 2026 P9",
-          "title": "GMM (σ → 0) ≡ K-Means",
-          "body": "When $\\Sigma_k = \\sigma^2 I$ and $\\sigma \\to 0$, the ratio $\\gamma_{ik^*}/\\gamma_{ik} \\propto \\exp(\\Delta d^2 / 2\\sigma^2) \\to \\infty$, collapsing soft responsibilities to hard 0/1 K-Means assignments!"
+          "kicker": "Distance ties",
+          "title": "Check the midpoint in the lab",
+          "body": "For two equally near means, the exponential factors cancel. Their responsibility ratio equals their mixing weight ratio. Equal weights give equal responsibilities, even for very small positive $\\sigma$."
         }
       ],
       "equation": {
-        "title": "ELBO Lower Bound & Zero-Variance K-Means Limit",
+        "title": "From soft responsibilities to a hard mean update",
         "formulaBadge": "F9.5",
-        "latex": "\\frac{\\gamma_{ik^*}}{\\gamma_{ik}} = \\frac{\\pi_{k^*}}{\\pi_k}\\exp\\!\\left(\\frac{\\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2 - \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_{k^*}\\|_2^2}{2\\sigma^2}\\right) \\xrightarrow{\\sigma \\to 0} +\\infty \\implies \\gamma_{ik} \\to \\mathbb{I}[k = k^*]",
+        "latex": "\\begin{aligned}\\frac{\\gamma_{ik}}{\\gamma_{im}}&=\\frac{\\pi_k}{\\pi_m}\\exp\\left(-\\frac{d_{ik}^2-d_{im}^2}{2\\sigma^2}\\right)\\to0\\quad(k\\ne m)\\\\ \\gamma_{im}&=\\left(1+\\sum_{k\\ne m}\\frac{\\gamma_{ik}}{\\gamma_{im}}\\right)^{-1}\\to1\\\\ \\mu_k^{\\rm new}&\\to\\frac{1}{|C_k|}\\sum_{i\\in C_k}x_i\\end{aligned}",
         "legend": [
-          "**Nearest centroid:** $k^* = \\arg\\min_j \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_j\\|_2^2$",
-          "**Consequence:** M-step $\\boldsymbol{\\mu}_k^{\\text{new}} = \\frac{1}{n_k}\\sum_{i:\\gamma_{ik}=1} \\mathbf{x}_i$ becomes the exact K-Means mean update!"
+          "For each point $i$, $m$ denotes its unique nearest mean. All mixture weights are fixed and positive in the ratio argument.",
+          "$C_k$ contains the indices assigned to mean $k$ in the limit. The average requires $|C_k|>0$."
         ]
       },
       "callout": {
         "tone": "rose",
-        "title": "Why Single-Gaussian MLE Never Blows Up, Yet GMM MLE Does",
-        "body": "For a single Gaussian ($K=1$), shrinking $\\Sigma$ toward $0$ on one point drives the likelihood of all other points to $0$ exponentially faster than $\\det(\\Sigma)^{-1/2}$ grows. In a $K \\ge 2$ GMM, a **second component** keeps finite variance for all other points, leaving the collapsing component free to spike to $+\\infty$! Fix in practice by adding regularization $+\\epsilon I$ to $\\Sigma_k$ or using a Bayesian prior."
+        "title": "Why the other components matter",
+        "body": "If a single isotropic Gaussian shrinks around one observation, any distinct observation contributes a term to the log-likelihood of order $-1/\\sigma^2$. This outweighs the logarithmic gain at the mean. A mixture can keep another component broad. A positive lower bound on covariance eigenvalues prevents this collapse."
       },
-      "prose": "An isotropic covariance gives equal spread in all directions. A diagonal covariance can stretch the axes by different amounts. To tilt the ellipse away from the coordinate axes you need a nonzero cross-covariance.\n\nSeparate variation within one component from variation between component means. Even tight clusters can form a widely spread dataset if their centers are far apart.",
+      "prose": "### How does covariance change a Gaussian?\n\nLet $x$ be a point in $D$ dimensions. For component $k$, write $\\mu_k$ for its mean and $\\Sigma_k$ for its positive definite covariance. A contour of constant Gaussian density has a constant squared Mahalanobis distance\n\n$$(x-\\mu_k)^\\top\\Sigma_k^{-1}(x-\\mu_k).$$\n\nAlong an eigenvector of $\\Sigma_k$, a displacement of length $s$ contributes $s^2/\\lambda$, where $\\lambda$ is the corresponding eigenvalue. A larger variance therefore gives a longer contour axis. Isotropic covariance gives equal lengths. Diagonal covariance allows different lengths along the feature axes. A full covariance also lets the axes rotate.\n\n### Why can the likelihood diverge?\n\nIn Bishop's Figure 9.7, one component centers on a single observation $x_i$. Keep its mixing weight $\\pi_k$ positive and set its covariance to $\\sigma_k^2 I$, with $I$ the identity. At the mean the exponential factor equals one, so the weighted density there is\n\n$$\\pi_k\\mathcal N(x_i\\mid x_i,\\sigma_k^2 I)=\\pi_k(2\\pi\\sigma_k^2)^{-D/2}.$$\n\nAs $\\sigma_k$ decreases to zero, this term diverges. Other components can maintain positive density at every remaining point. The total log-likelihood then has no finite upper bound.\n\n### What if every component shares the same variance?\n\nExercise 12, Problem 6 fixes $\\Sigma_k=\\sigma^2 I$ for all components during EM. Compare the updates as this common variance approaches zero. For fixed positive weights, let $d_{ik}^2=\\|x_i-\\mu_k\\|_2^2$ and let $m$ be the unique nearest mean. Divide the responsibility of any other component $k$ by that of $m$.\n\n$$\\frac{\\gamma_{ik}}{\\gamma_{im}}=\\frac{\\pi_k}{\\pi_m}\\exp\\left(-\\frac{d_{ik}^2-d_{im}^2}{2\\sigma^2}\\right).$$\n\nThe distance gap is positive, so each ratio vanishes. Responsibilities sum to one, forcing $\\gamma_{im}\\to1$. The E-step now assigns each point to its nearest mean. The M-step averages the assigned points for each nonempty group. These are Lloyd's two updates.",
       "atomRefs": [
         "M13",
         "S3"
@@ -137,85 +137,85 @@
       "id": "sec-playbook",
       "navLabel": "Playbook",
       "eyebrow": "04 · Comparison Matrix & Exam Playbook",
-      "title": "K-Means vs. GMM Covariance Hierarchy & Exam Signal Playbook",
+      "title": "Comparing Clustering Models and Checking Convergence",
       "tables": [
         {
-          "heading": "Clustering Model Comparison Matrix",
+          "heading": "Assignments and geometry",
           "headers": [
             "Model",
-            "Assignments",
-            "Cluster Shape",
-            "Advantages / Watch-Outs"
+            "Assignment",
+            "Geometry",
+            "What to check"
           ],
           "rows": [
             [
-              "**K-Means**",
-              "Hard ($z_{ik} \\in \\{0, 1\\}$)",
-              "Equal-scale Voronoi spheres",
-              "Fast, lower compute cost; fails on unequal sizes or ellipses"
+              "**K-means**",
+              "One centroid per observation",
+              "Convex Voronoi cells",
+              "Changing feature units can change boundaries."
             ],
             [
-              "**GMM · Isotropic** ($\\Sigma_k = \\sigma_k^2 I$)",
-              "Soft ($\\gamma_{ik} \\in [0, 1]$)",
-              "Spheres of **varying** radii $\\sigma_k$",
-              "Captures unequal cluster sizes; still fails on elongated/tilted blobs"
+              "**Isotropic GMM**",
+              "Posterior probabilities",
+              "Spherical contours",
+              "A separate variance per component allows different scales."
             ],
             [
-              "**GMM · Diagonal**",
-              "Soft ($\\gamma_{ik} \\in [0, 1]$)",
-              "Axis-aligned ellipses",
-              "$O(D)$ variance params per cluster; cannot represent feature correlation"
+              "**Diagonal GMM**",
+              "Posterior probabilities",
+              "Axis-aligned ellipsoids",
+              "Each component has $D$ variance parameters and zero within-component correlations."
             ],
             [
-              "**GMM · Full** (unconstrained $\\Sigma_k$)",
-              "Soft ($\\gamma_{ik} \\in [0, 1]$)",
-              "Arbitrarily rotated ellipses",
-              "Most flexible; $O(D^2)$ params per cluster + singularity risk"
+              "**Full GMM**",
+              "Posterior probabilities",
+              "Ellipsoids with freely oriented axes",
+              "Each covariance has $D(D+1)/2$ free entries and must stay positive definite."
             ]
           ]
         },
         {
-          "heading": "Exam Signal → Action Playbook",
+          "heading": "From a question to a calculation",
           "headers": [
-            "When the exam mentions…",
-            "Immediate move",
-            "Watch out for"
+            "Task",
+            "First calculation",
+            "Final check"
           ],
           "rows": [
             [
-              "Prove GMM ($\\Sigma = \\sigma^2 I$) $\\to$ K-Means as $\\sigma \\to 0$",
-              "Take ratio $\\gamma_{ik^*} / \\gamma_{ik}$ so $(2\\pi\\sigma^2)^{-D/2}$ cancels; show exponent $\\to +\\infty$ (`F9.5`)",
-              "Invoke $\\sum_k \\gamma_{ik} = 1$ and $\\gamma_{ik} \\ge 0$ to prove $\\gamma_{ik^*} \\to 1$ and $\\gamma_{ik} \\to 0$."
+              "Derive the K-means limit",
+              "Cancel the shared Gaussian normalizer in a responsibility ratio.",
+              "Require positive weights and a unique nearest mean. Check the mean update too."
             ],
             [
-              "K-Means++ seeding probability on 1D/2D points",
-              "Condition on every uniform choice of $c_1$; weight $c_2$ by **$D(x)^2$** (`F9.2`)",
-              "Never forget to **square** distances ($3^2/(3^2+1^2) = 9/10$, not $3/4$!)."
+              "Compute K-means++ probabilities",
+              "Condition on the current seeds and normalize the nearest squared distances.",
+              "Update the distances after each draw. The first draw is uniform."
             ],
             [
-              "Degenerate / unbounded EM likelihood in GMM",
-              "Set $\\boldsymbol{\\mu}_k = \\mathbf{x}_i$ with $\\gamma_{ik} > 0$, let $\\det(\\Sigma_k) \\to 0 \\implies -\\log\\det(\\Sigma_k) \\to +\\infty$ (`F9.3`)",
-              "Explain WHY $K \\ge 2$ allows this (other components absorb remaining data)."
+              "Explain an unbounded likelihood",
+              "Center a positive-weight component on one observation and shrink its variance.",
+              "Keep a broad component for the remaining data."
             ],
             [
-              "Custom latent-variable GMM (e.g. two latents $m_i, v_i$)",
-              "Marginalize by summing over ALL latent states; apply Bayes' rule for joint responsibility (`F9.4`)",
-              "Check denominator sums over both dummy indices $j', k'$ cleanly."
+              "Infer a hidden assignment",
+              "Form the joint density for each possible state and divide by their sum.",
+              "For each point, the posterior probabilities sum to one."
             ],
             [
-              "Match 2D cluster plots to $\\Sigma_k$ constraint types",
-              "Rotated ellipse $\\to$ Full; stretched axis-aligned $\\to$ Diagonal; circles of different radii $\\to$ Isotropic (`F9.3`)",
-              "If two clusters are clean equal spheres, prefer K-Means for lower compute cost (Retake 2022 P9)."
+              "Interpret a contour plot",
+              "Check the direction and lengths of the principal axes.",
+              "A component contour describes density. A decision boundary compares weighted densities."
             ],
             [
-              "Two advantages of GMM over K-Means (2 pts)",
-              "State: **soft probabilistic assignments**, **elliptical/correlated clusters**, and **different cluster sizes/variances**",
-              "Keep each advantage distinct and concrete."
+              "Compare K-means with a GMM",
+              "Decide whether membership uncertainty or within-group correlations matter.",
+              "Soft assignments quantify uncertainty. Full covariances can model correlations."
             ]
           ]
         }
       ],
-      "prose": "Before interpreting convergence, name what changed in one iteration. A partition can stabilize at a poor local fit. A mixture can raise likelihood by concentrating on an individual point. Track the objective, group sizes and covariance scales together.\n\nTo compare starts, use the same observations, preprocessing and objective. For a held-out point keep the fitted centers fixed. Refitting with that point would answer a different question.",
+      "prose": "### Identify the quantity being optimized\n\nFor K-means, record the distortion $J$ before and after each update. The nearest-centroid step minimizes it over labels. The mean step minimizes it over centroids for that partition. A stable solution can depend on the initial seeds. Repeating the fit tests this sensitivity.\n\nFor a GMM, the labels $Z$ are hidden. With observed data $X$ and parameters $\\theta$, evaluate the observed log-likelihood $\\ell(\\theta)=\\log p(X\\mid\\theta)$. Why can a weighted fit based on hidden labels improve this quantity?\n\n### Follow the lower bound through one EM iteration\n\nLet $q(Z)$ be a distribution over assignments. Use the product rule $p(X,Z\\mid\\theta)=p(Z\\mid X,\\theta)p(X\\mid\\theta)$. Divide by $q(Z)$, take logs and average under $q$. Rearranging gives\n\n$$\\ell(\\theta)=\\mathcal L(q,\\theta)+\\mathrm{KL}\\big(q\\|p(Z\\mid X,\\theta)\\big),$$\n\n$$\\mathcal L(q,\\theta)=\\mathbb E_q[\\log p(X,Z\\mid\\theta)]-\\mathbb E_q[\\log q(Z)].$$\n\nThe KL divergence is nonnegative. The E-step sets $q$ to the current posterior, making the gap zero. The M-step holds $q$ fixed, so the second expectation stays constant. Maximizing the first raises or preserves the bound. For old and new parameters this gives\n\n$$\\ell(\\theta_{\\rm old})=\\mathcal L(q,\\theta_{\\rm old})\\le\\mathcal L(q,\\theta_{\\rm new})\\le\\ell(\\theta_{\\rm new}).$$\n\nA well-defined step can leave the likelihood unchanged. The inequality does not guarantee a global optimum.\n\n### Choose the number of groups separately\n\nIncreasing the number of groups $K$ can only reduce or preserve the best K-means distortion. The lecture's elbow heuristic looks for a bend where further reductions become small. For a fitted probability model with $M$ free parameters and $N$ observations, the Bayesian information criterion balances fit against complexity.\n\n$$\\mathrm{BIC}=M\\log N-2\\ell(\\hat\\theta).$$\n\nCompare finite fits on the same observations and prefer the smaller value. Check for covariance collapse before trusting this comparison.",
       "atomRefs": [
         "S19",
         "S17"

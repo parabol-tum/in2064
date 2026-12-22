@@ -12,41 +12,41 @@
       "id": "sec-backprop",
       "navLabel": "Backprop & Graphs",
       "eyebrow": "01 · Computational Graphs & Backpropagation",
-      "title": "Reverse-Mode Differentiation, Branch Sums & Minimal Caching",
-      "keyIdea": "Backpropagation is simply the **multivariate chain rule** evaluated in reverse topological order: multiply each upstream gradient by the node's local derivative, **sum** gradients wherever a variable feeds multiple branches, and cache **only** the forward tensors that explicitly appear in local Jacobians.",
+      "title": "From learned features to the gradient of a weight",
+      "keyIdea": "Each operation receives the derivative of the loss with respect to its output. It multiplies by its local derivative and sends the result to its inputs. **Add all contributions** when an input is used more than once.",
       "cards": [
         {
-          "kicker": "Branching Rule · Retake 2026",
-          "title": "Fan-Out Means Add Gradients",
-          "body": "In a residual block $\\mathbf{y} = W\\mathbf{x} + \\mathbf{x}$, $\\mathbf{x}$ reaches $\\mathcal{L}$ via two paths. Its total gradient sums both routes—giving an unimpeded identity highway $+1$ that fights vanishing gradients."
+          "kicker": "Forward values",
+          "title": "What must be saved?",
+          "body": "The weight gradient needs $\\mathbf{x}$. For a sigmoid, $h_k(1-h_k)$ gives the slope from the saved output. Addition has constant derivatives, so its backward step needs neither summand. Keep values that would otherwise have to be recomputed."
         },
         {
-          "kicker": "Memory Efficiency",
-          "title": "What Must Be Cached?",
-          "body": "Linear adds ($\\partial y/\\partial x = 1$) and sums ($\\partial L/\\partial s_i = 1$) have constant local derivatives and need **no cache**. Nonlinearities like $s = y^2$ ($\\partial s/\\partial y = 2y$) require caching their input $y$."
+          "kicker": "Affine layer",
+          "title": "Check the matrix shapes",
+          "body": "For $H$ hidden units, $\\boldsymbol{\\delta}$ has $H$ entries and $\\mathbf{x}$ has $D$. Their outer product has shape $H\\times D$, matching $W$. Each bias affects one unit with slope one, so $\\nabla_{\\mathbf b}E=\\boldsymbol{\\delta}$."
         },
         {
-          "kicker": "Vectorization · Exam 2023",
-          "title": "Elementwise Ops Over Loops",
-          "body": "Replace Python `for` loops with NumPy/tensor broadcasting (`d_x = -d_out * y`). To recover a forward pass from a backward pass, integrate each local partial derivative with respect to its input."
+          "kicker": "Lecture 8",
+          "title": "What does a skip connection add?",
+          "body": "For a block $\\mathbf{y}=F(\\mathbf{x})+\\mathbf{x}$, let $J_F$ be the Jacobian of $F$ and $\\mathbf{g}$ the incoming gradient. The input receives $J_F^\\top\\mathbf{g}+\\mathbf{g}$. The second term bypasses $F$, though the two terms can cancel."
         }
       ],
       "equation": {
-        "title": "Multivariate Chain Rule Across All Paths",
+        "title": "Backward pass through an affine layer",
         "formulaBadge": "F6.1",
-        "latex": "\\frac{\\partial \\mathcal{L}}{\\partial \\mathbf{x}} = \\sum_{p \\in \\text{paths}(\\mathbf{x} \\to \\mathcal{L})} \\prod_{(u \\to v) \\in p} \\frac{\\partial v}{\\partial u}, \\qquad \\frac{\\partial \\mathcal{L}}{\\partial W} = \\boldsymbol{\\delta}\\,\\mathbf{a}_{\\text{in}}^\\top",
+        "latex": "\\begin{aligned}\\boldsymbol{\\delta}&=V^\\top r\\odot\\sigma'(\\mathbf a)\\\\ \\nabla_W E&=\\boldsymbol{\\delta}\\mathbf{x}^\\top,\\qquad \\nabla_{\\mathbf b}E=\\boldsymbol{\\delta}\\\\ \\nabla_{\\mathbf{x}}E&=W^\\top\\boldsymbol{\\delta}\\end{aligned}",
         "legend": [
-          "**Upstream gradient:** $\\boldsymbol{\\delta} = \\partial \\mathcal{L} / \\partial \\mathbf{z}$ arriving from deeper layers",
-          "**Local Jacobian:** $\\partial v / \\partial u$ evaluated at the cached forward activations"
+          "$r=2(\\hat y-y)$ is the derivative at the scalar output.",
+          "$\\odot$ multiplies matching entries. Each hidden unit has its own local slope."
         ]
       },
       "labId": "backprop-graph-lab",
       "callout": {
         "tone": "neutral",
-        "title": "Guided Exploration",
-        "body": "Step through the forward and backward passes in the interactive graph above. Watch how **skip connections** add an identity gradient branch so $\\partial \\mathcal{L}/\\partial \\mathbf{x}$ stays alive even when $W$ shrinks, and inspect which intermediate nodes are actually highlighted as **required cache**."
+        "title": "Trace the two paths in the lab",
+        "body": "Adjust the weight $w$ and input $x$. Read the forward values $z=wx$, $y=z+x$ and $L=y^2$. Starting from $2y$, follow both routes back to $x$ to obtain $2y(w+1)$. Compare this with the single route to $w$, which gives $2yx$. Which forward values would you keep if $w$ and $x$ were already available?"
       },
-      "prose": "A weight changes the loss only through operations that use it. Suppose $z=wx$ and $L=(z+x)^2$. With $w=2$ and $x=3$ the sum before squaring is 9. A small change in that sum affects the loss at a rate of 18.\n\nMoving $x$ changes the sum through two routes, one with slope 2 and the other with slope 1. So the derivative with respect to $x$ is $18(2+1)=54$. Moving $w$ affects only the product. Draw those arrows first whenever a network reuses an input.",
+      "prose": "### Why learn the hidden layer?\n\nIn Lecture 7, a straight line cannot separate the XOR classes in the original coordinates $x_1,x_2$. The lecture first chooses two features by hand. With the sigmoid $\\sigma(t)=1/(1+e^{-t})$, the feature vector is\n\n$$\\phi(\\mathbf{x})=\\begin{pmatrix}\\sigma(5+x_1+x_2)\\\\ \\sigma(5-x_1-x_2)\\end{pmatrix}.$$\n\nA linear score in these features can separate the classes. But how would we choose the features for another dataset? A multilayer perceptron (MLP) learns the weights and biases inside each feature as well as the weights of the final predictor. For example, Lecture 7 stacks three stages with weights $W_l$, biases $\\mathbf{b}_l$ and activations $\\sigma_l$ at stages $l=0,1,2$.\n\n$\\begin{aligned}\\mathbf{h}_0&=\\sigma_0(W_0\\mathbf{x}+\\mathbf{b}_0)\\\\ \\mathbf{h}_1&=\\sigma_1(W_1\\mathbf{h}_0+\\mathbf{b}_1)\\\\ f(\\mathbf{x})&=\\sigma_2(W_2\\mathbf{h}_1+\\mathbf{b}_2).\\end{aligned}$\n\n### Follow one prediction forward\n\nTo see how a hidden weight learns, switch to the lecture's regression network. The input $\\mathbf{x}$ has $D$ entries and the target $y$ is a scalar. Each row of the matrix $W$ and its bias in $\\mathbf{b}$ produce one entry of the pre-activation $\\mathbf{a}$. Apply $\\sigma$ element by element to get hidden features $\\mathbf{h}$. A row of output weights $V$ and a bias $c$ give the prediction $\\hat y$ and hence the squared error $E$.\n\n$$\\mathbf{a}=W\\mathbf{x}+\\mathbf{b},\\qquad \\mathbf{h}=\\sigma(\\mathbf{a})$$\n$$\\hat y=V\\mathbf{h}+c,\\qquad E=(\\hat y-y)^2.$$\n\n### Follow the error backward\n\nStart at the last operation. The derivative of the square is $r=2(\\hat y-y)$. Changing feature $h_k$ changes $\\hat y$ at rate $V_{1k}$. Multiplying by the local activation slope gives the derivative at hidden unit $k$.\n\n$$\\frac{\\partial E}{\\partial h_k}=rV_{1k},\\qquad \\delta_k=\\frac{\\partial E}{\\partial a_k}=rV_{1k}\\sigma'(a_k).$$\n\nNow expand $a_k=\\sum_l W_{kl}x_l+b_k$. Only one term contains $W_{kl}$, so its derivative is $x_l$. Collecting all entries gives an outer product.\n\n$$\\frac{\\partial E}{\\partial W_{kl}}=\\delta_k x_l,\\qquad \\nabla_W E=\\boldsymbol{\\delta}\\mathbf{x}^{\\top}.$$\n\n### What happens at a branch?\n\nAn input $x_l$ affects every hidden unit. Each route contributes $\\delta_k W_{kl}$, so the chain rule adds these terms. In column form this gives $\\nabla_{\\mathbf{x}}E=W^\\top\\boldsymbol{\\delta}$. The residual connection in the lab adds one more route, directly from input to output.",
       "atomRefs": [
         "S9",
         "M10"
@@ -56,40 +56,40 @@
       "id": "sec-activations",
       "navLabel": "Activations & Norm",
       "eyebrow": "02 · Nonlinearities, Saturation & Normalization",
-      "title": "Vanishing Gradients, Piecewise-Linear Regions & LayerNorm",
-      "keyIdea": "Without nonlinear activations, stacking linear layers collapses into a single matrix product $W_L\\cdots W_1 \\mathbf{x}$. Yet smooth saturating activations like sigmoid cap slopes at $\\sigma'(z) \\le 1/4$, whereas piecewise-linear ReLU/LeakyReLU preserve gradient magnitude and partition input space into linear regions.",
+      "title": "How activation slopes and normalization affect gradients",
+      "keyIdea": "An elementwise activation has one local slope per entry. Normalization also links entries through their shared mean and variance. **Identify the group** before differentiating.",
       "cards": [
         {
-          "kicker": "Saturation · Retake 2023",
-          "title": "Sigmoid Vanishing Gradients",
-          "body": "Whenever pre-activation $|z| \\gg 0$, $\\sigma(z) \\to 0$ or $1$, forcing $\\sigma'(z) = \\sigma(z)(1-\\sigma(z)) \\to 0$. Weight updates stall across deep layers."
+          "kicker": "Rectifiers",
+          "title": "Count possible slopes",
+          "body": "For $K$ rectified hidden units followed by a linear readout, fixing all signs fixes the input gradient. Away from the bends there are at most $2^K$ sign patterns. Some may be impossible or give the same gradient."
         },
         {
-          "kicker": "Piecewise Linearity · Exam 2025",
-          "title": "ReLU & LeakyReLU Regions",
-          "body": "With $K$ hidden units, each unit's derivative takes **2 values**: $\\{0, 1\\}$ for ReLU or $\\{\\alpha, 1\\}$ for LeakyReLU. Both produce at most **$2^K$** distinct input gradient vectors $\\nabla_{\\mathbf{x}} f(\\mathbf{x})$."
+          "kicker": "BatchNorm",
+          "title": "What changes at evaluation?",
+          "body": "During training, another example can change the normalized value of the same feature. With fixed running statistics at evaluation, the transformation of that feature is affine and independent of the other examples."
         },
         {
-          "kicker": "Normalization · Retake 2022",
-          "title": "LayerNorm vs. BatchNorm",
-          "body": "**BatchNorm** normalizes per feature across the mini-batch (needs running stats at test time). **LayerNorm** normalizes across all $m$ features of one sample—coupling all $m$ entries in backprop via $\\mu$ and $\\sigma^2$."
+          "kicker": "LayerNorm",
+          "title": "Why do other outputs matter?",
+          "body": "For $m$ features in one example, $\\partial\\mu/\\partial x_i=1/m$. Increasing one feature shifts the mean subtracted from all features. The variance also changes, because all deviations use that mean."
         }
       ],
       "equation": {
-        "title": "Activation Slopes & LayerNorm Coupled Backward Pass",
+        "title": "Local slopes and the shared statistics in LayerNorm",
         "formulaBadge": "F6.2 · F6.3",
-        "latex": "\\sigma'(z) = \\sigma(z)(1-\\sigma(z)), \\quad \\operatorname{ReLU}'(z) = \\mathbb{I}[z>0]; \\qquad \\frac{d\\mathcal{L}}{dx_i} = \\sum_{j=1}^m \\frac{d\\mathcal{L}}{dy_j}\\gamma\\!\\left(\\frac{\\partial \\hat{x}_j}{\\partial x_i} + \\frac{\\partial \\hat{x}_j}{\\partial \\mu}\\frac{\\partial \\mu}{\\partial x_i} + \\frac{\\partial \\hat{x}_j}{\\partial \\sigma^2}\\frac{\\partial \\sigma^2}{\\partial x_i}\\right)",
+        "latex": "\\begin{aligned}\\sigma'(a)&=\\sigma(a)(1-\\sigma(a))\\\\ \\operatorname{ReLU}'(a)&=\\mathbf{1}_{a>0}\\quad(a\\ne0)\\\\ \\frac{\\partial v}{\\partial x_i}&=\\frac{2(x_i-\\mu)}{m}\\\\ \\frac{\\partial\\hat x_j}{\\partial x_i}&=\\frac{\\mathbf{1}_{i=j}-1/m}{\\sqrt{v+\\epsilon}}-\\frac{(x_j-\\mu)(x_i-\\mu)}{m(v+\\epsilon)^{3/2}}\\\\ \\frac{\\partial E}{\\partial x_i}&=\\sum_{j=1}^{m}\\frac{\\partial E}{\\partial y_j}\\gamma_j\\frac{\\partial\\hat x_j}{\\partial x_i}\\end{aligned}",
         "legend": [
-          "**Sigmoid bound:** $\\max_z \\sigma'(z) = \\sigma'(0) = 0.25$",
-          "**LayerNorm identity:** $\\frac{\\partial \\sigma^2}{\\partial \\mu} = -\\frac{2}{m}\\sum_{k=1}^m (x_k - \\mu) = 0$ always simplifies the chain!"
+          "$\\mathbf{1}_{i=j}$ equals one when the indices match and zero otherwise. $\\gamma_j$ is the scale of output $j$.",
+          "For $v=m^{-1}\\sum_j(x_j-\\mu)^2$, the terms from differentiating $\\mu$ cancel because $\\sum_j(x_j-\\mu)=0$."
         ]
       },
       "callout": {
         "tone": "rose",
-        "title": "High-Frequency Exam Trap: LayerNorm Backprop Coupling",
-        "body": "Students routinely differentiate $\\hat{x}_i = (x_i - \\mu)/\\sqrt{\\sigma^2 + \\epsilon}$ treating $\\mu$ and $\\sigma^2$ as constants. Because $\\mu$ and $\\sigma^2$ are functions of **every** $x_i$, changing $x_i$ perturbs **every** output $y_j$ ($j = 1\\dots m$)—you must sum over $j$ and include both the $\\mu$ and $\\sigma^2$ paths."
+        "title": "Trace the three contributions",
+        "body": "Read the derivative of $\\hat x_j$ with respect to $x_i$ from left to right. The indicator comes from the direct use of $x_i$, the term $-1/m$ comes from centering, and the final product comes from the variance. Even when $j\\ne i$, the last two contributions can remain."
       },
-      "prose": "Why does stacking linear layers fail to create a bend? If $h=Ax$ and $y=Bh$, the product $BA$ already describes the whole model. Insert a ReLU between them and try $x=-1$ and $x=1$ with unit weights. The slope is now zero on one side and one on the other.\n\nIn a larger network, mark the signs before each activation. Within a region of fixed signs the same slopes apply. At a boundary, explicitly use the derivative convention in the problem.",
+      "prose": "### Why put an activation between layers?\n\nLet $\\mathbf{x}$ be the input, $W_0,W_1$ two weight matrices and $\\mathbf{b}_0,\\mathbf{b}_1$ their biases. Without a nonlinear activation, the second layer simply transforms the first layer's weights and bias.\n\n$$W_1(W_0\\mathbf{x}+\\mathbf{b}_0)+\\mathbf{b}_1=(W_1W_0)\\mathbf{x}+(W_1\\mathbf{b}_0+\\mathbf{b}_1).$$\n\nThis is still one affine map. In Lecture 7 the sigmoid changes the response of each unit according to its pre-activation $a$. This makes the slope depend on the input.\n\n### Why can the backward signal shrink?\n\nDifferentiate the sigmoid and express the result using the forward output.\n\n$$\\sigma'(a)=\\frac{e^{-a}}{(1+e^{-a})^2}=\\sigma(a)(1-\\sigma(a)).$$\n\nThe slope peaks at $1/4$ when $a=0$. For large positive or negative $a$, the output approaches one or zero. Both limits give a slope close to zero. This is **saturation**. Backpropagation multiplies these slopes along a path, so early layers can receive very small gradients.\n\nLecture 8 isolates the effect of weights by applying the same matrix $W$ repeatedly. After $t$ applications, a direction with eigenvalue $\\lambda$ is scaled by $\\lambda^t$. Its magnitude shrinks for $|\\lambda|<1$ and grows for $|\\lambda|>1$. Changing the activation alone cannot control this effect.\n\n### Compare the two rectifiers\n\nLecture 7 uses $\\max(0,a)$ for ReLU and $\\max(0.1a,a)$ for Leaky ReLU. Both have slope one for positive inputs. For negative inputs ReLU blocks the gradient, while Leaky ReLU passes one tenth of it. At zero the two one-sided slopes differ.\n\n### Which values share statistics?\n\nFor a group of $m$ values $x_i$, let $\\mu$ be their mean and $v$ their mean squared deviation. A small $\\epsilon>0$ keeps the denominator positive. A learned scale $\\gamma$ and shift $\\beta$ transform the normalized value.\n\n$$\\hat x_i=\\frac{x_i-\\mu}{\\sqrt{v+\\epsilon}},\\qquad y_i=\\gamma\\hat x_i+\\beta.$$\n\nIn a dense layer, BatchNorm groups the same feature across a minibatch. LayerNorm groups features within one example. Changing $x_i$ changes the shared statistics, so the backward pass must collect contributions from the whole group.",
       "atomRefs": [
         "S18",
         "M10"
@@ -99,35 +99,35 @@
       "id": "sec-cnn-reg",
       "navLabel": "CNNs & Regularization",
       "eyebrow": "03 · Convolutional Architectures & Generalization",
-      "title": "Parameter Sharing, Receptive Fields, Weight Decay & Dropout",
-      "keyIdea": "Convolutional layers replace dense $O(H^2 W^2)$ matrices with small shared kernels that exploit spatial locality and translation equivariance, while **weight decay, dropout, and Xavier/He initialization** control capacity and gradient scale.",
+      "title": "How a convolution uses the same weights across an image",
+      "keyIdea": "**Output size** counts valid window positions. **Parameter count** counts distinct weights and biases. Reusing a filter at more positions increases the amount of computation while keeping the number of learned parameters fixed.",
       "cards": [
         {
-          "kicker": "CNN Arithmetic · Goodfellow Ch. 9",
-          "title": "Spatial Size vs. Parameters",
-          "body": "Output width $O = \\lfloor(W_{\\text{in}} - K + 2P)/S\\rfloor + 1$ shrinks with stride $S$ and kernel $K$. Parameter count $C_{\\text{out}}(C_{\\text{in}} K_h K_w + 1)$ depends **only** on channels and kernel size—never on image resolution!"
+          "kicker": "Filter bank",
+          "title": "Count one output channel first",
+          "body": "A filter contains $L M C_{\\rm in}$ weights. If each output channel has a bias, add one per filter. Multiply by $C_{\\rm out}$ only after counting the parameters for one channel."
         },
         {
-          "kicker": "Regularization · Goodfellow Ch. 7",
-          "title": "Dropout & Weight Decay",
-          "body": "$L_2$ weight decay adds $\\frac{\\lambda}{2}\\|W\\|_F^2$ (shrinking weights each step). **Inverted Dropout** drops activations with prob $p$ and scales survivors by $\\frac{1}{1-p}$ during training so test-time forward passes need zero changes."
+          "kicker": "Weight penalty",
+          "title": "How does a penalty change the update?",
+          "body": "For weight matrix $W$ and penalty strength $\\lambda>0$, adding $\\lambda\\|W\\|_F^2/2$ to the loss adds $\\lambda W$ to the gradient. With plain gradient descent and step size $\\eta$, the old weights get a factor $1-\\eta\\lambda$ before the data gradient step."
         },
         {
-          "kicker": "Initialization · Goodfellow Ch. 8",
-          "title": "Breaking Symmetry & Variance",
-          "body": "Initializing all weights to $0$ makes every hidden neuron identical forever. **He init** ($\\operatorname{Var} = 2/n_{\\text{in}}$) compensates for ReLU zeroing half the pre-activations; **Xavier** ($2/(n_{\\text{in}}+n_{\\text{out}})$) suits symmetric tanh/linear layers."
+          "kicker": "Dropout",
+          "title": "What changes between training examples?",
+          "body": "In the lecture's network with two hidden layers, each hidden unit is independently set to zero with probability $p$. The sampled subnetworks share their weights. With inverted dropout, divide surviving activations by $1-p$ during training and remove the mask at evaluation."
         }
       ],
       "equation": {
-        "title": "2D Convolution Shape & Parameter Formula",
+        "title": "Output length and trainable parameters",
         "formulaBadge": "F6.4 · F6.5",
-        "latex": "O = \\left\\lfloor \\frac{W_{\\text{in}} - K + 2P}{S} \\right\\rfloor + 1, \\qquad \\#\\text{params} = C_{\\text{out}}\\,\\bigl(C_{\\text{in}} \\cdot K_h \\cdot K_w + 1\\bigr)",
+        "latex": "\\begin{aligned}D_{l+1}&=\\left\\lfloor\\frac{D_l+2P-K}{S}\\right\\rfloor+1\\\\ \\#\\text{weights}&=L M C_{\\rm in} C_{\\rm out}\\\\ \\#\\text{parameters with bias}&=(L M C_{\\rm in}+1)C_{\\rm out}\\end{aligned}",
         "legend": [
-          "**Same padding** ($S=1$, odd $K$): choose $P = (K - 1)/2$ so $O = W_{\\text{in}}$",
-          "**Pooling layers:** apply the same $O$ formula with **0 learnable parameters**"
+          "For stride one and odd $K$, SAME padding uses $P=(K-1)/2$ on each side.",
+          "The length formula assumes unit dilation and complete windows. Standard max and mean pooling use the same count with no trainable parameters."
         ]
       },
-      "prose": "Slide a $3\\times3$ filter over a single-channel $5\\times5$ image with unit stride and no padding. There are three valid starts per axis, giving nine outputs. Every output uses the same nine weights and bias. Counting where a filter acts and counting what it learns are separate calculations.\n\nWhen testing a trained network, check what depends on the current batch or a random mask. A correct tensor shape alone cannot tell you whether a validation score was computed in evaluation mode.",
+      "prose": "### What does one filter compute?\n\nNearby pixels often belong to the same image structure. Lecture 8 therefore connects an output to a local patch of the input. For a single input channel $x$, let $k$ be a filter of height $L$ and width $M$. At position $(i,j)$, multiply each patch entry by the corresponding weight and sum.\n\n$$\\hat x(i,j)=\\sum_{l=1}^{L}\\sum_{m=1}^{M}x(i+l,j+m)k(l,m).$$\n\nThis is cross-correlation. CNN libraries usually call it convolution. The filter moves without flipping, and every position uses the same weights. With $C_{\\rm in}$ input channels, a filter sums over channels too. Each of the $C_{\\rm out}$ output channels has its own filter.\n\n### Count positions along one axis\n\nLet $D_l$ be the input length at layer $l$, $K$ the window length, $P$ the padding on each side and $S$ the stride. The padded length is $D_l+2P$. Starting at zero, the last window must start no later than $D_l+2P-K$. Count complete strides and include the initial position.\n\n$$D_{l+1}=\\left\\lfloor\\frac{D_l+2P-K}{S}\\right\\rfloor+1.$$\n\nApply this once to height and once to width. In the lecture's $3\\times3$ example with unit stride, VALID removes two positions per axis, SAME adds one padding value on each side to preserve size, and FULL adds two on each side to increase the output length by two.\n\n### Replace the weighted sum by pooling\n\nLecture 8 uses a $4\\times4$ input, a $2\\times2$ window, stride two and no padding. Each axis has two valid starts. The upper-left patch contains $1,1,4,6$. Its maximum is $6$ and its mean is $(1+1+4+6)/4=3$. Repeating this calculation gives\n\n$$\\text{Max pooling}\\quad\\begin{pmatrix}6&8\\\\3&4\\end{pmatrix}\\qquad \\text{Mean pooling}\\quad\\begin{pmatrix}3&5\\\\2&2\\end{pmatrix}.$$\n\nPooling has no learned weights. Moving a large activation within the same window can leave its maximum unchanged. Moving it across a window boundary can change two outputs.\n\n### How does sharing affect learning?\n\nA filter receives gradient contributions from every patch where it was used. These contributions add, just as they did at a branch in the computation graph. Sharing limits how many weights the network can fit. Lecture 8 also uses weight penalties and dropout to reduce overfitting.",
       "atomRefs": [
         "S24",
         "S17"
@@ -137,85 +137,85 @@
       "id": "sec-playbook",
       "navLabel": "Playbook",
       "eyebrow": "04 · Exam Synthesis & Playbook",
-      "title": "Normalization & Regularization Matrix + Exam Signal Playbook",
+      "title": "Checking a network from initialization to inference",
       "tables": [
         {
-          "heading": "Key Deep Learning Components at a Glance",
+          "heading": "Which operations change at evaluation?",
           "headers": [
-            "Mechanism",
-            "Training Behavior",
-            "Test / Inference Behavior",
-            "Primary Role"
+            "Operation",
+            "Training",
+            "Evaluation",
+            "What to check"
           ],
           "rows": [
             [
-              "**BatchNorm**",
-              "Normalizes over mini-batch $(N, H, W)$; updates running $\\mu, \\sigma^2$",
-              "Uses frozen running $\\mu_{\\text{pop}}, \\sigma_{\\text{pop}}^2$",
-              "Stabilizes CNNs; batch-size dependent"
+              "BatchNorm",
+              "Estimate each channel's statistics across the batch and, for images, spatial positions.",
+              "Use the stored running estimates in the standard setup.",
+              "Small batches can give noisy estimates."
             ],
             [
-              "**LayerNorm**",
-              "Normalizes over features $m$ of each single sample",
-              "Identical per-sample normalization (no running stats)",
-              "Ideal for RNNs, Transformers, batch size 1"
+              "LayerNorm",
+              "Compute statistics over the chosen features of one example.",
+              "Use the same per-example calculation.",
+              "The inputs in one group remain coupled."
             ],
             [
-              "**Inverted Dropout**",
-              "Zeroes units w.p. $p$, multiplies kept units by $\\frac{1}{1-p}$",
-              "Disabled (identity map); expected value matches training",
-              "Implicit ensemble regularization"
+              "Inverted dropout",
+              "Drop with probability $p$ and divide survivors by $1-p$.",
+              "Pass the activation through unchanged.",
+              "The conditional mean of each activation is preserved."
             ],
             [
-              "**Residual Skip** ($\\mathbf{y} = F(\\mathbf{x}) + \\mathbf{x}$)",
-              "Adds $+I$ term to $\\partial \\mathbf{y}/\\partial \\mathbf{x}$",
-              "Same forward addition",
-              "Prevents vanishing gradients in very deep nets"
+              "Residual connection",
+              "Add $\\mathbf{x}$ to $F(\\mathbf{x})$.",
+              "Keep the addition.",
+              "Both branches need compatible shapes. The identity path contributes the incoming gradient."
             ]
           ]
         },
         {
-          "heading": "Exam Signal → Action Playbook",
+          "heading": "How to check a derivation",
           "headers": [
-            "When the exam mentions…",
-            "Immediate move",
-            "Watch out for"
+            "Task",
+            "Starting point",
+            "Consistency check"
           ],
           "rows": [
             [
-              "Computational graph + \"which values to cache?\"",
-              "Write every local derivative; cache **only** non-constant inputs (`F6.1`)",
-              "Inputs $W, \\mathbf{x}$ are already available; linear adds/sums need zero cache."
+              "Choose a forward cache",
+              "Write the local derivative of each operation.",
+              "Keep needed values that are unavailable during the backward pass. Addition needs no saved inputs."
             ],
             [
-              "1-layer ReLU/LeakyReLU + \"how many distinct gradients?\"",
-              "Write $\\nabla_{\\mathbf{x}} f$ with indicator $\\mathbb{I}[W_k^\\top \\mathbf{x}+b_k>0]$; count binary states $\\le 2^K$ (`F6.2`)",
-              "LeakyReLU still has 2 slope states $\\{1, \\alpha\\}$, so the bound stays $2^K$!"
+              "Count ReLU or Leaky ReLU gradients",
+              "Fix the signs of the $K$ pre-activations.",
+              "With an affine readout, $2^K$ bounds the number of gradients away from bends."
             ],
             [
-              "Gaussian inputs/weights into sigmoid $\\sigma(\\mathbf{w}^\\top \\mathbf{x})$",
-              "Use linearity + independence $\\mathbb{E}[w_i x_i] = \\mathbb{E}[w_i]\\mathbb{E}[x_i]$, then $\\sigma'(z) = \\sigma(1-\\sigma)$ (`F6.2`)",
-              "Never drop the chain-rule factor $x_i$ when differentiating $\\sigma(\\mathbf{w}^\\top\\mathbf{x})$ w.r.t. $w_i$."
+              "Differentiate a sigmoid score",
+              "Set $a=\\mathbf{w}^\\top\\mathbf{x}$ and use $\\partial\\sigma(a)/\\partial w_i=\\sigma'(a)x_i$.",
+              "For random inputs, factor $\\mathbb{E}[w_i x_i]$ into expectations only with a justification such as independence."
             ],
             [
-              "LayerNorm / BatchNorm backward pass",
-              "Sum over ALL outputs $j=1\\dots m$ and expand paths via $x_i, \\mu, \\sigma^2$ (`F6.3`)",
-              "Treating $\\mu$ and $\\sigma^2$ as constants loses most of the credit."
+              "Differentiate normalization",
+              "Mark the group sharing the mean and variance.",
+              "Sum over affected outputs. Check whether the statistics depend on the current input."
             ],
             [
-              "Backward code snippet → recover `forward`",
-              "Read local partials $\\partial f_i/\\partial x_i, \\partial f_i/\\partial y_i$ and integrate both (`F6.1`)",
-              "Remember an arbitrary additive constant $+c$ is valid since $\\nabla c = 0$."
+              "Recover a forward operation",
+              "Identify the local derivatives after removing the incoming gradient.",
+              "Differentiate the proposed operation with respect to every input. An additive constant disappears."
             ],
             [
-              "CNN architecture shape & parameter count",
-              "Apply $O = \\lfloor(W_{\\text{in}}-K+2P)/S\\rfloor + 1$ layer by layer; bias adds $+1$ per filter (`F6.4`)",
-              "MaxPool has **0** parameters; Conv parameters do NOT scale with image area."
+              "Trace a CNN",
+              "Count valid positions on both axes before counting filters.",
+              "Only include biases when specified. Max and mean pooling add no weights."
             ]
           ]
         }
       ],
-      "prose": "When asked to implement a layer, begin with one scalar output. For $Z=XW+b$, each entry uses one row of $X$, one column of $W$ and one bias shared across all rows. This explains why the backward pass sums the bias contributions over examples.\n\nTest a tiny batch with distinct numbers. A transpose error can hide when every dimension is two, so use different batch, input and output sizes.",
+      "prose": "### Before training, check symmetry and scale\n\nLecture 8 asks what happens if two hidden units have identical biases and identical incoming and outgoing weights. They compute the same output and receive the same gradients under the same operations. A deterministic gradient step preserves the symmetry. Random initial weights let the units learn different features.\n\nThe scale of those weights also matters. Let $n_{\\rm in}$ count inputs to a unit and $n_{\\rm out}$ count its outgoing connections. If independent, centered inputs and weights are multiplied and summed, the variance of the sum grows with $n_{\\rm in}$. Backpropagation involves a similar sum over $n_{\\rm out}$. Xavier initialization balances these two counts with zero-mean weights of variance\n\n$$\\operatorname{Var}(W_{ij})=\\frac{2}{n_{\\rm in}+n_{\\rm out}}.$$\n\n### During training, trace what is shared\n\nReturn to the affine layer $\\mathbf{a}=W\\mathbf{x}+\\mathbf{b}$. Each use of a shared bias contributes to its derivative. If the loss is a sum over examples, sum the contributions. For a mean loss, include the averaging factor once. The same reasoning applies to a convolutional weight shared across patches.\n\nA normalization layer shares statistics too. First mark the entries used to compute the mean. Then trace the paths through the mean and variance for those entries. This identifies which outputs can contribute to each input gradient.\n\n### At evaluation, check the dropout convention\n\nLet $h$ be a hidden activation and $p<1$ its drop probability. Under inverted dropout the training value is zero with probability $p$ and $h/(1-p)$ otherwise. Its conditional mean is\n\n$$p\\cdot 0+(1-p)\\frac{h}{1-p}=h.$$\n\nThis explains why the test layer simply returns $h$. The equality concerns one activation. A later nonlinear layer need not give the average prediction of all sampled networks.",
       "atomRefs": [
         "S9",
         "S24"

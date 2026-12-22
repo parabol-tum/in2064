@@ -12,41 +12,41 @@
       "id": "sec-margin",
       "navLabel": "Primal & Soft Margin",
       "eyebrow": "01 · Maximum-Margin Geometry",
-      "title": "Hard-Margin vs. Soft-Margin Primal & the Implicit-Bias Trap",
-      "keyIdea": "An SVM separates classes with the widest possible street of width $2/\\|\\mathbf{w}\\|_2$ by minimizing $\\frac{1}{2}\\|\\mathbf{w}\\|_2^2$ subject to canonical margin constraints $y_i(\\mathbf{w}^\\top \\mathbf{x}_i + b) \\ge 1 - \\xi_i$. Only points on or inside the margin ever matter.",
+      "title": "From the distance between hyperplanes to hinge loss",
+      "keyIdea": "The decision threshold is $z_i=0$. The hinge loss stops at $z_i=1$. A soft-margin SVM pays for the shortfall from one, including for correctly classified points inside the band.",
       "cards": [
         {
-          "kicker": "Hard Margin · Feasibility",
-          "title": "Separable Data Only",
-          "body": "Requires $y_i(\\mathbf{w}^\\top \\mathbf{x}_i + b) \\ge 1$ for every point. If data is **not linearly separable** (e.g., XOR), the primal has no feasible point and the dual shoots to $+\\infty$."
+          "kicker": "Hard margin",
+          "title": "Why fix the score scale?",
+          "body": "Multiplying $\\mathbf{w}$ and $b$ by a positive constant leaves every prediction unchanged. Fixing the margin scores at $\\pm1$ lets the norm measure the width of a specific band."
         },
         {
-          "kicker": "Soft Margin · Regularizer C",
-          "title": "Margin vs. Total Slack",
-          "body": "Penalizing $C\\sum_i \\xi_i$ guarantees feasibility. **Smaller $C$** allows more slack ($\\sum \\xi_i^*$) to gain a **wider margin** ($2/\\|\\mathbf{w}^*\\|$); **larger $C$** tightens the margin to fight violations."
+          "kicker": "Soft margin",
+          "title": "What does a larger penalty do?",
+          "body": "Lecture 9 compares $C=100,10,1$. A larger $C$ makes a unit of slack more expensive relative to the norm penalty. It can favor a narrower band. Overlapping classes can still require positive slack."
         },
         {
-          "kicker": "Classic Trap · Retake 2023",
-          "title": "Never Penalize the Bias b",
-          "body": "Augmenting $\\tilde{\\mathbf{w}} = (\\mathbf{w}, b)$ and minimizing $\\frac{1}{2}\\|\\tilde{\\mathbf{w}}\\|_2^2$ is **not equivalent** to standard SVM: it shrinks $b^2$ in the objective and drops $\\sum \\alpha_i y_i = 0$ in the dual."
+          "kicker": "Bias",
+          "title": "Which term measures width?",
+          "body": "Changing $b$ translates all three planes together. Their separation depends on $\\mathbf{w}$. Including $b$ in the penalized weight vector adds $b^2/2$ and changes the optimization problem."
         }
       ],
       "equation": {
-        "title": "Soft-Margin SVM Primal & Geometric Margin",
+        "title": "The soft-margin primal and its hinge loss form",
         "formulaBadge": "F7.1 · F7.2",
-        "latex": "\\min_{\\mathbf{w},\\, b,\\, \\boldsymbol{\\xi}}\\; \\frac{1}{2}\\|\\mathbf{w}\\|_2^2 + C\\sum_{i=1}^N \\xi_i \\quad \\text{s.t.} \\quad y_i(\\mathbf{w}^\\top\\mathbf{x}_i + b) \\ge 1 - \\xi_i,\\;\\; \\xi_i \\ge 0, \\qquad \\text{margin} = \\frac{2}{\\|\\mathbf{w}\\|_2}",
+        "latex": "\\begin{aligned}\\min_{\\mathbf{w},b,\\boldsymbol{\\xi}}\\ &\\tfrac12\\|\\mathbf{w}\\|^2+C\\sum_{i=1}^N\\xi_i\\\\ \\text{subject to } &z_i\\ge 1-\\xi_i,\\quad \\xi_i\\ge 0\\\\[4pt] \\Longleftrightarrow\\quad\\min_{\\mathbf{w},b}\\ &\\tfrac12\\|\\mathbf{w}\\|^2+C\\sum_{i=1}^N\\max(0,1-z_i)\\end{aligned}",
         "legend": [
-          "**Slack regimes:** $\\xi_i = 0$ (safe/on margin), $0 < \\xi_i < 1$ (correct, inside margin), $\\xi_i = 1$ (on boundary), $\\xi_i > 1$ (misclassified)",
-          "**Hinge loss view:** $\\xi_i^* = \\max\\bigl(0,\\; 1 - y_i(\\mathbf{w}^\\top\\mathbf{x}_i + b)\\bigr)$"
+          "$z_i=y_i(\\mathbf{w}^\\top\\mathbf{x}_i+b)$ measures the score in the direction of the true class.",
+          "For $\\mathbf{w}\\ne 0$, the planes remain $2/\\|\\mathbf{w}\\|$ apart even when the band contains training points."
         ]
       },
       "labId": "svm-margin-lab",
       "callout": {
         "tone": "neutral",
-        "title": "Guided Exploration",
-        "body": "Drag the penalty slider **$C$** in the interactive SVM lab above. Watch the margin band $2/\\|\\mathbf{w}\\|$ contract as $C$ increases, verify that moving non-support vectors ($\\alpha_i^* = 0$) leaves the boundary completely frozen, and inspect which points have $0 < \\alpha_i^* < C$ versus $\\alpha_i^* = C$."
+        "title": "Read the margin lab",
+        "body": "Move the $C$ slider and follow the dashed planes. Which points fall short of their own plane? Compare the violation count with the circled points. The lab illustrates a changing band around a fixed boundary. It does not solve for the multipliers $\\alpha_i$. Use the KKT conditions below to distinguish $0<\\alpha_i<C$ from $\\alpha_i=C$ and to decide when moving a point leaves the solution optimal."
       },
-      "prose": "Place a negative example at $-2$ and a positive one at $4$. Any threshold between them can classify both correctly. If either point moves toward your threshold, how far can it travel before a mistake? At the midpoint 1 both can move three units. Moving the threshold toward one point shortens its allowance.\n\nIn higher dimensions divide the signed score by the normal’s length to measure distance. The canonical constraints fix the scale of the scores, so minimizing the norm enlarges the margin.",
+      "prose": "### Which separating hyperplane should we choose?\n\nLecture 9 starts with $N$ training inputs $\\mathbf{x}_i$ and labels $y_i\\in\\{-1,+1\\}$. A nonzero normal vector $\\mathbf{w}$ and bias $b$ define the score $f(\\mathbf{x})=\\mathbf{w}^\\top\\mathbf{x}+b$. Its sign predicts the class. The decision boundary consists of points with score zero.\n\nSeveral boundaries may classify all training points correctly. To compare them, place two parallel planes at scores $-s$ and $+s$, with $s>0$. Require each class to lie on or beyond its own plane. How wide can this empty band be?\n\n### Convert a change in score to a distance\n\nMove a distance $d$ along the unit normal $\\mathbf{w}/\\|\\mathbf{w}\\|$. The score increases by $d\\,\\mathbf{w}^\\top\\mathbf{w}/\\|\\mathbf{w}\\|=d\\|\\mathbf{w}\\|$. Crossing the band changes the score by $2s$, so its full width is $m=2s/\\|\\mathbf{w}\\|$.\n\nDivide $\\mathbf{w}$, $b$ and $s$ by $s$. The planes stay in place and the new threshold is one. The positive class needs $f(\\mathbf{x}_i)\\ge 1$ and the negative class needs $f(\\mathbf{x}_i)\\le -1$. Multiplying by the label combines the two cases.\n\n$$\\min_{\\mathbf{w},b}\\frac12\\|\\mathbf{w}\\|^2\\quad\\text{subject to}\\quad y_i f(\\mathbf{x}_i)\\ge 1\\quad\\text{for all }i.$$\n\nMinimizing the squared norm maximizes $m=2/\\|\\mathbf{w}\\|$. Bishop uses the distance from the separator to the nearest point in the hard-margin solution. That distance is half the lecture's full width.\n\n### What if the classes overlap?\n\nThe hard constraints then have no feasible solution. Give point $i$ a slack $\\xi_i\\ge 0$ and relax its constraint to $y_i f(\\mathbf{x}_i)\\ge 1-\\xi_i$. Add $C\\sum_i\\xi_i$ to the objective, where $C>0$ is the cost per unit of slack.\n\nFor fixed $\\mathbf{w},b$, write $z_i=y_i f(\\mathbf{x}_i)$ for the signed score. The slack must be at least zero and at least $1-z_i$. Since extra slack costs more, its smallest feasible value is the **hinge loss**.\n\n$$\\xi_i^*=\\max(0,1-z_i).$$\n\nIn Bishop's diagram of overlapping classes, a point can be on the correct side yet still incur loss. This happens when $0<z_i<1$. The sign is correct, but the point falls short of its margin plane.",
       "atomRefs": [
         "S22",
         "S18"
@@ -56,40 +56,40 @@
       "id": "sec-dual-kkt",
       "navLabel": "Dual & KKT",
       "eyebrow": "02 · Lagrangian Duality & KKT Conditions",
-      "title": "Dual Formulation, Support Vector Taxonomy & Bias Recovery",
-      "keyIdea": "Passing to the Wolfe dual replaces $\\mathbf{w} \\in \\mathbb{R}^D$ with multipliers $\\alpha_i \\in [0, C]$ obeying $\\sum_i \\alpha_i y_i = 0$. The primal weight vector is a sparse linear combination $\\mathbf{w}^* = \\sum_i \\alpha_i^* y_i \\mathbf{x}_i$, and **$b^*$ can ONLY be recovered from free support vectors ($0 < \\alpha_j^* < C$)**.",
+      "title": "Deriving the dual and recovering the bias",
+      "keyIdea": "The hard-margin dual requires $\\alpha_i\\ge0$. A positive multiplier forces equality in the margin constraint. With soft margins, that equality includes slack. **Check both products** before using a point to recover $b$.",
       "cards": [
         {
-          "kicker": "αᵢ* = 0 · Non-SV",
-          "title": "Invisible to the Solution",
-          "body": "Point lies outside (or on) the margin with $\\xi_i^* = 0$. Deleting it or adding a new point strictly outside the margin leaves $(\\mathbf{w}^*, b^*)$ unchanged."
+          "kicker": "Zero multiplier",
+          "title": "$\\alpha_i=0$",
+          "body": "Since $C>0$, the second product gives $\\xi_i=0$. Feasibility requires $z_i\\ge1$. This point contributes nothing to the weight sum, even if it lies exactly on the margin."
         },
         {
-          "kicker": "0 < αᵢ* < C · Free SV",
-          "title": "Exactly on the Margin",
-          "body": "Complementary slackness forces $\\xi_i^* = 0$ AND $y_i(\\mathbf{w}^{*\\top}\\mathbf{x}_i + b^*) = 1$. These are the **only** points guaranteed to yield $b^* = y_i - \\mathbf{w}^{*\\top}\\mathbf{x}_i$."
+          "kicker": "Free support vector",
+          "title": "$0<\\alpha_i<C$",
+          "body": "Both factors multiplying the constraints are positive. Thus $\\xi_i=0$ and $z_i=1$. If several such points exist, average their estimates of $b$ to reduce numerical error."
         },
         {
-          "kicker": "αᵢ* = C · Bounded SV",
-          "title": "May Violate the Margin",
-          "body": "Complementary slackness permits $\\xi_i^* \\ge 0$ (inside margin or misclassified). Because $y_i f(\\mathbf{x}_i) = 1 - \\xi_i^*$, you **cannot** plug $\\alpha_i^* = C$ into $b^* = y_i - \\mathbf{w}^{*\\top}\\mathbf{x}_i$."
+          "kicker": "Bounded support vector",
+          "title": "$\\alpha_i=C$",
+          "body": "The first product gives $z_i=1-\\xi_i\\le1$. The point may be on the margin, inside the band or on the wrong side of the boundary. Its signed score determines which case applies."
         }
       ],
       "equation": {
-        "title": "Soft-Margin Dual Problem & Primal Recovery",
+        "title": "Soft-margin dual in terms of inner products",
         "formulaBadge": "F7.3 · F7.4",
-        "latex": "\\max_{\\boldsymbol{\\alpha}}\\; \\sum_{i=1}^N \\alpha_i - \\frac{1}{2}\\sum_{i=1}^N\\sum_{j=1}^N \\alpha_i\\alpha_j y_i y_j k(\\mathbf{x}_i, \\mathbf{x}_j) \\quad \\text{s.t.} \\quad \\sum_{i=1}^N \\alpha_i y_i = 0,\\;\\; 0 \\le \\alpha_i \\le C",
+        "latex": "\\begin{aligned}\\max_{\\boldsymbol{\\alpha}}\\quad &\\sum_{i=1}^N\\alpha_i-\\frac12\\sum_{i,j=1}^N\\alpha_i\\alpha_j y_i y_j k(\\mathbf{x}_i,\\mathbf{x}_j)\\\\ \\text{subject to}\\quad &\\sum_{i=1}^N\\alpha_i y_i=0,\\qquad 0\\le\\alpha_i\\le C\\end{aligned}",
         "legend": [
-          "**Weight recovery:** $\\mathbf{w}^* = \\sum_{i=1}^N \\alpha_i^* y_i \\phi(\\mathbf{x}_i)$",
-          "**Bias recovery:** $b^* = y_j - \\sum_{i=1}^N \\alpha_i^* y_i k(\\mathbf{x}_i, \\mathbf{x}_j)$ for any $j$ with **$0 < \\alpha_j^* < C$**"
+          "For the linear classifier, $k(\\mathbf{x}_i,\\mathbf{x}_j)=\\mathbf{x}_i^\\top\\mathbf{x}_j$ and $\\mathbf{w}=\\sum_i\\alpha_i y_i\\mathbf{x}_i$.",
+          "At the optimum, a free support vector $j$ gives $b=y_j-\\sum_i\\alpha_i y_i k(\\mathbf{x}_i,\\mathbf{x}_j)$."
         ]
       },
       "callout": {
         "tone": "rose",
-        "title": "Why Exam 2025 P7b & Retake 2026 P7 Test 0 < α* < C vs α* = C",
-        "body": "If a soft-margin point has $\\alpha_j^* = C$ and $\\xi_j^* = 0.4$, it is **still correctly classified** ($y_j f(\\mathbf{x}_j) = 1 - 0.4 = +0.6 > 0$) yet sits strictly **inside** the margin. Misclassification only occurs when $\\xi_j^* > 1$!"
+        "title": "If no free support vector is available",
+        "body": "Use the inequalities $z_i\\ge1$ for $\\alpha_i=0$ and $z_i\\le1$ for $\\alpha_i=C$. Substitute the known weight sum and solve each inequality for $b$, reversing the inequality when dividing by a negative label. Their intersection gives the admissible biases."
       },
-      "prose": "Consider an example whose signed score is 3. Its margin constraint has room to spare. Complementary slackness pairs that positive gap with a zero multiplier. An example with score 1 is eligible to carry weight in the solution, although equality alone does not force a positive multiplier.\n\nExpressing the normal as a weighted sum of signed training vectors turns a new prediction into a series of inner products. That is where a kernel can enter without changing the optimization logic.",
+      "prose": "### Turn each constraint into a lower bound\n\nFor point $i$, let $z_i=y_i(\\mathbf{w}^\\top\\mathbf{x}_i+b)$ be its signed score. The hard-margin constraint is $1-z_i\\le 0$. Multiply it by a nonnegative Lagrange multiplier $\\alpha_i$ and add the result to the objective. The Lagrangian is\n\n$$L=\\tfrac12\\|\\mathbf{w}\\|^2+\\sum_i\\alpha_i(1-z_i).$$\n\nAt any feasible solution the added terms are nonpositive. Minimizing $L$ over unrestricted $\\mathbf{w},b$ therefore gives a lower bound $g(\\boldsymbol{\\alpha})$ on the primal minimum. The dual maximizes this bound. For separable data the hard-margin problem is convex and the constraints can be made strict by rescaling, so the optimal values agree.\n\n### Eliminate the normal and bias\n\nSet the derivatives with respect to $\\mathbf{w}$ and $b$ to zero.\n\n$$\\mathbf{w}-\\sum_i\\alpha_i y_i\\mathbf{x}_i=0,\\qquad -\\sum_i\\alpha_i y_i=0.$$\n\nThe second equality cancels the bias term. By the first, the term linear in $\\mathbf{w}$ becomes $-\\|\\mathbf{w}\\|^2$. Adding the original half squared norm leaves\n\n$$g(\\boldsymbol{\\alpha})=\\sum_i\\alpha_i-\\tfrac12\\left\\|\\sum_i\\alpha_i y_i\\mathbf{x}_i\\right\\|^2.$$\n\nExpanding the square produces pairwise inner products. Only points with $\\alpha_i>0$ contribute to the normal. These are the **support vectors**.\n\n### Where does the upper bound come from?\n\nFor the soft margin, replace $1-z_i$ by $1-z_i-\\xi_i$. Add the cost $C\\xi_i$ and use a multiplier $\\mu_i\\ge 0$ for $-\\xi_i\\le 0$. Each slack now has coefficient $C-\\alpha_i-\\mu_i$. Stationarity sets it to zero, so $0\\le\\alpha_i\\le C$. The dual objective stays the same.\n\n### Use both complementary slackness conditions\n\nAt the optimum the Karush-Kuhn-Tucker (KKT) conditions include\n\n$$\\alpha_i(z_i-1+\\xi_i)=0,\\qquad (C-\\alpha_i)\\xi_i=0.$$\n\nFor a free support vector $j$ with $0<\\alpha_j<C$, the second product forces $\\xi_j=0$. The first then gives $z_j=1$. Since $1/y_j=y_j$, we obtain $b=y_j-\\mathbf{w}^\\top\\mathbf{x}_j$. If $\\alpha_j=C$, the second product vanishes for any slack. The multiplier alone no longer tells us that the point lies on its margin plane.",
       "atomRefs": [
         "S10",
         "M5"
@@ -99,35 +99,36 @@
       "id": "sec-kernels",
       "navLabel": "Kernel Trick",
       "eyebrow": "03 · Mercer Kernels & Feature Maps",
-      "title": "Proving Kernel Validity & Building Explicit Feature Maps",
-      "keyIdea": "A symmetric function $k(\\mathbf{x}, \\mathbf{z})$ is a valid kernel iff it equals an inner product $\\phi(\\mathbf{x})^\\top \\phi(\\mathbf{z})$ in some (possibly infinite-dimensional) Hilbert space, equivalently iff every Gram matrix $K_{ij} = k(\\mathbf{x}_i, \\mathbf{x}_j)$ is positive semidefinite.",
+      "title": "From feature maps to valid kernels",
+      "keyIdea": "A kernel lets the SVM work with inner products in feature space. To establish validity, exhibit a common feature map, use operations that preserve valid kernels, or prove symmetry and positive semidefiniteness for arbitrary finite input sets.",
       "cards": [
         {
-          "kicker": "Strategy 1 · Closure Rules",
-          "title": "Five Preserving Operations",
-          "body": "Valid kernels are closed under **sum** ($k_1 + k_2$), **positive scaling** ($c k_1, c > 0$), **product** ($k_1 \\cdot k_2$), **feature pre-composition** $k_3(\\phi(\\mathbf{x}), \\phi(\\mathbf{z}))$, and **PSD quadratic forms** $\\mathbf{x}^\\top A \\mathbf{z}$ ($A \\succeq 0$)."
+          "kicker": "Construction rules",
+          "title": "Combine known kernels",
+          "body": "For valid kernels $k_1,k_2$, their sum, pointwise product and positive multiples are valid. Applying the same map to both inputs before evaluating a kernel also works. A bilinear form $\\mathbf{x}^\\top A\\mathbf{z}$ is valid for symmetric positive semidefinite $A$."
         },
         {
-          "kicker": "Strategy 2 · Explicit φ(x)",
-          "title": "Expand & Factor Square Roots",
-          "body": "For polynomial kernels like $(\\mathbf{x}_1^\\top \\mathbf{x}_2 + 1)^2$, expand every cross-term and split binomial factors like $2 x_1 x_2$ symmetrically into $\\sqrt{2} x_1 \\cdot \\sqrt{2} x_2$."
+          "kicker": "Polynomial kernel",
+          "title": "What does the constant add?",
+          "body": "For a positive integer $p$, repeated products give $(\\mathbf{x}^\\top\\mathbf{z})^p$. Adding the constant kernel one before taking the power gives $(\\mathbf{x}^\\top\\mathbf{z}+1)^p$. At degree two, this adds linear features and a constant to the quadratic map."
         },
         {
-          "kicker": "Strategy 3 · Power Series",
-          "title": "Infinite-Dimensional Kernels",
-          "body": "RBF $e^{-\\gamma\\|\\mathbf{x}-\\mathbf{z}\\|^2}$ and rational kernels $\\frac{a}{1 - f(\\mathbf{x})f(\\mathbf{z})}$ expand via Taylor or geometric series $\\sum_{m=0}^\\infty a\\,f(\\mathbf{x})^m f(\\mathbf{z})^m$ into valid inner products."
+          "kicker": "Gaussian kernel",
+          "title": "Factor the exponential",
+          "body": "Bishop expands the squared distance. With $u(\\mathbf{x})=\\exp(-\\|\\mathbf{x}\\|^2/(2\\sigma^2))$, the result is $u(\\mathbf{x})\\exp(\\mathbf{x}^\\top\\mathbf{z}/\\sigma^2)u(\\mathbf{z})$. Exponentiating a valid kernel and scaling both sides by the same function preserve validity."
         }
       ],
       "equation": {
-        "title": "Mercer Condition & Kernel Closure Algebra",
+        "title": "Mercer criterion for a real symmetric kernel",
         "formulaBadge": "F7.5",
-        "latex": "k(\\mathbf{x}, \\mathbf{z}) = \\phi(\\mathbf{x})^\\top \\phi(\\mathbf{z}) \\iff \\forall \\mathbf{c} \\in \\mathbb{R}^N:\\; \\mathbf{c}^\\top K \\mathbf{c} \\ge 0",
+        "latex": "\\begin{aligned}K_{ij}&=k(\\mathbf{x}_i,\\mathbf{x}_j)\\\\ \\mathbf{c}^\\top K\\mathbf{c}&=\\sum_{i,j=1}^N c_i c_j k(\\mathbf{x}_i,\\mathbf{x}_j)\\ge0\\end{aligned}",
         "legend": [
-          "**Constant kernel:** $k(\\mathbf{x}, \\mathbf{z}) = c \\ge 0$ is valid via $\\phi(\\mathbf{x}) = \\sqrt{c}$",
-          "**Forbidden moves:** $k_1 - k_2$ or $c k_1$ with $c < 0$ can produce negative eigenvalues!"
+          "Check every finite input set and every coefficient vector $\\mathbf{c}\\in\\mathbb{R}^N$.",
+          "A constant kernel $k(\\mathbf{x},\\mathbf{z})=c$ with $c\\ge0$ has the scalar feature $\\sqrt c$.",
+          "Subtraction and negative scaling can violate the criterion. One negative quadratic form is enough to disprove validity."
         ]
       },
-      "prose": "For inputs $u=(1,2)$ and $v=(3,1)$, the ordinary dot product is 5. Squaring gives 25. Expanding it reveals two squared-coordinate products and a mixed term with coefficient 2. A feature map can share that coefficient between the two inputs by multiplying the mixed feature of each by $\\sqrt2$.\n\nThis is a useful test for a proposed kernel. If you can express it as an inner product of the same map on both arguments, any finite Gram quadratic form becomes a squared norm.",
+      "prose": "### Where does the feature map enter?\n\nLecture 9 lifts a point with coordinates $(x,y)$ into three dimensions using $\\phi(x,y)=(x,y,-\\sqrt{x^2+y^2})^\\top$. The third coordinate records the negative distance from the origin. A plane in this space can separate the lecture's data even though a line in the original plane cannot.\n\nIn the dual, replacing every input by its feature vector changes only the inner products. Define a kernel $k$ that computes these products directly.\n\n$$k(\\mathbf{x}_i,\\mathbf{x}_j)=\\phi(\\mathbf{x}_i)^\\top\\phi(\\mathbf{x}_j).$$\n\nThis is the **kernel trick**. Use the same function for training and prediction. With $S$ the set of indices with $\\alpha_i>0$, the predicted class is\n\n$$h(\\mathbf{x})=\\operatorname{sign}\\left(\\sum_{i\\in S}\\alpha_i y_i k(\\mathbf{x}_i,\\mathbf{x})+b\\right).$$\n\n### Recover the features of a quadratic kernel\n\nFor two inputs $\\mathbf{x},\\mathbf{z}$ in two dimensions, Bishop expands the second-order kernel used in Lecture 9.\n\n$$(\\mathbf{x}^\\top\\mathbf{z})^2=x_1^2z_1^2+2x_1x_2z_1z_2+x_2^2z_2^2.$$\n\nThe middle term needs a factor of two. Split it evenly between the two feature vectors. Their common map is $\\phi(\\mathbf{x})=(x_1^2,\\sqrt{2}x_1x_2,x_2^2)^\\top$. Taking its dot product with $\\phi(\\mathbf{z})$ recovers all three terms.\n\n### How can we test a proposed kernel?\n\nFor any finite collection of $N$ inputs, form the Gram matrix $K$ with entries $K_{ij}=k(\\mathbf{x}_i,\\mathbf{x}_j)$. A feature map makes $K$ symmetric. For every real coefficient vector $\\mathbf{c}$,\n\n$$\\mathbf{c}^\\top K\\mathbf{c}=\\left\\|\\sum_i c_i\\phi(\\mathbf{x}_i)\\right\\|^2\\ge0.$$\n\nThis is positive semidefiniteness. The converse also holds. The Mercer criterion used in Lecture 9 requires these two properties for **every** finite input set.\n\n### What does the Gaussian width control?\n\nThe Gaussian radial basis function (RBF) kernel has width $\\sigma>0$.\n\n$$k(\\mathbf{x},\\mathbf{z})=\\exp\\left(-\\frac{\\|\\mathbf{x}-\\mathbf{z}\\|^2}{2\\sigma^2}\\right).$$\n\nLecture 9 fixes $C=1000$ and decreases $\\sigma$ from $0.5$ to $0.005$. At a fixed nonzero distance, the kernel value falls as the width shrinks. Each support vector then influences a smaller neighborhood. Choose the width and penalty together by cross-validation.",
       "atomRefs": [
         "S5",
         "S9"
@@ -137,91 +138,102 @@
       "id": "sec-playbook",
       "navLabel": "Playbook",
       "eyebrow": "04 · KKT Reference & Exam Playbook",
-      "title": "Support Vector Regime Table & Exam Signal Playbook",
+      "title": "Reading an SVM solution from scores and multipliers",
       "tables": [
         {
-          "heading": "Soft-Margin SVM Point Taxonomy (KKT Conditions)",
+          "heading": "Soft-margin KKT conditions at the optimum",
           "headers": [
-            "Dual Multiplier αᵢ*",
-            "Slack ξᵢ*",
-            "Margin Value yᵢ(w*ᵀxᵢ + b*)",
-            "Geometric Role & Use for b*"
+            "Multiplier",
+            "Slack",
+            "Signed score",
+            "Interpretation"
           ],
           "rows": [
             [
-              "$\\alpha_i^* = 0$",
-              "$\\xi_i^* = 0$",
-              "$\\ge 1$",
-              "Non-SV (outside/on margin); removing leaves hyperplane unchanged"
+              "$\\alpha_i=0$",
+              "$\\xi_i=0$",
+              "$z_i\\ge1$",
+              "No contribution to the weight sum. Equality is possible."
             ],
             [
-              "$0 < \\alpha_i^* < C$",
-              "$\\xi_i^* = 0$",
-              "$= 1$ (exact)",
-              "**Free SV** on margin; **USE** to compute $b^* = y_i - \\mathbf{w}^{*\\top}\\mathbf{x}_i$"
+              "$0<\\alpha_i<C$",
+              "$\\xi_i=0$",
+              "$z_i=1$",
+              "Free support vector. Use the margin equality to recover $b$."
             ],
             [
-              "$\\alpha_i^* = C$",
-              "$0 < \\xi_i^* < 1$",
-              "$\\in (0, 1)$",
-              "Bounded SV: **correctly classified**, strictly inside margin; do NOT use for $b^*$"
+              "$\\alpha_i=C$",
+              "$\\xi_i=0$",
+              "$z_i=1$",
+              "A bounded support vector can lie exactly on the margin."
             ],
             [
-              "$\\alpha_i^* = C$",
-              "$\\xi_i^* = 1$",
-              "$= 0$",
-              "Bounded SV lying **exactly on the decision boundary**"
+              "$\\alpha_i=C$",
+              "$0<\\xi_i<1$",
+              "$0<z_i<1$",
+              "Correct class, inside the margin."
             ],
             [
-              "$\\alpha_i^* = C$",
-              "$\\xi_i^* > 1$",
-              "$< 0$",
-              "Bounded SV: **misclassified** (wrong side of decision boundary)"
+              "$\\alpha_i=C$",
+              "$\\xi_i=1$",
+              "$z_i=0$",
+              "On the decision boundary."
+            ],
+            [
+              "$\\alpha_i=C$",
+              "$\\xi_i>1$",
+              "$z_i<0$",
+              "On the wrong side of the decision boundary."
             ]
           ]
         },
         {
-          "heading": "Exam Signal → Action Playbook",
+          "heading": "Choosing a derivation",
           "headers": [
-            "When the exam mentions…",
-            "Immediate move",
-            "Watch out for"
+            "Question",
+            "First step",
+            "Check the conclusion"
           ],
           "rows": [
             [
-              "Non-separable data (XOR) + hard-margin dual",
-              "State primal is **infeasible** $\\implies$ dual is **unbounded above** ($\\alpha_i \\to \\infty$) (`F7.1`, `F7.3`)",
-              "Don't claim $\\alpha_i = 0$ — infeasibility blows up the dual!"
+              "Can a hard-margin SVM separate the data?",
+              "Check whether all $y_i f(\\mathbf{x}_i)\\ge1$ can hold in the chosen feature space.",
+              "If infeasible, the hard-margin dual is unbounded above. Soft margins allow violations at a cost."
             ],
             [
-              "Recover $b^*$ from optimal $\\boldsymbol{\\alpha}^*$",
-              "Restrict strictly to $0 < \\alpha_j^* < C$ so $\\xi_j^* = 0$ and $y_j f(\\mathbf{x}_j)=1$ (`F7.4`)",
-              "Points with $\\alpha_j^* = C$ may have $\\xi_j^* > 0$ and give wrong $b^*$."
+              "How is the bias recovered?",
+              "Choose $j$ with $0<\\alpha_j<C$ and set $z_j=1$.",
+              "If no multiplier is free, derive bounds on $b$ from the remaining KKT inequalities."
             ],
             [
-              "Augmented $\\tilde{\\mathbf{w}} = (\\mathbf{w}, b)$ with $\\frac{1}{2}\\|\\tilde{\\mathbf{w}}\\|^2$",
-              "Explain **non-equivalence** ($b^2$ penalized) and drop $\\sum \\alpha_i y_i = 0$ in dual (`F7.1`)",
-              "Setting $\\nabla_{\\tilde{\\mathbf{w}}} L = 0$ gives $\\tilde{\\mathbf{w}}^* = \\sum \\alpha_i y_i \\tilde{\\mathbf{x}}_i$ with no equality constraint!"
+              "What if the bias is penalized?",
+              "Adding $b^2/2$ changes stationarity to $b=\\sum_i\\alpha_i y_i$.",
+              "The standard equality $\\sum_i\\alpha_i y_i=0$ relied on an unpenalized bias."
             ],
             [
-              "Prove $k(\\mathbf{x}, \\mathbf{y})$ is a valid kernel",
-              "Try 5 closure rules first; for $1/(1-r)$ use geometric series $\\sum_{m=0}^\\infty r^m$ (`F7.5`)",
-              "Verify $|r| < 1$ on the given domain (e.g. $x_i, y_j \\in (0,1)$) before expanding!"
+              "Is a proposed kernel valid?",
+              "Try a feature map or closure rules. Otherwise check the Gram criterion.",
+              "A single positive semidefinite Gram matrix cannot establish validity for all inputs."
             ],
             [
-              "Explicit $\\phi(\\mathbf{x})$ for $(\\mathbf{x}_1^\\top \\mathbf{x}_2 + 1)^2$",
-              "Expand all squares and cross-terms; attach $\\sqrt{2}$ to every factor-$2$ cross-term (`F7.5`)",
-              "For $\\mathbf{x} \\in \\mathbb{R}^2$, $(\\mathbf{x}_1^\\top\\mathbf{x}_2+1)^2$ has **6** terms (not 3!)."
+              "Does a series define a kernel?",
+              "For a geometric series $\\sum_{m=0}^\\infty r^m$, first verify $|r|<1$ throughout the domain.",
+              "Show each partial sum is a valid kernel. For any fixed Gram matrix size, the quadratic form converges to a limit of nonnegative values."
             ],
             [
-              "Comparing $C_1 < C_2$ on non-separable data",
-              "Prove $C_1$ gives **wider margin** ($2/\\|\\mathbf{w}_1\\| \\ge 2/\\|\\mathbf{w}_2\\|$) and **more slack** (`F7.2`)",
-              "Number of SVs is NOT guaranteed monotonic in $C$, and large $C$ cannot separate non-separable data."
+              "Which features does a square produce?",
+              "Expand $(\\mathbf{x}^\\top\\mathbf{z}+1)^2$ and split coefficients between the maps.",
+              "In two dimensions the three quadratic features are joined by $\\sqrt2 x_1,\\sqrt2 x_2$ and $1$."
+            ],
+            [
+              "What changes as the penalty increases?",
+              "Compare the two optimality inequalities above.",
+              "For nonzero normals the full width cannot increase. Equal widths are possible."
             ]
           ]
         }
       ],
-      "prose": "Separate three questions when a training point changes. Does the old separator remain feasible? Can the optimum improve? Does a particular algorithm have to return exactly the same parameters? Removing a constraint enlarges the feasible set. Showing that the old solution is still optimal requires another argument, such as a matching dual certificate.",
+      "prose": "### Start with the signed score\n\nIn Bishop's diagram of overlapping classes, the decision boundary and the two margin planes mark different events. To read the diagram for either class, multiply the score $f(\\mathbf{x}_i)$ by the true label $y_i$. The signed score $z_i=y_i f(\\mathbf{x}_i)$ is zero on the decision boundary and one on the margin plane for that class.\n\nAt the soft-margin optimum the slack is $\\xi_i=\\max(0,1-z_i)$. A positive slack means a margin violation. Only when $\\xi_i>1$ does $z_i$ become negative. At $\\xi_i=1$ the classifier has a tie.\n\n### Decide what the multiplier tells you\n\nLet $\\alpha_i$ be the multiplier of the relaxed margin constraint and $C>0$ the penalty per unit of slack. If $z_i>1$, the constraint has a positive gap. Complementary slackness forces $\\alpha_i=0$. If $z_i<1$, the slack is positive, so $(C-\\alpha_i)\\xi_i=0$ forces $\\alpha_i=C$.\n\nAt $z_i=1$, both the gap and the slack vanish. Neither product determines the multiplier by itself. This explains why a free support vector must lie on the margin, while a point on the margin need not be free.\n\n### Check whether a changed point affects the optimum\n\nConsider a point with $\\alpha_i=0$. If it moves but still has $z_i\\ge1$ under the old classifier, the old solution remains feasible with zero slack for that point. Its contribution to the weight sum is still zero. All KKT conditions continue to hold, so the old solution remains optimal. Once the point crosses its margin plane, this argument no longer applies.\n\n### Compare two penalty settings\n\nFor a fixed training set and kernel, let $A_j$ be half the squared weight norm and $B_j$ the total slack at the optimum for penalty $C_j$. If $0<C_1<C_2$, each solution minimizes its own objective.\n\n$$A_1+C_1 B_1\\le A_2+C_1 B_2,\\qquad A_2+C_2 B_2\\le A_1+C_2 B_1.$$\n\nAdding cancels both norms and gives $(C_2-C_1)(B_2-B_1)\\le0$. Thus $B_2\\le B_1$. Substitution into the first inequality gives $A_1\\le A_2$. The larger penalty cannot increase total slack, but the number of support vectors does not follow from these inequalities.",
       "atomRefs": [
         "S19",
         "S22"
