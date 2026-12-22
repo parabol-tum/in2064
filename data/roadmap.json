@@ -26,10 +26,24 @@
       }
     ],
     "keyPatterns": [
-      "Problems 1–4 · Check matrix dimensions, rewrite double sums and use rank and eigenvalues to test invertibility.",
-      "Problems 5–8 · Prove positive semidefiniteness and decide when a quadratic has a unique minimum.",
-      "Problems 9–12 · Test independence claims, integrate joint densities and interpret a positive test.",
-      "Problems 13–14 · Compute Gaussian expectations and covariance using second moments and the trace."
+      "Problems 1–4 · Check matrix dimensions, rewrite double sums as xᵀMx, and test invertibility via rank and nonzero eigenvalues.",
+      "Problems 5–8 · Prove positive semidefiniteness (xᵀAx ≥ 0 ⇔ λᵢ ≥ 0) and decide when a quadratic has a unique global minimum.",
+      "Problems 9–12 · Distinguish marginal vs conditional independence, integrate joint densities, and apply Bayes’ rule.",
+      "Problems 13–14 · Compute Gaussian quadratic expectations and affine covariance via second moments and cyclic trace."
+    ],
+    "coreConcepts": [
+      {
+        "concept": "Symmetric PSD Matrices & Eigenvalues",
+        "whyItMatters": "A symmetric matrix A is PSD iff all λᵢ ≥ 0 (and PD iff all λᵢ > 0). This single equivalence drives Ridge invertibility (P3), Hessian convexity proofs (P5), SVM dual concavity (P7), and PCA variance (P8)."
+      },
+      {
+        "concept": "Matrix Calculus & Cyclic Trace Trick",
+        "whyItMatters": "Turning scalar quadratic forms xᵀAx into tr(Axxᵀ) and using ∂(xᵀAx)/∂x = (A+Aᵀ)x lets you differentiate Ridge, LDA/QDA, PCA, and GMM M-step objectives cleanly without index errors."
+      },
+      {
+        "concept": "Independence vs. Conditional Independence",
+        "whyItMatters": "Two variables can be conditionally independent given a parameter (i.i.d. coin flips given θ) yet marginally dependent, or marginally independent yet dependent once their sum is observed (explaining away)."
+      }
     ]
   },
   {
@@ -69,10 +83,24 @@
       }
     ],
     "keyPatterns": [
-      "L1 vs L2 vs L∞ distance orderings & unit-ball nesting (B1 ⊂ B2 ⊂ B∞)",
-      "Weighted kNN tie-enlargement & adversarial proximity sensitivity",
-      "Why misclassification error stalls (ΔiE = 0) while Gini/Entropy split",
-      "Axis-aligned depth bounds, regression tree squared-error gain & pruning"
+      "Weighted kNN with 1/d weights, tie-enlargement of Nₖ, and adversarial proximity hijacking (Retake 2026 P1)",
+      "Computing root impurity gain ΔiE, ΔiG, ΔiH from 2D plots or data tables (Exams 2018, 2022R, 2025 P1)",
+      "1D regression trees: sort by x first, compute leaf means & SSE reduction, and match step plots (Exams 2023, 2024 P1)",
+      "Reduced-error post-pruning: collapse using training counts, evaluate accuracy on validation set (Retake 2023 P1)"
+    ],
+    "coreConcepts": [
+      {
+        "concept": "Unit-Ball Nesting (B₁ ⊂ B₂ ⊂ B∞) vs. Neighbor Reversal",
+        "whyItMatters": "Even though d∞ ≤ d₂ ≤ d₁ always holds for any fixed pair, different norms stretch axial vs. diagonal offsets differently, so the nearest neighbor—and predicted class—can flip between L₁ and L₂."
+      },
+      {
+        "concept": "Why Misclassification Error Stalls While Gini & Entropy Split",
+        "whyItMatters": "Misclassification error iE(π) = 1 − max πc is piecewise linear, so splits that improve node purity can still give ΔiE = 0 and stop tree growth too early; strictly concave Gini and Entropy reward purer children."
+      },
+      {
+        "concept": "Feature Scaling & Online Updates: k-NN vs. Decision Trees",
+        "whyItMatters": "k-NN distances are distorted by unscaled units (needs standardization) but handle online point edits with zero retraining; Decision Trees are invariant to monotone feature scaling but require rebuilding when root splits shift."
+      }
     ],
     "route": "/chapters/ch01-knn-dt"
   },
@@ -101,8 +129,23 @@
       }
     ],
     "keyPatterns": [
-      "Bounded-support MLE (never blindly differentiate — check monotonicity!)",
-      "Recognizing conjugate posteriors by kernel matching"
+      "Bounded-support MLE & MAP (Shifted Exponential, Uniform-Beta): check monotonicity at the support boundary min xᵢ / max xᵢ (Retakes 2022, 2026 P2)",
+      "Discrete joint/Markov chain MLE from contingency/transition count tables & LOOCV log-likelihood failure (Exams 2023R, 2025 P2)",
+      "Conjugate kernel matching (Beta-Binomial, Normal-Normal, Gamma-Poisson) without computing the normalizing integral"
+    ],
+    "coreConcepts": [
+      {
+        "concept": "Support Constraints Before Differentiation",
+        "whyItMatters": "When the parameter θ appears in the support indicator 1{θ ≤ min xᵢ} or 1{max xᵢ ≤ b}, the likelihood jumps at the boundary and is monotonic inside—setting the derivative to zero misses the true optimum."
+      },
+      {
+        "concept": "MLE vs. MAP vs. Posterior Predictive Distribution",
+        "whyItMatters": "MLE maximizes p(D|θ) alone; MAP maximizes p(θ|D) ∝ p(D|θ)p(θ) (mode); full Bayesian prediction integrates over all plausible θ via ∫ p(x_new|θ)p(θ|D)dθ, widening predictive variance when data is scarce."
+      },
+      {
+        "concept": "Conjugacy & Kernel Matching",
+        "whyItMatters": "If prior and likelihood share the same functional form in θ, dropping all θ-independent constants immediately reveals the posterior family and hyperparameters (e.g. Beta(a+|T|, b+|H|) or precision β_N = β_0 + N)."
+      }
     ],
     "route": "/chapters/ch02-prob-inf"
   },
@@ -136,8 +179,24 @@
       }
     ],
     "keyPatterns": [
-      "Closed-form normal equations & invertibility with Ridge λI",
-      "GLM log-likelihood derivation for non-Gaussian count/positive targets"
+      "Primal vs. Dual Ridge matrix identity when D ≫ N, and why XᵀX + λI is always invertible for λ > 0 (Exams 2023, 2026R P3)",
+      "MAP equivalence: Gaussian prior → L₂ Ridge; Laplace prior → L₁ Lasso sparsity (Exam 2022 P3)",
+      "Custom GLM negative log-likelihood & gradient descent update, e.g., Poisson regression with exp(θᵀx) (Exam 2025 P3)",
+      "Bias-Variance-Noise decomposition & polynomial degree selection via validation set"
+    ],
+    "coreConcepts": [
+      {
+        "concept": "Linearity in Parameters vs. Nonlinear Basis Functions",
+        "whyItMatters": "Linear regression can fit arbitrary nonlinear curves y(x) = wᵀφ(x) (polynomials, Gaussians, RBFs) while remaining convex and closed-form because the model is linear in the weights w."
+      },
+      {
+        "concept": "Why Ridge Guarantees Invertibility & Dual Efficiency",
+        "whyItMatters": "Even when D > N or columns of Φ are collinear (making ΦᵀΦ singular), adding λI shifts every eigenvalue from μᵢ ≥ 0 to μᵢ + λ > 0; when D ≫ N, the dual identity swaps a D×D inversion for an N×N one."
+      },
+      {
+        "concept": "Probabilistic View of Regularization & Bias-Variance Tradeoff",
+        "whyItMatters": "Squared error is Gaussian MLE; L₂/L₁ penalties correspond to Gaussian/Laplace priors on w. Increasing model degree lowers bias but spikes variance, so complexity must be chosen on validation data."
+      }
     ],
     "route": "/chapters/ch03-linreg"
   },
@@ -167,8 +226,24 @@
       }
     ],
     "keyPatterns": [
-      "Deriving log-odds ratio log(p(y=1|x)/p(y=0|x)) for custom class-conditionals",
-      "When shared covariance yields linear vs quadratic decision boundaries"
+      "Deriving posterior log-odds a(x) = log[p(x|C₁)p(C₁) / (p(x|C₀)p(C₀))] for Laplace, Poisson, or Exponential class-conditionals (Exams 2023R, 2025, 2026R P4)",
+      "Mixed-feature Naive Bayes classification from class-conditional densities & prior tables (Retake 2022 P4)",
+      "Shared covariance (LDA → linear boundary) vs. class-specific covariance (QDA → quadratic boundary)",
+      "Logistic regression cross-entropy gradient, sigmoid derivative σ'(a)=σ(1−σ), and divergence on linearly separable data"
+    ],
+    "coreConcepts": [
+      {
+        "concept": "Generative Models (Bayes → Sigmoid) vs. Discriminative Logistic Regression",
+        "whyItMatters": "Generative models fit p(x|y) and p(y), then apply Bayes' rule to get p(y=1|x) = σ(a(x)); discriminative models parameterize p(y=1|x) = σ(wᵀφ(x)) directly, needing fewer parameters and no density assumptions on x."
+      },
+      {
+        "concept": "When Generative Boundaries Are Linear vs. Nonlinear",
+        "whyItMatters": "In Gaussian classification, identical covariance Σ₀ = Σ₁ cancels the quadratic term xᵀΣ⁻¹x (LDA, linear); unequal covariances keep ½xᵀ(Σ₀⁻¹−Σ₁⁻¹)x (QDA, quadratic); Laplace yields piecewise-affine log-odds."
+      },
+      {
+        "concept": "Why Unregularized Logistic Regression Diverges on Separable Data",
+        "whyItMatters": "If uᵀxᵢ separates the classes cleanly, scaling w = t·u with t → ∞ drives cross-entropy loss strictly to 0 with no finite minimizer—adding L₂ regularization bounds ‖w‖."
+      }
     ],
     "route": "/chapters/ch04-linclf"
   },
@@ -203,8 +278,24 @@
       }
     ],
     "keyPatterns": [
-      "Proving convexity / μ-strong convexity via H(x) ≽ μI",
-      "Preservation of convexity under composition, affine maps & pointwise max"
+      "Proving convexity, strict convexity, or μ-strong convexity via 1st-order definition or Hessian eigenvalues (Exams 2025, 2026R P5)",
+      "Proving Lₚ norm convexity (p ≥ 1) vs. L₀ non-convexity by counterexample (Retake 2023 P5)",
+      "Deriving exact Gradient Descent convergence step-size range 0 < τ < 1/a on quadratics (Exam 2023 P5)",
+      "Convexity-preserving operations (non-negative sums, affine composition, pointwise max) & non-convex feasible set partitioning"
+    ],
+    "coreConcepts": [
+      {
+        "concept": "Convex vs. Strictly Convex vs. μ-Strongly Convex",
+        "whyItMatters": "Convexity guarantees every local minimum is global (but a minimum may not exist, e.g. eˣ, or be non-unique); μ-strong convexity (adding ½λ‖x‖² to a convex E) guarantees a unique global minimum."
+      },
+      {
+        "concept": "Hessian PSD Test & Rank-Deficient Pitfalls",
+        "whyItMatters": "Positive diagonal entries do NOT guarantee PSD; you must verify all eigenvalues λᵢ ≥ 0 (or zᵀHz ≥ 0 for all z). A zero eigenvalue at one point does not rule out strict convexity (e.g., f(x) = x⁴ at x = 0); for an already convex f, an affine direction along which f is linear rules out strict convexity."
+      },
+      {
+        "concept": "Step Size, Condition Number & Newton's Method",
+        "whyItMatters": "Too large a GD step size τ causes oscillation or divergence (error factor |1−2τa| ≥ 1); high condition number κ = λ_max/λ_min creates zig-zagging; Newton uses H⁻¹ to jump to the minimum of a PD quadratic in 1 step."
+      }
     ],
     "route": "/chapters/ch05-opt"
   },
@@ -239,8 +330,24 @@
       }
     ],
     "keyPatterns": [
-      "Matrix chain rule with shape-matching verification on custom layers",
-      "Piecewise-linear regions of 1-hidden-layer ReLU networks"
+      "Drawing computation graphs, summing multi-path gradients (residual skips), and identifying minimal cached tensors (Retake 2026 P6)",
+      "Input gradient ∂f/∂x_d and maximum distinct gradient count 2^K for 1-hidden-layer ReLU / LeakyReLU networks (Exam 2025 P6)",
+      "Sigmoid saturation & vanishing gradient proof y(1−y)xᵢ → 0, and LayerNorm 3-path backprop (Retakes 2022, 2023 P6)",
+      "Log-sum-exp & softmax numerical stability tricks, plus CNN output spatial size & parameter counting"
+    ],
+    "coreConcepts": [
+      {
+        "concept": "Reverse-Mode Backpropagation & Multi-Path Fan-Out",
+        "whyItMatters": "When a variable x feeds multiple branches (like y = Wx + x in a residual block), the total gradient ∂L/∂x is the sum of upstream gradients along every outgoing path—and only values used in local derivatives need caching."
+      },
+      {
+        "concept": "Activation Nonlinearity, Saturation & Piecewise-Linear Regions",
+        "whyItMatters": "Without nonlinear activations, deep layers collapse to one linear map. Sigmoid saturates at large |z| (σ'→0, killing gradients), whereas ReLU/LeakyReLU create up to 2^K piecewise-linear regions with constant non-vanishing active slopes."
+      },
+      {
+        "concept": "CNN Weight Sharing, Normalization & Regularization",
+        "whyItMatters": "Convolutions slide K filters across spatial locations (parameters depend on kernel size & channels, not H×W). BatchNorm normalizes across the batch, LayerNorm per sample, and Inverted Dropout scales by 1/(1−p) during training."
+      }
     ],
     "route": "/chapters/ch06-dl"
   },
@@ -270,8 +377,24 @@
       }
     ],
     "keyPatterns": [
-      "Reading support vectors, margin violations & b from α_i and ξ_i via KKT",
-      "Proving or disproving valid kernels via Gram matrix PSD & closure rules"
+      "Soft-margin dual formulation (0 ≤ αᵢ ≤ C), recovering w* = ∑αᵢ*yᵢxᵢ from all αᵢ* > 0 and solving b* from a free support vector 0 < αⱼ* < C (Exam 2025 P7)",
+      "Diagnosing support vectors, margin violations (ξᵢ), boundary invariance, and effect of C via KKT (Retake 2026 P7)",
+      "Proving valid kernels via explicit feature maps φ(x) or closure rules, and XOR lift to 3D (Exams 2023, 2024 P6)",
+      "Implicit bias term x̃ = (x, 1) dual derivation & why penalizing b²/2 changes the optimization problem (Exams 2022, 2023R P7)"
+    ],
+    "coreConcepts": [
+      {
+        "concept": "Three Regimes of Soft-Margin KKT Multipliers",
+        "whyItMatters": "αᵢ* = 0 lies on or outside the margin (ξᵢ* = 0, yᵢf(xᵢ) ≥ 1; removing it leaves the optimum unchanged); 0 < αᵢ* < C lies strictly on the margin (ξᵢ* = 0, valid to solve for b*); αᵢ* = C sits on or inside/violating the margin (ξᵢ* ≥ 0, cannot safely solve for b*)."
+      },
+      {
+        "concept": "Penalty C & Equivalence to Regularized Hinge Loss",
+        "whyItMatters": "Minimizing ½‖w‖² + C∑ξᵢ equals minimizing Hinge loss ∑max(0, 1−yᵢf(xᵢ)) + λ‖w‖² with λ = 1/(2C). Larger C penalizes slack harder (narrower or equal margin, risk of overfitting); smaller C allows wider margin and more slack."
+      },
+      {
+        "concept": "The Kernel Trick & Positive Semidefinite Closure Rules",
+        "whyItMatters": "Because the SVM dual and prediction depend only on inner products xᵢᵀxⱼ, replacing them with k(xᵢ,xⱼ) = φ(xᵢ)ᵀφ(xⱼ) operates in high- or infinite-dimensional spaces (like RBF) without ever materializing φ(x)."
+      }
     ],
     "route": "/chapters/ch07-svm"
   },
@@ -311,8 +434,24 @@
       }
     ],
     "keyPatterns": [
-      "Computing SVD / PCA by hand from U, Σ, V^T and Frobenius approximation error",
-      "Explained variance ratio & total variance Tr(Σ) under orthogonal transforms"
+      "Rank-k SVD truncation (always sort singular values first!), user projection z = qᵀVₖ, and reconstruction (Retake 2026 P8)",
+      "Total variance invariance tr(ΓᵀΣΓ) = tr(Σ) and PCA rotation alignment / OLS with orthogonal basis (Exams 2022, 2023R, 2025 P8)",
+      "Power iteration convergence rate |λ₁|/|λ₂|, sign flips for λ₁ < 0, and Rayleigh quotient (Exam 2024 P8)",
+      "Linear autoencoder = PCA subspace up to invertible matrix P (non-unique weights, distance preservation caveats) (Exam 2023 P8)"
+    ],
+    "coreConcepts": [
+      {
+        "concept": "Max-Variance & Min-Reconstruction Equivalence in PCA",
+        "whyItMatters": "Projecting centered data onto the top-K eigenvectors of S = (1/N)X_cᵀX_c simultaneously maximizes retained variance ∑_{i=1}^K λᵢ and minimizes squared reconstruction error ∑_{i=K+1}^D λᵢ, while orthogonal rotation preserves total variance tr(S)."
+      },
+      {
+        "concept": "SVD as Simultaneous PCA & Optimal Rank-k Approximation",
+        "whyItMatters": "For centered X_c = UΣVᵀ, right singular vectors V are the PCA axes, singular values satisfy λᵢ = σᵢ²/N, and Eckart-Young guarantees keeping the k largest σᵢ gives the best Frobenius rank-k approximation."
+      },
+      {
+        "concept": "Linear Autoencoders vs. Nonlinear Manifold Methods (t-SNE)",
+        "whyItMatters": "A linear autoencoder spans the exact PCA subspace (with infinitely many non-orthogonal weight pairs W₁P, P⁻¹W₂), whereas nonlinear autoencoders and t-SNE preserve curved manifold structure (with perplexity controlling local vs. global neighborhood size)."
+      }
     ],
     "route": "/chapters/ch08-dr"
   },
@@ -347,8 +486,24 @@
       }
     ],
     "keyPatterns": [
-      "Proving GMM responsibilities collapse to hard 0/1 K-Means assignments as σ → 0",
-      "Deriving E-step and M-step updates for custom mixture distributions"
+      "Proving isotropic GMM responsibilities γᵢₖ collapse to hard 0/1 K-Means assignments as σ → 0 (Retake 2026 P9)",
+      "K-Means++ sampling probabilities D(x)² / ∑D(x')² & 2-component GMM visual clustering (Exam 2025 P9)",
+      "Matching isotropic / diagonal / full covariance GMMs to 2D cluster plots & proving likelihood singularity as σₖ → 0 (Exam 2023 P9)",
+      "Factored GMM density matching, E-step/M-step derivations, and unscaled feature distortion in K-Means (Exams 2022, 2023R P9)"
+    ],
+    "coreConcepts": [
+      {
+        "concept": "Why K-Means Fails on Elliptical, Multi-Scale, or Unscaled Clusters",
+        "whyItMatters": "K-Means assigns points purely by Euclidean distance to centroids (linear Voronoi boundaries), assuming spherical equal-variance clusters—so unscaled axes or tilted/anisotropic clusters require standardization or full-covariance GMMs."
+      },
+      {
+        "concept": "EM as Alternating Soft Assignment (E-step) & Weighted MLE (M-step)",
+        "whyItMatters": "Direct GMM log-likelihood has a log-of-sum with no closed form. EM computes posterior responsibilities γᵢₖ in the E-step, then updates πₖ, μₖ, Σₖ as γ-weighted empirical counts, means, and covariances in the M-step—monotonically non-decreasing likelihood."
+      },
+      {
+        "concept": "GMM Singularity & the σ → 0 Bridge to K-Means",
+        "whyItMatters": "If one Gaussian component centers on a single data point (μₖ = xᵢ) and shrinks Σₖ = ε²I → 0, its density blows up to +∞ (prevented by regularization or tying Σ); conversely, fixing shared Σₖ = σ²I and taking σ → 0 turns soft responsibilities into hard K-Means."
+      }
     ],
     "route": "/chapters/ch09-cluster"
   }

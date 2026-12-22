@@ -5,8 +5,8 @@
   "private": true,
   "description": "TUM IN2064 Machine Learning — Interactive Visual Lecture, Formula Cheat Sheet, Past Exams & Textbook Predictions",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "dev": "node scripts/build-i18n.mjs && astro dev",
+    "build": "node scripts/build-i18n.mjs && astro build",
     "preview": "astro preview",
     "check": "astro check",
     "astro": "astro"

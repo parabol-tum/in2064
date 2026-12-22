@@ -8,6 +8,7 @@ import {
   renderFormulaMap,
 } from "../lib/content";
 import { EXAM_FIGURES } from "../data/figures";
+import { ALL_CHAPTER_ZH_BUNDLES } from "../lib/i18n";
 
 const formulaMap = renderFormulaMap(FORMULAS);
 const readyModules = ROADMAP_MODULES.filter((m) => m.status === "ready" && m.id !== "ch00-math-refresher").map((m) => ({
@@ -38,6 +39,7 @@ const tutorContext = {
   title="Mock Exam Simulator · Parabol IN2064"
   activeNav="simulator"
   tutorContext={tutorContext}
+  zhBundles={["common", ...ALL_CHAPTER_ZH_BUNDLES]}
 >
   <section class="sim-hero">
     <div class="container">

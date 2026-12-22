@@ -3,20 +3,51 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import ParabolLogo from "../components/ParabolLogo.astro";
 import TumLogo from "../components/TumLogo.astro";
 import GlobalSearch, { type SearchEntry } from "../components/GlobalSearch.vue";
-import RoadmapHub, { type ModuleStat } from "../components/RoadmapHub.vue";
+import RoadmapHub, { type ModuleStat, type RoadmapFormulaItem, type RoadmapExamLink } from "../components/RoadmapHub.vue";
 import {
   ATOMS,
   FORMULAS,
   ROADMAP_MODULES,
   getAllChapters,
+  renderAtoms,
+  renderFormulas,
 } from "../lib/content";
 import { APP_CONFIG } from "../lib/config";
 import { pairsSampleUrl, url } from "../lib/paths";
 
 const chapters = await getAllChapters();
+const renderedFormulas = renderFormulas(FORMULAS);
+const renderedAtoms = renderAtoms(ATOMS);
 const statsByModule: Record<string, ModuleStat> = {};
 const searchItems: SearchEntry[] = [];
 let totalQuestions = 0;
+
+// Count cross-module citations for formulas and math theorem atoms
+const formulaPastCounts = new Map<string, number>();
+const formulaTotalCounts = new Map<string, number>();
+const atomPastCounts = new Map<string, number>();
+const atomTotalCounts = new Map<string, number>();
+
+// Helper: a single question card may combine two past papers (e.g. "Retake 2023 · P7 (2 pts) · Exam 2022 · P7 (4 pts)")
+function extractPastPaperLabels(source: string): string[] {
+  const matches = source.match(/\b(?:Exam|Retake)\s+\d{4}\s*·\s*P\d+/g);
+  if (matches && matches.length > 0) return matches;
+  return [source.replace(/\s*\([^)]*\)\s*/g, "").trim()];
+}
+
+for (const ch of chapters) {
+  for (const q of ch.data.questions) {
+    const pastPapers = q.tier === "past-exam" ? extractPastPaperLabels(q.source).length : 0;
+    for (const fid of q.formulaRefs ?? []) {
+      formulaTotalCounts.set(fid, (formulaTotalCounts.get(fid) ?? 0) + 1);
+      if (pastPapers > 0) formulaPastCounts.set(fid, (formulaPastCounts.get(fid) ?? 0) + pastPapers);
+    }
+    for (const aid of q.atomRefs ?? []) {
+      atomTotalCounts.set(aid, (atomTotalCounts.get(aid) ?? 0) + 1);
+      if (pastPapers > 0) atomPastCounts.set(aid, (atomPastCounts.get(aid) ?? 0) + pastPapers);
+    }
+  }
+}
 
 for (const a of ATOMS) {
   searchItems.push({
@@ -36,11 +67,62 @@ for (const ch of chapters) {
   const labCount = d.sections.filter((s) => !!s.labId).length;
   totalQuestions += d.questions.length;
 
+  const pastExamLinks: RoadmapExamLink[] = d.questions
+    .filter((q) => q.tier === "past-exam")
+    .flatMap((q) =>
+      extractPastPaperLabels(q.source).map((label, idx) => ({
+        id: `${q.id}-${idx}`,
+        label,
+        href: `${url(`/chapters/${d.id}`)}#${q.id}`,
+      }))
+    );
+
+  let mustKnowFormulas: RoadmapFormulaItem[];
+  if (d.id === "ch00-math-refresher") {
+    mustKnowFormulas = renderedAtoms
+      .filter((a) => a.kind === "theorem" && !!a.latexHtml)
+      .map((a) => ({
+        id: a.id,
+        title: a.title,
+        latexHtml: a.latexHtml!,
+        intuitionHtml: a.plainHtml,
+        pastExamCount: atomPastCounts.get(a.id) ?? 0,
+        totalCount: atomTotalCounts.get(a.id) ?? 0,
+        essential: true,
+        href: `${url("/cheatsheet")}#${a.id}`,
+      }))
+      .sort((a, b) => b.pastExamCount - a.pastExamCount || b.totalCount - a.totalCount)
+      .slice(0, 4);
+  } else {
+    mustKnowFormulas = renderedFormulas
+      .filter((f) => f.moduleId === d.id)
+      .map((f) => ({
+        id: f.id,
+        title: f.title,
+        latexHtml: f.latexHtml,
+        intuitionHtml: f.intuitionHtml,
+        pastExamCount: formulaPastCounts.get(f.id) ?? 0,
+        totalCount: formulaTotalCounts.get(f.id) ?? 0,
+        essential: f.cheatSheet === "essential",
+        href: `${url("/cheatsheet")}#${f.id}`,
+      }))
+      .sort(
+        (a, b) =>
+          Number(b.essential) - Number(a.essential) ||
+          b.pastExamCount - a.pastExamCount ||
+          b.totalCount - a.totalCount
+      )
+      .slice(0, 4);
+  }
+
   statsByModule[d.id] = {
     questions: d.questions.length,
+    pastExams: pastExamLinks.length,
     labs: labCount,
     questionIds: qIds,
     href: url(`/chapters/${d.id}`),
+    mustKnowFormulas,
+    pastExamLinks,
   };
 
   searchItems.push({
@@ -164,7 +246,7 @@ const allQIdsJson = JSON.stringify(chapters.flatMap((c) => c.data.questions.map(
           <h2 class="sec-title">Learning &amp; Exam Roadmap</h2>
         </div>
         <p class="sec-desc">
-          Select any module to inspect prerequisites, official textbook chapters, interactive labs, and high-yield exam patterns.
+          Select any module to inspect exam focus, must-know formulas, core concepts, past papers, and interactive labs.
         </p>
       </div>
 

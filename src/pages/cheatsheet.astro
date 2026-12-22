@@ -3,6 +3,7 @@ import AtomDeck from "../components/AtomDeck.vue";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import CheatSheetControls from "../components/CheatSheetControls.vue";
 import { ROADMAP_MODULES, getAllChapters, renderAtoms, renderFormulas } from "../lib/content";
+import { zhKey, isTranslatableText } from "../lib/i18n";
 import { url } from "../lib/paths";
 
 const atoms = renderAtoms();
@@ -92,7 +93,7 @@ const grouped = ROADMAP_MODULES.map((m) => ({
                     + Pin to A4
                   </button>
                 </div>
-                <h3>{f.title}</h3>
+                <h3 data-zh={isTranslatableText(f.title) ? zhKey(f.title) : undefined}>{f.title}</h3>
                 <div class="cs-math" set:html={f.latexHtml} />
                 <div class="cs-int" set:html={f.intuitionHtml} />
                 {f.watchOutHtml && (

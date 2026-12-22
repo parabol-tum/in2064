@@ -15,6 +15,7 @@ import {
 } from "../../lib/content";
 import { EXAM_FIGURES } from "../../data/figures";
 import { renderInlineMarkdown, renderLatex, renderRichText } from "../../lib/math";
+import { zhKey, isTranslatableText } from "../../lib/i18n";
 import { url } from "../../lib/paths";
 import type { QuestionItem } from "../../lib/types";
 
@@ -44,6 +45,7 @@ const atomMap = renderAtomMap(ATOMS.filter((atom) => refs.has(atom.id)));
 
 const mi = (s: string) => renderInlineMarkdown(s);
 const eq = (tex: string) => renderLatex(tex, true);
+const zk = (s?: string) => (s && isTranslatableText(s) ? zhKey(s) : undefined);
 
 const tutorContext = {
   pageTitle: `Module ${data.number}: ${data.title} (TUM IN2064)`,
@@ -71,6 +73,7 @@ const tutorContext = {
   title={`${data.number} · ${data.title} · Parabol IN2064`}
   activeNav="chapter"
   tutorContext={tutorContext}
+  zhBundles={["common", data.id]}
 >
   <!-- Calm Editorial Chapter Header -->
   <section class="ch-hero">
@@ -85,8 +88,8 @@ const tutorContext = {
         <span>{data.examStat}</span>
       </div>
 
-      <h1 class="ch-title">{data.title}</h1>
-      <p class="ch-lead" set:html={mi(data.lead)} />
+      <h1 class="ch-title" data-zh={zk(data.title)}>{data.title}</h1>
+      <p class="ch-lead" data-zh={zk(data.lead)} set:html={mi(data.lead)} />
 
       <div class="ch-reading">
         <span>Reading</span>
@@ -143,14 +146,14 @@ const tutorContext = {
     {data.sections.map((sec, idx) => (
       <section id={sec.id} class="lec-section">
         <div class="sec-num">{sec.eyebrow}</div>
-        <h2 set:html={mi(sec.title)} />
+        <h2 data-zh={zk(sec.title)} set:html={mi(sec.title)} />
 
         {sec.prose && <div class="lec-prose" set:html={renderRichText(sec.prose)} />}
 
         {sec.keyIdea && (
           <div class="key-takeaway">
             <div class="kt-label">Key Idea</div>
-            <p class="kt-text" set:html={mi(sec.keyIdea)} />
+            <p class="kt-text" data-zh={zk(sec.keyIdea)} set:html={mi(sec.keyIdea)} />
           </div>
         )}
 
@@ -159,8 +162,8 @@ const tutorContext = {
             {sec.cards.map((card) => (
               <div class="prop-card">
                 <div class="prop-kicker">{card.kicker}</div>
-                <h4 set:html={mi(card.title)} />
-                <p set:html={mi(card.body)} />
+                <h4 data-zh={zk(card.title)} set:html={mi(card.title)} />
+                <p data-zh={zk(card.body)} set:html={mi(card.body)} />
               </div>
             ))}
           </div>
@@ -169,14 +172,14 @@ const tutorContext = {
         {sec.equation && (
           <div class="eq-spotlight">
             <div class="eq-spot-head">
-              <span class="eq-spot-title">{sec.equation.title}</span>
+              <span class="eq-spot-title" data-zh={zk(sec.equation.title)}>{sec.equation.title}</span>
               <span class="pill pill-blue">{sec.equation.formulaBadge}</span>
             </div>
             <div class="eq-spot-math" set:html={eq(sec.equation.latex)} />
             {sec.equation.legend.length > 0 && (
               <div class="eq-spot-legend">
                 {sec.equation.legend.map((item) => (
-                  <span set:html={mi(item)} />
+                  <span data-zh={zk(item)} set:html={mi(item)} />
                 ))}
               </div>
             )}
@@ -190,8 +193,8 @@ const tutorContext = {
             {sec.secondaryCards.map((card) => (
               <div class="prop-card">
                 <div class="prop-kicker">{card.kicker}</div>
-                <h4 set:html={mi(card.title)} />
-                <p set:html={mi(card.body)} />
+                <h4 data-zh={zk(card.title)} set:html={mi(card.title)} />
+                <p data-zh={zk(card.body)} set:html={mi(card.body)} />
               </div>
             ))}
           </div>
@@ -199,14 +202,14 @@ const tutorContext = {
 
         {sec.callout && (
           <div class={`callout ${sec.callout.tone !== "neutral" ? `callout-${sec.callout.tone}` : ""}`}>
-            <div class="callout-title">{sec.callout.title}</div>
-            <div set:html={mi(sec.callout.body)} />
+            <div class="callout-title" data-zh={zk(sec.callout.title)}>{sec.callout.title}</div>
+            <div data-zh={zk(sec.callout.body)} set:html={mi(sec.callout.body)} />
           </div>
         )}
 
         {sec.tables && sec.tables.map((tbl) => (
           <>
-            <h3>{tbl.heading}</h3>
+            <h3 data-zh={zk(tbl.heading)}>{tbl.heading}</h3>
             <div class="md-table-wrap">
               <table class="md-table">
                 <thead>
@@ -220,7 +223,7 @@ const tutorContext = {
                   {tbl.rows.map((row) => (
                     <tr>
                       {row.map((cell) => (
-                        <td set:html={mi(cell)} />
+                        <td data-zh={zk(cell)} set:html={mi(cell)} />
                       ))}
                     </tr>
                   ))}

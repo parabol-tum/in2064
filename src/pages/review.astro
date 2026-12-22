@@ -3,12 +3,13 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import ReviewDeck from "../components/ReviewDeck.vue";
 import { FORMULAS, getAllRenderedQuestions, renderFormulaMap } from "../lib/content";
 import { EXAM_FIGURES } from "../data/figures";
+import { ALL_CHAPTER_ZH_BUNDLES } from "../lib/i18n";
 
 const questions = await getAllRenderedQuestions();
 const formulaMap = renderFormulaMap(FORMULAS);
 ---
 
-<BaseLayout title="Flashcards & Review · Parabol IN2064" activeNav="review">
+<BaseLayout title="Flashcards & Review · Parabol IN2064" activeNav="review" zhBundles={["common", ...ALL_CHAPTER_ZH_BUNDLES]}>
   <section class="rev-hero">
     <div class="container">
       <span class="pill pill-blue">Anki-Style Spaced Repetition</span>

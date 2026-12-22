@@ -10,6 +10,11 @@ export interface ReadingMaterial {
   role: "Main" | "Extra";
 }
 
+export interface RoadmapConcept {
+  concept: string;
+  whyItMatters: string;
+}
+
 export interface RoadmapModule {
   id: string;
   number: string;
@@ -25,6 +30,7 @@ export interface RoadmapModule {
   visualLabs: string[];
   readingMaterials: ReadingMaterial[];
   keyPatterns: string[];
+  coreConcepts?: RoadmapConcept[];
   route?: string;
 }
 

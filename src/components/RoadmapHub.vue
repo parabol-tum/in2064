@@ -44,13 +44,13 @@
               <span class="rm-code">{{ mod.code }}</span>
               <span class="rm-diff" :class="`diff-${mod.difficulty}`">{{ mod.difficulty }}</span>
             </div>
-            <h3 class="rm-node-title">{{ mod.title }}</h3>
+            <h3 class="rm-node-title" :data-zh="zhKey(mod.title)">{{ mod.title }}</h3>
             <div class="rm-node-meta">
-              <span>{{ mod.examSlot }}</span>
+              <span class="rm-slot-pill">{{ mod.examSlot }}</span>
               <span>·</span>
               <span>{{ mod.examFrequency }}</span>
               <span v-if="statsByModule[mod.id]">
-                · {{ statsByModule[mod.id].questions }} problems · {{ statsByModule[mod.id].labs }} lab{{ statsByModule[mod.id].labs === 1 ? '' : 's' }}
+                · {{ statsByModule[mod.id].mustKnowFormulas.length }} must-know formulas · {{ statsByModule[mod.id].pastExams > 0 ? `${statsByModule[mod.id].pastExams} past exams` : `${statsByModule[mod.id].questions} exercises` }}
               </span>
               <span v-if="reviewedCount(mod.id) > 0" class="rm-prog-tag">
                 · ✓ {{ reviewedCount(mod.id) }}/{{ statsByModule[mod.id]?.questions ?? 0 }}
@@ -78,8 +78,61 @@
           <span v-else class="pill pill-neutral">Roadmap Planned</span>
         </div>
 
-        <h2 class="insp-title">{{ selected.number }}. {{ selected.title }}</h2>
-        <p class="insp-summary">{{ selected.summary }}</p>
+        <h2 class="insp-title" :data-zh="zhKey(selected.title)">{{ selected.number }}. {{ selected.title }}</h2>
+        <p class="insp-summary" :data-zh="zhKey(selected.summary)">{{ selected.summary }}</p>
+
+        <!-- 1. Exam Focus & Linked Past Papers -->
+        <div class="insp-block">
+          <div class="insp-lbl insp-lbl-accent">★ Exam Focus &amp; High-Yield Question Types</div>
+          <ul class="pattern-list">
+            <li v-for="(pt, idx) in selected.keyPatterns" :key="`${selected.id}-kp-${idx}`" :data-zh="zhKey(pt)">{{ pt }}</li>
+          </ul>
+          <div v-if="statsByModule[selected.id]?.pastExamLinks?.length" class="exam-chips">
+            <span class="exam-chips-lbl">Past papers:</span>
+            <a
+              v-for="ex in statsByModule[selected.id].pastExamLinks"
+              :key="ex.id"
+              :href="ex.href"
+              class="exam-chip"
+            >
+              {{ ex.label }}
+            </a>
+          </div>
+        </div>
+
+        <!-- 2. Must-Know Exam Formulas (with KaTeX) -->
+        <div v-if="statsByModule[selected.id]?.mustKnowFormulas?.length" class="insp-block">
+          <div class="insp-lbl insp-lbl-accent">∑ Must-Know Exam Formulas</div>
+          <div class="mk-formula-list">
+            <a
+              v-for="f in statsByModule[selected.id].mustKnowFormulas"
+              :key="f.id"
+              :href="f.href"
+              class="mk-formula-card"
+            >
+              <div class="mk-f-head">
+                <span class="mk-f-id">{{ f.id }}</span>
+                <strong class="mk-f-title" :data-zh="zhKey(f.title)">{{ f.title }}</strong>
+                <span class="mk-f-freq">
+                  {{ f.pastExamCount > 0 ? `${f.pastExamCount} past exam${f.pastExamCount > 1 ? 's' : ''}` : `${f.totalCount} problems` }}
+                </span>
+              </div>
+              <div class="mk-f-math" v-html="f.latexHtml"></div>
+              <div class="mk-f-int" v-html="f.intuitionHtml"></div>
+            </a>
+          </div>
+        </div>
+
+        <!-- 3. Core Conceptual Understanding -->
+        <div v-if="selected.coreConcepts?.length" class="insp-block">
+          <div class="insp-lbl insp-lbl-accent">◎ Core Concepts to Understand</div>
+          <div class="concept-list">
+            <div v-for="(c, idx) in selected.coreConcepts" :key="`${selected.id}-cc-${idx}`" class="concept-card">
+              <div class="concept-title" :data-zh="zhKey(c.concept)">{{ c.concept }}</div>
+              <p class="concept-why" :data-zh="zhKey(c.whyItMatters)">{{ c.whyItMatters }}</p>
+            </div>
+          </div>
+        </div>
 
         <div v-if="selected.prerequisites.length" class="insp-block">
           <div class="insp-lbl">Prerequisites</div>
@@ -96,16 +149,6 @@
           </div>
         </div>
 
-        <div class="insp-block">
-          <div class="insp-lbl">Official Reading Material (Source of Exam Adaptations)</div>
-          <ul class="reading-list">
-            <li v-for="(r, idx) in selected.readingMaterials" :key="idx">
-              <span class="role-tag" :class="r.role === 'Main' ? 'main' : 'extra'">{{ r.role }}</span>
-              <strong>{{ r.book }}</strong> — <span>{{ r.chapters }}</span>
-            </li>
-          </ul>
-        </div>
-
         <div v-if="selected.visualLabs.length" class="insp-block">
           <div class="insp-lbl">Interactive Visual Labs</div>
           <div class="lab-tags">
@@ -116,9 +159,12 @@
         </div>
 
         <div class="insp-block">
-          <div class="insp-lbl">High-Yield Exam Patterns</div>
-          <ul class="pattern-list">
-            <li v-for="(pt, idx) in selected.keyPatterns" :key="idx">{{ pt }}</li>
+          <div class="insp-lbl">Official Reading Material</div>
+          <ul class="reading-list">
+            <li v-for="(r, idx) in selected.readingMaterials" :key="idx">
+              <span class="role-tag" :class="r.role === 'Main' ? 'main' : 'extra'">{{ r.role }}</span>
+              <strong>{{ r.book }}</strong> — <span>{{ r.chapters }}</span>
+            </li>
           </ul>
         </div>
 
@@ -139,12 +185,33 @@
 import { ref, computed, watch, onMounted, onUnmounted } from "vue";
 import type { RoadmapModule } from "../lib/types";
 import { loadStore, emptyStore } from "../lib/sm2";
+import { zhKey } from "../lib/i18n";
+
+export interface RoadmapFormulaItem {
+  id: string;
+  title: string;
+  latexHtml: string;
+  intuitionHtml: string;
+  pastExamCount: number;
+  totalCount: number;
+  essential: boolean;
+  href: string;
+}
+
+export interface RoadmapExamLink {
+  id: string;
+  label: string;
+  href: string;
+}
 
 export interface ModuleStat {
   questions: number;
+  pastExams: number;
   labs: number;
   questionIds: string[];
   href: string;
+  mustKnowFormulas: RoadmapFormulaItem[];
+  pastExamLinks: RoadmapExamLink[];
 }
 
 const props = defineProps<{
@@ -346,6 +413,128 @@ function reviewedCount(modId: string) {
 .rm-prog-tag {
   color: var(--accent-emerald);
   font-weight: 600;
+}
+.rm-slot-pill {
+  color: var(--tum-blue-dark);
+  font-weight: 600;
+}
+
+.insp-lbl-accent {
+  color: var(--tum-blue-dark) !important;
+}
+
+.exam-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.55rem;
+}
+.exam-chips-lbl {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.exam-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  transition: border-color 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .exam-chip:hover {
+    border-color: var(--tum-blue);
+    color: var(--tum-blue-dark);
+  }
+}
+
+.mk-formula-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+.mk-formula-card {
+  display: block;
+  padding: 0.68rem 0.82rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-page);
+  color: inherit;
+  transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mk-formula-card:hover {
+    border-color: var(--tum-blue);
+    background: var(--bg-surface);
+  }
+}
+.mk-f-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.mk-f-id {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--tum-blue);
+}
+.mk-f-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+.mk-f-freq {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.1rem 0.44rem;
+  border-radius: 999px;
+  background: var(--tum-blue-soft);
+  color: var(--tum-blue-dark);
+}
+.mk-f-math {
+  overflow-x: auto;
+  padding: 0.35rem 0 0.25rem;
+  font-size: 0.88rem;
+}
+.mk-f-int {
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.concept-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.concept-card {
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+.concept-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.35;
+}
+.concept-why {
+  margin: 0.25rem 0 0;
+  font-size: 0.79rem;
+  color: var(--ink-secondary);
+  line-height: 1.55;
 }
 
 .rm-go-link {

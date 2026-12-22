@@ -14,12 +14,14 @@ interface Props {
   description?: string;
   activeNav?: "roadmap" | "chapter" | "exams" | "simulator" | "cheatsheet" | "review";
   tutorContext?: TutorContext;
+  zhBundles?: string[];
 }
 
 const {
   title,
   description = "Intuition-first visual lectures, cheat-sheet linked formulas, and grounded exam predictions for TUM IN2064 Machine Learning.",
   activeNav = "roadmap",
+  zhBundles = ["common"],
   tutorContext = {
     pageTitle: "Parabol · TUM IN2064 Machine Learning — Overview & Roadmap",
     moduleSummary:
@@ -59,8 +61,15 @@ const {
         data-cf-beacon={JSON.stringify({ token: APP_CONFIG.analytics.cloudflareToken })}
       ></script>
     )}
+    <script is:inline>
+      try {
+        if (window.localStorage.getItem("parabol:zh-bilingual") === "1") {
+          document.documentElement.dataset.zh = "1";
+        }
+      } catch {}
+    </script>
   </head>
-  <body>
+  <body data-zh-bundles={zhBundles.join(",")} data-zh-base={url("/i18n/")}>
     <!-- Live Firebase Online Presence Strip (auto-hides until connected) -->
     <div id="presence-bar" class="presence-bar no-print" aria-live="polite"></div>
 
@@ -136,6 +145,16 @@ const {
               Flashcards
             </a>
           </nav>
+          <button
+            type="button"
+            id="zh-toggle-btn"
+            class="zh-toggle-btn no-print"
+            aria-pressed="false"
+            title="Toggle immersive bilingual Chinese translation (中/EN)"
+          >
+            <span class="zh-ico" aria-hidden="true">译</span>
+            <span class="zh-lbl">中文</span>
+          </button>
           <div class="auth-slot no-print" data-auth-slot></div>
         </div>
       </div>
@@ -314,9 +333,11 @@ const {
     <script>
       import { bootCloudAndPresence } from "../lib/client/cloud";
       import { initAnalytics, trackEvent } from "../lib/client/analytics";
+      import { initBilingual } from "../lib/client/bilingual";
 
       bootCloudAndPresence();
       initAnalytics();
+      initBilingual();
 
       const footerSupport = document.querySelector<HTMLAnchorElement>('[data-support-loc="footer"]');
       footerSupport?.addEventListener("click", () => {

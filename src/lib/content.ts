@@ -4,7 +4,7 @@ import atomsData from "../../data/atoms.json";
 import roadmapData from "../../data/roadmap.json";
 import formulasData from "../../data/formulas.json";
 import updatesData from "../../data/updates.json";
-import { renderInlineMarkdown, renderLatex, renderRichText } from "./math";
+import { renderInlineZh, renderLatex, renderRichText } from "./math";
 import type { KnowledgeAtom, RenderedAtom, FormulaCard, QuestionItem, RenderedFormula, RenderedQuestion, RoadmapModule } from "./types";
 
 export type ChapterEntry = CollectionEntry<"chapters">;
@@ -42,11 +42,11 @@ export const ATOMS: KnowledgeAtom[] = z.array(atom)
 export function renderAtoms(list: KnowledgeAtom[] = ATOMS): RenderedAtom[] {
   return list.map((a) => ({
     ...a,
-    titleHtml: renderInlineMarkdown(a.title),
-    triggerHtml: a.trigger && renderInlineMarkdown(a.trigger),
+    titleHtml: renderInlineZh(a.title),
+    triggerHtml: a.trigger && renderInlineZh(a.trigger),
     latexHtml: a.latex && renderLatex(a.latex, true),
-    plainHtml: renderInlineMarkdown(a.plainEnglish),
-    exampleHtml: renderInlineMarkdown(a.microExample),
+    plainHtml: renderInlineZh(a.plainEnglish),
+    exampleHtml: renderInlineZh(a.microExample),
   }));
 }
 
@@ -78,8 +78,8 @@ export function renderFormulas(list: FormulaCard[] = FORMULAS): RenderedFormula[
     source: f.source,
     cheatSheet: f.cheatSheet,
     latexHtml: renderLatex(f.latex, true),
-    intuitionHtml: renderInlineMarkdown(f.intuition),
-    watchOutHtml: f.watchOut ? renderInlineMarkdown(f.watchOut) : undefined,
+    intuitionHtml: renderInlineZh(f.intuition),
+    watchOutHtml: f.watchOut ? renderInlineZh(f.watchOut) : undefined,
   }));
 }
 
@@ -99,17 +99,17 @@ export function renderQuestions(list: QuestionItem[]): RenderedQuestion[] {
     examYear: q.examYear,
     provenance: q.provenance,
     title: q.title,
-    titleHtml: renderInlineMarkdown(q.title),
+    titleHtml: renderInlineZh(q.title),
     figureId: q.figureId,
     atomRefs: q.atomRefs,
     formulaRefs: q.formulaRefs,
     numericChecks: q.numericChecks,
     promptHtml: renderRichText(q.prompt),
-    givensHtml: q.givens.map((g) => renderInlineMarkdown(g)),
+    givensHtml: q.givens.map((g) => renderInlineZh(g)),
     options: q.options?.map((o) => ({
-      textHtml: renderInlineMarkdown(o.text),
+      textHtml: renderInlineZh(o.text),
       correct: o.correct,
-      whyHtml: renderInlineMarkdown(o.why),
+      whyHtml: renderInlineZh(o.why),
       group: o.group,
       groupPoints: o.groupPoints,
     })),
@@ -119,7 +119,7 @@ export function renderQuestions(list: QuestionItem[]): RenderedQuestion[] {
       figureId: s.figureId,
       contentHtml: renderRichText(s.content),
     })),
-    trapsHtml: q.traps.map((t) => renderInlineMarkdown(t)),
+    trapsHtml: q.traps.map((t) => renderInlineZh(t)),
     raw: {
       id: q.id,
       source: q.source,

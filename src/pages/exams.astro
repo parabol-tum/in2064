@@ -2,7 +2,8 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ExamBrowser, { type ExamQuestionRow } from "../components/ExamBrowser.vue";
 import { getAllChapters } from "../lib/content";
-import { renderInlineMarkdown } from "../lib/math";
+import { renderInlineZh } from "../lib/math";
+import { ALL_CHAPTER_ZH_BUNDLES } from "../lib/i18n";
 import { url } from "../lib/paths";
 
 const chapters = await getAllChapters();
@@ -15,7 +16,7 @@ for (const ch of chapters) {
         id: q.id,
         examYear: q.examYear,
         source: q.source,
-        titleHtml: renderInlineMarkdown(q.title),
+        titleHtml: renderInlineZh(q.title),
         moduleLabel: `${ch.data.number} · ${ch.data.title.split("&")[0].trim()}`,
         href: `${url(`/chapters/${ch.data.id}`)}#${q.id}`,
       });
@@ -24,7 +25,7 @@ for (const ch of chapters) {
 }
 ---
 
-<BaseLayout title="Past Exams (2018–2026) · Parabol IN2064" activeNav="exams">
+<BaseLayout title="Past Exams (2018–2026) · Parabol IN2064" activeNav="exams" zhBundles={["common", ...ALL_CHAPTER_ZH_BUNDLES]}>
   <section class="ex-hero">
     <div class="container">
       <span class="pill pill-blue">Altklausuren · TUM IN2064</span>

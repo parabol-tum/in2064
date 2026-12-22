@@ -1,4 +1,5 @@
 import katex from "katex";
+import { isTranslatableText, zhAttr, zhKey } from "./i18n";
 
 function escapeHtml(str: string): string {
   return str
@@ -56,6 +57,12 @@ export function renderInlineMarkdown(text: string): string {
   return s;
 }
 
+export function renderInlineZh(text: string): string {
+  const html = renderInlineMarkdown(text);
+  if (!isTranslatableText(text)) return html;
+  return `<span class="zh-src" data-zh="${zhKey(text)}">${html}</span>`;
+}
+
 export function renderRichText(md: string): string {
   if (!md) return "";
   const lines = md.replace(/\r\n/g, "\n").split("\n");
@@ -100,7 +107,7 @@ export function renderRichText(md: string): string {
     const heading = line.match(/^(#{3,4})\s+(.+)/);
     if (heading) {
       const tag = `h${heading[1].length}`;
-      out.push(`<${tag}>${renderInlineMarkdown(heading[2])}</${tag}>`);
+      out.push(`<${tag}${zhAttr(heading[2])}>${renderInlineMarkdown(heading[2])}</${tag}>`);
       i++;
       continue;
     }
@@ -133,7 +140,8 @@ export function renderRichText(md: string): string {
     if (/^\s*[-*]\s+/.test(line)) {
       const items: string[] = [];
       while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
-        items.push(`<li>${renderInlineMarkdown(lines[i].replace(/^\s*[-*]\s+/, ""))}</li>`);
+        const rawItem = lines[i].replace(/^\s*[-*]\s+/, "");
+        items.push(`<li${zhAttr(rawItem)}>${renderInlineMarkdown(rawItem)}</li>`);
         i++;
       }
       out.push(`<ul class="md-list">${items.join("")}</ul>`);
@@ -144,7 +152,8 @@ export function renderRichText(md: string): string {
     if (/^\s*\d+\.\s+/.test(line)) {
       const items: string[] = [];
       while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
-        items.push(`<li>${renderInlineMarkdown(lines[i].replace(/^\s*\d+\.\s+/, ""))}</li>`);
+        const rawItem = lines[i].replace(/^\s*\d+\.\s+/, "");
+        items.push(`<li${zhAttr(rawItem)}>${renderInlineMarkdown(rawItem)}</li>`);
         i++;
       }
       out.push(`<ol class="md-list">${items.join("")}</ol>`);
@@ -165,7 +174,8 @@ export function renderRichText(md: string): string {
       para.push(lines[i]);
       i++;
     }
-    out.push(`<p>${renderInlineMarkdown(para.join(" "))}</p>`);
+    const joined = para.join(" ");
+    out.push(`<p${zhAttr(joined)}>${renderInlineMarkdown(joined)}</p>`);
   }
 
   return out.join("\n");
