@@ -38,6 +38,9 @@ const moduleFormulasRaw = FORMULAS.filter((f) => f.moduleId === data.id);
 const formulas = renderFormulas(moduleFormulasRaw);
 const formulaMap = renderFormulaMap(FORMULAS);
 const questions = renderQuestions(data.questions as QuestionItem[]);
+const questionMeta = new Map(questions.map(q => [q.id, { tier: q.tier, source: q.source }]));
+const tierLabels = { "past-exam": "Past Exam", "textbook-exercise": "Exercise", prediction: "Prediction" };
+const stepNumbers = new Map(data.sections.flatMap(sec => sec.steps ?? []).map((step, i) => [step.id, i + 1]));
 
 const isRefresher = data.id === "ch00-math-refresher";
 const refs = new Set([...data.sections, ...data.questions].flatMap((item) => item.atomRefs ?? []));
@@ -136,6 +139,14 @@ const tutorContext = {
       <button type="button" id="ch-prog-next" aria-label="Next section" disabled>›</button>
       <span id="ch-prog-pct">0%</span>
     </div>
+    <div id="ch-return-strip" class="ch-return-strip" hidden>
+      <button type="button" id="ch-return-btn" class="ch-return-btn">
+        <span aria-hidden="true">←</span>
+        <span>Back to lesson:</span>
+        <span id="ch-return-label" class="ch-return-label"></span>
+      </button>
+      <button type="button" id="ch-return-close" class="ch-return-close" aria-label="Dismiss return bar">✕</button>
+    </div>
     <div class="ch-prog-track"><div class="ch-prog-fill"></div></div>
   </div>
 
@@ -155,6 +166,43 @@ const tutorContext = {
             <div class="kt-label">Key Idea</div>
             <p class="kt-text" data-zh={zk(sec.keyIdea)} set:html={mi(sec.keyIdea)} />
           </div>
+        )}
+
+        {sec.steps && sec.steps.length > 0 && (
+          <ol class="guided-steps">
+            {sec.steps.map(step => (
+              <li id={step.id} class="guided-step" data-step-q={step.question} data-step-zh={zk(step.question)}>
+                <div class="gs-header">
+                  <span class="gs-badge">Q{stepNumbers.get(step.id)}</span>
+                  <h3 class="gs-question" data-zh={zk(step.question)} set:html={mi(step.question)} />
+                </div>
+                {step.bridge && <p class="gs-bridge" data-zh={zk(step.bridge)} set:html={mi(step.bridge)} />}
+                <div class="gs-body lec-prose" set:html={renderRichText(step.body)} />
+                <div class="gs-practice">
+                  <div class="gs-practice-head">Practice this exact exam pattern</div>
+                  <div class="gs-practice-list">
+                    {step.practice.map(p => {
+                      const meta = questionMeta.get(p.questionId)!;
+                      return (
+                        <a href={`#${p.questionId}`} class="gs-practice-link"
+                          data-practice-jump={p.questionId} data-return-step={step.id}>
+                          <span class="gs-pl-main">
+                            <span class="gs-pl-badges">
+                              <span class={`gs-tier tier-${meta.tier}`} title={meta.source}>{tierLabels[meta.tier]}</span>
+                              {p.part && <span class="gs-pl-part" data-zh={zk(p.part)} set:html={mi(p.part)} />}
+                            </span>
+                            <span class="gs-pl-label" data-zh={zk(p.label)} set:html={mi(p.label)} />
+                            {p.styleHint && <span class="gs-pl-hint" data-zh={zk(p.styleHint)} set:html={mi(p.styleHint)} />}
+                          </span>
+                          <span class="gs-pl-arrow" aria-hidden="true">Practice →</span>
+                        </a>
+                      );
+                    })}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
         )}
 
         {sec.cards && sec.cards.length > 0 && (
@@ -257,7 +305,7 @@ const tutorContext = {
   <!-- ===================================================================== -->
   <!-- PANEL 2: DEDICATED PRACTICE WORKSPACE                                 -->
   <!-- ===================================================================== -->
-  <main class="container-reading practice-panel tab-panel" data-panel="practice" hidden>
+  <main class="container-reading practice-panel tab-panel" data-panel="practice" data-question-ids={JSON.stringify([...questionMeta.keys()])} hidden>
     <section id="sec-practice" class="lec-section" style="border-bottom: none; padding-top: 2rem;">
       <div class="sec-num">Practice Workspace · {questions.length} Problems</div>
       <h2>{isRefresher ? "Warm-Up Problems" : "Past Exams, Textbook Sources & Predictions"}</h2>
@@ -331,6 +379,13 @@ const tutorContext = {
   const next = bar.querySelector<HTMLButtonElement>("#ch-prog-next")!;
   const pct = bar.querySelector<HTMLElement>("#ch-prog-pct")!;
   const fill = bar.querySelector<HTMLElement>(".ch-prog-fill")!;
+  const learnPanel = document.querySelector<HTMLElement>('[data-panel="learn"]')!;
+  const practicePanel = document.querySelector<HTMLElement>('[data-panel="practice"]')!;
+  const questionIds = new Set<string>(JSON.parse(practicePanel.dataset.questionIds!));
+  const returnStrip = document.getElementById("ch-return-strip")!;
+  const returnLabel = document.getElementById("ch-return-label")!;
+  let currentReturnStep: string | null = null;
+  let focusReqSeq = 0;
   let panel = panels[0];
   let items: HTMLElement[] = [];
   let current = -1;
@@ -387,11 +442,19 @@ const tutorContext = {
     items[index]?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  function cloneHeading(heading: Element) {
+    const clone = heading.cloneNode(true) as HTMLElement;
+    clone.querySelectorAll(".katex-mathml, .zh-imm").forEach(node => node.remove());
+    return clone;
+  }
+
   function refreshMenu() {
     menuDirty = false;
     const practice = panel.dataset.panel === "practice";
     const formulas = panel.dataset.panel === "formulas";
-    const selector = practice ? ".q-card" : formulas ? ".f-card" : ".lec-section";
+    const guided = panel === learnPanel && !!panel.querySelector(".guided-step");
+    const selector = practice ? ".q-card" : formulas ? ".f-card" : guided ? ".guided-step" : ".lec-section";
+    const headingSelector = practice ? ".q-title" : formulas ? "h4" : guided ? ".gs-question" : "h2";
     items = Array.from(panel.querySelectorAll<HTMLElement>(selector));
     current = -1;
     bar.querySelector(".ch-prog-mode")!.textContent = practice ? "Practice" : formulas ? "Formulas" : "Learn";
@@ -416,10 +479,8 @@ const tutorContext = {
     list.replaceChildren(...items.map((item, index) => {
       const button = document.createElement("button");
       button.type = "button";
-      button.textContent = practice ? "#" + (index + 1) : formulas ? item.id : String(index + 1);
-      // Keep the visible math, without KaTeX's duplicate accessibility text.
-      const heading = item.querySelector(practice ? ".q-title" : formulas ? "h4" : "h2")!.cloneNode(true) as HTMLElement;
-      heading.querySelectorAll(".katex-mathml").forEach(node => node.remove());
+      button.textContent = formulas ? item.id : (practice ? "#" : guided ? "Q" : "") + (index + 1);
+      const heading = cloneHeading(item.querySelector(headingSelector)!);
       const name = document.createElement("span");
       name.className = "ch-jump-title";
       name.textContent = heading.textContent;
@@ -478,6 +539,10 @@ const tutorContext = {
   measureBars();
 
   function activateTab(name: string, scrollTop = false) {
+    if (name !== "practice" && panel === practicePanel) {
+      ++focusReqSeq;
+      delete window.__parabolPendingFocus;
+    }
     tabs.forEach((btn) => {
       const isAct = btn.dataset.tab === name;
       btn.classList.toggle("active", isAct);
@@ -497,25 +562,128 @@ const tutorContext = {
     }
   }
 
-  tabs.forEach((btn) => {
-    btn.addEventListener("click", () => activateTab(btn.dataset.tab || "learn", true));
-  });
+  function getStepTitleClone(stepId: string) {
+    const step = document.getElementById(stepId);
+    if (!step || !learnPanel.contains(step)) return null;
+    const heading = step.querySelector(".gs-question");
+    return heading ? { html: cloneHeading(heading).innerHTML, zh: step.dataset.stepZh } : null;
+  }
 
-  document.querySelectorAll<HTMLElement>("[data-jump-tab]").forEach((el) => {
-    el.addEventListener("click", () => activateTab(el.dataset.jumpTab || "practice", true));
-  });
+  function showReturnStrip(stepId: string | null) {
+    const stepTitle = stepId && getStepTitleClone(stepId);
+    if (!stepTitle) {
+      returnStrip.hidden = true;
+      currentReturnStep = null;
+      return;
+    }
+    currentReturnStep = stepId;
+    const text = document.createElement("span");
+    text.className = "ch-return-text";
+    text.innerHTML = stepTitle.html;
+    if (stepTitle.zh) text.dataset.zh = stepTitle.zh;
+    returnLabel.replaceChildren(text);
+    returnStrip.hidden = false;
+  }
 
-  function syncFromHash() {
-    const hash = window.location.hash.slice(1);
-    if (!hash) return;
-    const target = document.getElementById(hash);
+  function focusQuestion(id: string, returnStepId: string | null) {
+    const detail = { id, requestId: ++focusReqSeq };
+    activateTab("practice", false);
+    showReturnStrip(returnStepId);
+    window.__parabolPendingFocus = detail;
+    window.dispatchEvent(new CustomEvent("parabol:focus-question", { detail }));
+  }
+
+  function scrollToElement(id: string, requestId = focusReqSeq) {
+    const target = document.getElementById(id);
     if (!target) return;
-    const ownerPanel = target.closest<HTMLElement>("[data-panel]");
-    if (ownerPanel?.dataset.panel) {
-      activateTab(ownerPanel.dataset.panel);
-      requestAnimationFrame(() => target.scrollIntoView({ behavior: "smooth" }));
+    requestAnimationFrame(() => {
+      if (requestId !== focusReqSeq || !panel.contains(target)) return;
+      // Account for a return strip added or removed before ResizeObserver runs.
+      measureBars();
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (target.classList.contains("q-card")) {
+        target.classList.add("q-jump-highlight");
+        target.addEventListener("animationend", () => target.classList.remove("q-jump-highlight"), { once: true });
+      }
+    });
+  }
+
+  window.addEventListener("parabol:question-ready", event => {
+    const { id, requestId } = (event as CustomEvent<{ id: string; requestId: number }>).detail;
+    if (requestId === focusReqSeq) scrollToElement(id, requestId);
+  });
+
+  document.querySelectorAll<HTMLAnchorElement>("[data-practice-jump]").forEach(link => {
+    link.addEventListener("click", event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      event.preventDefault();
+      const qid = link.dataset.practiceJump!;
+      const returnStep = link.dataset.returnStep || null;
+      const state = { parabolReturn: returnStep };
+      if (location.hash === "#" + qid) {
+        history.replaceState(state, "", "#" + qid);
+      } else {
+        // Pin the origin before hiding Learn changes the document's scroll range.
+        if (returnStep && location.hash !== "#" + returnStep) {
+          history.replaceState(null, "", "#" + returnStep);
+        }
+        history.pushState(state, "", "#" + qid);
+      }
+      focusQuestion(qid, returnStep);
+    });
+  });
+
+  document.getElementById("ch-return-btn")!.addEventListener("click", () => {
+    const stepId = currentReturnStep;
+    if (!stepId) return;
+    if (history.state?.parabolReturn === stepId) {
+      history.back();
+      return;
+    }
+    showReturnStrip(null);
+    activateTab("learn", false);
+    history.replaceState(null, "", "#" + stepId);
+    scrollToElement(stepId);
+  });
+  document.getElementById("ch-return-close")!.addEventListener("click", () => showReturnStrip(null));
+
+  function selectTab(name: string) {
+    showReturnStrip(null);
+    const hash = location.hash.slice(1);
+    const owner = questionIds.has(hash)
+      ? "practice"
+      : document.getElementById(hash)?.closest<HTMLElement>("[data-panel]")?.dataset.panel;
+    if (owner && owner !== name) history.replaceState(null, "", location.pathname + location.search);
+    activateTab(name, true);
+  }
+
+  tabs.forEach(btn => {
+    btn.addEventListener("click", () => selectTab(btn.dataset.tab || "learn"));
+  });
+  document.querySelectorAll<HTMLElement>("[data-jump-tab]").forEach(el => {
+    el.addEventListener("click", () => selectTab(el.dataset.jumpTab || "practice"));
+  });
+
+  function syncFromLocation(event?: Event) {
+    const hash = location.hash.slice(1);
+    if (!hash) {
+      showReturnStrip(null);
+      if (event?.type === "popstate" && panel !== learnPanel) activateTab("learn", false);
+      return;
+    }
+    if (questionIds.has(hash)) {
+      const ret = history.state?.parabolReturn;
+      focusQuestion(hash, typeof ret === "string" ? ret : null);
+      return;
+    }
+    const owner = document.getElementById(hash)?.closest<HTMLElement>("[data-panel]")?.dataset.panel;
+    if (owner) {
+      showReturnStrip(null);
+      activateTab(owner);
+      scrollToElement(hash);
     }
   }
-  syncFromHash();
-  window.addEventListener("hashchange", syncFromHash);
+  syncFromLocation();
+  window.addEventListener("popstate", syncFromLocation);
+  window.addEventListener("hashchange", syncFromLocation);
 </script>

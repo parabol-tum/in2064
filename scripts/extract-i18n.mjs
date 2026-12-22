@@ -152,6 +152,16 @@ for (const cf of chFiles) {
   for (const sec of ch.sections) {
     addToMap(map, sec.title);
     addToMap(map, sec.keyIdea);
+    for (const st of sec.steps || []) {
+      addToMap(map, st.question);
+      addToMap(map, st.bridge);
+      for (const b of splitRichBlocks(st.body)) addToMap(map, b);
+      for (const p of st.practice || []) {
+        addToMap(map, p.part);
+        addToMap(map, p.label);
+        addToMap(map, p.styleHint);
+      }
+    }
     for (const b of splitRichBlocks(sec.prose)) addToMap(map, b);
     for (const c of sec.cards || []) {
       addToMap(map, c.title);

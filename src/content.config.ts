@@ -27,6 +27,23 @@ const calloutBlock = z.object({
   body: z.string(),
 });
 
+const noDisplayMath = (s: string) => !s.includes("$$");
+
+const practiceLink = z.object({
+  questionId: z.string().min(1),
+  part: z.string().min(1).refine(noDisplayMath, "part must not contain $$").optional(),
+  label: z.string().min(1).refine(noDisplayMath, "label must not contain $$"),
+  styleHint: z.string().min(1).refine(noDisplayMath, "styleHint must not contain $$").optional(),
+});
+
+const guidedStep = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/, "step id must be lowercase alphanumeric/hyphen"),
+  question: z.string().min(1).refine(noDisplayMath, "question must not contain $$"),
+  bridge: z.string().min(1).refine(noDisplayMath, "bridge must not contain $$").optional(),
+  body: z.string().min(1),
+  practice: z.array(practiceLink).min(1).max(2),
+});
+
 const lectureSection = z.object({
   id: z.string(),
   prose: z.string().optional(),
@@ -35,6 +52,7 @@ const lectureSection = z.object({
   eyebrow: z.string(),
   title: z.string(),
   keyIdea: z.string().optional(),
+  steps: z.array(guidedStep).optional(),
   cards: z.array(propCard).optional(),
   equation: equationSpotlight.optional(),
   labId: z
@@ -119,6 +137,35 @@ const chapters = defineCollection({
     tutorSummary: z.string(),
     sections: z.array(lectureSection),
     questions: z.array(question),
+  }).superRefine((ch, ctx) => {
+    const questionIds = new Set(ch.questions.map(q => q.id));
+    const usedIds = new Set([...ch.sections.map(s => s.id), ...questionIds]);
+    ch.sections.forEach((sec, si) => {
+      sec.steps?.forEach((step, ti) => {
+        const path = ["sections", si, "steps", ti];
+        if (usedIds.has(step.id)) {
+          ctx.addIssue({ code: "custom", path: [...path, "id"], message: "Duplicate chapter ID: " + step.id });
+        }
+        usedIds.add(step.id);
+
+        const seen = new Set<string>();
+        step.practice.forEach((p, pi) => {
+          const linkPath = [...path, "practice", pi];
+          const key = JSON.stringify([p.questionId, p.part ?? ""]);
+          if (seen.has(key)) {
+            ctx.addIssue({ code: "custom", path: linkPath, message: "Duplicate practice question and part" });
+          }
+          seen.add(key);
+          if (!questionIds.has(p.questionId)) {
+            ctx.addIssue({
+              code: "custom",
+              path: [...linkPath, "questionId"],
+              message: "Unknown practice question: " + p.questionId,
+            });
+          }
+        });
+      });
+    });
   }),
 });
 

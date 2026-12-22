@@ -389,14 +389,43 @@ const syncLocalStore = () => {
   store.value = loadStore();
 };
 
+type FocusRequest = { id: string; requestId: number };
+
+declare global {
+  interface Window {
+    __parabolPendingFocus?: FocusRequest;
+  }
+}
+
+async function handleFocusQuestion(detail: FocusRequest) {
+  if (!props.questions.some(q => q.id === detail.id)) return;
+  if (!filteredQuestions.value.some(q => q.id === detail.id)) {
+    tier.value = "all";
+    topicFilter.value = "all";
+    search.value = "";
+  }
+  await nextTick();
+  if (window.__parabolPendingFocus?.requestId === detail.requestId) {
+    delete window.__parabolPendingFocus;
+  }
+  window.dispatchEvent(new CustomEvent("parabol:question-ready", { detail }));
+}
+
+function onFocusQuestion(event: Event) {
+  handleFocusQuestion((event as CustomEvent<FocusRequest>).detail);
+}
+
 onMounted(() => {
   syncLocalStore();
   notifyProgress();
   window.addEventListener("ml-study-updated", syncLocalStore);
+  window.addEventListener("parabol:focus-question", onFocusQuestion);
+  if (window.__parabolPendingFocus) handleFocusQuestion(window.__parabolPendingFocus);
 });
 
 onUnmounted(() => {
   window.removeEventListener("ml-study-updated", syncLocalStore);
+  window.removeEventListener("parabol:focus-question", onFocusQuestion);
 });
 
 const tiers = computed(() => new Set(props.questions.map((q) => q.tier)));
@@ -441,7 +470,9 @@ function hasOpenPanel(qId: string): boolean {
 }
 
 function closeAllPanels(qId: string) {
-  openPanels[qId] = { givens: false, formulas: false, traps: false, notes: false };
+  for (const panel of ["givens", "formulas", "traps", "notes"]) {
+    openPanels[`${qId}:${panel}`] = false;
+  }
   stepCounts[qId] = 0;
 }
 
@@ -449,7 +480,8 @@ function scrollToPanel(key: string) {
   nextTick(() => {
     const el = document.querySelector<HTMLElement>(`[data-panel-key="${CSS.escape(key)}"]`);
     if (!el) return;
-    const controls = el.parentElement!.querySelector<HTMLElement>(".scaffold-bar")!;
+    const controls = el.closest(".q-card")?.querySelector<HTMLElement>(".scaffold-bar");
+    if (!controls) return;
     // The desktop buttons can wrap. On phones the grid becomes a single scrollable row.
     el.style.setProperty("--scaffold-space", Math.max(64, controls.offsetHeight + 8) + "px");
     const active = controls.querySelector<HTMLElement>(".scaf-btn:focus") ??
