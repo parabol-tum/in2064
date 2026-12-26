@@ -185,6 +185,14 @@ for (const cf of chFiles) {
         for (const cell of row) addToMap(map, cell);
       }
     }
+    if (sec.predictions?.length) {
+      addToMap(map, "Predicted Exam Hotspots");
+      for (const pred of sec.predictions) {
+        addToMap(map, pred.title);
+        addToMap(map, pred.whyLikely);
+        addToMap(map, pred.watchOut);
+      }
+    }
   }
   for (const q of ch.questions) {
     addToMap(map, q.title);

@@ -284,6 +284,36 @@ const tutorContext = {
           </>
         ))}
 
+        {sec.predictions && sec.predictions.length > 0 && (
+          <div id={`${sec.id}-predictions`} class="pred-radar" data-step-zh={zk("Predicted Exam Hotspots")}>
+            <div class="pred-radar-head">
+              <span class="pill pill-amber">✦ Exam Radar</span>
+              <h3 class="pred-heading" data-zh={zk("Predicted Exam Hotspots")}>Predicted Exam Hotspots</h3>
+            </div>
+            <div class="pred-grid">
+              {sec.predictions.map((pred) => {
+                const meta = questionMeta.get(pred.questionId)!;
+                return (
+                  <a
+                    href={`#${pred.questionId}`}
+                    class="pred-card"
+                    data-practice-jump={pred.questionId}
+                    data-return-step={`${sec.id}-predictions`}
+                  >
+                    <span class="pred-card-top">
+                      <span class={`gs-tier tier-${meta.tier}`} title={meta.source}>{tierLabels[meta.tier]}</span>
+                      <span class="gs-pl-arrow" aria-hidden="true">Practice →</span>
+                    </span>
+                    <span class="pred-title" data-zh={zk(pred.title)} set:html={mi(pred.title)} />
+                    <span class="pred-why" data-zh={zk(pred.whyLikely)} set:html={mi(pred.whyLikely)} />
+                    <span class="pred-watch" data-zh={zk(pred.watchOut)} set:html={mi(pred.watchOut)} />
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {sec.atomRefs?.length && (
           <AtomDeck client:load atoms={sec.atomRefs.map((id) => atomMap[id])} heading="Save to your A4 toolkit" />
         )}
@@ -568,7 +598,7 @@ const tutorContext = {
   function getStepTitleClone(stepId: string) {
     const step = document.getElementById(stepId);
     if (!step || !learnPanel.contains(step)) return null;
-    const heading = step.querySelector(".gs-question");
+    const heading = step.querySelector(".gs-question, .pred-heading");
     return heading ? { html: cloneHeading(heading).innerHTML, zh: step.dataset.stepZh } : null;
   }
 

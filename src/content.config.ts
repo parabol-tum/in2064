@@ -46,6 +46,13 @@ const guidedStep = z.object({
   practice: z.array(practiceLink).min(1).max(2),
 });
 
+const examPrediction = z.object({
+  title: z.string().min(1).refine(noDisplayMath, "prediction title must not contain $$"),
+  whyLikely: z.string().min(1).refine(noDisplayMath, "whyLikely must not contain $$"),
+  watchOut: z.string().min(1).refine(noDisplayMath, "watchOut must not contain $$"),
+  questionId: z.string().min(1),
+});
+
 const lectureSection = z.object({
   id: z.string(),
   prose: z.string().optional(),
@@ -55,6 +62,7 @@ const lectureSection = z.object({
   title: z.string(),
   keyIdea: z.string().optional(),
   steps: z.array(guidedStep).optional(),
+  predictions: z.array(examPrediction).optional(),
   cards: z.array(propCard).optional(),
   equation: equationSpotlight.optional(),
   labId: z
@@ -173,6 +181,15 @@ const chapters = defineCollection({
             });
           }
         });
+      });
+      sec.predictions?.forEach((pred, pi) => {
+        if (!questionIds.has(pred.questionId)) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["sections", si, "predictions", pi, "questionId"],
+            message: "Unknown prediction question: " + pred.questionId,
+          });
+        }
       });
     });
   }),
