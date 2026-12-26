@@ -267,8 +267,8 @@ function teachQuadrants() {
   const cluster = (a: number, b: number, name: string, color: string) =>
     marker(x(a),y(b),'dot',color) + label(x(a),y(b)+21,name,color)
   return svg(560,280,'Both first splits leave green in the majority on both sides, giving zero misclassification gain.',
-    label(280,21,'Parent: (160 green, 40 red), i_E = 40/200') +
-    label(280,42,'x₁ ≤ 5 or x₂ ≤ 3 → (100, 0) &amp; (60, 40), Δi_E = 0',blue) +
+    label(280,21,'Parent: (160 green, 40 red), i<tspan dy="3" font-size="10">E</tspan><tspan dy="-3"> = 40/200</tspan>') +
+    label(280,42,'x₁ ≤ 5 or x₂ ≤ 3 → (100, 0) &amp; (60, 40), Δi<tspan dy="3" font-size="10">E</tspan><tspan dy="-3"> = 0</tspan>',blue) +
     frame + `<g stroke-dasharray="6 5">${line(`M${x(5)} ${y(6)}V${y(0)}M${x(0)} ${y(3)}H${x(10)}`,blue)}</g>` +
     cluster(2,5,'40 green',green) + cluster(8,5,'60 green',green) +
     cluster(2,1,'60 green',green) + cluster(8,1,'40 red',red))
@@ -285,7 +285,7 @@ function teachPruning() {
     node(503,59,72,'Root',ink) + highlightedNode(451,113,128,'t → Class 1') + node(581,113,64,'Leaf',ink) +
     label(501,179,'Pooled train: (16, 18) → Class 1',blue) +
     line('M20 226H620',grid,1) +
-    label(320,248,'Score on validation set D_V (4 pts): 1 error before vs 1 error after → prune'))
+    label(320,248,'Score on validation set D<tspan dy="3" font-size="10">V</tspan><tspan dy="-3"> (4 pts): 1 error before vs 1 error after → prune</tspan>'))
 }
 
 export const FIGURES_CH01: Record<string, string> = {
