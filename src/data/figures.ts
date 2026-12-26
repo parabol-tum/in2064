@@ -3,6 +3,7 @@ import { FIGURES_CH01 } from "./figures_ch01";
 import { FIGURES_CH04_05 } from "./figures_ch04_05";
 import { FIGURES_CH06_07 } from "./figures_ch06_07";
 import { FIGURES_CH08_09 } from "./figures_ch08_09";
+import { FIGURES_TEACH } from "./figures_teach";
 
 function sheetPlot(name: string, alt: string, width = 420) {
   const src = url(`/assets/exercises/${name}.png`);
@@ -167,4 +168,5 @@ export const EXAM_FIGURES: Record<string, string> = {
   ...FIGURES_CH04_05,
   ...FIGURES_CH06_07,
   ...FIGURES_CH08_09,
+  ...FIGURES_TEACH,
 };

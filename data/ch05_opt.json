@@ -11,187 +11,230 @@
     {
       "id": "sec-convexity-hessian",
       "navLabel": "Convexity & Hessians",
-      "eyebrow": "01 · Characterizing Convexity",
-      "title": "Convex Sets, Convex Functions and the Hessian",
-      "keyIdea": "The chord test starts from feasible points. When derivatives exist, the tangent test checks a lower bound and the Hessian test checks curvature. Each test must cover the whole domain.",
-      "cards": [
-        {
-          "kicker": "Second derivatives",
-          "title": "What do diagonal entries miss?",
-          "body": "A diagonal entry measures curvature along one coordinate axis. A general direction also involves mixed derivatives. For a symmetric Hessian, check that every eigenvalue is nonnegative at every point."
-        },
-        {
-          "kicker": "Construction rules",
-          "title": "Combine known convex functions",
-          "body": "Intersections preserve convex sets. Nonnegative sums and pointwise maxima preserve convex functions. An affine change of input also preserves convexity. For a convex inner function, a convex nondecreasing outer function suffices."
-        },
-        {
-          "kicker": "Lecture example",
-          "title": "Prove convexity without a Hessian",
-          "body": "On $[1,\\infty)^2$, consider $e^{x_1+2x_2}+x_1-\\log x_2$. The exponential has an affine input. The middle term is linear, and $-\\log x_2$ has second derivative $1/x_2^2>0$. Their sum is convex."
-        }
-      ],
-      "equation": {
-        "title": "Two equivalent tests on an open convex domain",
-        "formulaBadge": "F5.1 · F5.3",
-        "latex": "\\begin{aligned}f(\\mathbf{y})&\\ge f(\\mathbf{x})+(\\mathbf{y}-\\mathbf{x})^\\top\\nabla f(\\mathbf{x})\\quad\\forall \\mathbf{x},\\mathbf{y}\\\\\\mathbf{z}^\\top\\nabla^2 f(\\mathbf{x})\\mathbf{z}&\\ge0\\quad\\forall \\mathbf{x},\\mathbf{z}\\end{aligned}",
-        "legend": [
-          "For twice differentiable $f$, either test suffices. Choose $\\mathbf{x},\\mathbf{y}$ in the domain and allow every direction $\\mathbf{z}$.",
-          "In one dimension the curvature test reduces to $f''(\\theta)\\ge0$. For the opening polynomial, $f''(\\theta)=7.2\\theta^2-30\\theta+26$ takes negative values, so the global convexity argument fails."
-        ]
-      },
+      "eyebrow": "01 · Convex Sets, Functions & Hessians",
+      "title": "Convexity Definitions, Second-Order Tests & Preserving Operations",
       "labId": "convex-gd-lab",
-      "callout": {
-        "tone": "neutral",
-        "title": "Explore curvature and step size",
-        "body": "In the lab, increase the condition number $\\kappa=L/\\mu$, the ratio of largest to smallest curvature. Watch the contours narrow. Then move the learning rate $\\eta$ from below $2/L$ to above it. Follow the oscillations along the steep direction. The lecture calls this step size $\\tau$. Later, compare the path with the one step Newton would take on this quadratic."
-      },
-      "prose": "### What makes a minimum global?\n\nLet $\\boldsymbol{\\theta}$ denote the parameters, $\\mathcal X$ their feasible set and $f$ the objective to minimize. For logistic regression, the parameters are the weights and the objective is the negative log-likelihood. The lecture first asks whether a zero derivative is enough to locate a minimum of\n\n$$f(\\theta)=0.6\\theta^4-5\\theta^3+13\\theta^2-12\\theta+5.$$\n\nA stationary point only tells us that the slope vanishes there. To compare its value with every other feasible value, we need more information about the shape of $f$.\n\n### Compare the graph with a chord\n\nTake any two feasible points $\\mathbf{x},\\mathbf{y}$ and a fraction $t\\in[0,1]$. The set is **convex** if the whole segment $\\mathbf{x}_t=(1-t)\\mathbf{x}+t\\mathbf{y}$ stays in $\\mathcal X$. On this set, $f$ is **convex** if its graph lies on or below every chord.\n\n$$f(\\mathbf{x}_t)\\le(1-t)f(\\mathbf{x})+tf(\\mathbf{y}).$$\n\nSuppose $\\mathbf{x}$ is a local minimum but $f(\\mathbf{y})<f(\\mathbf{x})$. The right side is then below $f(\\mathbf{x})$ for every $t>0$, even arbitrarily close to zero. This contradicts local minimality. Hence every local minimum is global.\n\n### From chords to tangents\n\nSubtract $f(\\mathbf{x})$ from the chord inequality and divide by $t>0$. For differentiable $f$, let $t$ approach zero from above.\n\n$$\\frac{f(\\mathbf{x}_t)-f(\\mathbf{x})}{t}\\le f(\\mathbf{y})-f(\\mathbf{x})\\quad\\Longrightarrow\\quad (\\mathbf{y}-\\mathbf{x})^\\top\\nabla f(\\mathbf{x})\\le f(\\mathbf{y})-f(\\mathbf{x}).$$\n\nThe tangent plane is a lower bound everywhere. If the gradient at $\\mathbf{x}$ vanishes, the bound gives $f(\\mathbf{y})\\ge f(\\mathbf{x})$ for every feasible $\\mathbf{y}$.\n\n### Test curvature in every direction\n\nFor twice differentiable $f$ on an open convex domain, let $\\mathbf{H}(\\mathbf{x})=\\nabla^2 f(\\mathbf{x})$ be the Hessian. Along a line through $\\mathbf{x}$ in direction $\\mathbf{z}$, the second derivative at $\\mathbf{x}$ is $\\mathbf{z}^\\top\\mathbf{H}(\\mathbf{x})\\mathbf{z}$. The function is convex exactly when this curvature is nonnegative for every point and direction. This is the positive semidefinite (PSD) test."
+      "steps": [
+        {
+          "id": "step-opt-convex-def",
+          "question": "What makes a set or function convex—and why does convexity guarantee no bad local minima?",
+          "bridge": "Machine learning training minimizes a loss $f(\\mathbf{w})$. Convexity is the exact geometric property that guarantees every local minimum is globally optimal.",
+          "figureId": "fig-teach-ch05-convex-chord",
+          "body": "A domain $S \\subseteq \\mathbb{R}^D$ is a **convex set** if every line segment between two points in $S$ stays in $S$: $\\lambda\\mathbf{x} + (1 - \\lambda)\\mathbf{y} \\in S$ for all $\\mathbf{x}, \\mathbf{y} \\in S$ and $\\lambda \\in [0, 1]$. A function $f: S \\to \\mathbb{R}$ on a convex domain $S$ is **convex** if every chord lies on or above the graph (diagram above):\n\n$$f(\\lambda\\mathbf{x} + (1 - \\lambda)\\mathbf{y}) \\le \\lambda f(\\mathbf{x}) + (1 - \\lambda) f(\\mathbf{y}) \\quad \\forall\\,\\mathbf{x}, \\mathbf{y} \\in S,\\; \\lambda \\in [0, 1].$$\n\n- **Strict convexity**: strict inequality $<$ for all $\\mathbf{x} \\ne \\mathbf{y}$ and $\\lambda \\in (0, 1)$ $\\implies$ **at most one** global minimum (unique if it exists!).\n- **First-order characterization** (differentiable $f$): every tangent plane lies below $f$, i.e. $f(\\mathbf{y}) \\ge f(\\mathbf{x}) + \\nabla f(\\mathbf{x})^\\top(\\mathbf{y} - \\mathbf{x})$. Setting $\\nabla f(\\mathbf{x}^*) = \\mathbf{0}$ immediately gives $f(\\mathbf{y}) \\ge f(\\mathbf{x}^*)$ for ALL $\\mathbf{y}$—every stationary point is a **global minimum**!\n- **Convexity-preserving rules**: nonnegative weighted sums $\\sum \\alpha_k f_k$ ($\\alpha_k \\ge 0$), affine pre-composition $f(\\mathbf{A}\\mathbf{x} + \\mathbf{b})$, pointwise maximum $\\max_k f_k(\\mathbf{x})$, and any norm $\\|\\mathbf{x}\\|_p$ ($p \\ge 1$) are all convex! (Note: $L_0$ pseudo-norm and $L_p$ with $0 < p < 1$ are **non-convex**.)",
+          "practice": [
+            {
+              "questionId": "r23-p5-lp-l0-convexity",
+              "part": "Full problem",
+              "label": "Prove $L_p$ norm convexity & construct an $L_0$ non-convex counterexample",
+              "styleHint": "Use triangle inequality + homogeneity for $L_p$, and pick two 1-sparse vectors for $L_0$."
+            },
+            {
+              "questionId": "pred-var-r23-norm-convex",
+              "part": "Exam Variant",
+              "label": "Prove $\\|\\mathbf{A}\\mathbf{x} - \\mathbf{b}\\|_1$ is convex & disprove $\\sum\\sqrt{|x_j|}$ convexity",
+              "styleHint": "Test $\\mathbf{x} = (1, 0)$ and $\\mathbf{y} = (0, 1)$ at $\\lambda = 0.5$."
+            }
+          ]
+        },
+        {
+          "id": "step-opt-hessian",
+          "question": "How do we test convexity in $\\mathbb{R}^D$ using the Hessian $\\nabla^2 f(\\mathbf{x})$—and what is the strict-convexity trap?",
+          "bridge": "Checking the chord inequality directly is slow. For twice continuously differentiable functions, curvature is captured by the symmetric Hessian matrix.",
+          "body": "For $f: S \\to \\mathbb{R}$ ($S$ open and convex, $f \\in C^2$), the **Hessian** is the symmetric $D \\times D$ matrix of second partial derivatives $[\\nabla^2 f(\\mathbf{x})]_{ij} = \\frac{\\partial^2 f}{\\partial x_i \\partial x_j}$:\n\n- **$f$ is convex $\\iff$ $\\nabla^2 f(\\mathbf{x}) \\succeq \\mathbf{0}$** (positive semidefinite: all eigenvalues $\\ge 0$, or $\\mathbf{v}^\\top\\nabla^2 f(\\mathbf{x})\\mathbf{v} \\ge 0$ for all $\\mathbf{v}$) at every $\\mathbf{x} \\in S$.\n- **Sufficient (NOT necessary!) for strict convexity**: $\\nabla^2 f(\\mathbf{x}) \\succ \\mathbf{0}$ (strictly positive definite: all eigenvalues $> 0$) everywhere $\\implies f$ is strictly convex.\n\n**Exam traps:**\n- **2×2 PSD check**: a symmetric $2 \\times 2$ matrix $\\begin{pmatrix} a & b \\\\ b & c \\end{pmatrix}$ is PD iff $a > 0$ and $ac - b^2 > 0$; PSD iff $a \\ge 0,\\; c \\ge 0,\\; ac - b^2 \\ge 0$ (checking $a \\ge 0$ and $ac - b^2 \\ge 0$ alone fails on $\\operatorname{diag}(0, -1)$!).\n- **Zero eigenvalue does NOT rule out strict convexity**: $f(x) = x^4$ has $f''(0) = 0$ yet is strictly convex globally! Only if an already-convex $f$ is affine along a nontrivial segment (not merely a single zero-curvature point) does strict convexity fail.",
+          "practice": [
+            {
+              "questionId": "r26-p5-hessian-aon",
+              "part": "All statements",
+              "label": "Classify convexity & Hessian properties (All-or-Nothing)",
+              "styleHint": "Watch the $f(x) = x^4$ counterexample and PSD vs PD distinction."
+            },
+            {
+              "questionId": "pred-var-r26-hessian-classify",
+              "part": "Exam Variant",
+              "label": "Classify three 2D functions via Hessians & principal minors",
+              "styleHint": "Check $a$, $c$, and $\\det(\\mathbf{H})$ carefully—and watch $(x - 2y)^2 + x^4$ at $(0, 0)$."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "sec-strong-convexity",
       "navLabel": "Strong Convexity",
-      "eyebrow": "02 · Strong Convexity & Regularization",
-      "title": "Strong Convexity and the Effect of a Squared Penalty",
-      "keyIdea": "Strong convexity gives a uniform quadratic lower bound. At an unconstrained minimizer $\\boldsymbol{\\theta}^*$ the gradient vanishes, so $f(\\boldsymbol{\\theta})-f(\\boldsymbol{\\theta}^*)\\ge(\\mu/2)\\|\\boldsymbol{\\theta}-\\boldsymbol{\\theta}^*\\|_2^2$. A small objective gap now bounds the distance to the solution.",
-      "cards": [
+      "eyebrow": "02 · Strong Convexity & Uniqueness",
+      "title": "Strong Convexity & Why $L_2$ Regularization Guarantees a Unique Minimum",
+      "steps": [
         {
-          "kicker": "Penalty convention",
-          "title": "Where does the factor of two go?",
-          "body": "The lecture adds $\\lambda\\|\\mathbf{w}\\|_2^2$, whose gradient is $2\\lambda\\mathbf{w}$. If the coefficient is written as $\\lambda/2$, the gradient is $\\lambda\\mathbf{w}$ and the guaranteed strong convexity parameter is $\\lambda$."
-        },
-        {
-          "kicker": "Scope of the guarantee",
-          "title": "Which parameters are penalized?",
-          "body": "If the bias is excluded, changing only the bias leaves the penalty fixed. To establish curvature in that direction, examine the original loss. The full-vector proof no longer covers it."
+          "id": "step-opt-strong",
+          "question": "What is $m$-strong convexity—and how do we prove an $L_2$-regularized loss has a UNIQUE global minimum?",
+          "bridge": "Plain convexity allows flat valleys with infinitely many minima (or no finite minimum, like unregularized separable logistic regression). Strong convexity curves upward everywhere.",
+          "body": "A function $f \\in C^2$ on $\\mathbb{R}^D$ is **$m$-strongly convex** ($m > 0$) iff its curvature is bounded below by $m$ in every direction:\n\n$$\\nabla^2 f(\\mathbf{x}) \\succeq m\\mathbf{I}_D \\quad\\Longleftrightarrow\\quad \\mathbf{v}^\\top \\nabla^2 f(\\mathbf{x}) \\mathbf{v} \\ge m\\|\\mathbf{v}\\|_2^2 \\quad \\forall\\,\\mathbf{x}, \\mathbf{v} \\in \\mathbb{R}^D.$$\n\n- $m > 0$: strong convexity parameter (minimum eigenvalue lower bound of $\\nabla^2 f$).\n- **Two consequences**: (1) $m$-strong convexity implies **coercivity** ($f(\\mathbf{x}) \\to +\\infty$ as $\\|\\mathbf{x}\\|_2 \\to \\infty$, guaranteeing a finite global minimum **exists**) AND **strict convexity** (guaranteeing **at most one** minimum—unlike $e^x$, which is strictly convex yet has no finite minimum!). Together, $m$-strong convexity guarantees a **unique finite global minimum** on $\\mathbb{R}^D$; (2) together with $L$-smoothness ($\\nabla^2 f \\preceq L\\mathbf{I}_D$) and step size $\\eta \\in (0, 2/L)$, it guarantees linear (exponentially fast) convergence of Gradient Descent.\n\n**Exam proof template (adding $L_2$ regularization):** For $f(\\mathbf{w}) = g(\\mathbf{w}) + \\frac{\\lambda}{2}\\|\\mathbf{w}\\|_2^2$ with $\\lambda > 0$ and convex $g$ ($\\nabla^2 g \\succeq \\mathbf{0}$):\n\n$$\\nabla^2 f(\\mathbf{w}) = \\nabla^2 g(\\mathbf{w}) + \\lambda\\mathbf{I}_D \\succeq \\lambda\\mathbf{I}_D \\implies f \\text{ is } \\lambda\\text{-strongly convex} \\implies \\text{unique global minimum!}$$",
+          "practice": [
+            {
+              "questionId": "e25-p5-strong-convexity",
+              "part": "Full proof",
+              "label": "Prove $L_2$-regularized Logistic Regression NLL is strongly convex",
+              "styleHint": "Show $\\nabla^2 \\mathcal{L}_{\\mathrm{LR}} = \\mathbf{X}^\\top\\mathbf{R}\\mathbf{X} \\succeq \\mathbf{0}$, then add $\\lambda\\mathbf{I}$."
+            },
+            {
+              "questionId": "pred-var-e25-strong-convex",
+              "part": "Exam Variant",
+              "label": "Prove $L_2$-regularized Poisson Regression NLL is $\\lambda$-strongly convex",
+              "styleHint": "Show $\\nabla^2 \\mathcal{L}_{\\mathrm{Pois}} = \\sum e^{\\mathbf{w}^\\top\\mathbf{x}_i}\\mathbf{x}_i\\mathbf{x}_i^\\top \\succeq \\mathbf{0}$."
+            }
+          ]
         }
-      ],
-      "equation": {
-        "title": "Strong convexity for a twice differentiable function",
-        "formulaBadge": "F5.2",
-        "latex": "\\begin{aligned}f(\\mathbf{y})&\\ge f(\\mathbf{x})+\\mathbf{v}^\\top\\nabla f(\\mathbf{x})+\\tfrac{\\mu}{2}\\|\\mathbf{v}\\|_2^2\\\\&\\Updownarrow\\\\\\nabla^2 f(\\mathbf{x})&\\succeq\\mu\\mathbf{I}\\end{aligned}",
-        "legend": [
-          "Use $\\mathbf{v}=\\mathbf{y}-\\mathbf{x}$ for all $\\mathbf{x},\\mathbf{y}\\in\\mathbb R^d$. The same $\\mu>0$ must work everywhere. The matrix $\\mathbf{I}$ is the identity.",
-          "The Hessian of $E_{\\rm reg}$ is $\\nabla^2 E+2\\lambda\\mathbf{I}$. Every eigenvalue increases by $2\\lambda$, including those that were zero."
-        ]
-      },
-      "prose": "### Can a convex loss have no best weights?\n\nIn the classification lecture, a strict separator makes every training label correct. Increasing the scale of the weights then keeps reducing the logistic loss $E(\\mathbf{w})$. Its infimum is zero, yet no finite vector attains it. Convexity tells us what a local minimum would mean. It does not establish that one exists.\n\nStrict convexity makes the chord inequality strict between distinct points for every interior fraction. Two different minimizers would then have a midpoint with an even smaller value. This proves **at most one** minimizer.\n\n### How much curvature is enough?\n\nLet $f$ be differentiable on $\\mathbb R^d$, where $d$ is the number of parameters. For any two vectors $\\mathbf{x},\\mathbf{y}$, write $\\mathbf{v}=\\mathbf{y}-\\mathbf{x}$. Strong convexity requires a single constant $\\mu>0$ such that\n\n$$f(\\mathbf{y})\\ge f(\\mathbf{x})+\\mathbf{v}^\\top\\nabla f(\\mathbf{x})+\\frac{\\mu}{2}\\|\\mathbf{v}\\|_2^2.$$\n\nFix $\\mathbf{x}$. As $\\|\\mathbf{v}\\|_2$ grows, the quadratic term eventually dominates the linear term in every direction. The function therefore grows without bound far from $\\mathbf{x}$. By continuity it attains a minimum inside a sufficiently large closed ball. Strict convexity makes this minimum unique.\n\n### Apply the lecture's penalty to logistic regression\n\nSet $E_{\\rm reg}(\\mathbf{w})=E(\\mathbf{w})+\\lambda\\|\\mathbf{w}\\|_2^2$ with $\\lambda>0$. To see what the penalty adds to the tangent bound, substitute $\\mathbf{y}=\\mathbf{x}+\\mathbf{v}$ and expand.\n\n$$\\lambda\\|\\mathbf{y}\\|_2^2=\\lambda\\|\\mathbf{x}\\|_2^2+2\\lambda\\mathbf{x}^\\top\\mathbf{v}+\\lambda\\|\\mathbf{v}\\|_2^2.$$\n\nAdd this identity to $E(\\mathbf{y})\\ge E(\\mathbf{x})+\\mathbf{v}^\\top\\nabla E(\\mathbf{x})$. The first two penalty terms supply the value and gradient of the penalty at $\\mathbf{x}$. The remaining term is $\\lambda\\|\\mathbf{v}\\|_2^2$, so we may take $\\mu=2\\lambda$. With every coordinate penalized, the regularized loss has a unique finite minimizer."
+      ]
     },
     {
       "id": "sec-gd-newton",
       "navLabel": "GD & Newton",
-      "eyebrow": "03 · First-Order & Second-Order Optimization",
-      "title": "Choosing a Gradient Step and Deriving Newton's Method",
-      "keyIdea": "Gradient descent rescales the entire gradient by one step size. Newton's method solves a linear system so that the step accounts for the curvature in each direction.",
-      "cards": [
+      "eyebrow": "03 · Gradient Descent, SGD & Newton's Method",
+      "title": "Step-Size Bounds, Condition Number & Second-Order Newton Steps",
+      "steps": [
         {
-          "kicker": "Step size",
-          "title": "When do oscillations grow?",
-          "body": "In the steepest direction, $1<\\tau L<2$ gives alternating signs and shrinking errors. At $\\tau L=2$ a nonzero error flips sign without shrinking. Above this threshold its magnitude grows."
+          "id": "step-opt-gd",
+          "question": "What step size $\\eta$ makes Gradient Descent converge—and why does a bad condition number slow it down?",
+          "bridge": "Most ML losses have no closed-form root, so we iterate $\\mathbf{w}^{(t+1)} = \\mathbf{w}^{(t)} - \\eta\\nabla f(\\mathbf{w}^{(t)})$. Pick $\\eta$ too small and it crawls; too large and it explodes!",
+          "figureId": "fig-teach-ch05-gd-stepsize",
+          "body": "On a quadratic $f(\\mathbf{w}) = \\frac{1}{2}\\mathbf{w}^\\top\\mathbf{H}\\mathbf{w} + \\mathbf{b}^\\top\\mathbf{w}$ with symmetric positive definite Hessian $\\mathbf{H}$ having eigenvalues $0 < \\mu = \\lambda_{\\min}(\\mathbf{H}) \\le \\dots \\le \\lambda_{\\max}(\\mathbf{H}) = L$, each GD error eigencomponent shrinks by $(1 - \\eta\\lambda_i)$:\n\n$$\\text{Converges } \\iff |1 - \\eta\\lambda_i| < 1 \\;\\forall i \\iff 0 < \\eta < \\frac{2}{L}, \\qquad \\eta^* = \\frac{2}{L + \\mu}, \\qquad \\rho^* = \\frac{\\kappa - 1}{\\kappa + 1}.$$\n\n- $L = \\lambda_{\\max}(\\mathbf{H})$: largest eigenvalue (smoothness constant); $\\mu = \\lambda_{\\min}(\\mathbf{H})$: smallest eigenvalue (strong convexity).\n- $\\kappa = L / \\mu \\ge 1$: **condition number** (ratio of steepest to flattest curvature).\n- $\\rho^* = \\frac{\\kappa - 1}{\\kappa + 1}$: optimal per-step error contraction factor—when $\\kappa \\gg 1$ (stretched valley from unscaled features), $\\rho^* \\approx 1$ and GD zig-zags slowly!\n- **SGD (Stochastic GD)**: replaces the full sum $\\nabla f = \\frac{1}{N}\\sum_i \\nabla f_i$ with a single sample or mini-batch ($O(1)$ per step, noisy updates, requires decaying step sizes $\\eta_t \\to 0$ to converge exactly).",
+          "practice": [
+            {
+              "questionId": "e23-p5-gd-convergence",
+              "part": "Full problem",
+              "label": "Derive exact GD step-size convergence bound on a 1D quadratic",
+              "styleHint": "Expand $w^{(t)} - w^* = (1 - \\eta a)^t (w^{(0)} - w^*)$ and require $|1 - \\eta a| < 1$."
+            },
+            {
+              "questionId": "pred-var-e23-gd-2d",
+              "part": "Exam Variant",
+              "label": "Find exact stability range, optimal $\\eta^*$, and rate on a 2D quadratic",
+              "styleHint": "Read $L = 10, \\mu = 2$ directly from $\\mathbf{H} = \\operatorname{diag}(2, 10)$."
+            }
+          ]
         },
         {
-          "kicker": "Condition number",
-          "title": "Why does a narrow valley slow GD?",
-          "body": "Let $\\mu$ be the smallest Hessian eigenvalue of the quadratic. At $\\tau=1/L$, the steepest component vanishes, but the shallowest retains a fraction $1-\\mu/L$ of its error. This fraction is close to one for large $\\kappa=L/\\mu$. For a general smooth loss, $L$ bounds the change in gradient per unit change in parameters."
-        },
-        {
-          "kicker": "Newton step",
-          "title": "When can the quadratic model fail?",
-          "body": "A singular Hessian may leave the step undetermined. With negative curvature the stationary point of the approximation need not be a minimum. Even a positive definite local Hessian describes only nearby behavior for a general objective."
+          "id": "step-opt-newton",
+          "question": "How does Newton's Method eliminate zig-zagging—and what is its cost trade-off?",
+          "bridge": "Gradient Descent uses the same scalar step $\\eta$ in every direction, so steep axes force tiny steps along flat axes. Newton rescales every direction by inverse curvature.",
+          "body": "**Newton's Method** minimizes the local second-order Taylor quadratic of $f$ at $\\mathbf{w}^{(t)}$, multiplying the gradient by the inverse Hessian:\n\n$$\\mathbf{w}^{(t+1)} = \\mathbf{w}^{(t)} - \\left[\\nabla^2 f(\\mathbf{w}^{(t)})\\right]^{-1} \\nabla f(\\mathbf{w}^{(t)}).$$\n\n- **Exact 1-step convergence on any PD quadratic**: regardless of condition number $\\kappa$, Newton jumps straight to $\\mathbf{w}^*$ in **1 iteration** (and is invariant to invertible linear feature rescaling!).\n- **Local quadratic convergence**: near $\\mathbf{w}^*$, error squares each step ($\\|\\mathbf{e}_{t+1}\\| \\le C\\|\\mathbf{e}_t\\|^2$), doubling accurate digits per step.\n- **Cost trade-off**: forming and inverting the $D \\times D$ Hessian takes $O(D^2)$ memory and $O(D^3)$ time per iteration—infeasible for deep networks with millions of parameters (and requires $\\nabla^2 f \\succ \\mathbf{0}$ so it doesn't jump toward a saddle point or maximum!).",
+          "practice": [
+            {
+              "questionId": "pred-opt-gd-newton-numeric",
+              "part": "GD vs Newton",
+              "label": "Compare fixed-step GD and Newton's method on a quadratic",
+              "styleHint": "Verify Newton reaches the exact optimum in a single step."
+            },
+            {
+              "questionId": "pred-book-boyd-newton-1d",
+              "part": "Textbook Challenge",
+              "label": "Run Newton's method on $e^x - 2x$ and prove 1-step quadratic exactness",
+              "styleHint": "Compute $x^{(1)} = x^{(0)} - f'(x^{(0)}) / f''(x^{(0)})$."
+            }
+          ]
         }
-      ],
-      "equation": {
-        "title": "Gradient descent and the full Newton step",
-        "formulaBadge": "F5.4 · F5.5",
-        "latex": "\\begin{aligned}\\text{GD}\\quad \\boldsymbol{\\theta}_{t+1}&=\\boldsymbol{\\theta}_t-\\tau\\mathbf{g}_t\\\\\\text{Newton}\\quad \\boldsymbol{\\theta}_{t+1}&=\\boldsymbol{\\theta}_t+\\delta,\\qquad \\mathbf{H}_t\\delta=-\\mathbf{g}_t\\end{aligned}",
-        "legend": [
-          "When $\\mathbf{H}_t$ is invertible, $\\delta=-\\mathbf{H}_t^{-1}\\mathbf{g}_t$. Solve the system directly in an implementation.",
-          "With $d$ parameters, a gradient has $d$ entries. A dense Hessian has $d^2$ entries, and a standard dense solve takes $O(d^3)$ operations."
-        ]
-      },
-      "callout": {
-        "tone": "rose",
-        "title": "Check the step after adding a penalty",
-        "body": "For the lecture's least-squares objective $\\tfrac12\\|\\mathbf{X}\\mathbf{w}-\\mathbf{y}\\|_2^2$, the design matrix $\\mathbf{X}$ gives Hessian $\\mathbf{X}^\\top\\mathbf{X}$. Adding $\\lambda\\|\\mathbf{w}\\|_2^2$ increases its largest eigenvalue by $2\\lambda$. Recompute the step bound using the new curvature."
-      },
-      "prose": "### Choose a direction, then a distance\n\nAt iteration $t$, let $\\boldsymbol{\\theta}_t$ be the current parameters and $\\mathbf{g}_t=\\nabla f(\\boldsymbol{\\theta}_t)$ the gradient. For a small displacement $\\delta$, the first-order change is $\\mathbf{g}_t^\\top\\delta$. Taking $\\delta=-\\tau\\mathbf{g}_t$ with step size $\\tau>0$ gives $-\\tau\\|\\mathbf{g}_t\\|_2^2$. When the gradient is nonzero, a sufficiently short step decreases $f$.\n\nAn exact line search minimizes $f(\\boldsymbol{\\theta}_t-\\tau\\mathbf{g}_t)$ over $\\tau>0$. Each trial may require another pass over the data. A fixed step avoids these trials, but how large can it be?\n\n### Derive the limit for a quadratic\n\nFor a quadratic with positive definite Hessian $\\mathbf{H}$ and minimizer $\\boldsymbol{\\theta}^*$, the gradient is $\\mathbf{H}(\\boldsymbol{\\theta}_t-\\boldsymbol{\\theta}^*)$. Let $e_t$ be the component of the parameter error $\\boldsymbol{\\theta}_t-\\boldsymbol{\\theta}^*$ along a unit eigenvector of $\\mathbf{H}$ with eigenvalue $\\lambda$. Project the gradient update onto that direction.\n\n$$e_{t+1}=e_t-\\tau\\lambda e_t=(1-\\tau\\lambda)e_t.$$\n\nEach nonzero component shrinks in magnitude if $|1-\\tau\\lambda|<1$. Solving for $\\tau$ gives $0<\\tau<2/\\lambda$. For convergence from every starting point, the largest eigenvalue $L$ imposes the tightest bound, $0<\\tau<2/L$.\n\n### Read the convergence rate\n\nWrite $p^*=f(\\boldsymbol{\\theta}^*)$ and $\\rho_t=f(\\boldsymbol{\\theta}_t)-p^*$. For a strongly convex objective with a Lipschitz continuous gradient and a suitable step, the lecture gives\n\n$$\\rho_t\\le c^t\\rho_0,\\qquad 0<c<1.$$\n\nThis is **linear convergence**. Each iteration reduces the bound by a fixed factor. For $0<\\epsilon<\\rho_0$, taking logarithms shows that $t\\ge\\log(\\rho_0/\\epsilon)/\\log(1/c)$ suffices for error at most $\\epsilon$.\n\n### Let curvature determine the step\n\nNewton's method uses the local Hessian $\\mathbf{H}_t=\\nabla^2 f(\\boldsymbol{\\theta}_t)$ in a second-order Taylor approximation.\n\n$$f(\\boldsymbol{\\theta}_t+\\delta)\\approx f(\\boldsymbol{\\theta}_t)+\\mathbf{g}_t^\\top\\delta+\\tfrac12\\delta^\\top\\mathbf{H}_t\\delta.$$\n\nFor positive definite $\\mathbf{H}_t$, set the derivative in $\\delta$ to zero and solve $\\mathbf{H}_t\\delta=-\\mathbf{g}_t$. Add this step to $\\boldsymbol{\\theta}_t$. On the lab's quadratic the approximation is exact, so one full Newton step reaches the minimum."
+      ]
     },
     {
       "id": "sec-playbook",
       "navLabel": "Playbook",
-      "eyebrow": "04 · Comparison & Exam Playbook",
-      "title": "From Full Gradients to Stochastic and Mini-Batch Updates",
+      "eyebrow": "04 · Optimizer Trade-Offs & Radar",
+      "title": "Optimization Comparison & Exam Radar",
       "tables": [
         {
-          "heading": "Work per update for dense logistic regression",
+          "heading": "GD vs SGD vs Newton's Method — Exam Comparison",
           "headers": [
             "Method",
-            "Cost for $d$ parameters",
-            "Information used",
-            "Descent of the full loss",
-            "Main cost"
+            "Cost per Step",
+            "Convergence & Key Properties"
           ],
           "rows": [
             [
-              "Full gradient descent",
-              "$O(nd)$",
-              "All sample gradients",
-              "For an $L$-Lipschitz gradient and $0<\\tau<2/L$, the loss decreases at nonstationary points.",
-              "A line search may need several passes."
+              "Gradient Descent (GD)",
+              "$O(ND)$",
+              "Linear convergence on smooth strongly convex $f$; sensitive to condition number $\\kappa = L/\\mu$; needs $0 < \\eta < 2/L$."
             ],
             [
-              "Mini-batch SGD",
-              "$O(Bd)$",
-              "Gradients of $B$ sampled examples",
-              "No guarantee on an individual step.",
-              "Smaller batches give noisier directions."
+              "Stochastic GD (SGD)",
+              "$O(B D)$ (batch $B \\ll N$)",
+              "Fast noisy steps; needs decaying $\\eta_t$ to reach exact optimum; scales to huge $N$."
             ],
             [
-              "Newton's method",
-              "$O(nd^2+d^3)$",
-              "Gradient and dense Hessian",
-              "A positive definite Hessian gives a descent direction away from stationarity. A full step can still overshoot.",
-              "Store $d^2$ entries and solve a linear system."
-            ]
-          ]
-        },
-        {
-          "heading": "Choosing a proof or an update",
-          "headers": [
-            "Question",
-            "First step",
-            "What to verify"
-          ],
-          "rows": [
-            [
-              "Is the objective convex?",
-              "Check the domain, then apply construction rules or compute the Hessian.",
-              "Test all directions at every point when using the Hessian."
-            ],
-            [
-              "Is there a unique solution?",
-              "Separate existence from uniqueness.",
-              "Strict convexity rules out two minimizers. Check attainment as well."
-            ],
-            [
-              "What does regularization change?",
-              "Differentiate $\\lambda\\|\\mathbf{w}\\|_2^2$ twice.",
-              "Check the coefficient and which coordinates receive the penalty."
-            ],
-            [
-              "Which fixed steps converge on a positive definite quadratic?",
-              "Require $|1-\\tau\\lambda|<1$ for each Hessian eigenvalue $\\lambda$.",
-              "The largest eigenvalue sets the upper limit."
-            ],
-            [
-              "How should the learning rate change?",
-              "Distinguish a schedule $\\tau_t$ from methods that use gradient history.",
-              "If $\\sum_t\\tau_t$ is finite, progress may stall. Momentum averages directions, while AdaGrad and Adam also rescale coordinates."
+              "Newton's Method",
+              "$O(ND^2 + D^3)$",
+              "Local **quadratic** convergence; **1 step** on any PD quadratic; invariant to affine rescaling; expensive for large $D$."
             ]
           ]
         }
       ],
-      "prose": "### Why can we update before a full pass?\n\nLet $L_i(\\boldsymbol{\\theta})$ be the loss for training example $i$ at parameters $\\boldsymbol{\\theta}$. For a dataset of size $n$, the lecture starts with the sum $f(\\boldsymbol{\\theta})=\\sum_{i=1}^n L_i(\\boldsymbol{\\theta})$. A full gradient adds all $n$ gradients at the same parameters. Different machines can compute partial sums in parallel, but a single update still uses the entire dataset.\n\n### Derive the mini-batch factor\n\nDraw a fresh subset $S$ of size $B$ uniformly from the $n$ indices. Each index has probability $B/n$ of appearing. By linearity of expectation, at fixed $\\boldsymbol{\\theta}$,\n\n$$\\mathbb E_S\\!\\left[\\sum_{j\\in S}\\nabla L_j(\\boldsymbol{\\theta})\\right]=\\frac{B}{n}\\nabla f(\\boldsymbol{\\theta}).$$\n\nMultiply by $n/B$ to estimate the full sum without bias. At iteration $t$ with learning rate $\\tau_t$, stochastic gradient descent (SGD) uses\n\n$$\\boldsymbol{\\theta}_{t+1}=\\boldsymbol{\\theta}_t-\\tau_t\\frac{n}{B}\\sum_{j\\in S}\\nabla L_j(\\boldsymbol{\\theta}_t).$$\n\nFor a **mean** loss, divide the estimator by $n$, leaving $1/B$. A deterministic penalty contributes its gradient once per update. The original SGD uses $B=1$. Taking $B=n$ recovers full gradient descent. One pass over all examples is an epoch.\n\n### Recover the perceptron update\n\nThe optimization lecture uses labels $y_i\\in\\{-1,1\\}$, weights $\\mathbf{w}$, bias $b$ and a required margin $\\epsilon>0$. For input $\\mathbf{x}_i$, write the signed score $m_i=y_i(\\mathbf{w}^\\top\\mathbf{x}_i+b)$. The loss is $\\max(0,\\epsilon-m_i)$.\n\nWhen $m_i<\\epsilon$, the active term has gradients $-y_i\\mathbf{x}_i$ and $-y_i$ with respect to $\\mathbf{w}$ and $b$. For a single sampled example and the summed loss, the update becomes\n\n$$\\mathbf{w}\\leftarrow\\mathbf{w}+\\tau_t n y_i\\mathbf{x}_i,\\qquad b\\leftarrow b+\\tau_t n y_i.$$\n\nAbove the margin the gradient is zero. At equality the lecture takes no step, a valid subgradient choice. A correct label can still trigger an update if its margin is too small.\n\n### Compare progress over a full pass\n\nA larger batch usually reduces gradient variance but gives fewer updates per epoch. A noisy step can increase the full loss. Compare methods at equal time or equal data passes and evaluate the same objective each time."
+      "steps": [
+        {
+          "id": "step-opt-boyd-classics",
+          "question": "Which classic textbook convexity proofs appear directly in exams?",
+          "bridge": "Beyond quadratic and regularized losses, two Boyd & Vandenberghe classics show up repeatedly: quadratic-over-linear and Log-Sum-Exp.",
+          "body": "- **Quadratic-over-linear** $f(x, y) = x^2 / y$ on $y > 0$: its Hessian $\\frac{2}{y^3}\\begin{pmatrix} y^2 & -xy \\\\ -xy & x^2 \\end{pmatrix} = \\frac{2}{y^3}\\begin{pmatrix} y \\\\ -x \\end{pmatrix}\\begin{pmatrix} y & -x \\end{pmatrix} \\succeq \\mathbf{0}$ is rank-1 PSD everywhere!\n- **Log-Sum-Exp** $f(\\mathbf{x}) = \\ln\\sum_{i=1}^D e^{x_i}$: its Hessian is $\\operatorname{diag}(\\mathbf{p}) - \\mathbf{p}\\mathbf{p}^\\top$ (with $p_i = \\operatorname{softmax}(\\mathbf{x})_i$), so $\\mathbf{v}^\\top\\nabla^2 f(\\mathbf{x})\\mathbf{v} = \\sum p_i v_i^2 - (\\sum p_i v_i)^2 = \\operatorname{Var}_p(v) \\ge 0$ (convex, with zero curvature along $\\mathbf{v} = \\mathbf{1}$!).",
+          "practice": [
+            {
+              "questionId": "tb-boyd-quad-over-lin",
+              "part": "Boyd Classic",
+              "label": "Prove $x^2 / y$ convexity via Hessian & pointwise max from scratch",
+              "styleHint": "Factor $\\nabla^2 f$ as a positive scalar times an outer product $\\mathbf{u}\\mathbf{u}^\\top$."
+            },
+            {
+              "questionId": "pred-book-boyd-logsumexp",
+              "part": "Textbook Challenge",
+              "label": "Prove Log-Sum-Exp convexity via Hessian variance & find null direction",
+              "styleHint": "Recognize $\\mathbf{v}^\\top(\\operatorname{diag}(\\mathbf{p}) - \\mathbf{p}\\mathbf{p}^\\top)\\mathbf{v}$ as a variance!"
+            }
+          ]
+        },
+        {
+          "id": "step-opt-scaling-cond",
+          "question": "Why does feature scaling speed up Gradient Descent so dramatically?",
+          "bridge": "Standardizing features does not just help $k$-NN and Ridge—it directly fixes the optimization geometry of Gradient Descent.",
+          "body": "If feature $x_2$ is $10\\times$ larger in scale than $x_1$, the Hessian curvature along $w_2$ is $100\\times$ larger ($\\kappa = 100$), forcing $\\eta < 2/100$ and a slow contraction rate $\\rho^* = 99/101 \\approx 0.98$ per step. Standardizing features brings $\\kappa \\to 1$, letting GD converge orders of magnitude faster (whereas Newton's method is already affine-invariant!).",
+          "practice": [
+            {
+              "questionId": "pred-book-boyd-cond-number",
+              "part": "Textbook Challenge",
+              "label": "Quantify GD iteration savings when rescaling cuts $\\kappa = 100$ to $1$",
+              "styleHint": "Solve $(99/101)^{2k} \\le 0.01$ for objective error."
+            },
+            {
+              "questionId": "pred-opt-aon-traps",
+              "part": "All statements",
+              "label": "Test Newton, GD/SGD, condition number & strong convexity (All-or-Nothing)",
+              "styleHint": "Check every necessary vs sufficient condition carefully."
+            }
+          ]
+        }
+      ],
+      "predictions": [
+        {
+          "title": "2D Hessian Classification & $f(x) = x^4$ Strict-Convexity Trap",
+          "whyLikely": "Direct numerical/proof sequel to Retake 2026 P5's All-or-Nothing Hessian concepts.",
+          "watchOut": "Remember $\\nabla^2 f \\succ \\mathbf{0}$ is sufficient (not necessary!) for strict convexity, and 2×2 PSD requires $a \\ge 0, c \\ge 0, ac - b^2 \\ge 0$.",
+          "questionId": "pred-var-r26-hessian-classify"
+        },
+        {
+          "title": "Strong Convexity Proof for Regularized GLMs (Poisson / Softmax)",
+          "whyLikely": "Extends Exam 2025 P5 (regularized logistic) to another convex NLL + $\\frac{\\lambda}{2}\\|\\mathbf{w}\\|_2^2$.",
+          "watchOut": "Show $\\nabla^2 \\mathcal{L}_{\\text{data}} = \\sum c_i \\mathbf{x}_i\\mathbf{x}_i^\\top \\succeq \\mathbf{0}$ ($c_i > 0$), then $\\nabla^2 f \\succeq \\lambda\\mathbf{I} \\implies$ unique global minimum.",
+          "questionId": "pred-var-e25-strong-convex"
+        },
+        {
+          "title": "2D Quadratic GD Optimal Step $\\eta^* = \\frac{2}{L + \\mu}$ & Contraction Rate",
+          "whyLikely": "Upgrades Exam 2023 P5 from a 1D quadratic to a 2D anisotropic quadratic with condition number $\\kappa = L/\\mu$.",
+          "watchOut": "Stability is controlled by the LARGEST eigenvalue ($0 < \\eta < 2/L$), while optimal rate is $\\frac{\\kappa - 1}{\\kappa + 1}$.",
+          "questionId": "pred-var-e23-gd-2d"
+        },
+        {
+          "title": "Log-Sum-Exp Hessian Proof (Boyd §3.1.5)",
+          "whyLikely": "The single most famous textbook convexity proof alongside $x^2/y$, directly underpinning Softmax.",
+          "watchOut": "Compute $\\nabla^2 f(\\mathbf{x}) = \\operatorname{diag}(\\mathbf{p}) - \\mathbf{p}\\mathbf{p}^\\top$ and show $\\mathbf{v}^\\top\\nabla^2 f\\mathbf{v} = \\operatorname{Var}_p(v) \\ge 0$.",
+          "questionId": "pred-book-boyd-logsumexp"
+        }
+      ]
     }
   ],
   "questions": [
@@ -1105,6 +1148,369 @@
         "S19",
         "S11",
         "M5"
+      ]
+    },
+    {
+      "id": "pred-var-r26-hessian-classify",
+      "moduleId": "ch05-opt",
+      "topic": "Convexity & Hessians",
+      "tier": "prediction",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "source": "Exam Variant · Retake 2026 P5",
+      "provenance": "1-to-1 variant of Retake 2026 · P5 classifying three 2D functions via Hessians, determinants, and the zero-eigenvalue strict-convexity trap.",
+      "title": "Classifying Three 2D Functions via Hessians & the Zero-Eigenvalue Trap",
+      "prompt": "Analyze the convexity of three functions on $\\mathbb{R}^2$:\n\n1. $f_1(x, y) = 2x^2 - 2xy + y^2$\n2. $f_2(x, y) = x^2 - 4xy + y^2$\n3. $f_3(x, y) = (x - 2y)^2 + x^4$\n\n**(a)** Compute the Hessians $\\nabla^2 f_1$ and $\\nabla^2 f_2$ and their determinants, and classify each as strictly convex, convex (not strictly), or non-convex.\n**(b)** Compute $\\nabla^2 f_3(0, 0)$ and its determinant. Is $f_3$ strictly convex on $\\mathbb{R}^2$ despite having a zero eigenvalue at $(0, 0)$? Prove your answer.",
+      "givens": [
+        "For a $2 \\times 2$ symmetric matrix $\\begin{pmatrix} a & b \\\\ b & c \\end{pmatrix}$, it is PD iff $a > 0$ and $ac - b^2 > 0$.",
+        "For $f_3$, check whether $f_3$ can be affine along any non-trivial line segment!"
+      ],
+      "atomRefs": [
+        "M2",
+        "M5"
+      ],
+      "formulaRefs": [
+        "F5.1",
+        "F5.2"
+      ],
+      "numericChecks": [
+        {
+          "label": "Determinant det(∇² f₁)",
+          "expected": 4,
+          "tolerance": 0.001,
+          "displayExpected": "4",
+          "placeholder": "e.g. 4"
+        },
+        {
+          "label": "Determinant det(∇² f₂)",
+          "expected": -12,
+          "tolerance": 0.001,
+          "displayExpected": "-12",
+          "placeholder": "e.g. -12"
+        },
+        {
+          "label": "Determinant det(∇² f₃(0, 0))",
+          "expected": 0,
+          "tolerance": 0.001,
+          "displayExpected": "0",
+          "placeholder": "e.g. 0"
+        }
+      ],
+      "steps": [
+        {
+          "label": "(a) Hessians of f₁ and f₂",
+          "points": "2 pts",
+          "content": "**Official solution:**\n\n- $\\nabla^2 f_1 = \\begin{pmatrix} 4 & -2 \\\\ -2 & 2 \\end{pmatrix}$: $a = 4 > 0$ and $\\det = 8 - 4 = 4 > 0 \\implies \\nabla^2 f_1 \\succ \\mathbf{0} \\implies$ **strictly convex**.\n- $\\nabla^2 f_2 = \\begin{pmatrix} 2 & -4 \\\\ -4 & 2 \\end{pmatrix}$: $\\det = 4 - 16 = -12 < 0 \\implies$ indefinite (one positive, one negative eigenvalue) $\\implies$ **non-convex**."
+        },
+        {
+          "label": "(b) Zero eigenvalue at (0,0) yet strictly convex globally!",
+          "points": "2 pts",
+          "content": "**Official solution:**\n\n$\\nabla^2 f_3(x, y) = \\begin{pmatrix} 2 + 12x^2 & -4 \\\\ -4 & 8 \\end{pmatrix}$, so at $(0, 0)$, $\\det(\\nabla^2 f_3(0, 0)) = 16 - 16 = 0$.\n\nYet $f_3$ **IS strictly convex** on $\\mathbb{R}^2$! Both $(x - 2y)^2$ and $x^4$ are convex; for any two distinct points $(x_1, y_1) \\ne (x_2, y_2)$: if $x_1 \\ne x_2$, $x^4$ gives strict chord inequality; if $x_1 = x_2$ then $y_1 \\ne y_2$, so $x_1 - 2y_1 \\ne x_2 - 2y_2$ and $(x - 2y)^2$ gives strict chord inequality!\n\n**Explanation:** Having a zero Hessian eigenvalue at an isolated point (or even along the line $x = 0$) does NOT disprove strict convexity."
+        }
+      ],
+      "traps": [
+        "Concluding f₃ is NOT strictly convex solely because det(∇²f₃(0,0)) = 0—PD Hessian is sufficient, NOT necessary!"
+      ]
+    },
+    {
+      "id": "pred-var-e25-strong-convex",
+      "moduleId": "ch05-opt",
+      "topic": "Strong Convexity",
+      "tier": "prediction",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exam Variant · Exam 2025 P5",
+      "provenance": "1-to-1 variant of Exam 2025 · P5 proving strong convexity and unique global minimum for L₂-regularized Poisson Regression.",
+      "title": "Prove $L_2$-Regularized Poisson Regression NLL Is $\\lambda$-Strongly Convex",
+      "prompt": "Consider the $L_2$-regularized Poisson regression objective ($\\lambda > 0$, counts $y_i \\ge 0$):\n\n$$f(\\mathbf{w}) = \\sum_{i=1}^N \\left(e^{\\mathbf{w}^\\top\\mathbf{x}_i} - y_i\\,\\mathbf{w}^\\top\\mathbf{x}_i\\right) + \\frac{\\lambda}{2}\\|\\mathbf{w}\\|_2^2.$$\n\n**(a)** Compute the gradient $\\nabla f(\\mathbf{w})$ and Hessian $\\nabla^2 f(\\mathbf{w})$.\n**(b)** Prove that $f$ is **$\\lambda$-strongly convex** on $\\mathbb{R}^D$ regardless of the rank of $\\mathbf{X}$.\n**(c)** Conclude that $f$ has a unique global minimizer $\\mathbf{w}^* \\in \\mathbb{R}^D$.",
+      "givens": [
+        "Use $\\nabla_{\\mathbf{w}}(e^{\\mathbf{w}^\\top\\mathbf{x}_i}) = e^{\\mathbf{w}^\\top\\mathbf{x}_i}\\mathbf{x}_i$ and $\\nabla^2(\\frac{\\lambda}{2}\\|\\mathbf{w}\\|_2^2) = \\lambda\\mathbf{I}_D$.",
+        "For any $\\mathbf{v} \\in \\mathbb{R}^D$, test $\\mathbf{v}^\\top \\nabla^2 f(\\mathbf{w}) \\mathbf{v}$."
+      ],
+      "atomRefs": [
+        "M5",
+        "M8"
+      ],
+      "formulaRefs": [
+        "F5.3"
+      ],
+      "steps": [
+        {
+          "label": "(a) Gradient and Hessian",
+          "points": "2 pts",
+          "content": "**Official solution:**\n\n$$\\nabla f(\\mathbf{w}) = \\sum_{i=1}^N \\left(e^{\\mathbf{w}^\\top\\mathbf{x}_i} - y_i\\right)\\mathbf{x}_i + \\lambda\\mathbf{w}, \\qquad \\nabla^2 f(\\mathbf{w}) = \\sum_{i=1}^N e^{\\mathbf{w}^\\top\\mathbf{x}_i}\\mathbf{x}_i\\mathbf{x}_i^\\top + \\lambda\\mathbf{I}_D.$$"
+        },
+        {
+          "label": "(b)–(c) Strong convexity & unique global minimum",
+          "points": "3 pts",
+          "content": "**Official solution:**\n\nFor any $\\mathbf{w}, \\mathbf{v} \\in \\mathbb{R}^D$:\n\n$$\\mathbf{v}^\\top \\nabla^2 f(\\mathbf{w}) \\mathbf{v} = \\sum_{i=1}^N \\underbrace{e^{\\mathbf{w}^\\top\\mathbf{x}_i}}_{> 0}\\underbrace{(\\mathbf{x}_i^\\top\\mathbf{v})^2}_{\\ge 0} + \\lambda\\|\\mathbf{v}\\|_2^2 \\ge \\lambda\\|\\mathbf{v}\\|_2^2.$$\n\nHence $\\nabla^2 f(\\mathbf{w}) \\succeq \\lambda\\mathbf{I}_D$ everywhere, so $f$ is **$\\lambda$-strongly convex** on $\\mathbb{R}^D$ (even if $\\mathbf{X}$ is rank-deficient). Because a continuous $\\lambda$-strongly convex function on $\\mathbb{R}^D$ is coercive ($f(\\mathbf{w}) \\to +\\infty$ as $\\|\\mathbf{w}\\|_2 \\to \\infty$) and strictly convex, it attains a **unique global minimum** $\\mathbf{w}^* \\in \\mathbb{R}^D$."
+        }
+      ],
+      "traps": [
+        "Assuming strict convexity alone guarantees existence of a finite minimum (e.g., e^x is strictly convex with no finite min)—strong convexity adds coercivity!"
+      ]
+    },
+    {
+      "id": "pred-var-r23-norm-convex",
+      "moduleId": "ch05-opt",
+      "topic": "Convexity Proofs & Counterexamples",
+      "tier": "prediction",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "source": "Exam Variant · Retake 2023 P5",
+      "provenance": "1-to-1 variant of Retake 2023 · P5 proving affine-composed L₁ convexity and disproving L_{1/2} pseudo-norm convexity with a concrete counterexample.",
+      "title": "Convexity of $\\|\\mathbf{A}\\mathbf{x} - \\mathbf{b}\\|_1$ vs Non-Convexity of $\\sum_j \\sqrt{|x_j|}$",
+      "prompt": "**(a)** Prove directly from the definition of convexity that $f(\\mathbf{x}) = \\|\\mathbf{A}\\mathbf{x} - \\mathbf{b}\\|_1$ is convex on $\\mathbb{R}^D$ for any matrix $\\mathbf{A}$ and vector $\\mathbf{b}$.\n**(b)** Disprove convexity of the $L_{1/2}$-like sparsity penalty $g(\\mathbf{x}) = \\sum_{j=1}^2 \\sqrt{|x_j|}$ on $\\mathbb{R}^2$ using $\\mathbf{x} = (1, 0)^\\top$, $\\mathbf{y} = (0, 1)^\\top$, and $\\lambda = 0.5$.",
+      "givens": [
+        "In (a), write $\\mathbf{A}(\\lambda\\mathbf{x} + (1-\\lambda)\\mathbf{y}) - \\mathbf{b} = \\lambda(\\mathbf{A}\\mathbf{x} - \\mathbf{b}) + (1-\\lambda)(\\mathbf{A}\\mathbf{y} - \\mathbf{b})$ and apply the triangle inequality.",
+        "In (b), compare $g(0.5, 0.5)$ against $0.5 g(1, 0) + 0.5 g(0, 1)$."
+      ],
+      "atomRefs": [
+        "S11",
+        "S1"
+      ],
+      "formulaRefs": [
+        "F5.1"
+      ],
+      "numericChecks": [
+        {
+          "label": "Value of g(0.5, 0.5) (4 d.p.)",
+          "expected": 1.4142135623730951,
+          "tolerance": 0.002,
+          "displayExpected": "√2 ≈ 1.4142",
+          "placeholder": "e.g. 1.4142"
+        },
+        {
+          "label": "Value of 0.5 g(1, 0) + 0.5 g(0, 1)",
+          "expected": 1,
+          "tolerance": 0.001,
+          "displayExpected": "1",
+          "placeholder": "e.g. 1"
+        }
+      ],
+      "steps": [
+        {
+          "label": "(a) Proof that ||Ax - b||₁ is convex",
+          "points": "2.5 pts",
+          "content": "**Official solution:**\n\nFor any $\\mathbf{x}, \\mathbf{y} \\in \\mathbb{R}^D$ and $\\lambda \\in [0, 1]$:\n\n$$f(\\lambda\\mathbf{x} + (1-\\lambda)\\mathbf{y}) = \\|\\lambda(\\mathbf{A}\\mathbf{x}-\\mathbf{b}) + (1-\\lambda)(\\mathbf{A}\\mathbf{y}-\\mathbf{b})\\|_1 \\le \\lambda\\|\\mathbf{A}\\mathbf{x}-\\mathbf{b}\\|_1 + (1-\\lambda)\\|\\mathbf{A}\\mathbf{y}-\\mathbf{b}\\|_1 = \\lambda f(\\mathbf{x}) + (1-\\lambda)f(\\mathbf{y}),$$\n\nusing the triangle inequality and positive homogeneity of $\\|\\cdot\\|_1$."
+        },
+        {
+          "label": "(b) Counterexample disproving convexity of g(x)",
+          "points": "2 pts",
+          "content": "**Official solution:**\n\n$g(1, 0) = 1$ and $g(0, 1) = 1$, so $0.5 g(1, 0) + 0.5 g(0, 1) = 1$. At the midpoint $(0.5, 0.5)$:\n\n$$g(0.5, 0.5) = \\sqrt{0.5} + \\sqrt{0.5} = \\sqrt{2} \\approx 1.4142 > 1,$$\n\nviolating $g(\\lambda\\mathbf{x} + (1-\\lambda)\\mathbf{y}) \\le \\lambda g(\\mathbf{x}) + (1-\\lambda) g(\\mathbf{y})$. Thus $g$ is **non-convex**."
+        }
+      ],
+      "traps": [
+        "Assuming all L_p functions are convex—only p ≥ 1 satisfies the triangle inequality; 0 < p < 1 is non-convex!"
+      ]
+    },
+    {
+      "id": "pred-var-e23-gd-2d",
+      "moduleId": "ch05-opt",
+      "topic": "Gradient Descent Convergence",
+      "tier": "prediction",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "source": "Exam Variant · Exam 2023 P5",
+      "provenance": "1-to-1 variant of Exam 2023 · P5 extending exact GD convergence bounds and optimal step size to a 2D anisotropic quadratic.",
+      "title": "Exact GD Stability Bound, Optimal Step $\\eta^*$ & Contraction Rate on a 2D Quadratic",
+      "prompt": "Minimize $f(w_1, w_2) = w_1^2 + 5 w_2^2$ via fixed-step Gradient Descent $\\mathbf{w}^{(t+1)} = \\mathbf{w}^{(t)} - \\eta\\nabla f(\\mathbf{w}^{(t)})$.\n\n**(a)** Write the Hessian $\\mathbf{H}$, its extreme eigenvalues $L = \\lambda_{\\max}(\\mathbf{H})$ and $\\mu = \\lambda_{\\min}(\\mathbf{H})$, and the condition number $\\kappa = L / \\mu$.\n**(b)** Find the exact range of $\\eta > 0$ for which GD converges from any starting point $\\mathbf{w}^{(0)} \\in \\mathbb{R}^2$.\n**(c)** Find the optimal fixed step size $\\eta^* = \\frac{2}{L + \\mu}$ minimizing $\\max(|1 - \\eta\\mu|, |1 - \\eta L|)$, and compute the resulting per-step contraction factor $\\rho^*$.",
+      "givens": [
+        "$\\nabla f(w_1, w_2) = (2w_1, 10w_2)^\\top$, so $\\mathbf{H} = \\operatorname{diag}(2, 10)$.",
+        "Convergence requires $|1 - 2\\eta| < 1$ AND $|1 - 10\\eta| < 1$ simultaneously."
+      ],
+      "atomRefs": [
+        "M2",
+        "S7"
+      ],
+      "formulaRefs": [
+        "F5.4"
+      ],
+      "numericChecks": [
+        {
+          "label": "Upper stability bound η_max (0 < η < η_max)",
+          "expected": 0.2,
+          "tolerance": 0.001,
+          "displayExpected": "0.2 (2/10)",
+          "placeholder": "e.g. 0.2"
+        },
+        {
+          "label": "Optimal step size η*",
+          "expected": 0.16666666666666666,
+          "tolerance": 0.001,
+          "displayExpected": "1/6 ≈ 0.1667",
+          "placeholder": "e.g. 1/6"
+        },
+        {
+          "label": "Optimal contraction factor ρ*",
+          "expected": 0.6666666666666666,
+          "tolerance": 0.001,
+          "displayExpected": "2/3 ≈ 0.6667",
+          "placeholder": "e.g. 2/3"
+        }
+      ],
+      "steps": [
+        {
+          "label": "(a)–(b) Eigenvalues, condition number & stability bound",
+          "points": "2.5 pts",
+          "content": "**Official solution:**\n\n$\\mathbf{H} = \\operatorname{diag}(2, 10)$, so $L = 10$, $\\mu = 2$, and $\\kappa = L/\\mu = 5$.\n\nEach step updates $w_1^{(t+1)} = (1 - 2\\eta)w_1^{(t)}$ and $w_2^{(t+1)} = (1 - 10\\eta)w_2^{(t)}$. Both shrink to $0$ iff $|1 - 2\\eta| < 1$ ($0 < \\eta < 1$) AND $|1 - 10\\eta| < 1$ ($0 < \\eta < 0.2$). The tighter bound governs: **$0 < \\eta < 0.2$**."
+        },
+        {
+          "label": "(c) Optimal step size η* and contraction factor ρ*",
+          "points": "2 pts",
+          "content": "**Official solution:**\n\nSetting $1 - 2\\eta^* = -(1 - 10\\eta^*)$ balances both axes: $12\\eta^* = 2 \\implies \\eta^* = \\frac{1}{6} \\approx 0.1667$. The contraction factor is:\n\n$$\\rho^* = 1 - 2\\left(\\frac{1}{6}\\right) = \\frac{2}{3} = \\frac{\\kappa - 1}{\\kappa + 1}.$$"
+        }
+      ],
+      "traps": [
+        "Reading H = diag(1, 5) instead of diag(2, 10)—remember d²(c w²)/dw² = 2c!"
+      ]
+    },
+    {
+      "id": "pred-book-boyd-logsumexp",
+      "moduleId": "ch05-opt",
+      "topic": "Convexity Proofs",
+      "tier": "prediction",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Textbook Challenge · Boyd & Vandenberghe §3.1.5",
+      "provenance": "Classic Hessian convexity proof from Boyd & Vandenberghe §3.1.5: proving Log-Sum-Exp is convex via softmax probabilities and variance.",
+      "title": "Boyd §3.1.5 · Proving Log-Sum-Exp Is Convex via Its Softmax Hessian",
+      "prompt": "Consider the **Log-Sum-Exp** function $f(\\mathbf{x}) = \\ln\\!\\left(\\sum_{i=1}^D e^{x_i}\\right)$ on $\\mathbb{R}^D$, and let $p_i = \\frac{e^{x_i}}{\\sum_{j=1}^D e^{x_j}}$ be the softmax vector $\\mathbf{p} \\in \\mathbb{R}^D$.\n\n**(a)** Derive the gradient $\\nabla f(\\mathbf{x}) = \\mathbf{p}$ and Hessian $\\nabla^2 f(\\mathbf{x}) = \\operatorname{diag}(\\mathbf{p}) - \\mathbf{p}\\mathbf{p}^\\top$.\n**(b)** Prove $\\nabla^2 f(\\mathbf{x}) \\succeq \\mathbf{0}$ by showing $\\mathbf{v}^\\top \\nabla^2 f(\\mathbf{x}) \\mathbf{v} = \\sum_i p_i (v_i - \\bar{v})^2 \\ge 0$ (where $\\bar{v} = \\sum_i p_i v_i$).\n**(c)** Find a nonzero vector $\\mathbf{v} \\ne \\mathbf{0}$ such that $\\mathbf{v}^\\top \\nabla^2 f(\\mathbf{x}) \\mathbf{v} = 0$, proving $f$ is NOT strictly convex.",
+      "givens": [
+        "Use $\\frac{\\partial p_i}{\\partial x_j} = p_i(\\delta_{ij} - p_j)$.",
+        "Note $\\sum_{i=1}^D p_i = 1$ with $p_i > 0$."
+      ],
+      "atomRefs": [
+        "M5",
+        "M13"
+      ],
+      "formulaRefs": [
+        "F5.2"
+      ],
+      "steps": [
+        {
+          "label": "(a) Gradient and Hessian",
+          "points": "2 pts",
+          "content": "**Official solution:**\n\n$\\frac{\\partial f}{\\partial x_i} = \\frac{e^{x_i}}{\\sum_j e^{x_j}} = p_i$, so $\\nabla f(\\mathbf{x}) = \\mathbf{p}$. Differentiating again:\n\n$$\\frac{\\partial p_i}{\\partial x_j} = p_i\\delta_{ij} - p_i p_j \\quad\\Longrightarrow\\quad \\nabla^2 f(\\mathbf{x}) = \\operatorname{diag}(\\mathbf{p}) - \\mathbf{p}\\mathbf{p}^\\top.$$"
+        },
+        {
+          "label": "(b)–(c) Variance PSD proof & flat shift direction",
+          "points": "2 pts",
+          "content": "**Official solution:**\n\nFor any $\\mathbf{v} \\in \\mathbb{R}^D$, let $\\bar{v} = \\mathbf{p}^\\top\\mathbf{v}$. Since $\\sum_i p_i = 1$:\n\n$$\\mathbf{v}^\\top(\\operatorname{diag}(\\mathbf{p}) - \\mathbf{p}\\mathbf{p}^\\top)\\mathbf{v} = \\sum_{i=1}^D p_i v_i^2 - \\bar{v}^2 = \\sum_{i=1}^D p_i (v_i - \\bar{v})^2 \\ge 0.$$\n\nHence $f$ is convex everywhere! Taking **$\\mathbf{v} = \\mathbf{1} = (1, \\dots, 1)^\\top$** gives $v_i = \\bar{v} = 1$ and $\\mathbf{1}^\\top\\nabla^2 f\\mathbf{1} = 0$ (indeed $f(\\mathbf{x} + c\\mathbf{1}) = f(\\mathbf{x}) + c$ is affine along $\\mathbf{1}$), so $f$ is NOT strictly convex."
+        }
+      ],
+      "traps": [
+        "Forgetting to check whether v = 1 makes f affine along the entire ray x + c1 (confirming non-strict convexity)."
+      ]
+    },
+    {
+      "id": "pred-book-boyd-newton-1d",
+      "moduleId": "ch05-opt",
+      "topic": "Newton's Method",
+      "tier": "prediction",
+      "kind": "numeric",
+      "difficulty": "easy",
+      "source": "Textbook Challenge · Boyd & Vandenberghe §9.5",
+      "provenance": "Second-order Newton derivation & exact step calculation from Boyd & Vandenberghe §9.5.",
+      "title": "Boyd §9.5 · Exact 1-Step Quadratic Proof & Newton Iteration on $e^x - 2x$",
+      "prompt": "**(a)** Prove that Newton's method $\\mathbf{w}^{(1)} = \\mathbf{w}^{(0)} - [\\nabla^2 g(\\mathbf{w}^{(0)})]^{-1}\\nabla g(\\mathbf{w}^{(0)})$ reaches the exact minimizer $\\mathbf{w}^*$ of any positive-definite quadratic $g(\\mathbf{w}) = \\frac{1}{2}\\mathbf{w}^\\top\\mathbf{A}\\mathbf{w} + \\mathbf{b}^\\top\\mathbf{w} + c$ ($\\mathbf{A} \\succ \\mathbf{0}$) in **exactly 1 step** from any $\\mathbf{w}^{(0)}$.\n**(b)** Now apply Newton's method to $f(x) = e^x - 2x$ starting from $x^{(0)} = 0$: compute $x^{(1)}$, and compare it to the exact minimizer $x^* = \\ln 2 \\approx 0.6931$.",
+      "givens": [
+        "For $g$, $\\nabla g(\\mathbf{w}) = \\mathbf{A}\\mathbf{w} + \\mathbf{b}$ and $\\nabla^2 g(\\mathbf{w}) = \\mathbf{A}$.",
+        "For $f(x) = e^x - 2x$, $f'(x) = e^x - 2$ and $f''(x) = e^x$."
+      ],
+      "atomRefs": [
+        "M1",
+        "M8"
+      ],
+      "formulaRefs": [
+        "F5.5"
+      ],
+      "numericChecks": [
+        {
+          "label": "Newton iterate x⁽¹⁾ from x⁽⁰⁾ = 0",
+          "expected": 1,
+          "tolerance": 0.001,
+          "displayExpected": "1",
+          "placeholder": "e.g. 1"
+        },
+        {
+          "label": "Exact minimizer x* = ln 2 (4 d.p.)",
+          "expected": 0.6931471805599453,
+          "tolerance": 0.001,
+          "displayExpected": "ln 2 ≈ 0.6931",
+          "placeholder": "e.g. 0.6931"
+        }
+      ],
+      "steps": [
+        {
+          "label": "(a) Exact 1-step convergence on PD quadratics",
+          "points": "2 pts",
+          "content": "**Official solution:**\n\n$$\\mathbf{w}^{(1)} = \\mathbf{w}^{(0)} - \\mathbf{A}^{-1}(\\mathbf{A}\\mathbf{w}^{(0)} + \\mathbf{b}) = \\mathbf{w}^{(0)} - \\mathbf{w}^{(0)} - \\mathbf{A}^{-1}\\mathbf{b} = -\\mathbf{A}^{-1}\\mathbf{b} = \\mathbf{w}^*.$$"
+        },
+        {
+          "label": "(b) One Newton step on f(x) = e^x - 2x",
+          "points": "2 pts",
+          "content": "**Official solution:**\n\nAt $x^{(0)} = 0$, $f'(0) = 1 - 2 = -1$ and $f''(0) = 1$, so $x^{(1)} = 0 - \\frac{-1}{1} = \\mathbf{1}$. (One more step gives $x^{(2)} = 1 - \\frac{e - 2}{e} = \\frac{2}{e} \\approx 0.7358$, already close to $x^* = \\ln 2 \\approx 0.6931$!)"
+        }
+      ],
+      "traps": [
+        "Adding instead of subtracting f'(x)/f''(x) in the Newton update."
+      ]
+    },
+    {
+      "id": "pred-book-boyd-cond-number",
+      "moduleId": "ch05-opt",
+      "topic": "Condition Number & Scaling",
+      "tier": "prediction",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "source": "Textbook Challenge · Boyd & Vandenberghe §9.3",
+      "provenance": "Condition-number iteration-count analysis from Boyd & Vandenberghe §9.3: quantifying why feature scaling accelerates GD.",
+      "title": "Boyd §9.3 · How Condition Number $\\kappa = 100$ Controls GD Iteration Count",
+      "prompt": "Consider minimizing $f(\\mathbf{w}) = \\frac{1}{2}(w_1^2 + 100 w_2^2)$ ($\\mathbf{H} = \\operatorname{diag}(1, 100)$) using optimal fixed-step Gradient Descent ($\\eta^* = \\frac{2}{L + \\mu}$).\n\n**(a)** Compute the condition number $\\kappa = L/\\mu$, optimal step $\\eta^*$, and worst-case parameter contraction factor $\\rho^* = \\frac{\\kappa - 1}{\\kappa + 1}$.\n**(b)** Starting at $\\mathbf{w}^{(0)} = (10, 1)^\\top$, the objective gap shrinks as $f(\\mathbf{w}^{(k)}) \\le (\\rho^*)^{2k} f(\\mathbf{w}^{(0)})$. What is the smallest integer $k$ guaranteeing $(\\rho^*)^{2k} \\le 0.01$ (use $\\ln(99/101) \\approx -0.02000$ and $\\ln 0.01 \\approx -4.6052$)?\n**(c)** If we first rescale feature $x_2$ by $1/10$ so $\\tilde{\\mathbf{H}} = \\mathbf{I}_2$ ($\\kappa = 1$), how many steps does optimal GD take?",
+      "givens": [
+        "Here $L = 100, \\mu = 1$, so $\\rho^* = 99/101$.",
+        "Take natural logs on both sides of $(99/101)^{2k} \\le 0.01$ (remember dividing by a negative log flips $\\le$ to $\\ge$!)."
+      ],
+      "atomRefs": [
+        "S7",
+        "S8"
+      ],
+      "formulaRefs": [
+        "F5.4"
+      ],
+      "numericChecks": [
+        {
+          "label": "Condition number κ",
+          "expected": 100,
+          "tolerance": 0.001,
+          "displayExpected": "100",
+          "placeholder": "e.g. 100"
+        },
+        {
+          "label": "Minimum steps k for (ρ*)^(2k) ≤ 0.01",
+          "expected": 116,
+          "tolerance": 1,
+          "displayExpected": "116 steps",
+          "placeholder": "e.g. 116"
+        },
+        {
+          "label": "Steps after rescaling to κ = 1",
+          "expected": 1,
+          "tolerance": 0.001,
+          "displayExpected": "1 step",
+          "placeholder": "e.g. 1"
+        }
+      ],
+      "steps": [
+        {
+          "label": "(a)–(c) Condition number, iteration count & rescaling payoff",
+          "points": "4 pts",
+          "content": "**Official solution:**\n\n- **(a)** $\\kappa = 100$, $\\eta^* = \\frac{2}{101} \\approx 0.0198$, $\\rho^* = \\frac{99}{101} \\approx 0.9802$.\n- **(b)** $2k \\ln(99/101) \\le \\ln(0.01) \\implies k \\ge \\frac{-4.6052}{2(-0.020001)} \\approx 115.12 \\implies \\mathbf{k = 116}$ steps.\n- **(c)** After rescaling to $\\tilde{\\mathbf{H}} = \\mathbf{I}_2$ ($\\kappa = 1$), $\\eta^* = 1$ and $\\rho^* = 0$, so GD converges in **$1$ step**!"
+        }
+      ],
+      "traps": [
+        "Forgetting the factor of 2 in (ρ*)^(2k) for squared objective value vs (ρ*)^k for parameter norm ||w^(k)||."
       ]
     }
   ]

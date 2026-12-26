@@ -11,214 +11,174 @@
     {
       "id": "sec-kmeans",
       "navLabel": "K-Means & ++",
-      "eyebrow": "01 · Hard Partitioning & Smart Seeding",
-      "title": "K-Means and Lloyd's Algorithm",
-      "keyIdea": "K-means measures the squared distance to the assigned centroid. Lloyd's algorithm alternates two exact minimizations of this distortion, one over assignments and one over centroids.",
-      "cards": [
+      "eyebrow": "01 · Hard Clustering",
+      "title": "K-Means Objective, Lloyd's Algorithm & K-Means++ Initialization",
+      "steps": [
         {
-          "kicker": "Image segmentation",
-          "title": "What does a centroid represent?",
-          "body": "Bishop's Figure 9.3 compares $K=2,3,10$. Each output color is the mean color of a group. With fewer representatives, more distinct input colors must share the same output. Pixel positions do not enter the distance, so distant pixels can receive the same label."
-        },
-        {
-          "kicker": "Geometry",
-          "title": "Where can an assignment change?",
-          "body": "Set the squared distances to two distinct centroids equal. The $x^\\top x$ terms cancel, leaving a perpendicular bisector. Intersecting the nearest-centroid half-spaces gives a convex Voronoi cell. Outliers can move its centroid because large residuals are squared."
-        },
-        {
-          "kicker": "Initialization",
-          "title": "Why repeat the fit?",
-          "body": "K-means++ gives more probability to points far from all current seeds. Lloyd's updates can still settle at different solutions. For a fixed $K$ and feature scale, compare the final distortion across starts."
+          "id": "step-cl-kmeans",
+          "question": "How does K-Means partition data—and why does it converge yet still get stuck in local minima?",
+          "bridge": "Without class labels $y_i$, clustering groups $N$ points $\\mathbf{x}_1, \\dots, \\mathbf{x}_N \\in \\mathbb{R}^D$ into $K$ clusters with centroids $\\boldsymbol{\\mu}_1, \\dots, \\boldsymbol{\\mu}_K \\in \\mathbb{R}^D$.",
+          "figureId": "fig-teach-ch09-kmeans-voronoi",
+          "body": "**K-Means** minimizes the within-cluster sum of squared Euclidean distances using hard one-hot assignments $r_{ik} \\in \\{0, 1\\}$ ($\\sum_{k=1}^K r_{ik} = 1$):\n\n$$J(\\{r_{ik}\\}, \\{\\boldsymbol{\\mu}_k\\}) = \\sum_{i=1}^N \\sum_{k=1}^K r_{ik}\\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2.$$\n\n**Lloyd's Algorithm** alternates two exact minimization steps (diagram above):\n1. **Assign ($E$-like)**: fix $\\{\\boldsymbol{\\mu}_k\\}$, assign each $\\mathbf{x}_i$ to its nearest centroid $k^* = \\arg\\min_k \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2$ (forms a Voronoi partition).\n2. **Update ($M$-like)**: fix $\\{r_{ik}\\}$, move each centroid to its cluster mean $\\boldsymbol{\\mu}_k = \\frac{\\sum_i r_{ik}\\mathbf{x}_i}{\\sum_i r_{ik}}$ (setting $\\nabla_{\\boldsymbol{\\mu}_k} J = \\mathbf{0}$).\n\n- **Convergence guarantee**: both steps monotonically decrease (or keep equal) $J \\ge 0$, and there are finitely many partitions ($\\le K^N$), so K-Means **always terminates in finite steps**—but $J$ is **non-convex**, so different initializations reach different **local minima**!\n- **K-Means++ initialization**: pick the first center uniformly at random; pick each subsequent center from the remaining points with probability proportional to its **squared distance** to the closest already-chosen center:\n\n$$P(\\text{pick } \\mathbf{x}_i) = \\frac{D(\\mathbf{x}_i)^2}{\\sum_{j=1}^N D(\\mathbf{x}_j)^2}, \\qquad D(\\mathbf{x}_i) = \\min_{c \\in \\text{chosen}} \\|\\mathbf{x}_i - \\mathbf{c}\\|_2.$$\n\n- **Scale & geometry limits**: K-Means assumes spherical equal-size clusters and is **sensitive to feature scaling** (unscaled axes distort Euclidean distances; standardize first!).",
+          "practice": [
+            {
+              "questionId": "e25-p9-kmeanspp-prob",
+              "part": "K-Means++",
+              "label": "Compute exact K-Means++ sampling probabilities & compare GMM fits",
+              "styleHint": "Square every nearest-center distance $D(\\mathbf{x}_i)^2$ before normalizing!"
+            },
+            {
+              "questionId": "tb-bishop-91-kmeans-scale",
+              "part": "Scaling & Voronoi",
+              "label": "Analyze K-Means centroids, unscaled axis distortion & Voronoi inference",
+              "styleHint": "Show that rescaling one axis changes nearest-centroid assignments."
+            }
+          ]
         }
-      ],
-      "equation": {
-        "title": "Distortion, centroid update and K-means++ sampling",
-        "formulaBadge": "F9.1 · F9.2",
-        "latex": "\\begin{aligned}J(X,Z,\\mu)&=\\sum_{i=1}^N\\sum_{k=1}^K z_{ik}\\|x_i-\\mu_k\\|_2^2\\\\ \\mu_k&=\\frac{1}{N_k}\\sum_i z_{ik}x_i\\\\ \\Pr(\\text{next seed index}=i)&=\\frac{D_i^2}{\\sum_j D_j^2}\\end{aligned}",
-        "legend": [
-          "Select one minimizing index per row. If $N_k=0$, the mean is undefined and the empty group needs a separate rule.",
-          "With selected centers $C$, use $D_i^2=\\min_{c\\in C}\\|x_i-c\\|_2^2$. The sampling formula requires a positive sum of squared distances."
-        ]
-      },
-      "prose": "### What counts as a good grouping?\n\nIn Bishop's image segmentation example, each pixel is represented by its red, green and blue intensities. Replacing each color by one of $K$ representative colors compresses the image. How should we choose the representatives and decide which one each pixel uses?\n\nLet $X$ contain $N$ vectors $x_i\\in\\mathbb R^D$. Each group $k$ has a centroid $\\mu_k$. The assignment matrix $Z$ has one row per observation. Exactly one entry $z_{ik}$ in each row is one and the rest are zero. Write $\\mu$ for all centroids. K-means measures distortion by\n\n$$J(X,Z,\\mu)=\\sum_{i=1}^N\\sum_{k=1}^K z_{ik}\\|x_i-\\mu_k\\|_2^2.$$\n\nOnly the chosen centroid contributes to the error of a pixel. Jointly choosing the labels and centroids is difficult, but each choice becomes simple when the other is fixed.\n\n### Minimize over assignments, then centroids\n\nFirst fix the centroids. Each row of $Z$ affects only one term in the outer sum. Assign $x_i$ to a nearest centroid, breaking ties consistently.\n\nNext fix $Z$. Let $N_k=\\sum_i z_{ik}$ count the members of group $k$. Differentiate the terms involving $\\mu_k$.\n\n$$\\nabla_{\\mu_k}J=2\\sum_i z_{ik}(\\mu_k-x_i)=2N_k\\mu_k-2\\sum_i z_{ik}x_i.$$\n\nFor $N_k>0$, setting this to zero gives the group mean. The objective is quadratic with positive curvature in that centroid, so the mean minimizes it. Lloyd's algorithm repeats both steps. Each step can only lower or preserve $J$.\n\n### Choose starting points and check the scale\n\nDifferent initial centroids can yield different final partitions. K-means++ draws the first centroid uniformly from the observations. Let $D_i^2$ be the squared distance from $x_i$ to its nearest selected centroid. Draw the next point with probability $D_i^2/\\sum_j D_j^2$, update all distances and repeat until there are $K$ seeds.\n\nFeature units also matter. Multiplying one coordinate by a factor $a$ multiplies its contribution to squared distance by $a^2$. This changes both the seeding probabilities and the assignment rule. Choose the feature scale according to the similarities the grouping should reflect.",
-      "atomRefs": [
-        "S18",
-        "M13"
       ]
     },
     {
       "id": "sec-gmm-em",
       "navLabel": "GMM & EM",
-      "eyebrow": "02 · Gaussian Mixture Models & Expectation-Maximization",
-      "title": "Gaussian Mixtures and the Two Steps of EM",
-      "keyIdea": "Expectation-maximization (EM) uses the current parameters to estimate component membership probabilities. It then fits each Gaussian with those probabilities as fixed observation weights.",
-      "cards": [
-        {
-          "kicker": "E-step",
-          "title": "Normalize across components",
-          "body": "For a fixed point $i$, $\\sum_k\\gamma_{ik}=1$. In the lecture's inference plot, the colour of a point represents these probabilities. The generating label remains hidden during inference."
-        },
-        {
-          "kicker": "M-step",
-          "title": "Derive the covariance update",
-          "body": "Let $S_k=\\sum_i\\gamma_{ik}(x_i-\\mu_k^{\\rm new})(x_i-\\mu_k^{\\rm new})^\\top$. For precision $A_k=\\Sigma_k^{-1}$ the relevant terms of $2Q$ are $N_k\\log\\det A_k-\\operatorname{tr}(A_k S_k)$. Setting the derivative to zero gives $N_k A_k^{-1}=S_k$ for an interior optimum."
-        },
-        {
-          "kicker": "Convergence",
-          "title": "What should increase?",
-          "body": "For well-defined exact EM steps, the observed log-likelihood cannot decrease. Monitor it between iterations. A higher value can also result from a Gaussian collapsing onto a point, so inspect the fitted covariances."
-        }
-      ],
-      "equation": {
-        "title": "One EM iteration for a Gaussian mixture",
-        "formulaBadge": "F9.3 · F9.4",
-        "latex": "\\begin{aligned}\\gamma_{ik}&=\\frac{\\pi_k^{(t)} f_{ik}^{(t)}}{\\sum_j\\pi_j^{(t)} f_{ij}^{(t)}}\\\\ N_k&=\\sum_i\\gamma_{ik},\\quad \\pi_k^{(t+1)}=N_k/N\\\\ \\mu_k^{(t+1)}&=\\frac{\\sum_i\\gamma_{ik}x_i}{N_k}\\\\ \\Sigma_k^{(t+1)}&=\\frac{1}{N_k}\\sum_i\\gamma_{ik}(x_i-\\mu_k^{(t+1)})(x_i-\\mu_k^{(t+1)})^\\top\\end{aligned}",
-        "legend": [
-          "$f_{ik}^{(t)}$ is the density of observation $i$ under component $k$ before the update. Its responsibility includes the mixing weight.",
-          "The counts sum to $N$. The full covariance update uses the new mean and the same responsibilities as the mean update."
-        ]
-      },
+      "eyebrow": "02 · Soft Clustering & EM Algorithm",
+      "title": "Gaussian Mixture Models, Responsibilities & EM Updates",
       "labId": "gmm-em-lab",
-      "callout": {
-        "tone": "neutral",
-        "title": "Read the E-step in the lab",
-        "body": "Move **Query Point** between the two fixed means. The black curve gives the responsibility of component 2. At the midpoint the two equal-weight components are equally likely. Move slightly away from it and reduce **Shared Std Dev**. Which responsibility approaches one?"
-      },
-      "prose": "### Which component generated an observation?\n\nLecture 12 shows the same sample three ways in Bishop's Figure 9.5. First we see the generating components, then only the observed points. The last panel shows how probable each component is given a point. The distinction matters where the distributions overlap.\n\nA Gaussian mixture model (GMM) first draws a hidden one-hot vector $z_i$. Component $k$ has probability $\\pi_k$, with $\\pi_k\\ge0$ and $\\sum_k\\pi_k=1$. Given $z_{ik}=1$, draw $x_i$ from a Gaussian with mean $\\mu_k$ and covariance $\\Sigma_k$. Collect all parameters in $\\theta$ and write $f_{ik}=\\mathcal N(x_i\\mid\\mu_k,\\Sigma_k)$.\n\n### Sum over the missing labels\n\nThe joint density for $x_i$ and component $k$ is $\\pi_k f_{ik}$. Sum over all possible components to get the density of $x_i$. For $N$ independent observations $X$, multiply their densities and take the logarithm.\n\n$$p(x_i\\mid\\theta)=\\sum_k\\pi_k f_{ik},\\qquad \\log p(X\\mid\\theta)=\\sum_i\\log\\left(\\sum_k\\pi_k f_{ik}\\right).$$\n\nThe sum inside each logarithm couples the components. If the labels $Z$ were observed, each point would select a single term. Taking logs would give\n\n$\\log p(X,Z\\mid\\theta)=\\sum_{i,k}z_{ik}[\\log\\pi_k+\\log f_{ik}].$\n\n### Infer the missing assignments in the E-step\n\nAt iteration $t$, Bayes' rule divides each joint density by the observed density. The resulting responsibility is also the conditional mean of the binary indicator.\n\n$$\\gamma_t(z_{ik})=\\frac{\\pi_k^{(t)} f_{ik}^{(t)}}{\\sum_j\\pi_j^{(t)} f_{ij}^{(t)}}.$$\n\nReplace each indicator in the complete-data log-likelihood by this expectation. Write $\\gamma_{ik}=\\gamma_t(z_{ik})$ and hold these values fixed.\n\n### Fit with fractional counts in the M-step\n\nMaximize the expected complete-data log-likelihood\n\n$$Q(\\theta)=\\sum_{i,k}\\gamma_{ik}[\\log\\pi_k+\\log f_{ik}].$$\n\nLet $N_k=\\sum_i\\gamma_{ik}>0$. The weight term is $\\sum_k N_k\\log\\pi_k$. A multiplier $\\lambda$ for the sum constraint gives $N_k/\\pi_k=\\lambda$. Summing $N_k=\\lambda\\pi_k$ gives $\\lambda=N$.\n\nThe Gaussian mean derivative gives $\\Sigma_k^{-1}\\sum_i\\gamma_{ik}(x_i-\\mu_k)=0$. Thus the new mean is the weighted sum divided by $N_k$. Compute the weighted covariance around that new mean. Use all three updates together in the next E-step.",
-      "atomRefs": [
-        "S23",
-        "S20"
+      "steps": [
+        {
+          "id": "step-cl-gmm-em",
+          "question": "How do GMMs allow elliptical clusters and soft memberships—and how does EM train them?",
+          "bridge": "K-Means forces hard $0/1$ assignments and spherical clusters. A **Gaussian Mixture Model (GMM)** models the data density as a weighted sum of $K$ Gaussians.",
+          "figureId": "fig-teach-ch09-gmm-em",
+          "body": "A GMM models each point $\\mathbf{x}_i \\in \\mathbb{R}^D$ with mixing weights $\\pi_k \\ge 0$ ($\\sum_{k=1}^K \\pi_k = 1$), means $\\boldsymbol{\\mu}_k$, and covariances $\\boldsymbol{\\Sigma}_k$:\n\n$$p(\\mathbf{x}_i \\mid \\boldsymbol{\\theta}) = \\sum_{k=1}^K \\pi_k\\,\\mathcal{N}(\\mathbf{x}_i \\mid \\boldsymbol{\\mu}_k, \\boldsymbol{\\Sigma}_k).$$\n\nBecause $\\ln\\!\\left(\\sum_k \\dots\\right)$ puts a sum inside the logarithm, direct MLE has no closed form. **Expectation–Maximization (EM)** alternates two closed-form steps:\n\n- **E-step (soft responsibilities $\\gamma_{ik} = p(z_i = k \\mid \\mathbf{x}_i, \\boldsymbol{\\theta})$)**:\n\n$$\\gamma_{ik} = \\frac{\\pi_k\\,\\mathcal{N}(\\mathbf{x}_i \\mid \\boldsymbol{\\mu}_k, \\boldsymbol{\\Sigma}_k)}{\\sum_{j=1}^K \\pi_j\\,\\mathcal{N}(\\mathbf{x}_i \\mid \\boldsymbol{\\mu}_j, \\boldsymbol{\\Sigma}_j)}, \\qquad N_k = \\sum_{i=1}^N \\gamma_{ik}.$$\n\n- **M-step (weighted parameter refit)**:\n\n$$\\pi_k^{\\text{new}} = \\frac{N_k}{N}, \\qquad \\boldsymbol{\\mu}_k^{\\text{new}} = \\frac{1}{N_k}\\sum_{i=1}^N \\gamma_{ik}\\mathbf{x}_i, \\qquad \\boldsymbol{\\Sigma}_k^{\\text{new}} = \\frac{1}{N_k}\\sum_{i=1}^N \\gamma_{ik}(\\mathbf{x}_i - \\boldsymbol{\\mu}_k^{\\text{new}})(\\mathbf{x}_i - \\boldsymbol{\\mu}_k^{\\text{new}})^\\top.$$\n\n- **EM guarantee**: each EM iteration **monotonically increases** (never decreases) the marginal log-likelihood $\\sum_i \\ln p(\\mathbf{x}_i \\mid \\boldsymbol{\\theta})$ (via Jensen's inequality / ELBO), converging to a local optimum or saddle point.",
+          "practice": [
+            {
+              "questionId": "tb-bishop-92-em-step",
+              "part": "Hand EM step",
+              "label": "Execute one complete 1D GMM E-step and M-step by hand",
+              "styleHint": "Check $\\sum_k \\gamma_{ik} = 1$ for every point and $\\sum_k N_k = N$."
+            },
+            {
+              "questionId": "r23-p9-factored-gmm-em",
+              "part": "EM derivation",
+              "label": "Match mixture density curves & derive EM for a factored latent model",
+              "styleHint": "Write the complete-data log-likelihood $\\ln p(\\mathbf{X}, \\mathbf{Z} \\mid \\boldsymbol{\\theta})$ first."
+            }
+          ]
+        }
       ]
     },
     {
       "id": "sec-geometry",
-      "navLabel": "Covariance & Limit",
-      "eyebrow": "03 · Covariance Hierarchy & Zero-Variance Limit",
-      "title": "Covariance Geometry, Singularities and the K-Means Limit",
-      "keyIdea": "Shrinking a single fitted covariance can make the likelihood unbounded. Taking a common fixed variance toward zero across all components explains how soft assignments become nearest-centroid assignments.",
-      "cards": [
+      "navLabel": "K-Means Limit & Traps",
+      "eyebrow": "03 · Small-Variance Limit & Singularity",
+      "title": "How GMM ($\\sigma \\to 0$) Recovers K-Means & Covariance Singularities",
+      "steps": [
         {
-          "kicker": "Spherical contours",
-          "title": "Shared or component-specific?",
-          "body": "With $\\Sigma_k=\\sigma_k^2 I$, each component can have its own radius at a given relative density. The K-means limit requires a common $\\sigma^2$ across components."
-        },
-        {
-          "kicker": "Elliptical contours",
-          "title": "What changes when features correlate?",
-          "body": "A diagonal covariance has zero off-diagonal entries. A tilted ellipse with unequal axes requires a nonzero off-diagonal covariance in the displayed coordinates. A full covariance can also represent circles."
-        },
-        {
-          "kicker": "Distance ties",
-          "title": "Check the midpoint in the lab",
-          "body": "For two equally near means, the exponential factors cancel. Their responsibility ratio equals their mixing weight ratio. Equal weights give equal responsibilities, even for very small positive $\\sigma$."
+          "id": "step-cl-limit-singularity",
+          "question": "How does a shared-isotropic GMM collapse to K-Means—and why can GMM MLE blow up to $+\\infty$?",
+          "bridge": "K-Means is not unrelated to GMMs: it is the exact zero-variance limit of isotropic GMM EM—and unconstrained GMMs carry a famous likelihood singularity trap!",
+          "body": "**1. Exact K-Means limit ($\\sigma \\to 0$):** Fix shared isotropic covariances $\\boldsymbol{\\Sigma}_k = \\sigma^2 \\mathbf{I}_D$ and uniform $\\pi_k = 1/K$. Then:\n\n$$\\gamma_{ik} = \\frac{\\exp\\!\\left(-\\frac{\\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2}{2\\sigma^2}\\right)}{\\sum_{j=1}^K \\exp\\!\\left(-\\frac{\\|\\mathbf{x}_i - \\boldsymbol{\\mu}_j\\|_2^2}{2\\sigma^2}\\right)} = \\frac{1}{1 + \\sum_{j \\ne k} \\exp\\!\\left(-\\frac{\\|\\mathbf{x}_i - \\boldsymbol{\\mu}_j\\|_2^2 - \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2}{2\\sigma^2}\\right)}.$$\n\nAs $\\sigma \\to 0^+$, for the unique closest centroid $k^*$, every exponent goes to $-\\infty$, so $\\gamma_{i k^*} \\to 1$ and $\\gamma_{ij} \\to 0$ ($j \\ne k^*$): **soft E-step becomes hard K-Means assignment**, and the M-step mean update $\\frac{1}{N_k}\\sum \\gamma_{ik}\\mathbf{x}_i$ becomes the exact K-Means cluster average!\n\n**2. Likelihood singularity blow-up:** If unconstrained GMM centers one component right on a single data point ($\\boldsymbol{\\mu}_k = \\mathbf{x}_i$) and shrinks $\\sigma_k \\to 0^+$, then $\\mathcal{N}(\\mathbf{x}_i \\mid \\mathbf{x}_i, \\sigma_k^2\\mathbf{I}) = (2\\pi\\sigma_k^2)^{-D/2} \\to +\\infty$, driving the total log-likelihood to **$+\\infty$**! Prevent it by adding a covariance floor ($\\boldsymbol{\\Sigma}_k + \\epsilon\\mathbf{I}$), tying covariances, or using Bayesian priors (MAP).",
+          "practice": [
+            {
+              "questionId": "r26-p9-gmm-kmeans-limit",
+              "part": "Full proof",
+              "label": "Prove shared-isotropic GMM ($\\sigma \\to 0$) converges to K-Means",
+              "styleHint": "Divide numerator and denominator by the winning exponential $\\exp(-d_{i k^*}^2 / 2\\sigma^2)$."
+            },
+            {
+              "questionId": "e23-p9-gmm-cov-singularity",
+              "part": "Singularity & geometry",
+              "label": "Match covariance ellipses & explain GMM likelihood blow-up",
+              "styleHint": "Track isotropic vs diagonal vs full covariance contours and $\\sigma_k \\to 0$."
+            }
+          ]
         }
-      ],
-      "equation": {
-        "title": "From soft responsibilities to a hard mean update",
-        "formulaBadge": "F9.5",
-        "latex": "\\begin{aligned}\\frac{\\gamma_{ik}}{\\gamma_{im}}&=\\frac{\\pi_k}{\\pi_m}\\exp\\left(-\\frac{d_{ik}^2-d_{im}^2}{2\\sigma^2}\\right)\\to0\\quad(k\\ne m)\\\\ \\gamma_{im}&=\\left(1+\\sum_{k\\ne m}\\frac{\\gamma_{ik}}{\\gamma_{im}}\\right)^{-1}\\to1\\\\ \\mu_k^{\\rm new}&\\to\\frac{1}{|C_k|}\\sum_{i\\in C_k}x_i\\end{aligned}",
-        "legend": [
-          "For each point $i$, $m$ denotes its unique nearest mean. All mixture weights are fixed and positive in the ratio argument.",
-          "$C_k$ contains the indices assigned to mean $k$ in the limit. The average requires $|C_k|>0$."
-        ]
-      },
-      "callout": {
-        "tone": "rose",
-        "title": "Why the other components matter",
-        "body": "If a single isotropic Gaussian shrinks around one observation, any distinct observation contributes a term to the log-likelihood of order $-1/\\sigma^2$. This outweighs the logarithmic gain at the mean. A mixture can keep another component broad. A positive lower bound on covariance eigenvalues prevents this collapse."
-      },
-      "prose": "### How does covariance change a Gaussian?\n\nLet $x$ be a point in $D$ dimensions. For component $k$, write $\\mu_k$ for its mean and $\\Sigma_k$ for its positive definite covariance. A contour of constant Gaussian density has a constant squared Mahalanobis distance\n\n$$(x-\\mu_k)^\\top\\Sigma_k^{-1}(x-\\mu_k).$$\n\nAlong an eigenvector of $\\Sigma_k$, a displacement of length $s$ contributes $s^2/\\lambda$, where $\\lambda$ is the corresponding eigenvalue. A larger variance therefore gives a longer contour axis. Isotropic covariance gives equal lengths. Diagonal covariance allows different lengths along the feature axes. A full covariance also lets the axes rotate.\n\n### Why can the likelihood diverge?\n\nIn Bishop's Figure 9.7, one component centers on a single observation $x_i$. Keep its mixing weight $\\pi_k$ positive and set its covariance to $\\sigma_k^2 I$, with $I$ the identity. At the mean the exponential factor equals one, so the weighted density there is\n\n$$\\pi_k\\mathcal N(x_i\\mid x_i,\\sigma_k^2 I)=\\pi_k(2\\pi\\sigma_k^2)^{-D/2}.$$\n\nAs $\\sigma_k$ decreases to zero, this term diverges. Other components can maintain positive density at every remaining point. The total log-likelihood then has no finite upper bound.\n\n### What if every component shares the same variance?\n\nExercise 12, Problem 6 fixes $\\Sigma_k=\\sigma^2 I$ for all components during EM. Compare the updates as this common variance approaches zero. For fixed positive weights, let $d_{ik}^2=\\|x_i-\\mu_k\\|_2^2$ and let $m$ be the unique nearest mean. Divide the responsibility of any other component $k$ by that of $m$.\n\n$$\\frac{\\gamma_{ik}}{\\gamma_{im}}=\\frac{\\pi_k}{\\pi_m}\\exp\\left(-\\frac{d_{ik}^2-d_{im}^2}{2\\sigma^2}\\right).$$\n\nThe distance gap is positive, so each ratio vanishes. Responsibilities sum to one, forcing $\\gamma_{im}\\to1$. The E-step now assigns each point to its nearest mean. The M-step averages the assigned points for each nonempty group. These are Lloyd's two updates.",
-      "atomRefs": [
-        "M13",
-        "S3"
       ]
     },
     {
       "id": "sec-playbook",
       "navLabel": "Playbook",
-      "eyebrow": "04 · Comparison Matrix & Exam Playbook",
-      "title": "Comparing Clustering Models and Checking Convergence",
+      "eyebrow": "04 · Clustering Comparison & Radar",
+      "title": "K-Means vs GMM/EM Summary & Exam Radar",
       "tables": [
         {
-          "heading": "Assignments and geometry",
+          "heading": "K-Means vs GMM (EM) — Exam Comparison",
           "headers": [
-            "Model",
-            "Assignment",
-            "Geometry",
-            "What to check"
+            "Property",
+            "K-Means",
+            "GMM (EM)"
           ],
           "rows": [
             [
-              "**K-means**",
-              "One centroid per observation",
-              "Convex Voronoi cells",
-              "Changing feature units can change boundaries."
+              "Assignments",
+              "Hard $r_{ik} \\in \\{0, 1\\}$ (Voronoi cells)",
+              "Soft responsibilities $\\gamma_{ik} \\in [0, 1]$ ($\\sum_k \\gamma_{ik} = 1$)"
             ],
             [
-              "**Isotropic GMM**",
-              "Posterior probabilities",
-              "Spherical contours",
-              "A separate variance per component allows different scales."
+              "Cluster shape",
+              "Spherical, equal variance",
+              "Arbitrary ellipses via $\\boldsymbol{\\Sigma}_k$ (isotropic / diagonal / full)"
             ],
             [
-              "**Diagonal GMM**",
-              "Posterior probabilities",
-              "Axis-aligned ellipsoids",
-              "Each component has $D$ variance parameters and zero within-component correlations."
+              "Convergence",
+              "Finite steps; monotone $J$ decrease; local min",
+              "Monotone log-likelihood increase; local max or saddle; singularity risk ($\\sigma_k \\to 0$)"
             ],
             [
-              "**Full GMM**",
-              "Posterior probabilities",
-              "Ellipsoids with freely oriented axes",
-              "Each covariance has $D(D+1)/2$ free entries and must stay positive definite."
-            ]
-          ]
-        },
-        {
-          "heading": "From a question to a calculation",
-          "headers": [
-            "Task",
-            "First calculation",
-            "Final check"
-          ],
-          "rows": [
-            [
-              "Derive the K-means limit",
-              "Cancel the shared Gaussian normalizer in a responsibility ratio.",
-              "Require positive weights and a unique nearest mean. Check the mean update too."
-            ],
-            [
-              "Compute K-means++ probabilities",
-              "Condition on the current seeds and normalize the nearest squared distances.",
-              "Update the distances after each draw. The first draw is uniform."
-            ],
-            [
-              "Explain an unbounded likelihood",
-              "Center a positive-weight component on one observation and shrink its variance.",
-              "Keep a broad component for the remaining data."
-            ],
-            [
-              "Infer a hidden assignment",
-              "Form the joint density for each possible state and divide by their sum.",
-              "For each point, the posterior probabilities sum to one."
-            ],
-            [
-              "Interpret a contour plot",
-              "Check the direction and lengths of the principal axes.",
-              "A component contour describes density. A decision boundary compares weighted densities."
-            ],
-            [
-              "Compare K-means with a GMM",
-              "Decide whether membership uncertainty or within-group correlations matter.",
-              "Soft assignments quantify uncertainty. Full covariances can model correlations."
+              "Generative?",
+              "No (only centroids)",
+              "Yes—explicit density $p(\\mathbf{x}) = \\sum_k \\pi_k \\mathcal{N}(\\mathbf{x} \\mid \\boldsymbol{\\mu}_k, \\boldsymbol{\\Sigma}_k)$"
             ]
           ]
         }
       ],
-      "prose": "### Identify the quantity being optimized\n\nFor K-means, record the distortion $J$ before and after each update. The nearest-centroid step minimizes it over labels. The mean step minimizes it over centroids for that partition. A stable solution can depend on the initial seeds. Repeating the fit tests this sensitivity.\n\nFor a GMM, the labels $Z$ are hidden. With observed data $X$ and parameters $\\theta$, evaluate the observed log-likelihood $\\ell(\\theta)=\\log p(X\\mid\\theta)$. Why can a weighted fit based on hidden labels improve this quantity?\n\n### Follow the lower bound through one EM iteration\n\nLet $q(Z)$ be a distribution over assignments. Use the product rule $p(X,Z\\mid\\theta)=p(Z\\mid X,\\theta)p(X\\mid\\theta)$. Divide by $q(Z)$, take logs and average under $q$. Rearranging gives\n\n$$\\ell(\\theta)=\\mathcal L(q,\\theta)+\\mathrm{KL}\\big(q\\|p(Z\\mid X,\\theta)\\big),$$\n\n$$\\mathcal L(q,\\theta)=\\mathbb E_q[\\log p(X,Z\\mid\\theta)]-\\mathbb E_q[\\log q(Z)].$$\n\nThe KL divergence is nonnegative. The E-step sets $q$ to the current posterior, making the gap zero. The M-step holds $q$ fixed, so the second expectation stays constant. Maximizing the first raises or preserves the bound. For old and new parameters this gives\n\n$$\\ell(\\theta_{\\rm old})=\\mathcal L(q,\\theta_{\\rm old})\\le\\mathcal L(q,\\theta_{\\rm new})\\le\\ell(\\theta_{\\rm new}).$$\n\nA well-defined step can leave the likelihood unchanged. The inequality does not guarantee a global optimum.\n\n### Choose the number of groups separately\n\nIncreasing the number of groups $K$ can only reduce or preserve the best K-means distortion. The lecture's elbow heuristic looks for a bend where further reductions become small. For a fitted probability model with $M$ free parameters and $N$ observations, the Bayesian information criterion balances fit against complexity.\n\n$$\\mathrm{BIC}=M\\log N-2\\ell(\\hat\\theta).$$\n\nCompare finite fits on the same observations and prefer the smaller value. Check for covariance collapse before trusting this comparison.",
-      "atomRefs": [
-        "S19",
-        "S17"
+      "steps": [
+        {
+          "id": "step-cl-moments-traps",
+          "question": "How do mixture mean and variance work—and what are the top All-or-Nothing clustering traps?",
+          "bridge": "A mixture of two Gaussians is NOT a Gaussian—and its variance is strictly larger than the average of component variances!",
+          "body": "For a mixture $p(\\mathbf{x}) = \\sum_{k=1}^K \\pi_k \\mathcal{N}(\\mathbf{x} \\mid \\boldsymbol{\\mu}_k, \\boldsymbol{\\Sigma}_k)$, the law of total expectation & variance gives:\n\n$$\\mathbb{E}[\\mathbf{x}] = \\sum_{k=1}^K \\pi_k \\boldsymbol{\\mu}_k, \\qquad \\operatorname{Cov}(\\mathbf{x}) = \\underbrace{\\sum_{k=1}^K \\pi_k \\boldsymbol{\\Sigma}_k}_{\\text{within-cluster}} + \\underbrace{\\sum_{k=1}^K \\pi_k (\\boldsymbol{\\mu}_k - \\mathbb{E}[\\mathbf{x}])(\\boldsymbol{\\mu}_k - \\mathbb{E}[\\mathbf{x}])^\\top}_{\\text{between-cluster spread}}.$$\n\n- **Top exam traps**: (1) K-Means++ samples proportional to $D(\\mathbf{x})^2$ (squared, NOT linear $D(\\mathbf{x})$!); (2) adding $K$ always decreases K-Means training $J$ (cannot pick $K$ by minimizing training $J$!); (3) EM is NOT guaranteed to find the global maximum.",
+          "practice": [
+            {
+              "questionId": "pred-cluster-aon",
+              "part": "All statements",
+              "label": "Test K-Means, K-Means++, GMM & EM traps (All-or-Nothing)",
+              "styleHint": "Check $D^2$ weighting, non-convexity, singularities, and monotonicity."
+            },
+            {
+              "questionId": "pred-book-murphy-mixture-moments",
+              "part": "Textbook Challenge",
+              "label": "Compute exact mean and variance of a 2-component Gaussian mixture",
+              "styleHint": "Don't forget the between-cluster term $\\sum \\pi_k(\\mu_k - \\mu)^2$!"
+            }
+          ]
+        }
+      ],
+      "predictions": [
+        {
+          "title": "K-Means++ Squared-Distance Sampling Probabilities",
+          "whyLikely": "Direct numerical sequel to Exam 2025 P9's K-Means++ initialization.",
+          "watchOut": "Always square nearest-center distances $D(\\mathbf{x}_i)^2$ (NOT $D(\\mathbf{x}_i)$!) before dividing by $\\sum_j D(\\mathbf{x}_j)^2$.",
+          "questionId": "pred-var-e25-kmeanspp"
+        },
+        {
+          "title": "GMM ($\\sigma \\to 0$) Limit With Unequal Priors $\\pi_k$",
+          "whyLikely": "Natural twist on Retake 2026 P9: check whether unequal $\\pi_k > 0$ still vanish in the $\\sigma \\to 0$ limit!",
+          "watchOut": "Because $\\ln(\\pi_j / \\pi_k)$ is $O(1)$ while $-\\Delta d^2 / (2\\sigma^2) \\to -\\infty$, unequal positive priors STILL collapse to hard K-Means!",
+          "questionId": "pred-var-r26-gmm-limit-priors"
+        },
+        {
+          "title": "Exact 1D GMM M-Step From Soft Responsibilities",
+          "whyLikely": "Follows Retake 2023 P9 & Bishop §9.2 with clean hand-computable $\\pi_k, \\mu_k, \\sigma_k^2$.",
+          "watchOut": "Divide by effective count $N_k = \\sum_i \\gamma_{ik}$ (not $N$!) for $\\mu_k^{\\text{new}}$ and $\\sigma_k^{2,\\text{new}}$, and use $\\mu_k^{\\text{new}}$ inside $\\sigma_k^{2,\\text{new}}$.",
+          "questionId": "pred-var-r23-gmm-mstep"
+        },
+        {
+          "title": "Covariance Singularity Blow-Up & Mixture Total Variance",
+          "whyLikely": "Classic Bishop §9.2 / Murphy §11.4 exam concepts separating true mixture densities from single Gaussians.",
+          "watchOut": "Mixture variance = $\\sum \\pi_k \\sigma_k^2 + \\sum \\pi_k(\\mu_k - \\bar{\\mu})^2$ (strictly larger than within-cluster variance whenever $\\mu_k$ differ).",
+          "questionId": "pred-book-murphy-mixture-moments"
+        }
       ]
     }
   ],
@@ -1073,6 +1033,298 @@
         "Always check summation indices in GMM statements: summing over **clusters $k$** gives $1$ (posterior over $z_i$), while summing over **samples $i$** gives $N_k$ (soft cluster size)."
       ],
       "figureId": "fig-r22-clusters"
+    },
+    {
+      "id": "pred-var-r26-gmm-limit-priors",
+      "moduleId": "ch09-cluster",
+      "topic": "GMM to K-Means Limit",
+      "tier": "prediction",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exam Variant · Retake 2026 P9",
+      "provenance": "1-to-1 variant of Retake 2026 · P9 proving that shared-isotropic GMM still collapses to hard K-Means even when mixing weights π_k > 0 are unequal.",
+      "title": "Does Shared-Isotropic GMM ($\\sigma \\to 0$) Still Collapse to K-Means When Priors $\\pi_k$ Are Unequal?",
+      "prompt": "Consider a $K$-component GMM with shared isotropic covariance $\\boldsymbol{\\Sigma}_k = \\sigma^2\\mathbf{I}_D$ and strictly positive **unequal** mixing weights $\\pi_1, \\dots, \\pi_K > 0$ ($\\sum_k \\pi_k = 1$). Assume point $\\mathbf{x}_i$ has a unique closest centroid $k^* = \\arg\\min_k \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2$.\n\n**(a)** Write $\\gamma_{i k^*}$ by dividing numerator and denominator by $\\pi_{k^*}\\exp\\!\\left(-\\frac{\\|\\mathbf{x}_i - \\boldsymbol{\\mu}_{k^*}\\|_2^2}{2\\sigma^2}\\right)$.\n**(b)** Take the limit $\\sigma \\to 0^+$ and prove that $\\gamma_{i k^*} \\to 1$ despite the unequal priors $\\pi_k$.\n**(c)** What happens if two centroids $k_1, k_2$ are **equidistant** from $\\mathbf{x}_i$ as $\\sigma \\to 0^+$?",
+      "givens": [
+        "For $j \\ne k^*$, let $\\Delta_j = \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_j\\|_2^2 - \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_{k^*}\\|_2^2 > 0$.",
+        "Notice the constant ratio $\\pi_j / \\pi_{k^*}$ is multiplied by $\\exp(-\\Delta_j / (2\\sigma^2)) \\to 0$."
+      ],
+      "atomRefs": [
+        "M12",
+        "S20"
+      ],
+      "formulaRefs": [
+        "F9.3",
+        "F9.4"
+      ],
+      "steps": [
+        {
+          "label": "(a)–(c) Unequal-prior limit & equidistant tie behavior",
+          "points": "4 pts",
+          "content": "**Official solution:**\n\n- **(a)** After canceling $(2\\pi\\sigma^2)^{-D/2}$ and dividing by the $k^*$ term:\n\n$$\\gamma_{i k^*} = \\frac{1}{1 + \\sum_{j \\ne k^*} \\frac{\\pi_j}{\\pi_{k^*}}\\exp\\!\\left(-\\frac{\\Delta_j}{2\\sigma^2}\\right)}.$$\n\n- **(b)** Since $\\Delta_j > 0$ and $\\pi_j / \\pi_{k^*}$ is a fixed finite constant, $\\frac{\\pi_j}{\\pi_{k^*}}\\exp(-\\Delta_j / 2\\sigma^2) \\to 0$ as $\\sigma \\to 0^+$. Hence **$\\gamma_{i k^*} \\to 1$** and $\\gamma_{ij} \\to 0$—unequal positive priors do **not** prevent convergence to hard K-Means!\n- **(c)** If $k_1$ and $k_2$ tie ($\\Delta_{k_2} = 0$), $\\exp(0) = 1$, so the tie splits proportionally to the priors: $\\gamma_{i k_1} \\to \\frac{\\pi_{k_1}}{\\pi_{k_1} + \\pi_{k_2}}$."
+        }
+      ],
+      "traps": [
+        "Thinking unequal priors π_k stop convergence to K-Means—exponential decay exp(-Δ/2σ²) overwhelms any finite prior ratio!"
+      ]
+    },
+    {
+      "id": "pred-var-e25-kmeanspp",
+      "moduleId": "ch09-cluster",
+      "topic": "K-Means++ Initialization",
+      "tier": "prediction",
+      "kind": "numeric",
+      "difficulty": "easy",
+      "source": "Exam Variant · Exam 2025 P9",
+      "provenance": "1-to-1 variant of Exam 2025 · P9 computing exact K-Means++ second-center probabilities on four 1D points.",
+      "title": "Exact K-Means++ Second-Center Sampling Probabilities",
+      "prompt": "Four 1D data points are located at $x_1 = 0,\\; x_2 = 1,\\; x_3 = 3,\\; x_4 = 7$. Suppose K-Means++ chooses $c_1 = x_1 = 0$ as the first centroid.\n\n**(a)** Compute the exact probability that K-Means++ selects each of $x_1, x_2, x_3, x_4$ as the second centroid $c_2$.\n**(b)** Explain why K-Means++ weights by $D(x_i)^2$ instead of uniform random sampling.",
+      "givens": [
+        "Distances to $c_1 = 0$ are $0, 1, 3, 7$; square them to get $0, 1, 9, 49$ (sum $= 59$)."
+      ],
+      "atomRefs": [
+        "S20",
+        "S18"
+      ],
+      "formulaRefs": [
+        "F9.2"
+      ],
+      "numericChecks": [
+        {
+          "label": "Probability of picking x₄ = 7 as c₂ (4 d.p.)",
+          "expected": 0.8305084745762712,
+          "tolerance": 0.001,
+          "displayExpected": "49/59 ≈ 0.8305",
+          "placeholder": "e.g. 49/59"
+        },
+        {
+          "label": "Probability of picking x₃ = 3 as c₂ (4 d.p.)",
+          "expected": 0.15254237288135594,
+          "tolerance": 0.001,
+          "displayExpected": "9/59 ≈ 0.1525",
+          "placeholder": "e.g. 9/59"
+        }
+      ],
+      "steps": [
+        {
+          "label": "(a)–(b) Exact D² probabilities & spread rationale",
+          "points": "3 pts",
+          "content": "**Official solution:**\n\n- **(a)** $D^2 = (0, 1, 9, 49)$, sum $= 59$, so $P = (0,\\; \\frac{1}{59},\\; \\frac{9}{59},\\; \\frac{49}{59}) \\approx (0,\\; 0.0169,\\; 0.1525,\\; 0.8305)$.\n- **(b)** Weighting by $D(x_i)^2$ strongly favors distant uncovered clusters, spreading initial centroids apart and avoiding poor local minima where two centroids collapse onto the same cluster."
+        }
+      ],
+      "traps": [
+        "Normalizing unsquared distances (0, 1, 3, 7)/11 instead of squared distances (0, 1, 9, 49)/59!"
+      ]
+    },
+    {
+      "id": "pred-var-e23-gmm-singularity",
+      "moduleId": "ch09-cluster",
+      "topic": "GMM Covariance & Singularity",
+      "tier": "prediction",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exam Variant · Exam 2023 P9",
+      "provenance": "1-to-1 variant of Exam 2023 · P9 proving unbounded log-likelihood blow-up in a 1D 2-component GMM and comparing covariance parameter counts.",
+      "title": "Proving Unbounded 1D GMM Log-Likelihood & Counting Covariance Parameters",
+      "prompt": "Consider a 1D 2-component GMM $p(x) = \\frac{1}{2}\\mathcal{N}(x \\mid \\mu_1, \\sigma_1^2) + \\frac{1}{2}\\mathcal{N}(x \\mid \\mu_2, \\sigma_2^2)$ fitted to $N \\ge 2$ distinct points $x_1, \\dots, x_N$.\n\n**(a)** Fix $\\mu_1 = x_1$, $\\mu_2 = 0$, $\\sigma_2 = 1$, and prove that the log-likelihood $\\sum_{i=1}^N \\ln p(x_i)$ diverges to **$+\\infty$** as $\\sigma_1 \\to 0^+$.\n**(b)** For a $D$-dimensional $K$-component GMM, compare the number of covariance parameters across (i) isotropic $\\sigma_k^2\\mathbf{I}_D$, (ii) diagonal, and (iii) full symmetric $\\boldsymbol{\\Sigma}_k$.",
+      "givens": [
+        "Drop the nonnegative second component inside $p(x_1) \\ge \\frac{1}{2}\\mathcal{N}(x_1 \\mid x_1, \\sigma_1^2)$ and keep the strictly positive second component for $i \\ge 2$!"
+      ],
+      "atomRefs": [
+        "S8",
+        "S18"
+      ],
+      "formulaRefs": [
+        "F9.3"
+      ],
+      "steps": [
+        {
+          "label": "(a)–(b) Blow-up proof & covariance parameter counts",
+          "points": "4 pts",
+          "content": "**Official solution:**\n\n- **(a)** At $x_1$: $p(x_1) \\ge \\frac{1}{2}\\cdot\\frac{1}{\\sqrt{2\\pi}\\sigma_1}$, so $\\ln p(x_1) \\ge -\\ln(2\\sqrt{2\\pi}) - \\ln\\sigma_1 \\to +\\infty$ as $\\sigma_1 \\to 0^+$. For every other point $x_i$ ($i \\ge 2$), $p(x_i) \\ge \\frac{1}{2}\\mathcal{N}(x_i \\mid 0, 1) > 0$ is bounded below by a fixed finite constant independent of $\\sigma_1$. Therefore $\\sum_{i=1}^N \\ln p(x_i) \\to +\\infty$!\n- **(b)** Covariance parameters across $K$ components: (i) isotropic: **$K$**; (ii) diagonal: **$KD$**; (iii) full symmetric: **$K \\frac{D(D+1)}{2}$**."
+        }
+      ],
+      "traps": [
+        "Thinking a probability density cannot exceed 1—continuous densities can be arbitrarily large as σ → 0, making log p(x_1) → +∞!"
+      ]
+    },
+    {
+      "id": "pred-var-r23-gmm-mstep",
+      "moduleId": "ch09-cluster",
+      "topic": "GMM EM Updates",
+      "tier": "prediction",
+      "kind": "numeric",
+      "difficulty": "easy",
+      "source": "Exam Variant · Retake 2023 P9",
+      "provenance": "1-to-1 variant of Retake 2023 · P9 computing exact closed-form 1D GMM M-step updates (π_k, μ_k, σ_k²) from soft responsibilities.",
+      "title": "Exact 1D GMM M-Step From Soft Responsibilities $\\gamma_{ik}$",
+      "prompt": "After the E-step on three 1D points $x_1 = 0,\\; x_2 = 2,\\; x_3 = 4$, a 2-component GMM has responsibilities:\n\n| $i$ | $x_i$ | $\\gamma_{i1}$ | $\\gamma_{i2}$ |\n|---|---|---|---|\n| 1 | $0$ | $1.0$ | $0.0$ |\n| 2 | $2$ | $0.5$ | $0.5$ |\n| 3 | $4$ | $0.0$ | $1.0$ |\n\nCompute exact M-step updates for Component 1: effective count $N_1$, mixing weight $\\pi_1^{\\text{new}}$, mean $\\mu_1^{\\text{new}}$, and variance $(\\sigma_1^{\\text{new}})^2$.",
+      "givens": [
+        "$N_1 = \\sum_{i=1}^3 \\gamma_{i1} = 1.5$; use $\\mu_1^{\\text{new}}$ (NOT old $\\mu_1$) inside $(\\sigma_1^{\\text{new}})^2$!"
+      ],
+      "atomRefs": [
+        "M13",
+        "S20"
+      ],
+      "formulaRefs": [
+        "F9.4"
+      ],
+      "numericChecks": [
+        {
+          "label": "Updated mean μ₁^new",
+          "expected": 0.6666666666666666,
+          "tolerance": 0.001,
+          "displayExpected": "2/3 ≈ 0.6667",
+          "placeholder": "e.g. 2/3"
+        },
+        {
+          "label": "Updated variance (σ₁^new)²",
+          "expected": 0.8888888888888888,
+          "tolerance": 0.001,
+          "displayExpected": "8/9 ≈ 0.8889",
+          "placeholder": "e.g. 8/9"
+        }
+      ],
+      "steps": [
+        {
+          "label": "Exact M-step updates for Component 1",
+          "points": "4 pts",
+          "content": "**Official solution:**\n\n- $N_1 = 1.0 + 0.5 + 0.0 = 1.5$, so $\\pi_1^{\\text{new}} = \\frac{1.5}{3} = \\mathbf{0.5}$.\n- $\\mu_1^{\\text{new}} = \\frac{1.0(0) + 0.5(2) + 0.0(4)}{1.5} = \\frac{1}{1.5} = \\mathbf{2/3}$.\n- $(\\sigma_1^{\\text{new}})^2 = \\frac{1.0(0 - 2/3)^2 + 0.5(2 - 2/3)^2 + 0}{1.5} = \\frac{4/9 + 8/9}{3/2} = \\frac{12/9}{3/2} = \\mathbf{8/9} \\approx 0.8889$."
+        }
+      ],
+      "traps": [
+        "Dividing μ₁^new by N = 3 instead of the effective cluster count N₁ = 1.5!"
+      ]
+    },
+    {
+      "id": "pred-book-bishop-kmeans-trace",
+      "moduleId": "ch09-cluster",
+      "topic": "K-Means Lloyd Iterations",
+      "tier": "prediction",
+      "kind": "numeric",
+      "difficulty": "easy",
+      "source": "Textbook Challenge · Bishop PRML §9.1",
+      "provenance": "Hand-traced Lloyd iteration & objective descent from Bishop PRML §9.1.",
+      "title": "Bishop §9.1 · Tracing Lloyd's K-Means Iterations & Objective Drop $J$",
+      "prompt": "Run $K = 2$ K-Means on four 1D points $\\{0,\\; 2,\\; 8,\\; 10\\}$ initialized at bad starting centroids $\\mu_1^{(0)} = 0,\\; \\mu_2^{(0)} = 2$ (break ties in favor of Cluster 1).\n\n**(a)** Trace Round 1 (assignments + new centroids) and Round 2 (assignments + new centroids) until convergence.\n**(b)** Compute the K-Means objective $J = \\sum_i \\sum_k r_{ik}(x_i - \\mu_k)^2$ after Round 1 and at convergence, verifying strict decrease.",
+      "givens": [
+        "In Round 1, $0$ goes to Cluster 1 while $2, 8, 10$ are all closer to $\\mu_2^{(0)} = 2$!"
+      ],
+      "atomRefs": [
+        "S15",
+        "S18"
+      ],
+      "formulaRefs": [
+        "F9.1"
+      ],
+      "numericChecks": [
+        {
+          "label": "Centroid μ₂ after Round 1",
+          "expected": 6.666666666666667,
+          "tolerance": 0.001,
+          "displayExpected": "20/3 ≈ 6.6667",
+          "placeholder": "e.g. 20/3"
+        },
+        {
+          "label": "Final K-Means objective J at convergence",
+          "expected": 4,
+          "tolerance": 0.001,
+          "displayExpected": "4",
+          "placeholder": "e.g. 4"
+        }
+      ],
+      "steps": [
+        {
+          "label": "(a)–(b) Two-round trace & monotonic objective drop",
+          "points": "3 pts",
+          "content": "**Official solution:**\n\n- **Round 1**: $C_1 = \\{0\\} \\implies \\mu_1^{(1)} = 0$; $C_2 = \\{2, 8, 10\\} \\implies \\mu_2^{(1)} = \\mathbf{20/3} \\approx 6.67$. Objective $J^{(1)} = 0 + (2 - 20/3)^2 + (8 - 20/3)^2 + (10 - 20/3)^2 = \\frac{196 + 16 + 100}{9} = \\frac{312}{9} \\approx 34.67$.\n- **Round 2**: midpoint is $10/3 \\approx 3.33$, so $C_1 = \\{0, 2\\} \\implies \\mu_1^{(2)} = 1$, $C_2 = \\{8, 10\\} \\implies \\mu_2^{(2)} = 9$. Assignments do not change in Round 3 $\\implies$ **converged!** Final $J^{(2)} = 1 + 1 + 1 + 1 = \\mathbf{4} < 34.67$."
+        }
+      ],
+      "traps": [
+        "Forgetting to reassign points after updating centroids—you only stop once an entire assignment step leaves all clusters unchanged."
+      ]
+    },
+    {
+      "id": "pred-book-murphy-mixture-moments",
+      "moduleId": "ch09-cluster",
+      "topic": "Mixture Moments",
+      "tier": "prediction",
+      "kind": "numeric",
+      "difficulty": "easy",
+      "source": "Textbook Challenge · Murphy MLAPP §11.4",
+      "provenance": "Law of total variance calculation from Murphy MLAPP §11.4: computing exact mean and variance of a 2-component Gaussian mixture.",
+      "title": "Murphy §11.4 · Exact Mean & Variance of a 2-Component Gaussian Mixture",
+      "prompt": "Consider the 1D bimodal mixture $p(x) = 0.5\\,\\mathcal{N}(x \\mid 0, 1) + 0.5\\,\\mathcal{N}(x \\mid 4, 1)$.\n\n**(a)** Compute the overall mean $\\mathbb{E}[x]$ and overall variance $\\operatorname{Var}(x)$ using the law of total variance.\n**(b)** Explain why $\\operatorname{Var}(x)$ is strictly larger than the average component variance $1$, and why $p(x)$ is NOT equal to $\\mathcal{N}(2, 5)$.",
+      "givens": [
+        "$\\operatorname{Var}(x) = \\sum_k \\pi_k \\sigma_k^2 + \\sum_k \\pi_k (\\mu_k - \\mathbb{E}[x])^2$."
+      ],
+      "atomRefs": [
+        "M13",
+        "S20"
+      ],
+      "formulaRefs": [
+        "F9.3"
+      ],
+      "numericChecks": [
+        {
+          "label": "Mixture mean E[x]",
+          "expected": 2,
+          "tolerance": 0.001,
+          "displayExpected": "2",
+          "placeholder": "e.g. 2"
+        },
+        {
+          "label": "Mixture variance Var(x)",
+          "expected": 5,
+          "tolerance": 0.001,
+          "displayExpected": "1 + 4 = 5",
+          "placeholder": "e.g. 5"
+        }
+      ],
+      "steps": [
+        {
+          "label": "(a)–(b) Exact moments & bimodality",
+          "points": "3 pts",
+          "content": "**Official solution:**\n\n- **(a)** $\\mathbb{E}[x] = 0.5(0) + 0.5(4) = \\mathbf{2}$. Total variance $= \\underbrace{0.5(1) + 0.5(1)}_{\\text{within} = 1} + \\underbrace{0.5(0 - 2)^2 + 0.5(4 - 2)^2}_{\\text{between} = 4} = \\mathbf{5}$.\n- **(b)** The between-cluster separation adds $+4$ to the within-cluster variance $1$. Moreover, $p(x)$ has two peaks at $0$ and $4$ with a valley at $x = 2$, whereas $\\mathcal{N}(2, 5)$ is unimodal peaking at $2$!"
+        }
+      ],
+      "traps": [
+        "Computing Var(x) = 0.5(1) + 0.5(1) = 1 and forgetting the between-cluster spread Σ π_k (μ_k - E[x])²!"
+      ]
+    },
+    {
+      "id": "pred-book-bishop-em-jensen",
+      "moduleId": "ch09-cluster",
+      "topic": "EM Monotonicity & ELBO",
+      "tier": "prediction",
+      "kind": "derivation",
+      "difficulty": "hard",
+      "source": "Textbook Challenge · Bishop PRML §9.4",
+      "provenance": "Variational ELBO / Jensen's inequality proof from Bishop PRML §9.4 proving why every EM iteration monotonically increases log-likelihood.",
+      "title": "Bishop §9.4 · Proving EM Monotonicity via Jensen's Inequality & the ELBO",
+      "prompt": "For observed data $\\mathbf{X}$ and discrete latent variables $\\mathbf{Z}$, let $q(\\mathbf{Z})$ be any valid distribution ($\\sum_{\\mathbf{Z}} q(\\mathbf{Z}) = 1,\\; q(\\mathbf{Z}) > 0$).\n\n**(a)** Apply **Jensen's inequality** to $\\ln p(\\mathbf{X} \\mid \\boldsymbol{\\theta}) = \\ln \\sum_{\\mathbf{Z}} q(\\mathbf{Z}) \\frac{p(\\mathbf{X}, \\mathbf{Z} \\mid \\boldsymbol{\\theta})}{q(\\mathbf{Z})}$ to derive the Evidence Lower Bound (ELBO) $\\mathcal{F}(q, \\boldsymbol{\\theta})$.\n**(b)** Show that setting $q(\\mathbf{Z}) = p(\\mathbf{Z} \\mid \\mathbf{X}, \\boldsymbol{\\theta}^{(t)})$ (**E-step**) makes the bound **tight** ($\\mathcal{F}(q^{(t)}, \\boldsymbol{\\theta}^{(t)}) = \\ln p(\\mathbf{X} \\mid \\boldsymbol{\\theta}^{(t)})$), and conclude that maximizing $\\mathcal{F}(q^{(t)}, \\boldsymbol{\\theta})$ over $\\boldsymbol{\\theta}$ (**M-step**) guarantees $\\ln p(\\mathbf{X} \\mid \\boldsymbol{\\theta}^{(t+1)}) \\ge \\ln p(\\mathbf{X} \\mid \\boldsymbol{\\theta}^{(t)})$.",
+      "givens": [
+        "Because $\\ln(\\cdot)$ is concave, $\\ln(\\mathbb{E}_q[Y]) \\ge \\mathbb{E}_q[\\ln Y]$.",
+        "Check $\\frac{p(\\mathbf{X}, \\mathbf{Z} \\mid \\boldsymbol{\\theta})}{p(\\mathbf{Z} \\mid \\mathbf{X}, \\boldsymbol{\\theta})} = p(\\mathbf{X} \\mid \\boldsymbol{\\theta})$ (constant in $\\mathbf{Z}$!)."
+      ],
+      "atomRefs": [
+        "M14",
+        "M12"
+      ],
+      "formulaRefs": [
+        "F9.4",
+        "F9.5"
+      ],
+      "steps": [
+        {
+          "label": "(a)–(b) Jensen ELBO & two-line monotonicity chain",
+          "points": "4 pts",
+          "content": "**Official solution:**\n\n- **(a)** By concavity of $\\ln(\\cdot)$ (Jensen's inequality):\n\n$$\\ln p(\\mathbf{X} \\mid \\boldsymbol{\\theta}) = \\ln \\sum_{\\mathbf{Z}} q(\\mathbf{Z}) \\frac{p(\\mathbf{X}, \\mathbf{Z} \\mid \\boldsymbol{\\theta})}{q(\\mathbf{Z})} \\ge \\sum_{\\mathbf{Z}} q(\\mathbf{Z}) \\ln\\frac{p(\\mathbf{X}, \\mathbf{Z} \\mid \\boldsymbol{\\theta})}{q(\\mathbf{Z})} =: \\mathcal{F}(q, \\boldsymbol{\\theta}).$$\n\n- **(b)** Setting $q^{(t)}(\\mathbf{Z}) = p(\\mathbf{Z} \\mid \\mathbf{X}, \\boldsymbol{\\theta}^{(t)})$ gives $\\frac{p(\\mathbf{X}, \\mathbf{Z} \\mid \\boldsymbol{\\theta}^{(t)})}{q^{(t)}(\\mathbf{Z})} = p(\\mathbf{X} \\mid \\boldsymbol{\\theta}^{(t)})$ (independent of $\\mathbf{Z}$), so $\\mathcal{F}(q^{(t)}, \\boldsymbol{\\theta}^{(t)}) = \\ln p(\\mathbf{X} \\mid \\boldsymbol{\\theta}^{(t)})$. The M-step chooses $\\boldsymbol{\\theta}^{(t+1)} = \\arg\\max_{\\boldsymbol{\\theta}} \\mathcal{F}(q^{(t)}, \\boldsymbol{\\theta})$, giving the monotonic chain:\n\n$$\\ln p(\\mathbf{X} \\mid \\boldsymbol{\\theta}^{(t+1)}) \\ge \\mathcal{F}(q^{(t)}, \\boldsymbol{\\theta}^{(t+1)}) \\ge \\mathcal{F}(q^{(t)}, \\boldsymbol{\\theta}^{(t)}) = \\ln p(\\mathbf{X} \\mid \\boldsymbol{\\theta}^{(t)}).$$"
+        }
+      ],
+      "traps": [
+        "Flipping Jensen's inequality sign—ln is CONCAVE, so ln(E[Y]) ≥ E[ln Y], giving a LOWER bound on log-likelihood!"
+      ]
     }
   ]
 }

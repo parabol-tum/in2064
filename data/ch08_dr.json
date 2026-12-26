@@ -10,215 +10,195 @@
   "sections": [
     {
       "id": "sec-pca",
-      "navLabel": "PCA & Variance",
+      "navLabel": "PCA",
       "eyebrow": "01 · Principal Component Analysis",
-      "title": "PCA from Projected Variance to Reconstruction Error",
-      "keyIdea": "PCA keeps the directions with the largest variances. Orthogonality makes each unit of variance retained equal to one unit of mean squared reconstruction error saved.",
-      "cards": [
-        {
-          "kicker": "Change of basis",
-          "title": "Where does total variance go?",
-          "body": "For a square orthogonal basis $R$, cycling the trace gives $\\operatorname{tr}(R^\\top\\Sigma_{\\tilde X}R)=\\operatorname{tr}(\\Sigma_{\\tilde X}RR^\\top)=\\operatorname{tr}(\\Sigma_{\\tilde X})$. Discarding coordinates can reduce this total."
-        },
-        {
-          "kicker": "Rank",
-          "title": "When is reconstruction exact?",
-          "body": "If $\\tilde X$ has rank $r$, precisely $r$ eigenvalues are positive. Keeping those directions gives zero residual on the data. A future observation may lie outside that subspace."
-        },
-        {
-          "kicker": "Rotation",
-          "title": "How do the scores change?",
-          "body": "Rotating the centered rows to $\\tilde XR$ allows the basis $R^\\top\\Gamma$. The scores then agree since $RR^\\top=I$. Separate fits may flip signs or choose different bases within tied eigenspaces."
-        }
-      ],
-      "equation": {
-        "title": "PCA scores and mean squared reconstruction error",
-        "formulaBadge": "F8.1 · F8.2",
-        "latex": "\\begin{aligned}Y_k&=\\tilde X\\Gamma_k,\\quad Y_k^\\top Y_k/N=\\Lambda_k\\\\ \\operatorname{tr}(\\Sigma_{\\tilde X})&=\\sum_{j=1}^d\\lambda_j\\\\ \\frac1N\\|\\tilde X-Y_k\\Gamma_k^\\top\\|_F^2&=\\sum_{j=k+1}^d\\lambda_j\\end{aligned}",
-        "legend": [
-          "$\\Lambda_k$ contains the retained eigenvalues. The squared Frobenius norm sums squared errors over all entries.",
-          "For positive total variance, the lecture's 90% rule chooses the smallest $k$ with $\\sum_{j=1}^k\\lambda_j\\ge 0.9\\sum_{j=1}^d\\lambda_j$."
-        ]
-      },
+      "title": "Max-Variance = Min-Error, Rotation Invariance & Power Iteration",
       "labId": "pca-svd-lab",
-      "callout": {
-        "tone": "neutral",
-        "title": "Follow the perpendicular residuals",
-        "body": "Rotate the blue axis with the angle slider. Watch the red segments and compare **Projected Var** with **Recon Error**. Find the angle with the smallest error, then check the sum against **Total Var**. Why does the same angle maximize projected variance?"
-      },
-      "prose": "### How much of a digit can one coordinate describe?\n\nBishop's Figure 12.5 shows a handwritten 3 reconstructed from 1, 10, 50 and 250 principal components. Each original image has $d=28\\times28$ pixel values. To choose the first coordinate, we need a direction along which the images differ as much as possible.\n\nLet $X$ contain $N$ observations as rows $x_i^\\top$. Subtract the sample mean $\\bar x$ from each $x_i$ to get $\\tilde x_i$. Stack their transposes in $\\tilde X$. The lecture uses the covariance $\\Sigma_{\\tilde X}=\\tilde X^\\top\\tilde X/N$.\n\n### Find the direction of greatest variance\n\nFor a unit vector $u$, the scores $\\tilde Xu$ have mean zero. Their variance is therefore their mean square.\n\n$$\\frac1N\\|\\tilde Xu\\|_2^2=u^\\top\\Sigma_{\\tilde X}u.$$\n\nUnit length matters because scaling $u$ would scale the scores. Subtract the constraint term $\\lambda(u^\\top u-1)$ from the variance. Setting the derivative with respect to $u$ to zero gives\n\n$$2\\Sigma_{\\tilde X}u-2\\lambda u=0\\quad\\Rightarrow\\quad\\Sigma_{\\tilde X}u=\\lambda u.$$\n\nMultiplying by $u^\\top$ shows that the variance equals the eigenvalue $\\lambda$. Choose the largest one. Then search perpendicular to that direction.\n\n### Keep the first k directions\n\nThe covariance is symmetric. Write $\\Sigma_{\\tilde X}=\\Gamma\\Lambda\\Gamma^\\top$, with orthonormal eigenvectors in $\\Gamma$ and eigenvalues $\\lambda_1\\ge\\cdots\\ge\\lambda_d$ on the diagonal of $\\Lambda$. The scores $Y=\\tilde X\\Gamma$ have covariance $\\Gamma^\\top\\Sigma_{\\tilde X}\\Gamma=\\Lambda$. Thus different scores are uncorrelated.\n\n### Measure what was lost\n\nLet $F$ contain any $k$ orthonormal directions. Project with $\\tilde XF$ and reconstruct with $\\tilde XFF^\\top$. Each residual is perpendicular to its projection. Summing the squared lengths over all rows gives\n\n$$\\frac1N\\|\\tilde X-\\tilde XFF^\\top\\|_F^2=\\operatorname{tr}(\\Sigma_{\\tilde X})-\\frac1N\\|\\tilde XF\\|_F^2.$$\n\nThe trace is the fixed total variance. To see which $F$ retains the most, let $\\gamma_j$ be column $j$ of $\\Gamma$. Expanding the second term gives\n\n$\\frac1N\\|\\tilde XF\\|_F^2=\\sum_j\\lambda_j w_j,\\qquad w_j=\\|F^\\top\\gamma_j\\|^2.$\n\nEach weight lies between zero and one because projection cannot increase length. Their sum is $\\operatorname{tr}(F^\\top F)=k$. The largest sum puts unit weight on the $k$ largest eigenvalues. Taking the first $k$ columns $\\Gamma_k$ achieves this and leaves error $\\sum_{j>k}\\lambda_j$. Add the mean image back to see the reconstructed digit.",
-      "atomRefs": [
-        "S3",
-        "M13"
+      "steps": [
+        {
+          "id": "step-dr-pca",
+          "question": "Why does PCA choose the top eigenvectors of the covariance matrix $\\mathbf{S}$?",
+          "bridge": "To compress centered data $\\mathbf{x}_1, \\dots, \\mathbf{x}_N \\in \\mathbb{R}^D$ ($\\bar{\\mathbf{x}} = \\mathbf{0}$) down to $M < D$ dimensions, PCA finds an orthonormal basis $\\mathbf{U}_M = [\\mathbf{u}_1, \\dots, \\mathbf{u}_M] \\in \\mathbb{R}^{D \\times M}$ ($\\mathbf{U}_M^\\top \\mathbf{U}_M = \\mathbf{I}_M$).",
+          "figureId": "fig-teach-ch08-pca-proj",
+          "body": "Let $\\mathbf{S} = \\frac{1}{N}\\sum_{i=1}^N \\mathbf{x}_i\\mathbf{x}_i^\\top \\in \\mathbb{R}^{D \\times D}$ be the sample covariance matrix with eigenvalues $\\lambda_1 \\ge \\lambda_2 \\ge \\dots \\ge \\lambda_D \\ge 0$ and orthonormal eigenvectors $\\mathbf{u}_1, \\dots, \\mathbf{u}_D$:\n\n$$\\text{Projected variance} = \\sum_{j=1}^M \\mathbf{u}_j^\\top\\mathbf{S}\\mathbf{u}_j = \\sum_{j=1}^M \\lambda_j, \\qquad \\text{Reconstruction MSE} = \\frac{1}{N}\\sum_{i=1}^N \\|\\mathbf{x}_i - \\mathbf{U}_M\\mathbf{U}_M^\\top\\mathbf{x}_i\\|_2^2 = \\sum_{j=M+1}^D \\lambda_j.$$\n\n- **Total variance invariance**: for ANY orthonormal basis $\\mathbf{Q}$ ($\\mathbf{Q}^\\top\\mathbf{Q} = \\mathbf{I}_D$), $\\operatorname{tr}(\\mathbf{Q}^\\top\\mathbf{S}\\mathbf{Q}) = \\operatorname{tr}(\\mathbf{S}) = \\sum_{j=1}^D \\lambda_j$ stays constant! Therefore **maximizing captured variance** $\\sum_{j=1}^M \\lambda_j$ is **algebraically identical** to **minimizing squared reconstruction error** $\\sum_{j=M+1}^D \\lambda_j$ (diagram above).\n- **Explained variance ratio**: $\\frac{\\sum_{j=1}^M \\lambda_j}{\\sum_{j=1}^D \\lambda_j}$.\n- **Rotation invariance vs scaling sensitivity**: rotating data by orthogonal $\\mathbf{R}$ rotates the PCs to $\\mathbf{R}\\mathbf{u}_j$ with the **exact same eigenvalues**; rescaling one feature changes $\\mathbf{S}$ and **changes** the PCs (always standardize if units differ!).",
+          "practice": [
+            {
+              "questionId": "e25-p8-total-var-invariance",
+              "part": "Variance proof",
+              "label": "Prove total variance is invariant under any orthogonal projection",
+              "styleHint": "Use the cyclic trace identity $\\operatorname{tr}(\\mathbf{Q}^\\top\\mathbf{S}\\mathbf{Q}) = \\operatorname{tr}(\\mathbf{S}\\mathbf{Q}\\mathbf{Q}^\\top)$."
+            },
+            {
+              "questionId": "tb-bishop-121-pca-hand",
+              "part": "Hand PCA",
+              "label": "Compute 2D PCA eigenvalues, explained variance & reconstruction MSE",
+              "styleHint": "Remember reconstruction MSE equals the sum of dropped eigenvalues."
+            }
+          ]
+        },
+        {
+          "id": "step-dr-power-iter",
+          "question": "How does Power Iteration find the top eigenvector $\\mathbf{u}_1$ without full eigendecomposition?",
+          "bridge": "Computing all eigenvectors of a huge $D \\times D$ matrix costs $O(D^3)$. Power Iteration extracts the dominant eigenvector via repeated matrix-vector multiplies.",
+          "body": "Starting from a unit vector $\\mathbf{v}^{(0)}$ with nonzero overlap along $\\mathbf{u}_1$ ($c_1 = \\mathbf{u}_1^\\top\\mathbf{v}^{(0)} \\ne 0$), iterate:\n\n$$\\mathbf{v}^{(t)} = \\frac{\\mathbf{A}\\mathbf{v}^{(t-1)}}{\\|\\mathbf{A}\\mathbf{v}^{(t-1)}\\|_2} = \\frac{\\mathbf{A}^t\\mathbf{v}^{(0)}}{\\|\\mathbf{A}^t\\mathbf{v}^{(0)}\\|_2}, \\qquad \\lambda^{(t)} = (\\mathbf{v}^{(t)})^\\top \\mathbf{A}\\mathbf{v}^{(t)}.$$\n\n- Expanding $\\mathbf{v}^{(0)} = \\sum_j c_j \\mathbf{u}_j$ gives $\\mathbf{A}^t\\mathbf{v}^{(0)} = \\lambda_1^t\\!\\left(c_1\\mathbf{u}_1 + \\sum_{j \\ge 2} c_j(\\lambda_j / \\lambda_1)^t\\mathbf{u}_j\\right)$.\n- **Convergence condition & rate**: whenever $|\\lambda_1| > |\\lambda_2|$ and $c_1 \\ne 0$, $(\\lambda_j / \\lambda_1)^t \\to 0$ exponentially at rate **$|\\lambda_2 / \\lambda_1|$**, and the **Rayleigh quotient** $\\lambda^{(t)} \\to \\lambda_1$!",
+          "practice": [
+            {
+              "questionId": "e24-p8-power-iteration",
+              "part": "Full proof",
+              "label": "Prove Power Iteration induction, convergence rate & Rayleigh quotient",
+              "styleHint": "Factor out $\\lambda_1^t$ in the eigenbasis expansion."
+            },
+            {
+              "questionId": "pred-var-e24-power-iter",
+              "part": "Exam Variant",
+              "label": "Run Power Iteration & Rayleigh quotient on $\\mathbf{A} = \\operatorname{diag}(6, 2)$",
+              "styleHint": "Track the ratio $(\\lambda_2/\\lambda_1)^t = (1/3)^t$."
+            }
+          ]
+        }
       ]
     },
     {
       "id": "sec-svd",
-      "navLabel": "SVD & Power Iteration",
-      "eyebrow": "02 · Singular Value Decomposition & Eigen Computation",
-      "title": "SVD, Low-Rank Approximation and Movie Ratings",
-      "keyIdea": "Truncated SVD minimizes squared error across a complete matrix. For a partially observed ratings matrix, the training loss sums over observed entries only.",
-      "cards": [
+      "navLabel": "SVD",
+      "eyebrow": "02 · Singular Value Decomposition",
+      "title": "SVD, Eckart–Young Low-Rank Approximation & Folding-In",
+      "steps": [
         {
-          "kicker": "Truncation",
-          "title": "Keep each singular triplet together",
-          "body": "Sort the singular values with their matching columns of $U$ and $V$. If $\\sigma_k=\\sigma_{k+1}$, different choices within that tied subspace can attain the same minimum error."
-        },
-        {
-          "kicker": "Projection",
-          "title": "Which factor acts on a new user?",
-          "body": "For a complete movie rating row $x^\\top$, compute $x^\\top V_k$ and reconstruct with $x^\\top V_kV_k^\\top$. For a partially observed row, fit user factors using the available ratings."
-        },
-        {
-          "kicker": "Power iteration",
-          "title": "Find the next direction",
-          "body": "For a unit leading eigenvector $v_1$, $\\lambda_1=v_1^\\top C v_1$. Subtract $\\lambda_1v_1v_1^\\top$ from $C$. This sets the first eigenvalue to zero and preserves the other orthogonal eigenvectors. Repeat on the deflated matrix."
+          "id": "step-dr-svd",
+          "question": "How does SVD generalize eigendecomposition to ANY $N \\times D$ matrix—and power recommenders?",
+          "bridge": "Any real matrix $\\mathbf{X} \\in \\mathbb{R}^{N \\times D}$ (even rectangular, uncentered user-movie ratings!) admits a Singular Value Decomposition.",
+          "figureId": "fig-teach-ch08-svd-lowrank",
+          "body": "The thin **SVD** of a rank-$r$ matrix $\\mathbf{X} \\in \\mathbb{R}^{N \\times D}$ is:\n\n$$\\mathbf{X} = \\mathbf{U}\\boldsymbol{\\Sigma}\\mathbf{V}^\\top = \\sum_{j=1}^r \\sigma_j \\mathbf{u}_j \\mathbf{v}_j^\\top, \\qquad \\mathbf{X}_k = \\mathbf{U}_k\\boldsymbol{\\Sigma}_k\\mathbf{V}_k^\\top = \\sum_{j=1}^k \\sigma_j \\mathbf{u}_j \\mathbf{v}_j^\\top.$$\n\n- $\\mathbf{U} \\in \\mathbb{R}^{N \\times r}$ ($\\mathbf{U}^\\top\\mathbf{U} = \\mathbf{I}_r$): left singular vectors (eigenvectors of $\\mathbf{X}\\mathbf{X}^\\top$, user-to-concept weights).\n- $\\boldsymbol{\\Sigma} = \\operatorname{diag}(\\sigma_1, \\dots, \\sigma_r)$: singular values $\\sigma_1 \\ge \\dots \\ge \\sigma_r > 0$. For centered $\\mathbf{X}$, covariance eigenvalues satisfy $\\lambda_j = \\sigma_j^2 / N$!\n- $\\mathbf{V} \\in \\mathbb{R}^{D \\times r}$ ($\\mathbf{V}^\\top\\mathbf{V} = \\mathbf{I}_r$): right singular vectors (eigenvectors of $\\mathbf{X}^\\top\\mathbf{X}$ = exact PCA directions!).\n- **Eckart–Young theorem**: $\\mathbf{X}_k$ is the optimal rank-$k$ Frobenius approximation with exact squared error $\\|\\mathbf{X} - \\mathbf{X}_k\\|_F^2 = \\sum_{j = k+1}^r \\sigma_j^2$ (diagram above).\n- **Folding-in a new user $\\mathbf{q} \\in \\mathbb{R}^D$**: project into $k$-dimensional concept space via $\\mathbf{z} = \\mathbf{V}_k^\\top\\mathbf{q}$, then predict ratings via $\\hat{\\mathbf{q}} = \\mathbf{V}_k\\mathbf{z} = \\mathbf{V}_k\\mathbf{V}_k^\\top\\mathbf{q}$!",
+          "practice": [
+            {
+              "questionId": "r26-p8-svd-recommender",
+              "part": "Full problem",
+              "label": "Compute rank-2 SVD approximation & fold in a new user query",
+              "styleHint": "Project via $\\mathbf{z} = \\mathbf{V}_k^\\top\\mathbf{q}$ and reconstruct via $\\hat{\\mathbf{q}} = \\mathbf{V}_k\\mathbf{z}$."
+            },
+            {
+              "questionId": "pred-book-mmds-eckart-young",
+              "part": "Textbook Challenge",
+              "label": "Compute Eckart–Young Frobenius error & captured energy from $\\sigma_j$",
+              "styleHint": "Remember squared Frobenius norm equals $\\sum_j \\sigma_j^2$!"
+            }
+          ]
         }
-      ],
-      "equation": {
-        "title": "Truncated SVD and the power iteration update",
-        "formulaBadge": "F8.3 · F8.4",
-        "latex": "\\begin{aligned}A_k&=U_k\\Sigma_k V_k^\\top=\\sum_{j=1}^k\\sigma_j u_jv_j^\\top\\\\ x^\\top V_kV_k^\\top&=(x^\\top V_k)V_k^\\top\\\\ v^{(t+1)}&=\\frac{Cv^{(t)}}{\\|Cv^{(t)}\\|_2}\\end{aligned}",
-        "legend": [
-          "For centered input, $V_k$ can serve as the PCA basis $\\Gamma_k$. The scores include the scale factors in $\\Sigma_k$.",
-          "The squared Frobenius error is $\\sum_{j>k}\\sigma_j^2$. For $k<r$, the spectral norm error is $\\sigma_{k+1}$."
-        ]
-      },
-      "prose": "### Read the factors of a ratings matrix\n\nIn the lecture, users index the rows of $A$ and movies index the columns. Ratings for Matrix, Alien and Serenity show a similar pattern. Can we describe these columns using a smaller number of shared directions?\n\nFor an $n\\times d$ matrix of rank $r$, the compact singular value decomposition (SVD) is\n\n$$A=U\\Sigma V^\\top=\\sum_{j=1}^r\\sigma_j u_jv_j^\\top.$$\n\nThe columns $u_j$ of $U$ are orthonormal user directions. The columns $v_j$ of $V$ are orthonormal movie directions. Here $\\Sigma$ holds singular values $\\sigma_1\\ge\\cdots\\ge\\sigma_r>0$. Each outer product contributes one rank-one pattern.\n\n### From an exact factorization to a shorter code\n\nKeep the first $k$ columns of each factor and the corresponding singular values. Since $V^\\top V=I$, the reduced coordinates are $AV_k=U_k\\Sigma_k$. Multiply by $V_k^\\top$ to recover the approximation $A_k$. The omitted patterns are orthogonal, so their squared errors add.\n\n$$\\|A-A_k\\|_F^2=\\sum_{j>k}\\sigma_j^2.$$\n\nThe Eckart–Young theorem says no matrix of rank at most $k$ has smaller error. In the movie example the displayed singular values are about 12.4, 9.5 and 1.3. Dropping the last term gives the rank-two reconstruction.\n\n### Compute a principal direction by power iteration\n\nFor a centered matrix $A=\\tilde X$ with $N$ rows, the covariance $C=A^\\top A/N=V\\Sigma^2V^\\top/N$ has eigenvalues $\\lambda_j=\\sigma_j^2/N$ on these directions. To find the first direction, start with a unit vector $v$ and repeat $v\\leftarrow Cv/\\|Cv\\|_2$. Write the start as $v^{(0)}=\\sum_j c_j v_j$ in a full eigenbasis. Then $C^t v^{(0)}=\\sum_j c_j\\lambda_j^t v_j$. Normalization preserves ratios. If $c_1\\ne0$ and $\\lambda_1>\\lambda_2$, each other component shrinks relative to the first by a factor $(\\lambda_j/\\lambda_1)^t$.\n\n### What changes when ratings are missing?\n\nIn the Netflix task, only pairs in the observed set $S$ have ratings $r_{ui}$. Give user $u$ a row $q_u$ of $Q$ and item $i$ a row $p_i$ of $P$. Fit them by minimizing\n\n$$\\sum_{(u,i)\\in S}(r_{ui}-q_up_i^\\top)^2.$$\n\nFixing $P$ gives one least squares problem per user. Fixing $Q$ gives one per item. Alternate these fits. Filling gaps with zeros would penalize predictions for movies the user never rated.",
-      "atomRefs": [
-        "S9",
-        "M4"
       ]
     },
     {
       "id": "sec-ae-tsne",
       "navLabel": "Autoencoders & t-SNE",
-      "eyebrow": "03 · Neural & Nonlinear Manifold Reduction",
-      "title": "Neighbor Graphs, t-SNE and Autoencoders",
-      "keyIdea": "t-SNE chooses map coordinates to preserve similarities. An autoencoder learns how to encode a new input and reconstruct it from its code.",
-      "cards": [
+      "eyebrow": "03 · Linear Autoencoders & Nonlinear t-SNE",
+      "title": "Linear Autoencoders (Non-Uniqueness!) & t-SNE Neighborhoods",
+      "steps": [
         {
-          "kicker": "Exercise 11, Problem 1",
-          "title": "Compare the two bandwidths",
-          "body": "For the 13 points, the solution matches $\\sigma=2$ to panel (a) and $\\sigma=5$ to panel (e). A wider kernel distributes weight more evenly. The exercise averages the two directions. The lecture also divides by $n$ to form a probability distribution."
-        },
-        {
-          "kicker": "Exercise 11, Problem 2",
-          "title": "When can a linear decoder be exact?",
-          "body": "For an input matrix $X$, exact reconstruction requires $\\operatorname{rank}(X)\\le L$. This is sufficient because a basis of the row space fits into the decoder, with extra rows set to zero if needed."
-        },
-        {
-          "kicker": "Latent coordinates",
-          "title": "Why can two encoders give the same reconstruction?",
-          "body": "For any invertible $L\\times L$ matrix $B$, replacing the weights by $W_1B$ and $B^{-1}W_2$ preserves their product. Code coordinates can mix, so keeping the first few has no automatic variance guarantee."
+          "id": "step-dr-ae-tsne",
+          "question": "How is a Linear Autoencoder related to PCA—and what does t-SNE do differently?",
+          "bridge": "Neural autoencoders compress $\\mathbf{x} \\mapsto \\mathbf{z} \\mapsto \\hat{\\mathbf{x}}$. Removing nonlinear activations reveals an exact algebraic bridge to PCA.",
+          "body": "- **Linear Autoencoder** $\\hat{\\mathbf{x}} = \\mathbf{W}_2 \\mathbf{W}_1 \\mathbf{x}$ (with bottleneck $\\mathbf{W}_1 \\in \\mathbb{R}^{M \\times D},\\; \\mathbf{W}_2 \\in \\mathbb{R}^{D \\times M}$) minimizing $\\sum_i \\|\\mathbf{x}_i - \\mathbf{W}_2\\mathbf{W}_1\\mathbf{x}_i\\|_2^2$: every global minimizer spans the **exact same $M$-dimensional PCA subspace** ($\\mathbf{W}_2\\mathbf{W}_1 = \\mathbf{U}_M\\mathbf{U}_M^\\top$), yet $(\\mathbf{W}_1, \\mathbf{W}_2)$ is **NOT unique**! For ANY invertible $M \\times M$ matrix $\\mathbf{A}$, $(\\mathbf{A}^{-1}\\mathbf{U}_M^\\top,\\; \\mathbf{U}_M\\mathbf{A})$ achieves the exact same optimal loss (so individual columns need not be orthogonal or equal to $\\mathbf{u}_j$!).\n- **Pairwise distance contraction**: orthogonal projection $\\mathbf{z}_i = \\mathbf{U}_M^\\top\\mathbf{x}_i$ can only shrink or preserve Euclidean distances: $\\|\\mathbf{z}_i - \\mathbf{z}_j\\|_2 \\le \\|\\mathbf{x}_i - \\mathbf{x}_j\\|_2$.\n- **t-SNE**: nonlinear visualization matching high-D Gaussian neighbor probabilities $p_{ij}$ to low-D **heavy-tailed Student-$t$** probabilities $q_{ij}$ by minimizing $\\operatorname{KL}(P \\| Q)$—preserves **local neighborhoods** (avoids crowding), but global cluster distances/sizes are NOT reliable and it has **no parametric out-of-sample map** for new points!",
+          "practice": [
+            {
+              "questionId": "e23-p8-linear-autoencoder",
+              "part": "Full problem",
+              "label": "Prove Linear Autoencoder non-uniqueness & distance contraction",
+              "styleHint": "Insert $\\mathbf{A}\\mathbf{A}^{-1}$ between $\\mathbf{W}_2$ and $\\mathbf{W}_1$ for any invertible $\\mathbf{A}$."
+            },
+            {
+              "questionId": "pred-dr-aon",
+              "part": "All statements",
+              "label": "Test PCA, SVD, Autoencoders & t-SNE traps (All-or-Nothing)",
+              "styleHint": "Check non-uniqueness, rotation invariance, and t-SNE global distances."
+            }
+          ]
         }
-      ],
-      "equation": {
-        "title": "A family of optimal linear autoencoders for centered data",
-        "formulaBadge": "F8.5",
-        "latex": "\\begin{aligned}W_1&=\\Gamma_L B,\\qquad W_2=B^{-1}\\Gamma_L^\\top\\\\ \\tilde XW_1W_2&=\\tilde X\\Gamma_L\\Gamma_L^\\top\\\\ \\|(x_i-x_j)W_1\\|_2&\\le\\|x_i-x_j\\|_2\\quad\\text{if }W_1^\\top W_1=I\\end{aligned}",
-        "legend": [
-          "$\\Gamma_L$ contains the first $L$ PCA directions. The encoder has shape $D\\times L$ and the decoder has shape $L\\times D$.",
-          "Orthonormal encoder columns ensure that distances cannot increase. An arbitrary invertible change of code coordinates need not preserve this property."
-        ]
-      },
-      "prose": "### What can a linear projection hide?\n\nA low-dimensional manifold is a surface that looks like a flat space locally but can bend in the input space. A single projection can bring distant parts of that surface together. The lecture asks whether we can preserve neighborhoods directly. Build a graph with one vertex per observation and large edge weights for similar pairs.\n\n### Turn distances into similarities\n\nFor each of $n$ points $x_i$, choose a bandwidth $\\sigma_i$. Give another point $x_j$ the weight $w_{ij}=\\exp(-\\|x_i-x_j\\|^2/(2\\sigma_i^2))$. Exclude the point itself and normalize its row.\n\n$$p_{j\\mid i}=\\frac{w_{ij}}{\\sum_{\\ell\\ne i}w_{i\\ell}},\\qquad p_{ij}=\\frac{p_{j\\mid i}+p_{i\\mid j}}{2n}.$$\n\nThe conditional weights sum to one for each $i$. Averaging both directions makes the graph symmetric. Dividing by $n$ gives total mass one over all ordered pairs. In t-SNE each bandwidth is chosen to reach the same perplexity, the effective number of neighbors.\n\n### Find a map with similar neighbors\n\nLet $y_i$ be the map position of $x_i$. For $i\\ne j$, normalize the heavy-tailed weights $a_{ij}=(1+\\|y_i-y_j\\|^2)^{-1}$ over all distinct pairs to obtain $q_{ij}$. Set $p_{ii}=q_{ii}=0$. With $P=(p_{ij})$ and $Q=(q_{ij})$, move the points to minimize\n\n$$\\mathrm{KL}(P\\|Q)=\\sum_i\\sum_{j\\ne i}p_{ij}\\log\\frac{p_{ij}}{q_{ij}}.$$\n\nA close pair with large $p_{ij}$ incurs a large penalty if $q_{ij}$ is tiny. The heavy tails ease crowding. Distances between separate groups in the plot can still be misleading.\n\n### Learn to reconstruct the input\n\nAn autoencoder learns an encoder and a decoder. For a row $x$ with $D$ features, the encoder produces an $L$-dimensional code $z$ with $L<D$. The decoder returns $\\hat x$. Train both by minimizing mean squared reconstruction error.\n\nWith linear layers and no biases, $z=xW_1$ and $\\hat x=zW_2$. All outputs lie in the row space of $W_2$, of dimension at most $L$. On centered data the PCA projection attains the lowest possible error. Nonlinear encoder and decoder networks can learn a curved reconstruction surface.",
-      "atomRefs": [
-        "M6",
-        "S22"
       ]
     },
     {
       "id": "sec-playbook",
       "navLabel": "Playbook",
-      "eyebrow": "04 · Comparison Matrix & Exam Playbook",
-      "title": "Choosing a Representation from the Task",
+      "eyebrow": "04 · DR Comparison & Exam Radar",
+      "title": "Dimensionality Reduction Summary & Exam Radar",
       "tables": [
         {
-          "heading": "How each method represents an observation",
+          "heading": "PCA vs SVD vs Linear Autoencoder vs t-SNE",
           "headers": [
             "Method",
-            "Mapping",
-            "Coordinate structure",
-            "New observation",
-            "Objective"
+            "Objective / Structure",
+            "Key Exam Property"
           ],
           "rows": [
             [
-              "**PCA**",
-              "Linear after centering",
-              "Orthogonal directions ordered by variance",
-              "Subtract the training mean and project onto $\\Gamma_k$.",
-              "Maximize retained variance."
+              "PCA",
+              "Max projected var / min MSE on centered $\\mathbf{S}$",
+              "Orthonormal PCs; rotation-invariant; scale-sensitive; $\\lambda_j = \\sigma_j^2 / N$."
             ],
             [
-              "**SVD**",
-              "Linear projection",
-              "Orthonormal singular vectors ordered by singular value",
-              "Multiply a complete row by $V_k$.",
-              "Minimize full matrix approximation error."
+              "SVD",
+              "$\\mathbf{X} = \\mathbf{U}\\boldsymbol{\\Sigma}\\mathbf{V}^\\top$ (works uncentered)",
+              "Eckart–Young optimal rank-$k$: $\\|\\mathbf{X}-\\mathbf{X}_k\\|_F^2 = \\sum_{j>k}\\sigma_j^2$; folding-in $\\mathbf{V}_k\\mathbf{V}_k^\\top\\mathbf{q}$."
             ],
             [
-              "**Autoencoder**",
-              "Linear or nonlinear",
-              "The code has no required ordering.",
-              "Apply the trained encoder.",
-              "Minimize reconstruction loss."
+              "Linear AE",
+              "$\\min \\|\\mathbf{X} - \\mathbf{X}\\mathbf{W}_1^\\top\\mathbf{W}_2^\\top\\|_F^2$",
+              "Same optimal subspace as PCA, but $(\\mathbf{W}_1, \\mathbf{W}_2)$ is **non-unique** up to invertible $\\mathbf{A}$."
             ],
             [
-              "**t-SNE**",
-              "Nonlinear map",
-              "Axes have no fixed feature meaning.",
-              "Standard t-SNE fits positions for the supplied points.",
-              "Match neighborhood probabilities."
-            ]
-          ]
-        },
-        {
-          "heading": "How to start a derivation",
-          "headers": [
-            "Given task",
-            "First calculation",
-            "Check"
-          ],
-          "rows": [
-            [
-              "Approximate a matrix by rank $k$",
-              "Keep the largest $k$ singular values with their paired vectors.",
-              "The squared error sums the discarded squared singular values."
-            ],
-            [
-              "Project a complete rating row $x^\\top$",
-              "Use $x^\\top V_k$ and reconstruct with $V_k^\\top$.",
-              "Rows of $V_k$ correspond to movies."
-            ],
-            [
-              "Prove total variance is invariant",
-              "Cycle the trace of $R^\\top\\Sigma_{\\tilde X}R$.",
-              "The proof uses $RR^\\top=I$ for a full orthogonal basis."
-            ],
-            [
-              "Predict power iteration speed",
-              "Compare the two largest eigenvalues in magnitude.",
-              "A ratio $\\lvert\\lambda_2/\\lambda_1\\rvert$ near one gives slow separation."
-            ],
-            [
-              "Test a linear bottleneck of width $L$",
-              "Compare $L$ with the rank of the input matrix.",
-              "Exact reconstruction does not imply ordered code coordinates."
-            ],
-            [
-              "Fit least squares with redundant features",
-              "For centered rank-$r$ data use $Y_r=\\tilde X\\Gamma_r$.",
-              "The Gram matrix $Y_r^\\top Y_r=N\\Lambda_r$ has positive diagonal entries."
+              "t-SNE",
+              "Minimize $\\operatorname{KL}(P \\| Q)$ (Gaussian $\\to$ Student-$t$)",
+              "Nonlinear local structure; non-convex; global distances meaningless; no direct out-of-sample map."
             ]
           ]
         }
       ],
-      "prose": "### What must the representation preserve?\n\nStart with the quantity that will be evaluated. In Bishop's digit example, an image must be reconstructed from a short code. In the lecture's Netflix task, the goal is to predict unseen ratings. In Exercise 11 the object to inspect is a matrix of pairwise similarities. Each objective gives a different meaning to a good representation.\n\n### Decide how many coordinates to keep\n\nFor the digit images, let $\\lambda_j$ denote the variance along principal direction $j$, ordered from largest to smallest. The error after keeping $k$ coordinates is $E_k=\\sum_{j>k}\\lambda_j$. Adding one more direction reduces it by exactly $E_k-E_{k+1}=\\lambda_{k+1}$. This explains how the eigenvalue plot predicts the reconstruction error curve in Bishop's Figure 12.4.\n\nBishop's probabilistic PCA gives the same subspace a statistical interpretation. Draw a standard Gaussian code $z$, map it with a loading matrix $W$, add a mean $\\mu$ and independent isotropic Gaussian noise $\\epsilon$. The model is $x=Wz+\\mu+\\epsilon$. At a nondegenerate maximum-likelihood solution the columns of $W$ span the leading principal subspace.\n\nFor ratings, first separate observed training pairs from held-out pairs. Adding factors can lower training error while making predictions worse on held-out ratings. The lecture adds penalties on the squared lengths of user and item factors. Each alternating least squares update then becomes a ridge regression.\n\n### Read a similarity graph before interpreting a plot\n\nExercise 11 gives a useful check. A symmetric similarity matrix has matching entries across the diagonal, zero self-weights here and large weights for nearby points. A distance matrix reverses the last pattern.\n\nA related use of this graph is **spectral clustering**. In the unnormalized method described by von Luxburg, let $W$ denote the symmetric weight matrix and $D$ the diagonal matrix of row sums. Form the graph Laplacian $L=D-W$. Stack the eigenvectors for its $k$ smallest eigenvalues as columns. Each row now describes one observation. Applying K-means to these rows gives $k$ groups. In t-SNE the output is a map, so a visible gap alone does not establish a cluster assignment.",
-      "atomRefs": [
-        "S9",
-        "S18"
+      "steps": [
+        {
+          "id": "step-dr-pca-ols",
+          "question": "How does PCA fix singular OLS—and how does SVD compute the minimum-norm OLS solution?",
+          "bridge": "When features are collinear ($\\operatorname{rank}(\\mathbf{X}) < D$), OLS $(\\mathbf{X}^\\top\\mathbf{X})^{-1}$ fails. Projecting onto the top $k$ PCs or using SVD fixes it cleanly.",
+          "body": "- **PCA preprocessing (PCR)**: projecting onto $k \\le \\operatorname{rank}(\\mathbf{X})$ nonzero-eigenvalue PCs produces uncorrelated features $\\mathbf{Z} = \\mathbf{X}\\mathbf{U}_k$ with diagonal invertible $\\mathbf{Z}^\\top\\mathbf{Z} = N\\operatorname{diag}(\\lambda_1, \\dots, \\lambda_k)$!\n- **SVD pseudoinverse**: for thin SVD $\\mathbf{X} = \\mathbf{U}\\boldsymbol{\\Sigma}\\mathbf{V}^\\top$ ($\\sigma_j > 0$), the minimum-norm OLS weights are simply $\\hat{\\mathbf{w}} = \\mathbf{V}\\boldsymbol{\\Sigma}^{-1}\\mathbf{U}^\\top\\mathbf{y} = \\sum_{j=1}^r \\frac{\\mathbf{u}_j^\\top\\mathbf{y}}{\\sigma_j}\\mathbf{v}_j$—zero matrix inversion required!",
+          "practice": [
+            {
+              "questionId": "r23-p8-pca-rotation-ols",
+              "part": "PCA + OLS",
+              "label": "Prove PCA rotation invariance & how PCA fixes singular OLS",
+              "styleHint": "Verify $\\mathbf{Z}^\\top\\mathbf{Z}$ becomes diagonal with strictly positive entries."
+            },
+            {
+              "questionId": "pred-book-bishop-svd-ols",
+              "part": "Textbook Challenge",
+              "label": "Compute minimum-norm OLS weights directly from thin SVD",
+              "styleHint": "Apply $\\hat{\\mathbf{w}} = \\sum_{j=1}^r \\frac{\\mathbf{u}_j^\\top\\mathbf{y}}{\\sigma_j}\\mathbf{v}_j$."
+            }
+          ]
+        }
+      ],
+      "predictions": [
+        {
+          "title": "SVD Folding-In & Rank-$k$ Recommendation Query",
+          "whyLikely": "Direct numerical variant of Retake 2026 P8 folding a brand-new user into concept space.",
+          "watchOut": "Project with $\\mathbf{z} = \\mathbf{V}_k^\\top\\mathbf{q}$ (no $\\boldsymbol{\\Sigma}^{-1}$!) and reconstruct ratings with $\\hat{\\mathbf{q}} = \\mathbf{V}_k\\mathbf{z}$.",
+          "questionId": "pred-var-r26-svd-fold"
+        },
+        {
+          "title": "Power Iteration Steps, Rate $|\\lambda_2/\\lambda_1|$ & Rayleigh Quotient",
+          "whyLikely": "Follows Exam 2024 P8 with concrete numerical iterates and Rayleigh quotient accuracy.",
+          "watchOut": "Remember convergence fails if $\\mathbf{v}^{(0)} \\perp \\mathbf{u}_1$ or $|\\lambda_1| = |\\lambda_2|$!",
+          "questionId": "pred-var-e24-power-iter"
+        },
+        {
+          "title": "Linear Autoencoder Non-Uniqueness & Distance Contraction",
+          "whyLikely": "Exam 2023 P8 favorite testing $(\\mathbf{A}^{-1}\\mathbf{U}_M^\\top, \\mathbf{U}_M\\mathbf{A})$ and $\\|\\mathbf{z}_i - \\mathbf{z}_j\\|_2 \\le \\|\\mathbf{x}_i - \\mathbf{x}_j\\|_2$.",
+          "watchOut": "Any invertible $M \\times M$ matrix $\\mathbf{A}$ preserves $\\mathbf{W}_2\\mathbf{W}_1$, so encoder weights are not necessarily orthonormal!",
+          "questionId": "pred-var-e23-linear-ae"
+        },
+        {
+          "title": "Eckart–Young Frobenius Error & SVD Pseudoinverse OLS",
+          "whyLikely": "Core Bishop §12 / MMDS Ch. 11 links combining singular values, energy ratio, and regression.",
+          "watchOut": "Squared Frobenius error is $\\sum_{j > k}\\sigma_j^2$ (not $\\sum \\sigma_j$!), and SVD OLS is $\\mathbf{V}\\boldsymbol{\\Sigma}^{-1}\\mathbf{U}^\\top\\mathbf{y}$.",
+          "questionId": "pred-book-mmds-eckart-young"
+        }
       ]
     }
   ],
@@ -1101,6 +1081,352 @@
         "M6"
       ],
       "figureId": "fig-r22-spheres"
+    },
+    {
+      "id": "pred-var-r26-svd-fold",
+      "moduleId": "ch08-dr",
+      "topic": "SVD & Recommender Systems",
+      "tier": "prediction",
+      "kind": "numeric",
+      "difficulty": "easy",
+      "source": "Exam Variant · Retake 2026 P8",
+      "provenance": "1-to-1 variant of Retake 2026 · P8 folding a new user rating vector into a 2D SVD concept space and reconstructing predicted ratings.",
+      "title": "SVD Concept Projection & Folding-In a New User Rating Vector",
+      "prompt": "A rank-2 SVD movie recommender has orthonormal movie-to-concept matrix $\\mathbf{V}_2 = \\begin{pmatrix} 0.6 & 0 \\\\ 0.8 & 0 \\\\ 0 & 1 \\end{pmatrix} \\in \\mathbb{R}^{3 \\times 2}$ for three movies (Sci-Fi 1, Sci-Fi 2, Comedy).\n\nA new user rates Movie 1 = $5$, hasn't seen Movie 2 ($0$), and rates Movie 3 = $4$, giving query vector $\\mathbf{q} = (5, 0, 4)^\\top$.\n\n**(a)** Verify $\\mathbf{V}_2^\\top\\mathbf{V}_2 = \\mathbf{I}_2$ and project $\\mathbf{q}$ into concept space: $\\mathbf{z} = \\mathbf{V}_2^\\top\\mathbf{q}$.\n**(b)** Reconstruct predicted ratings $\\hat{\\mathbf{q}} = \\mathbf{V}_2\\mathbf{z}$ and state the predicted rating for unseen Movie 2.",
+      "givens": [
+        "$\\mathbf{V}_2^\\top = \\begin{pmatrix} 0.6 & 0.8 & 0 \\\\ 0 & 0 & 1 \\end{pmatrix}$."
+      ],
+      "atomRefs": [
+        "M4",
+        "S9"
+      ],
+      "formulaRefs": [
+        "F8.3"
+      ],
+      "numericChecks": [
+        {
+          "label": "Concept coordinate z₁",
+          "expected": 3,
+          "tolerance": 0.001,
+          "displayExpected": "3",
+          "placeholder": "e.g. 3"
+        },
+        {
+          "label": "Predicted rating q̂₂ for unseen Movie 2",
+          "expected": 2.4,
+          "tolerance": 0.001,
+          "displayExpected": "2.4",
+          "placeholder": "e.g. 2.4"
+        }
+      ],
+      "steps": [
+        {
+          "label": "(a)–(b) Orthonormality, concept projection & reconstruction",
+          "points": "4 pts",
+          "content": "**Official solution:**\n\n- **(a)** $0.6^2 + 0.8^2 = 1$ and columns are orthogonal, so $\\mathbf{V}_2^\\top\\mathbf{V}_2 = \\mathbf{I}_2$. Concept coordinates: $\\mathbf{z} = \\mathbf{V}_2^\\top\\mathbf{q} = (0.6 \\cdot 5 + 0.8 \\cdot 0,\\; 1 \\cdot 4)^\\top = (\\mathbf{3}, \\mathbf{4})^\\top$.\n- **(b)** $\\hat{\\mathbf{q}} = \\mathbf{V}_2\\mathbf{z} = (0.6 \\cdot 3,\\; 0.8 \\cdot 3,\\; 1 \\cdot 4)^\\top = (1.8,\\; \\mathbf{2.4},\\; 4.0)^\\top$. Predicted rating for Movie 2 is **$2.4$**."
+        }
+      ],
+      "traps": [
+        "Multiplying by V₂ instead of V₂ᵀ first—check dimensions: V₂ᵀ is 2×3, q is 3×1, giving z ∈ ℝ²."
+      ]
+    },
+    {
+      "id": "pred-var-e25-total-var",
+      "moduleId": "ch08-dr",
+      "topic": "PCA Variance Invariance",
+      "tier": "prediction",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exam Variant · Exam 2025 P8",
+      "provenance": "1-to-1 variant of Exam 2025 · P8 proving that total variance equals the sum of orthogonal reconstruction error plus captured variance for any k-dimensional orthogonal projection.",
+      "title": "Pythagorean Variance Identity: Captured Variance + Reconstruction MSE = $\\operatorname{tr}(\\mathbf{S})$",
+      "prompt": "Let $\\mathbf{x}_1, \\dots, \\mathbf{x}_N \\in \\mathbb{R}^D$ be centered data with covariance $\\mathbf{S} = \\frac{1}{N}\\sum_{i=1}^N \\mathbf{x}_i\\mathbf{x}_i^\\top$, and let $\\mathbf{U}_M \\in \\mathbb{R}^{D \\times M}$ have orthonormal columns ($\\mathbf{U}_M^\\top\\mathbf{U}_M = \\mathbf{I}_M$). Define projection $\\hat{\\mathbf{x}}_i = \\mathbf{U}_M\\mathbf{U}_M^\\top\\mathbf{x}_i$.\n\n**(a)** Prove that $\\hat{\\mathbf{x}}_i \\perp (\\mathbf{x}_i - \\hat{\\mathbf{x}}_i)$ and deduce $\\|\\mathbf{x}_i\\|_2^2 = \\|\\hat{\\mathbf{x}}_i\\|_2^2 + \\|\\mathbf{x}_i - \\hat{\\mathbf{x}}_i\\|_2^2$.\n**(b)** Averaging over $i = 1, \\dots, N$, prove that:\n\n$$\\operatorname{tr}(\\mathbf{S}) = \\operatorname{tr}(\\mathbf{U}_M^\\top\\mathbf{S}\\mathbf{U}_M) + \\frac{1}{N}\\sum_{i=1}^N \\|\\mathbf{x}_i - \\hat{\\mathbf{x}}_i\\|_2^2,$$\n\nshowing why maximizing projected variance is identical to minimizing reconstruction MSE.",
+      "givens": [
+        "Use idempotence $(\\mathbf{U}_M\\mathbf{U}_M^\\top)^2 = \\mathbf{U}_M\\mathbf{U}_M^\\top$ and cyclic trace."
+      ],
+      "atomRefs": [
+        "M4",
+        "M7"
+      ],
+      "formulaRefs": [
+        "F8.1",
+        "F8.2"
+      ],
+      "steps": [
+        {
+          "label": "(a)–(b) Orthogonality & trace decomposition proof",
+          "points": "4 pts",
+          "content": "**Official solution:**\n\n- **(a)** Let $\\mathbf{P} = \\mathbf{U}_M\\mathbf{U}_M^\\top$, which satisfies $\\mathbf{P}^\\top = \\mathbf{P}$ and $\\mathbf{P}^2 = \\mathbf{P}$. Then $\\hat{\\mathbf{x}}_i^\\top(\\mathbf{x}_i - \\hat{\\mathbf{x}}_i) = \\mathbf{x}_i^\\top\\mathbf{P}(\\mathbf{I} - \\mathbf{P})\\mathbf{x}_i = \\mathbf{x}_i^\\top(\\mathbf{P} - \\mathbf{P}^2)\\mathbf{x}_i = 0$. By Pythagoras, $\\|\\mathbf{x}_i\\|_2^2 = \\|\\hat{\\mathbf{x}}_i\\|_2^2 + \\|\\mathbf{x}_i - \\hat{\\mathbf{x}}_i\\|_2^2$.\n- **(b)** Averaging over $N$: $\\frac{1}{N}\\sum_i \\|\\mathbf{x}_i\\|_2^2 = \\operatorname{tr}(\\mathbf{S})$ and $\\frac{1}{N}\\sum_i \\|\\hat{\\mathbf{x}}_i\\|_2^2 = \\frac{1}{N}\\sum_i \\operatorname{tr}(\\mathbf{U}_M^\\top\\mathbf{x}_i\\mathbf{x}_i^\\top\\mathbf{U}_M) = \\operatorname{tr}(\\mathbf{U}_M^\\top\\mathbf{S}\\mathbf{U}_M)$. Since $\\operatorname{tr}(\\mathbf{S})$ is constant, maximizing $\\operatorname{tr}(\\mathbf{U}_M^\\top\\mathbf{S}\\mathbf{U}_M)$ identically minimizes reconstruction MSE."
+        }
+      ],
+      "traps": [
+        "Forgetting that P = U_M U_Mᵀ is idempotent (P² = P) because U_Mᵀ U_M = I_M (whereas U_M U_Mᵀ ≠ I_D when M < D!)."
+      ]
+    },
+    {
+      "id": "pred-var-e24-power-iter",
+      "moduleId": "ch08-dr",
+      "topic": "Power Iteration",
+      "tier": "prediction",
+      "kind": "numeric",
+      "difficulty": "easy",
+      "source": "Exam Variant · Exam 2024 P8",
+      "provenance": "1-to-1 variant of Exam 2024 · P8 computing explicit Power Iteration steps, convergence ratio, and Rayleigh quotient on a 2×2 diagonal matrix.",
+      "title": "Power Iteration Step, Rayleigh Quotient & Failure Case on $\\mathbf{A} = \\operatorname{diag}(6, 2)$",
+      "prompt": "Apply Power Iteration to $\\mathbf{A} = \\begin{pmatrix} 6 & 0 \\\\ 0 & 2 \\end{pmatrix}$ starting from $\\mathbf{v}^{(0)} = \\frac{1}{\\sqrt{2}}(1, 1)^\\top$.\n\n**(a)** Compute the normalized iterate $\\mathbf{v}^{(1)}$ and the Rayleigh quotient $\\lambda^{(1)} = (\\mathbf{v}^{(1)})^\\top \\mathbf{A}\\mathbf{v}^{(1)}$.\n**(b)** State the asymptotic convergence rate $|\\lambda_2 / \\lambda_1|$.\n**(c)** Give a nonzero starting vector $\\mathbf{v}^{(0)}$ for which Power Iteration **fails** to converge to $\\mathbf{u}_1 = (1, 0)^\\top$.",
+      "givens": [
+        "$\\mathbf{A}\\mathbf{v}^{(0)} \\propto (6, 2)^\\top \\propto (3, 1)^\\top$, whose norm is $\\sqrt{10}$."
+      ],
+      "atomRefs": [
+        "M2",
+        "S2"
+      ],
+      "formulaRefs": [
+        "F8.2"
+      ],
+      "numericChecks": [
+        {
+          "label": "Rayleigh quotient λ⁽¹⁾ after 1 step",
+          "expected": 5.6,
+          "tolerance": 0.001,
+          "displayExpected": "56/10 = 5.6",
+          "placeholder": "e.g. 5.6"
+        },
+        {
+          "label": "Convergence ratio |λ₂ / λ₁|",
+          "expected": 0.3333333333333333,
+          "tolerance": 0.001,
+          "displayExpected": "1/3 ≈ 0.3333",
+          "placeholder": "e.g. 1/3"
+        }
+      ],
+      "steps": [
+        {
+          "label": "(a)–(c) Iterate, Rayleigh quotient, rate & failure vector",
+          "points": "4 pts",
+          "content": "**Official solution:**\n\n- **(a)** $\\mathbf{A}\\mathbf{v}^{(0)} = \\frac{1}{\\sqrt{2}}(6, 2)^\\top$, normalizing gives $\\mathbf{v}^{(1)} = \\frac{1}{\\sqrt{10}}(3, 1)^\\top$. Rayleigh quotient: $\\lambda^{(1)} = \\frac{1}{10}(6 \\cdot 9 + 2 \\cdot 1) = \\frac{56}{10} = \\mathbf{5.6}$ (already close to $\\lambda_1 = 6$!).\n- **(b)** Convergence ratio $= |2/6| = \\mathbf{1/3}$.\n- **(c)** Any vector orthogonal to $\\mathbf{u}_1$, such as $\\mathbf{v}^{(0)} = (0, 1)^\\top$, stays at $(0, 1)^\\top$ forever with Rayleigh quotient $2 \\ne 6$."
+        }
+      ],
+      "traps": [
+        "Forgetting to divide by ||v⁽¹⁾||² = 10 when computing the Rayleigh quotient!"
+      ]
+    },
+    {
+      "id": "pred-var-e23-linear-ae",
+      "moduleId": "ch08-dr",
+      "topic": "Linear Autoencoders",
+      "tier": "prediction",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exam Variant · Exam 2023 P8",
+      "provenance": "1-to-1 variant of Exam 2023 · P8 constructing explicit non-orthonormal global minimizers of a linear autoencoder and proving pairwise distance contraction.",
+      "title": "Explicit Non-Orthonormal Linear Autoencoder Minimizers & Distance Contraction",
+      "prompt": "Let $\\mathbf{U}_M \\in \\mathbb{R}^{D \\times M}$ hold the top $M$ orthonormal PCA eigenvectors of centered data $\\mathbf{X}$.\n\n**(a)** Verify that $\\mathbf{W}_1 = \\mathbf{A}^{-1}\\mathbf{U}_M^\\top$ and $\\mathbf{W}_2 = \\mathbf{U}_M\\mathbf{A}$ achieve the exact same global minimum reconstruction error as PCA for $\\mathbf{A} = \\begin{pmatrix} 2 & 1 \\\\ 0 & 3 \\end{pmatrix}$ ($M = 2$), even though $\\mathbf{W}_1\\mathbf{W}_1^\\top \\ne \\mathbf{I}_2$.\n**(b)** Prove that for PCA latent codes $\\mathbf{z}_i = \\mathbf{U}_M^\\top\\mathbf{x}_i$, every pairwise distance satisfies $\\|\\mathbf{z}_i - \\mathbf{z}_j\\|_2 \\le \\|\\mathbf{x}_i - \\mathbf{x}_j\\|_2$. Does this contraction inequality necessarily hold for the rescaled latent code $\\tilde{\\mathbf{z}}_i = \\mathbf{A}^{-1}\\mathbf{z}_i$?",
+      "givens": [
+        "Compute $\\mathbf{W}_2\\mathbf{W}_1 = \\mathbf{U}_M\\mathbf{A}\\mathbf{A}^{-1}\\mathbf{U}_M^\\top$.",
+        "For contraction, complete $\\mathbf{U}_M$ to a full orthogonal matrix $\\mathbf{U} = [\\mathbf{U}_M, \\mathbf{U}_\\perp]$."
+      ],
+      "atomRefs": [
+        "M4",
+        "S11"
+      ],
+      "formulaRefs": [
+        "F8.4"
+      ],
+      "steps": [
+        {
+          "label": "(a)–(b) Non-uniqueness & contraction comparison",
+          "points": "4 pts",
+          "content": "**Official solution:**\n\n- **(a)** Since $\\det(\\mathbf{A}) = 6 \\ne 0$, $\\mathbf{A}$ is invertible and $\\mathbf{W}_2\\mathbf{W}_1 = \\mathbf{U}_M\\mathbf{A}\\mathbf{A}^{-1}\\mathbf{U}_M^\\top = \\mathbf{U}_M\\mathbf{U}_M^\\top$, giving the exact same reconstructions $\\hat{\\mathbf{x}}_i$ and optimal loss despite $\\mathbf{W}_1\\mathbf{W}_1^\\top = \\mathbf{A}^{-1}(\\mathbf{A}^{-1})^\\top \\ne \\mathbf{I}_2$.\n- **(b)** Letting $\\mathbf{d} = \\mathbf{x}_i - \\mathbf{x}_j$ and completing to orthogonal $\\mathbf{U} = [\\mathbf{U}_M, \\mathbf{U}_\\perp]$, $\\|\\mathbf{d}\\|_2^2 = \\|\\mathbf{U}^\\top\\mathbf{d}\\|_2^2 = \\|\\mathbf{U}_M^\\top\\mathbf{d}\\|_2^2 + \\|\\mathbf{U}_\\perp^\\top\\mathbf{d}\\|_2^2 \\ge \\|\\mathbf{z}_i - \\mathbf{z}_j\\|_2^2$. For general $\\mathbf{A}^{-1}$, contraction does **NOT** necessarily hold (e.g., $\\mathbf{A} = 0.1\\mathbf{I}_2$ stretches latent distances by $10\\times$!)."
+        }
+      ],
+      "traps": [
+        "Assuming a trained linear autoencoder automatically outputs orthonormal principal components—it only spans the same subspace!"
+      ]
+    },
+    {
+      "id": "pred-var-r23-pca-rotation",
+      "moduleId": "ch08-dr",
+      "topic": "PCA Invariance & Collinear OLS",
+      "tier": "prediction",
+      "kind": "derivation",
+      "difficulty": "medium",
+      "source": "Exam Variant · Retake 2023 P8",
+      "provenance": "1-to-1 variant of Retake 2023 · P8 proving PCA eigenvalue invariance under orthogonal rotation vs non-invariance under anisotropic scaling.",
+      "title": "PCA Under Orthogonal Rotation $\\mathbf{R}\\mathbf{x}$ vs Anisotropic Scaling $\\mathbf{D}\\mathbf{x}$",
+      "prompt": "Given centered data $\\mathbf{x}_i \\in \\mathbb{R}^D$ with sample covariance $\\mathbf{S}$ and eigenpairs $(\\lambda_j, \\mathbf{u}_j)$:\n\n**(a)** Suppose every point is rotated by an orthogonal matrix $\\mathbf{R}$ ($\\mathbf{R}^\\top\\mathbf{R} = \\mathbf{I}_D$): $\\tilde{\\mathbf{x}}_i = \\mathbf{R}\\mathbf{x}_i$. Derive the new covariance $\\tilde{\\mathbf{S}}$ and prove its eigenvalues are unchanged while its eigenvectors become $\\tilde{\\mathbf{u}}_j = \\mathbf{R}\\mathbf{u}_j$.\n**(b)** Show by a simple 2D diagonal example why scaling one axis by $10$ ($\\mathbf{D} = \\operatorname{diag}(1, 10)$) **does** change both the eigenvalues and the ordering of principal directions.",
+      "givens": [
+        "$\\tilde{\\mathbf{S}} = \\mathbf{R}\\mathbf{S}\\mathbf{R}^\\top$; multiply $\\tilde{\\mathbf{S}}(\\mathbf{R}\\mathbf{u}_j)$."
+      ],
+      "atomRefs": [
+        "M4",
+        "S4"
+      ],
+      "formulaRefs": [
+        "F8.1"
+      ],
+      "steps": [
+        {
+          "label": "(a)–(b) Rotation invariance proof & scaling counterexample",
+          "points": "4 pts",
+          "content": "**Official solution:**\n\n- **(a)** $\\tilde{\\mathbf{S}} = \\frac{1}{N}\\sum_i (\\mathbf{R}\\mathbf{x}_i)(\\mathbf{R}\\mathbf{x}_i)^\\top = \\mathbf{R}\\mathbf{S}\\mathbf{R}^\\top$. Checking $\\tilde{\\mathbf{S}}(\\mathbf{R}\\mathbf{u}_j) = \\mathbf{R}\\mathbf{S}\\mathbf{R}^\\top\\mathbf{R}\\mathbf{u}_j = \\mathbf{R}\\mathbf{S}\\mathbf{u}_j = \\lambda_j(\\mathbf{R}\\mathbf{u}_j)$, so eigenvalues $\\lambda_j$ are identical and PCs rotate to $\\mathbf{R}\\mathbf{u}_j$ (and scalar scores $\\tilde{\\mathbf{u}}_j^\\top\\tilde{\\mathbf{x}}_i = \\mathbf{u}_j^\\top\\mathbf{x}_i$ are completely unchanged!).\n- **(b)** Take $\\mathbf{S} = \\operatorname{diag}(4, 1)$ (PC1 is $e_1$ with $\\lambda_1 = 4$). Scaling by $\\mathbf{D} = \\operatorname{diag}(1, 10)$ gives $\\mathbf{D}\\mathbf{S}\\mathbf{D} = \\operatorname{diag}(4, 100)$: now PC1 flips to $e_2$ with $\\lambda_1 = 100$!"
+        }
+      ],
+      "traps": [
+        "Thinking PCA is invariant to feature scaling—PCA is invariant to orthogonal rotations, NOT axis rescaling!"
+      ]
+    },
+    {
+      "id": "pred-book-bishop-pca-2d",
+      "moduleId": "ch08-dr",
+      "topic": "PCA Hand Calculation",
+      "tier": "prediction",
+      "kind": "numeric",
+      "difficulty": "easy",
+      "source": "Textbook Challenge · Bishop PRML §12.1",
+      "provenance": "Clean 2D eigendecomposition & reconstruction-error check from Bishop PRML §12.1.",
+      "title": "Bishop §12.1 · Exact 2D Covariance Eigenvalues, Explained Variance & Rank-1 MSE",
+      "prompt": "Centered 2D data has sample covariance matrix $\\mathbf{S} = \\begin{pmatrix} 5 & 2 \\\\ 2 & 2 \\end{pmatrix}$.\n\n**(a)** Compute the two eigenvalues $\\lambda_1 > \\lambda_2$ and the unit first principal component $\\mathbf{u}_1$.\n**(b)** Compute the fraction of total variance explained by PC1 and the exact rank-1 squared reconstruction MSE.",
+      "givens": [
+        "Characteristic equation: $(5 - \\lambda)(2 - \\lambda) - 4 = \\lambda^2 - 7\\lambda + 6 = 0$."
+      ],
+      "atomRefs": [
+        "M2",
+        "S3"
+      ],
+      "formulaRefs": [
+        "F8.1"
+      ],
+      "numericChecks": [
+        {
+          "label": "Largest eigenvalue λ₁",
+          "expected": 6,
+          "tolerance": 0.001,
+          "displayExpected": "6",
+          "placeholder": "e.g. 6"
+        },
+        {
+          "label": "Explained variance ratio of PC1",
+          "expected": 0.8571428571428571,
+          "tolerance": 0.001,
+          "displayExpected": "6/7 ≈ 0.8571",
+          "placeholder": "e.g. 6/7"
+        },
+        {
+          "label": "Rank-1 reconstruction MSE",
+          "expected": 1,
+          "tolerance": 0.001,
+          "displayExpected": "λ₂ = 1",
+          "placeholder": "e.g. 1"
+        }
+      ],
+      "steps": [
+        {
+          "label": "(a)–(b) Eigenvalues, PC1 & reconstruction MSE",
+          "points": "3 pts",
+          "content": "**Official solution:**\n\n- **(a)** $\\lambda^2 - 7\\lambda + 6 = (\\lambda - 6)(\\lambda - 1) = 0 \\implies \\lambda_1 = \\mathbf{6},\\; \\lambda_2 = \\mathbf{1}$. Solving $(\\mathbf{S} - 6\\mathbf{I})\\mathbf{u}_1 = \\mathbf{0}$ gives $-u_{1,1} + 2u_{1,2} = 0 \\implies \\mathbf{u}_1 = \\frac{1}{\\sqrt{5}}(2, 1)^\\top$.\n- **(b)** Explained variance ratio $= \\frac{6}{6 + 1} = \\mathbf{6/7} \\approx 85.7\\%$; rank-1 reconstruction MSE $= \\lambda_2 = \\mathbf{1}$."
+        }
+      ],
+      "traps": [
+        "Forgetting to normalize (2, 1)ᵀ by √5 to make u₁ a unit eigenvector."
+      ]
+    },
+    {
+      "id": "pred-book-mmds-eckart-young",
+      "moduleId": "ch08-dr",
+      "topic": "SVD & Eckart–Young",
+      "tier": "prediction",
+      "kind": "numeric",
+      "difficulty": "easy",
+      "source": "Textbook Challenge · MMDS Ch. 11",
+      "provenance": "Low-rank Frobenius energy & error calculation from Leskovec, Rajaraman & Ullman (MMDS Ch. 11).",
+      "title": "MMDS Ch. 11 · Eckart–Young Rank-2 Frobenius Error & Captured Energy Ratio",
+      "prompt": "A matrix $\\mathbf{X} \\in \\mathbb{R}^{100 \\times 50}$ has exactly four nonzero singular values: $\\sigma_1 = 10,\\; \\sigma_2 = 4,\\; \\sigma_3 = 2,\\; \\sigma_4 = 1$.\n\n**(a)** Compute the total squared Frobenius norm $\\|\\mathbf{X}\\|_F^2$.\n**(b)** Compute the exact squared Frobenius error $\\|\\mathbf{X} - \\mathbf{X}_2\\|_F^2$ of the optimal rank-2 approximation $\\mathbf{X}_2$ and the fraction of Frobenius energy retained by $\\mathbf{X}_2$.",
+      "givens": [
+        "$\\|\\mathbf{X}\\|_F^2 = \\sum_{j=1}^r \\sigma_j^2$ and $\\|\\mathbf{X} - \\mathbf{X}_k\\|_F^2 = \\sum_{j=k+1}^r \\sigma_j^2$."
+      ],
+      "atomRefs": [
+        "M7",
+        "S18"
+      ],
+      "formulaRefs": [
+        "F8.3"
+      ],
+      "numericChecks": [
+        {
+          "label": "Squared Frobenius error ||X - X₂||²_F",
+          "expected": 5,
+          "tolerance": 0.001,
+          "displayExpected": "2² + 1² = 5",
+          "placeholder": "e.g. 5"
+        },
+        {
+          "label": "Fraction of energy retained by X₂ (4 d.p.)",
+          "expected": 0.9586776859504132,
+          "tolerance": 0.001,
+          "displayExpected": "116/121 ≈ 0.9587",
+          "placeholder": "e.g. 116/121"
+        }
+      ],
+      "steps": [
+        {
+          "label": "(a)–(b) Frobenius norm, error & retained energy",
+          "points": "3 pts",
+          "content": "**Official solution:**\n\n- **(a)** $\\|\\mathbf{X}\\|_F^2 = 10^2 + 4^2 + 2^2 + 1^2 = 100 + 16 + 4 + 1 = \\mathbf{121}$.\n- **(b)** Dropping $\\sigma_3, \\sigma_4$ gives $\\|\\mathbf{X} - \\mathbf{X}_2\\|_F^2 = 2^2 + 1^2 = \\mathbf{5}$, retaining $\\frac{100 + 16}{121} = \\frac{116}{121} \\approx \\mathbf{95.87\\%}$ of total Frobenius energy!"
+        }
+      ],
+      "traps": [
+        "Summing unsquared singular values (2 + 1 = 3) instead of squared singular values (2² + 1² = 5)."
+      ]
+    },
+    {
+      "id": "pred-book-bishop-svd-ols",
+      "moduleId": "ch08-dr",
+      "topic": "SVD & Pseudoinverse OLS",
+      "tier": "prediction",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "source": "Textbook Challenge · Bishop §3.1 × Ch. 12",
+      "provenance": "Connecting SVD directly to least-squares regression via the Moore–Penrose pseudoinverse.",
+      "title": "SVD Pseudoinverse · Solving OLS Directly Without Inverting $\\mathbf{X}^\\top\\mathbf{X}$",
+      "prompt": "A rank-2 design matrix $\\mathbf{X} \\in \\mathbb{R}^{10 \\times 4}$ has thin SVD $\\mathbf{X} = \\sigma_1 \\mathbf{u}_1 \\mathbf{v}_1^\\top + \\sigma_2 \\mathbf{u}_2 \\mathbf{v}_2^\\top$ with $\\sigma_1 = 4$, $\\sigma_2 = 2$, and orthonormal $\\mathbf{v}_1 \\perp \\mathbf{v}_2$. For a target vector $\\mathbf{y}$ satisfying $\\mathbf{u}_1^\\top\\mathbf{y} = 8$ and $\\mathbf{u}_2^\\top\\mathbf{y} = 6$:\n\n**(a)** Derive the minimum-norm least-squares solution $\\hat{\\mathbf{w}} = \\mathbf{V}\\boldsymbol{\\Sigma}^{-1}\\mathbf{U}^\\top\\mathbf{y}$ in terms of $\\mathbf{v}_1, \\mathbf{v}_2$.\n**(b)** Compute the exact squared norm $\\|\\hat{\\mathbf{w}}\\|_2^2$.",
+      "givens": [
+        "Since $\\mathbf{v}_1, \\mathbf{v}_2$ are orthonormal, $\\|c_1\\mathbf{v}_1 + c_2\\mathbf{v}_2\\|_2^2 = c_1^2 + c_2^2$."
+      ],
+      "atomRefs": [
+        "M4",
+        "M9"
+      ],
+      "formulaRefs": [
+        "F8.3",
+        "F3.1"
+      ],
+      "numericChecks": [
+        {
+          "label": "Coefficient of v₁ in ŵ",
+          "expected": 2,
+          "tolerance": 0.001,
+          "displayExpected": "8/4 = 2",
+          "placeholder": "e.g. 2"
+        },
+        {
+          "label": "Squared weight norm ||ŵ||₂²",
+          "expected": 13,
+          "tolerance": 0.001,
+          "displayExpected": "2² + 3² = 13",
+          "placeholder": "e.g. 13"
+        }
+      ],
+      "steps": [
+        {
+          "label": "(a)–(b) Minimum-norm OLS & squared norm",
+          "points": "3 pts",
+          "content": "**Official solution:**\n\n- **(a)** $\\hat{\\mathbf{w}} = \\frac{\\mathbf{u}_1^\\top\\mathbf{y}}{\\sigma_1}\\mathbf{v}_1 + \\frac{\\mathbf{u}_2^\\top\\mathbf{y}}{\\sigma_2}\\mathbf{v}_2 = \\frac{8}{4}\\mathbf{v}_1 + \\frac{6}{2}\\mathbf{v}_2 = \\mathbf{2\\mathbf{v}_1 + 3\\mathbf{v}_2}$.\n- **(b)** By orthonormality of $\\mathbf{v}_1, \\mathbf{v}_2$, $\\|\\hat{\\mathbf{w}}\\|_2^2 = 2^2 + 3^2 = \\mathbf{13}$."
+        }
+      ],
+      "traps": [
+        "Multiplying by σ_j instead of dividing by σ_j in the pseudoinverse V Σ⁻¹ Uᵀ."
+      ]
     }
   ]
 }
