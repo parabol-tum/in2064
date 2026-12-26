@@ -1024,6 +1024,19 @@ th .zh-imm {
   font-style: italic;
   color: var(--ink-secondary);
 }
+.gs-figure {
+  max-width: 46rem;
+  margin: 1.25rem auto;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.875rem;
+  overflow: hidden;
+}
+.gs-figure svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
 .gs-body { margin: 1rem 0 1.25rem; }
 .gs-practice {
   padding: 0.85rem 1rem 1rem;

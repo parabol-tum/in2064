@@ -189,7 +189,110 @@ function losses() {
     label(408,193,'Absolute loss',red) + label(408,218,'|c − y|',red))
 }
 
+// Clip the plot to the half-plane nearer to the site than to each competitor.
+function voronoiCell(site: Point, sites: Point[]) {
+  let polygon: Point[] = [[0,0],[292,0],[292,186],[0,186]]
+  for (const other of sites) {
+    if (other === site) continue
+    const [a,b] = site, [c,d] = other
+    const side = ([x,y]: Point) => (x-(a+c)/2)*(c-a) + (y-(b+d)/2)*(d-b)
+    const clipped: Point[] = []
+    polygon.forEach((p,i) => {
+      const q = polygon[(i+1) % polygon.length]
+      const u = side(p), v = side(q)
+      if (u <= 0) clipped.push(p)
+      if ((u <= 0) !== (v <= 0)) {
+        const t = u/(u-v)
+        clipped.push([p[0]+t*(q[0]-p[0]), p[1]+t*(q[1]-p[1])])
+      }
+    })
+    polygon = clipped
+  }
+  return polygon.map(p => p.join(',')).join(' ')
+}
+
+function teachVoronoi() {
+  const dots: Point[] = [[32,38],[103,29],[177,35],[46,103],[169,102],[110,153],[33,157],[186,163]]
+  const noise: Point = [115,95]
+  const crosses: Point[] = [noise,[244,24],[220,78],[268,104],[240,152]]
+  const sites = [...dots,...crosses]
+  const [x,y] = [126,105]
+  const distances = sites.map(([a,b]) => Math.hypot(a-x,b-y)).sort((a,b) => a-b)
+  const radius = (distances[2]+distances[3])/2
+  const cells = sites.map(p => {
+    const fill = p === noise ? '#fecdd3' : dots.includes(p) ? '#eff6ff' : '#fff1f2'
+    return `<polygon points="${voronoiCell(p,sites)}" fill="${fill}" stroke="#94a3b8" stroke-width="1"/>`
+  }).join('')
+  const vote = `<rect width="292" height="186" fill="white" stroke="${grid}"/>
+    <circle cx="${x}" cy="${y}" r="${radius}" fill="#eff6ff" stroke="${blue}" stroke-width="2" stroke-dasharray="6 4"/>`
+  const samples = dots.map(([a,b]) => marker(a,b,'dot',blue)).join('') +
+    crosses.map(([a,b]) => marker(a,b,'cross',red)).join('') +
+    marker(x,y,'ring','#000') + label(x+9,y+13,'x','#000')
+  return svg(640,270,'Blue dots are Class 1 and red crosses are Class 2. The nearest point is red, but two of the three closest are blue.',
+    label(160,25,'1-NN (Voronoi cells)') + label(480,25,'3-NN (majority vote)') +
+    `<g transform="translate(14 40)">${cells}${samples}</g>
+     <g transform="translate(334 40)">${vote}${samples}</g>` +
+    label(160,252,'1-NN predicts Red (noise island)',red) + label(480,252,'3-NN: 2 Blue vs 1 Red → Blue',blue))
+}
+
+function highlightedNode(cx: number, cy: number, width: number, name: string) {
+  return `<rect x="${cx-width/2}" y="${cy-17}" width="${width}" height="34" rx="7" fill="#dbeafe" stroke="${blue}" stroke-width="1.6"/>` +
+    label(cx,cy+5,name,blue)
+}
+
+function teachPartition() {
+  const path = 'M98 32L176 103L253 174L147 245'
+  const tree = line('M42 103L98 32M77 174L176 103M253 174L292 245','#94a3b8') +
+    line(path,'#bfdbfe',9) + line(path,blue) +
+    label(43,66,'True') + label(164,66,'False',blue) +
+    label(98,136,'True') + label(241,136,'False',blue) +
+    label(171,208,'True',blue) + label(302,208,'False') +
+    highlightedNode(98,32,84,'x₂ ≤ 3') + node(42,103,52,'…',ink) +
+    highlightedNode(176,103,96,'x₁ ≤ 7.8') + node(77,174,112,'(2, 3, 112)',ink) +
+    highlightedNode(253,174,96,'x₂ ≤ 3.9') + highlightedNode(147,245,164,'(4, 0, 1) → Class 1') +
+    node(292,245,100,'(0, 24, 1)',ink)
+  const {frame,x,y} = axes(383,58,26,[0,10],[0,6],2)
+  const region = `<rect x="${x(7.8)}" y="${y(3.9)}" width="${x(10)-x(7.8)}" height="${y(3)-y(3.9)}" fill="#bfdbfe"/>`
+  const splits = line(`M${x(0)} ${y(3)}H${x(10)}M${x(7.8)} ${y(6)}V${y(3)}M${x(7.8)} ${y(3.9)}H${x(10)}`)
+  return svg(680,280,'False, False, True leads to Class 1 for x = (8.5, 3.5) in the shaded region.',
+    tree + line('M351 20V260',grid,1) + frame + region + splits +
+    label(x(7.8),45,'x₁ = 7.8') + label(418,y(3)+18,'x₂ = 3') + label(615,y(3.9)-9,'x₂ = 3.9') +
+    label(477,95,'x = (8.5, 3.5)',blue) + line(`M516 101L${x(8.5)} ${y(3.5)}`,blue,1.5) +
+    marker(x(8.5),y(3.5),'dot',blue) + label(633,130,'R',blue) +
+    label(513,262,'R = {x₁ > 7.8,  3 &lt; x₂ ≤ 3.9}',blue))
+}
+
+function teachQuadrants() {
+  const {frame,x,y} = axes(135,68,29,[0,10],[0,6],1)
+  const cluster = (a: number, b: number, name: string, color: string) =>
+    marker(x(a),y(b),'dot',color) + label(x(a),y(b)+21,name,color)
+  return svg(560,280,'Both first splits leave green in the majority on both sides, giving zero misclassification gain.',
+    label(280,21,'Parent: (160 green, 40 red), i_E = 40/200') +
+    label(280,42,'x₁ ≤ 5 or x₂ ≤ 3 → (100, 0) &amp; (60, 40), Δi_E = 0',blue) +
+    frame + `<g stroke-dasharray="6 5">${line(`M${x(5)} ${y(6)}V${y(0)}M${x(0)} ${y(3)}H${x(10)}`,blue)}</g>` +
+    cluster(2,5,'40 green',green) + cluster(8,5,'60 green',green) +
+    cluster(2,1,'60 green',green) + cluster(8,1,'40 red',red))
+}
+
+function teachPruning() {
+  return svg(640,260,'Pooling the training counts at t gives Class 1. Both trees make one validation error, so prune.',
+    label(151,24,'Original Tree T') + label(495,24,'Pruned Tree T ∖ Tₜ') +
+    line('M116 113L181 59L246 113M79 174L116 113L225 174M451 113L503 59L581 113') +
+    node(181,59,72,'Root',ink) + highlightedNode(116,113,46,'t') + node(246,113,64,'Leaf',ink) +
+    node(79,174,142,'(9, 12) → Class 1',ink) + node(225,174,136,'(7, 6) → Class 0',ink) +
+    label(151,213,'train counts (C0, C1)') +
+    label(329,91,'Prune Tₜ',blue) + line('M293 113H365L355 104M365 113L355 122',blue,3) +
+    node(503,59,72,'Root',ink) + highlightedNode(451,113,128,'t → Class 1') + node(581,113,64,'Leaf',ink) +
+    label(501,179,'Pooled train: (16, 18) → Class 1',blue) +
+    line('M20 226H620',grid,1) +
+    label(320,248,'Score on validation set D_V (4 pts): 1 error before vs 1 error after → prune'))
+}
+
 export const FIGURES_CH01: Record<string, string> = {
+  'fig-teach-knn-voronoi': teachVoronoi(),
+  'fig-teach-dt-partition': teachPartition(),
+  'fig-teach-dt-quadrants': teachQuadrants(),
+  'fig-teach-dt-pruning': teachPruning(),
   'fig-ex02-loo': loo(),
   'fig-ex02-balls': balls(false),
   'fig-ex02-depth3': depthThree(),

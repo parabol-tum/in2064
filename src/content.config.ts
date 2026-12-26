@@ -1,6 +1,7 @@
 import { defineCollection } from "astro:content";
 import { z } from "astro/zod";
 import { glob } from "astro/loaders";
+import { EXAM_FIGURES } from "./data/figures";
 
 const propCard = z.object({
   kicker: z.string(),
@@ -40,6 +41,7 @@ const guidedStep = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/, "step id must be lowercase alphanumeric/hyphen"),
   question: z.string().min(1).refine(noDisplayMath, "question must not contain $$"),
   bridge: z.string().min(1).refine(noDisplayMath, "bridge must not contain $$").optional(),
+  figureId: z.string().min(1).optional(),
   body: z.string().min(1),
   practice: z.array(practiceLink).min(1).max(2),
 });
@@ -147,6 +149,13 @@ const chapters = defineCollection({
           ctx.addIssue({ code: "custom", path: [...path, "id"], message: "Duplicate chapter ID: " + step.id });
         }
         usedIds.add(step.id);
+        if (step.figureId !== undefined && !Object.hasOwn(EXAM_FIGURES, step.figureId)) {
+          ctx.addIssue({
+            code: "custom",
+            path: [...path, "figureId"],
+            message: "Unknown guided step figure: " + step.figureId,
+          });
+        }
 
         const seen = new Set<string>();
         step.practice.forEach((p, pi) => {

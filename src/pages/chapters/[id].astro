@@ -177,6 +177,9 @@ const tutorContext = {
                   <h3 class="gs-question" data-zh={zk(step.question)} set:html={mi(step.question)} />
                 </div>
                 {step.bridge && <p class="gs-bridge" data-zh={zk(step.bridge)} set:html={mi(step.bridge)} />}
+                {step.figureId && EXAM_FIGURES[step.figureId] && (
+                  <div class="gs-figure" set:html={EXAM_FIGURES[step.figureId]} />
+                )}
                 <div class="gs-body lec-prose" set:html={renderRichText(step.body)} />
                 <div class="gs-practice">
                   <div class="gs-practice-head">Practice this exact exam pattern</div>
