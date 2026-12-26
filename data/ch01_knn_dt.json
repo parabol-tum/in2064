@@ -12,63 +12,35 @@
       "id": "sec-knn",
       "navLabel": "k-NN",
       "eyebrow": "01 · k-Nearest Neighbors",
-      "title": "Classification and Regression with k-Nearest Neighbors",
+      "title": "k-NN Classification, Weighting & Model Selection",
       "labId": "knn-playground",
       "steps": [
         {
-          "id": "step-knn-1nn",
-          "question": "How can we classify a new point without fitting any equation first?",
-          "bridge": "Start with the simplest rule in supervised learning: look at the labeled examples you already have.",
+          "id": "step-knn-voting",
+          "question": "How does $k$-NN predict—from 1-NN to majority voting, $1/d$ weights, and regression?",
+          "bridge": "Given $N$ labeled examples $\\mathcal{D} = \\{(\\mathbf{x}_i, y_i)\\}_{i=1}^N$ with inputs $\\mathbf{x}_i \\in \\mathbb{R}^D$ ($D$ features) and labels $y_i \\in \\mathcal{C} = \\{1, \\dots, C\\}$, predict a query $\\mathbf{x}$ directly from its closest neighbors.",
           "figureId": "fig-teach-knn-voronoi",
-          "body": "Suppose we have a training set of $N$ labeled examples:\n\n$$\\mathcal{D} = \\{(\\mathbf{x}_1, y_1), \\dots, (\\mathbf{x}_N, y_N)\\}, \\qquad \\mathbf{x}_i \\in \\mathbb{R}^D,\\quad y_i \\in \\{1, \\dots, C\\}.$$\n\n- $\\mathcal{D}$: the full training dataset.\n- $N$: the total number of training examples.\n- $\\mathbf{x}_i \\in \\mathbb{R}^D$: the $i$-th training input vector, containing $D$ real-valued features (for example, petal length and petal width when $D = 2$).\n- $y_i \\in \\{1, \\dots, C\\}$: the true class label of example $i$, chosen from $C$ possible classes.\n\nWhen a new query point $\\mathbf{x} \\in \\mathbb{R}^D$ arrives, **1-Nearest Neighbor (1-NN)** finds the single closest training point and copies its label:\n\n$$i^\\star = \\arg\\min_{i \\in \\{1,\\dots,N\\}} d(\\mathbf{x}, \\mathbf{x}_i), \\qquad \\hat{y}(\\mathbf{x}) = y_{i^\\star}.$$\n\n- $d(\\mathbf{x}, \\mathbf{x}_i)$: the distance between query $\\mathbf{x}$ and training point $\\mathbf{x}_i$.\n- $\\arg\\min_i$: the index $i$ that makes the distance smallest (we call that winning index $i^\\star$).\n- $\\hat{y}(\\mathbf{x})$: the **predicted** label for $\\mathbf{x}$ (the hat symbol always marks a prediction).\n\nUnder straight-line (Euclidean) distance, all queries closer to $\\mathbf{x}_i$ than to any other training point form a polygon called its **Voronoi cell**, shown in the left panel above. Crossing a border changes the predicted class only when the two adjacent cells have different labels.\n\nIf self-matching is allowed, every training point has distance $0$ to itself. As long as no two identical inputs carry conflicting labels, 1-NN automatically gets **0% training error**—which tells us nothing about unseen data. To test 1-NN honestly on a small dataset, **Leave-One-Out (LOO)** holds out one point at a time and searches only among the remaining $N - 1$ points. For example, suppose $A = (1, 1)$, $B = (2, 0.5)$, and $C = (1, 2.5)$ all have Class 1. Holding out $A$, the Euclidean distances are $d_2(A, B) = \\sqrt{(1 - 2)^2 + (1 - 0.5)^2} = \\sqrt{1.25} \\approx 1.12$ and $d_2(A, C) = 1.50$. Thus $B$ is $A$'s leave-one-out neighbor, and since $B$ has Class 1, the prediction for $A$ is correct.",
-          "practice": [
-            {
-              "questionId": "ex02-p01-loo",
-              "part": "LOO setup",
-              "label": "Find leave-one-out 1-NN neighbors on six points",
-              "styleHint": "Exclude the held-out row before picking the smallest distance."
-            }
-          ]
-        },
-        {
-          "id": "step-knn-majority",
-          "question": "What if the single closest training point is noisy or mislabeled?",
-          "bridge": "In the left panel above, one mislabeled red point carves out a wrong island around itself. Ask several neighbors instead of trusting just one.",
-          "body": "**$k$-Nearest Neighbors ($k$-NN)** collects the $k$ closest training points and lets them vote uniformly:\n\n$$p(y = c \\mid \\mathbf{x}, k) = \\frac{1}{|N_k(\\mathbf{x})|} \\sum_{i \\in N_k(\\mathbf{x})} \\mathbb{I}(y_i = c), \\qquad \\hat{y}(\\mathbf{x}) = \\arg\\max_{c \\in \\mathcal{C}} p(y = c \\mid \\mathbf{x}, k).$$\n\n- $N_k(\\mathbf{x})$: the set of indices of the $k$ nearest training neighbors of $\\mathbf{x}$.\n- $|N_k(\\mathbf{x})|$: the exact number of points inside $N_k(\\mathbf{x})$.\n- $\\mathbb{I}(y_i = c)$: the **indicator function**, equal to $1$ if neighbor $i$ has class $c$ and $0$ otherwise.\n- $\\sum_{i \\in N_k(\\mathbf{x})}$: sum over every neighbor $i$ in the neighborhood.\n- $p(y = c \\mid \\mathbf{x}, k)$: the fraction of neighbors belonging to class $c$.\n- $\\mathcal{C} = \\{1, \\dots, C\\}$: the set of all classes, and $\\arg\\max_{c \\in \\mathcal{C}}$ picks the class $c$ with the largest fraction.\n\nIn the right panel of the diagram above, expanding from $k = 1$ to $k = 3$ encloses two blue neighbors and one red neighbor around $\\mathbf{x}$, so blue wins $2/3$ to $1/3$ and the noisy island disappears.\n\nAt the extreme $k = N$, every query includes all $N$ training points and sees the exact same overall class counts, completely ignoring the query's features. For example, in a dataset with $16$ points of Class A, $32$ of Class B, and $64$ of Class C, uniform $112$-NN predicts Class C for every input $\\mathbf{x}$.\n\nKeep two kinds of ties separate: a **distance tie** happens when multiple points sit at the exact same $k$-th distance (including all tied points creates a *locally enlarged neighborhood* where $|N_k(\\mathbf{x})| > k$). A **class-vote tie** happens when two classes share the highest score and needs a separate tie-breaking rule.",
-          "practice": [
-            {
-              "questionId": "ex02-p02-full-vote",
-              "part": "Part (a)",
-              "label": "Analyze uniform $k$-NN at the extreme $k = N$",
-              "styleHint": "Only the overall class counts matter when every point gets an equal vote."
-            }
-          ]
-        },
-        {
-          "id": "step-knn-weights",
-          "question": "Should a very close neighbor get the same vote as a distant one—and what if we predict a number?",
-          "bridge": "Uniform voting uses distances only to choose who enters $N_k(\\mathbf{x})$, then ignores how close each neighbor actually is.",
-          "body": "When every neighbor has positive distance $d_i = d(\\mathbf{x}, \\mathbf{x}_i) > 0$, **inverse-distance weighted $k$-NN** gives closer neighbors larger votes:\n\n$$p(y = c \\mid \\mathbf{x}, k) = \\frac{1}{Z} \\sum_{i \\in N_k(\\mathbf{x})} w_i\\,\\mathbb{I}(y_i = c), \\qquad w_i = \\frac{1}{d(\\mathbf{x}, \\mathbf{x}_i)}, \\qquad Z = \\sum_{i \\in N_k(\\mathbf{x})} w_i.$$\n\n- $w_i = 1 / d(\\mathbf{x}, \\mathbf{x}_i)$: the vote weight of neighbor $i$ (smaller distance means larger weight).\n- $Z$: the normalization constant (the sum of all neighbor weights so the class scores sum to $1$).\n- $\\mathbb{I}(y_i = c)$: $1$ if neighbor $i$ belongs to class $c$, and $0$ otherwise.\n\nConcrete example: suppose a query has two Class-0 neighbors at distance $1$ and three Class-1 neighbors at distance $2$. Uniform voting gives Class 1 the win ($3$ votes vs $2$). With inverse-distance weights, Class 0 earns total weight $\\frac{1}{1} + \\frac{1}{1} = 2$, while Class 1 earns $\\frac{1}{2} + \\frac{1}{2} + \\frac{1}{2} = \\frac{3}{2}$. Dividing by $Z = 2 + \\frac{3}{2} = \\frac{7}{2}$ gives Class 0 a score of $4/7$ versus $3/7$, flipping the prediction to Class 0.\n\nIf a query lands directly on a training point so $d_i = 0$, the fraction $1/0$ is undefined; standard convention predicts directly from the exact match(es) at distance $0$.\n\nWhen the target $y_i \\in \\mathbb{R}$ is a continuous number instead of a class label, replace the indicator $\\mathbb{I}(y_i = c)$ with $y_i$ itself to obtain **$k$-NN regression**:\n\n$$\\hat{y}(\\mathbf{x}) = \\frac{1}{Z} \\sum_{i \\in N_k(\\mathbf{x})} w_i\\, y_i.$$\n\n- $y_i \\in \\mathbb{R}$: the true real-valued target of neighbor $i$.\n- $\\hat{y}(\\mathbf{x})$: the predicted real value—an ordinary mean when $w_i = 1$ ($Z = |N_k(\\mathbf{x})|$) or a weighted mean when $w_i = 1/d_i$.",
+          "body": "**1-NN** copies the label of the single closest training point, splitting 2D space into **Voronoi cells** (left panel above). Because every point has distance $0$ to itself, 1-NN gives $0\\%$ training error whenever no identical inputs conflict—so to test 1-NN honestly on a small set, **Leave-One-Out (LOO)** holds each point out before finding its nearest neighbor.\n\nTo resist noisy labels (right panel above), **$k$-NN** lets the $k$ nearest neighbors vote, either uniformly ($w_i = 1$) or inversely weighted by distance ($w_i = 1 / d(\\mathbf{x}, \\mathbf{x}_i)$):\n\n$$p(y = c \\mid \\mathbf{x}, k) = \\frac{1}{Z} \\sum_{i \\in N_k(\\mathbf{x})} w_i\\,\\mathbb{I}(y_i = c), \\qquad Z = \\sum_{i \\in N_k(\\mathbf{x})} w_i, \\qquad \\hat{y}(\\mathbf{x}) = \\arg\\max_{c \\in \\mathcal{C}} p(y = c \\mid \\mathbf{x}, k).$$\n\n- $N_k(\\mathbf{x})$: index set of the $k$ nearest training neighbors of $\\mathbf{x}$; $|N_k(\\mathbf{x})|$ is its size.\n- $w_i$: weight of neighbor $i$ ($w_i = 1$ for uniform voting; $w_i = 1 / d(\\mathbf{x}, \\mathbf{x}_i)$ for inverse-distance weighting when $d > 0$; if $d = 0$, predict from exact matches directly).\n- $\\mathbb{I}(y_i = c)$: indicator function ($1$ if $y_i = c$, else $0$).\n- $Z$: total weight so scores sum to $1$ ($Z = |N_k(\\mathbf{x})|$ when uniform).\n- $\\hat{y}(\\mathbf{x})$: predicted class, chosen by $\\arg\\max_{c \\in \\mathcal{C}}$ (the class $c$ with the highest score).\n\n**Three exam traps:**\n\n- **Extreme $k = N$ (uniform)**: every query uses all $N$ points and predicts the same global majority class regardless of $\\mathbf{x}$.\n- **Distance tie vs vote tie**: a distance tie at the $k$-th cutoff can enlarge the neighborhood ($|N_k(\\mathbf{x})| > k$ if all ties are kept); a vote tie means two classes share the top score.\n- **Weights flip votes**: $2$ Class-0 points at distance $1$ (weight $1 + 1 = 2$) beat $3$ Class-1 points at distance $2$ (weight $0.5 + 0.5 + 0.5 = 1.5$), giving Class 0 share $2 / 3.5 = 4/7$.\n\nFor **regression** (real target $y_i \\in \\mathbb{R}$), replace $\\mathbb{I}(y_i = c)$ by $y_i$:\n\n$$\\hat{y}(\\mathbf{x}) = \\frac{1}{Z} \\sum_{i \\in N_k(\\mathbf{x})} w_i\\, y_i,$$\n\nproducing an ordinary mean ($w_i = 1$) or weighted mean ($w_i = 1/d_i$).",
           "practice": [
             {
               "questionId": "r26-p1-weighted-knn",
               "part": "Parts (a)–(c)",
               "label": "Compute weighted 3-NN with distance ties and a new point",
-              "styleHint": "Include all points tied at the 3rd distance and compare raw weight totals."
+              "styleHint": "Keep all points tied at the 3rd distance and compare total weights per class."
             },
             {
               "questionId": "ex02-p02-full-vote",
-              "part": "Part (b)",
-              "label": "Check what changes at $k = N$ when votes are distance-weighted",
-              "styleHint": "Ask whether overall class counts alone still determine the winner."
+              "part": "Parts (a)–(b)",
+              "label": "Compare uniform vs weighted $k$-NN at $k = N$",
+              "styleHint": "Check when overall class counts alone fix the prediction."
             }
           ]
         },
         {
-          "id": "step-knn-eval",
-          "question": "How do we choose the right $k$ without cheating—and evaluate performance fairly?",
-          "bridge": "Too small a $k$ follows noise; too large a $k$ collapses to a constant. We need an honest procedure to pick $k$ and score results.",
-          "body": "We cannot pick $k$ by minimizing training error (since $k = 1$ trivially gets 0% error), and we must never tune $k$ on the final test set. Instead, split the dataset $\\mathcal{D}$ into three disjoint subsets:\n\n- $\\mathcal{D}_T$ (**training set**): stored as the candidate neighbors.\n- $\\mathcal{D}_V$ (**validation set**): used to compare candidate values of $k$, distance metrics, and weights, picking the best setting.\n- $\\mathcal{D}_t$ (**test set**): kept untouched until the very end and evaluated **once** to report unbiased generalization performance.\n\nWith imbalanced classes, plain accuracy can mislead: if $99\\%$ of emails are safe and $1\\%$ are spam, always predicting \"safe\" achieves $99\\%$ accuracy while catching $0\\%$ of spam. For binary classification, count the four outcomes of the **confusion matrix**:\n\n- $TP$ (**True Positive**): actually positive and predicted positive.\n- $FP$ (**False Positive**): actually negative, but wrongly predicted positive.\n- $FN$ (**False Negative**): actually positive, but missed (predicted negative).\n- $TN$ (**True Negative**): actually negative and predicted negative.\n\nFrom these four counts, define the core classification metrics:\n\n$$\\mathrm{Accuracy} = \\frac{TP + TN}{TP + TN + FP + FN}, \\qquad \\mathrm{Precision} = \\frac{TP}{TP + FP}, \\qquad \\mathrm{Recall} = \\frac{TP}{TP + FN},$$\n\n$$\\mathrm{Specificity} = \\frac{TN}{TN + FP}, \\qquad F_1 = \\frac{2 \\cdot \\mathrm{Precision} \\cdot \\mathrm{Recall}}{\\mathrm{Precision} + \\mathrm{Recall}} = \\frac{2TP}{2TP + FP + FN}.$$\n\n- **Precision**: among predicted positives, the fraction that are truly positive.\n- **Recall (Sensitivity)**: among actual positives, the fraction successfully caught.\n- **$F_1$ score**: the harmonic mean balancing precision and recall.\n\nFor regression on $M$ held-out points, measure error with Mean Squared Error:\n\n$$\\mathrm{MSE} = \\frac{1}{M} \\sum_{i=1}^{M} (y_i - \\hat{y}_i)^2,$$\n\nwhere $M$ is the number of evaluated examples, $y_i$ is the true value, and $\\hat{y}_i$ is the predicted value. Computationally, naive $k$-NN requires zero parameter training, stores all $N$ training vectors in $O(ND)$ memory (proportional to $N$ examples times $D$ features), and computes $N$ distances per query in $O(ND)$ work. Spatial indexes such as **$k$-d trees** can accelerate lookup in low dimensions after a one-time build step.",
+          "id": "step-knn-selection",
+          "question": "How do we choose $k$ fairly—and score imbalanced binary classifiers?",
+          "bridge": "Small $k$ overfits noise and large $k$ underfits. Picking $k$ on training error always picks $k = 1$, and tuning on the test set leaks performance.",
+          "body": "Split the dataset $\\mathcal{D}$ into three disjoint parts:\n\n- $\\mathcal{D}_T$ (**training set**): stored as candidate neighbors.\n- $\\mathcal{D}_V$ (**validation set**): used to choose hyperparameters ($k$, distance metric, weighting).\n- $\\mathcal{D}_t$ (**test set**): evaluated **once** at the end to report unbiased generalization.\n\nWhen classes are imbalanced (e.g., $99\\%$ negative), plain accuracy can hide $0\\%$ detection of positives. Using the binary **confusion matrix**—$TP$ (true positive), $FP$ (false positive), $FN$ (false negative), $TN$ (true negative)—track:\n\n$$\\mathrm{Accuracy} = \\frac{TP + TN}{TP + TN + FP + FN}, \\qquad \\mathrm{Precision} = \\frac{TP}{TP + FP}, \\qquad \\mathrm{Recall} = \\frac{TP}{TP + FN}, \\qquad F_1 = \\frac{2TP}{2TP + FP + FN}.$$\n\n- **Precision**: fraction of predicted positives that are truly positive.\n- **Recall**: fraction of actual positives successfully caught.\n- **$F_1$**: harmonic mean balancing precision and recall.\n\nNaive $k$-NN has no training step, but requires $O(ND)$ storage and $O(ND)$ work per query ($N$ stored examples $\\times$ $D$ features); spatial trees like **$k$-d trees** speed up low-dimensional search.",
           "practice": [
             {
               "questionId": "ex02-p09-iris",
@@ -79,7 +51,7 @@
             {
               "questionId": "pred-weighted-knn-reg",
               "part": "Parts (a)–(b)",
-              "label": "Practice weighted $k$-NN regression under two metrics",
+              "label": "Compute weighted $k$-NN regression under two metrics",
               "styleHint": "Rank distances first, apply the tie rule, then compute the weighted average."
             }
           ]
@@ -90,74 +62,46 @@
       "id": "sec-norms",
       "navLabel": "Norms",
       "eyebrow": "02 · Distance Metrics & Dimensionality",
-      "title": "Distance, Feature Scaling and the Curse of Dimensionality",
+      "title": "Norms, Feature Scaling & Curse of Dimensionality",
       "labId": "lp-norm-explorer",
       "steps": [
         {
-          "id": "step-norms-lp",
-          "question": "What does \"closest\" actually mean? How do $L_1$, $L_2$, and $L_\\infty$ distances compare?",
-          "bridge": "Every step in $k$-NN depends on the distance function $d(\\mathbf{u}, \\mathbf{v})$—changing how we measure distance changes every neighborhood.",
-          "body": "For two feature vectors $\\mathbf{u}, \\mathbf{v} \\in \\mathbb{R}^D$, define the **$L_p$ distance** ($1 \\le p < \\infty$):\n\n$$d_p(\\mathbf{u}, \\mathbf{v}) = \\left(\\sum_{j=1}^D |u_j - v_j|^p\\right)^{1/p}.$$\n\n- $\\mathbf{u}, \\mathbf{v} \\in \\mathbb{R}^D$: any two $D$-dimensional feature vectors.\n- $j = 1, \\dots, D$: the coordinate (feature) index.\n- $\\delta_j = |u_j - v_j|$: the absolute difference along feature $j$.\n- $p$: the norm order.\n\nThree special cases dominate:\n\n- **Manhattan ($L_1$, $p = 1$)**: $d_1(\\mathbf{u}, \\mathbf{v}) = \\sum_{j=1}^D \\delta_j$ (sum of coordinate gaps).\n- **Euclidean ($L_2$, $p = 2$)**: $d_2(\\mathbf{u}, \\mathbf{v}) = \\sqrt{\\sum_{j=1}^D \\delta_j^2}$ (straight-line distance; invariant to rotating the axes).\n- **Maximum ($L_\\infty$, $p \\to \\infty$)**: $d_\\infty(\\mathbf{u}, \\mathbf{v}) = \\max_{1 \\le j \\le D} \\delta_j$ (only the single largest coordinate gap).\n\nCheck the displacement $\\boldsymbol{\\delta} = (3, 2)$: $d_\\infty = \\max(3, 2) = 3$, $d_2 = \\sqrt{3^2 + 2^2} = \\sqrt{13} \\approx 3.61$, and $d_1 = 3 + 2 = 5$. Notice $3 \\le 3.61 \\le 5$. That inequality holds for **every** pair of vectors: the largest squared gap cannot exceed the sum of squared gaps, and expanding $(\\sum_j \\delta_j)^2 = \\sum_j \\delta_j^2 + \\sum_{j \\ne k} \\delta_j \\delta_k$ adds only nonnegative cross terms. Taking square roots proves:\n\n$$d_\\infty(\\mathbf{u}, \\mathbf{v}) \\le d_2(\\mathbf{u}, \\mathbf{v}) \\le d_1(\\mathbf{u}, \\mathbf{v}).$$\n\nDefine the **$L_p$ unit ball** as the set of all points within distance $1$ of the origin $\\mathbf{0}$:\n\n$$B_p = \\{\\mathbf{x} \\in \\mathbb{R}^D : d_p(\\mathbf{0}, \\mathbf{x}) \\le 1\\}.$$\n\nBecause $d_1 \\le 1$ automatically forces $d_2 \\le 1$ and $d_\\infty \\le 1$, the unit balls always nest as $B_1 \\subseteq B_2 \\subseteq B_\\infty$ (in 2D: a diamond inside a disk inside a square).",
+          "id": "step-norms-metrics",
+          "question": "How do $L_1$, $L_2$, and $L_\\infty$ compare—and can switching norms flip the nearest neighbor?",
+          "bridge": "Every $k$-NN prediction depends on how distance $d(\\mathbf{u}, \\mathbf{v})$ is defined.",
+          "body": "For vectors $\\mathbf{u}, \\mathbf{v} \\in \\mathbb{R}^D$ with coordinate gaps $\\delta_j = |u_j - v_j|$ ($j = 1, \\dots, D$), the **$L_p$ distance** ($1 \\le p < \\infty$) is:\n\n$$d_p(\\mathbf{u}, \\mathbf{v}) = \\left(\\sum_{j=1}^D \\delta_j^p\\right)^{1/p}, \\qquad d_1 = \\sum_{j=1}^D \\delta_j, \\qquad d_2 = \\sqrt{\\sum_{j=1}^D \\delta_j^2}, \\qquad d_\\infty = \\max_{1 \\le j \\le D} \\delta_j.$$\n\n- $d_1$ (**Manhattan**): sum of coordinate gaps; $d_2$ (**Euclidean**): straight-line distance (rotation-invariant); $d_\\infty$ (**Maximum**): largest single coordinate gap.\n\nSince $\\max_j \\delta_j^2 \\le \\sum_j \\delta_j^2 \\le (\\sum_j \\delta_j)^2$ (expanding the square adds only nonnegative cross terms), taking square roots proves for every fixed pair:\n\n$$d_\\infty(\\mathbf{u}, \\mathbf{v}) \\le d_2(\\mathbf{u}, \\mathbf{v}) \\le d_1(\\mathbf{u}, \\mathbf{v}) \\quad\\Longrightarrow\\quad B_1 \\subseteq B_2 \\subseteq B_\\infty,$$\n\nwhere $B_p = \\{\\mathbf{x} \\in \\mathbb{R}^D : d_p(\\mathbf{0}, \\mathbf{x}) \\le 1\\}$ is the $L_p$ unit ball (2D: diamond inside disk inside square).\n\n**Exam trap — rankings STILL flip across norms:** The bound compares one fixed pair across norms, not two different candidates. From $\\mathbf{q} = (0, 0)$, compare $A = (0, -1)$ ($d_1 = 1.00,\\; d_2 = 1.00$) against $B = (0.5, -0.65)$ ($d_1 = 1.15,\\; d_2 = \\sqrt{0.6725} \\approx 0.82$). **$L_1$ picks $A$**, whereas **$L_2$ picks $B$** (because $B$ sits outside the $L_1$ diamond but inside the $L_2$ disk).",
           "practice": [
             {
               "questionId": "ex02-p7-p8-norm-proof",
               "part": "Norm inequality",
-              "label": "Prove $d_\\infty \\le d_2 \\le d_1$ for any fixed pair of vectors",
-              "styleHint": "Square the sums first so the nonnegative cross terms appear clearly."
-            }
-          ]
-        },
-        {
-          "id": "step-norms-flip",
-          "question": "If $d_\\infty \\le d_2 \\le d_1$ always holds, can changing the norm still change the nearest neighbor?",
-          "bridge": "That inequality compares three lengths of one fixed pair. A nearest-neighbor search compares two different candidates under one metric.",
-          "body": "Because $d_2 \\le d_1$ everywhere, it is tempting to assume that whichever candidate is closer under $L_1$ must also be closer under $L_2$. **That is false.**\n\nConsider query $\\mathbf{q} = (0, 0)$ and two candidates:\n\n- **Candidate $A = (0, -1)$** on an axis: $d_1(\\mathbf{q}, A) = 0 + 1 = 1.00$, and $d_2(\\mathbf{q}, A) = \\sqrt{0^2 + 1^2} = 1.00$.\n- **Candidate $B = (0.5, -0.65)$** off-axis: $d_1(\\mathbf{q}, B) = 0.5 + 0.65 = 1.15$, while $d_2(\\mathbf{q}, B) = \\sqrt{0.25 + 0.4225} = \\sqrt{0.6725} \\approx 0.82$.\n\nUnder **$L_1$**, $A$ is closer ($1.00 < 1.15$). Under **$L_2$**, $B$ is closer ($0.82 < 1.00$). Both candidates individually obey $d_2 \\le d_1$, yet $B$ lies outside the $L_1$ diamond ($d_1 > 1$) and inside the $L_2$ disk ($d_2 < 1$). Whenever $A$ and $B$ carry different labels, switching metrics flips the predicted class.\n\nIn leave-one-out tables under multiple norms, record the nearest neighbor and the predicted label separately: the nearest neighbor can change even when both candidates share the same class.",
-          "practice": [
-            {
-              "questionId": "ex02-p08-neighbor-order",
-              "part": "Counterexample",
-              "label": "Show how two candidates swap ranking between $L_1$ and $L_2$",
-              "styleHint": "Place one point on an axis and the other between the diamond and the circle."
+              "label": "Prove $d_\\infty \\le d_2 \\le d_1$ and test ranking reversal",
+              "styleHint": "Square the sums to expose the nonnegative cross terms."
             },
             {
               "questionId": "ex02-p01-loo",
               "part": "Parts (a)–(c)",
-              "label": "Compare full $L_1$ and $L_2$ leave-one-out tables on six points",
-              "styleHint": "Watch which held-out point flips neighbor and class between $L_1$ and $L_2$."
+              "label": "Compare $L_1$ vs $L_2$ leave-one-out 1-NN on six points",
+              "styleHint": "Record nearest neighbor and predicted class separately for each query."
             }
           ]
         },
         {
-          "id": "step-norms-scale",
-          "question": "Even with Euclidean distance fixed, what breaks when features have different units?",
-          "bridge": "A distance formula adds coordinate gaps blindly—it cannot tell whether one column is in thousands of $\\text{cm}^3$ and another is in seconds.",
-          "body": "Suppose we classify vehicles using engine displacement $x_1$ in $\\text{cm}^3$ (range $1000$–$5000$) and $0$–$100\\,\\text{km/h}$ acceleration time $x_2$ in seconds (range $4$–$15$). A small difference of $200\\,\\text{cm}^3$ adds $200^2 = 40{,}000$ to $d_2^2$, whereas the entire $11$-second range of $x_2$ adds at most $11^2 = 121$. Feature $x_1$ completely dominates the distance and effectively erases $x_2$.\n\n**Fix 1 — Standardization (z-score scaling):**\n\n$$x_{j,\\mathrm{std}} = \\frac{x_j - \\mu_j}{\\sigma_j}.$$\n\n- $x_j$: the raw value of feature $j$.\n- $\\mu_j$: the mean of feature $j$, estimated **on the training set only**.\n- $\\sigma_j$: the standard deviation of feature $j$, estimated **on the training set only** (handle or drop any constant feature with $\\sigma_j = 0$ before dividing).\n- $x_{j,\\mathrm{std}}$: the rescaled feature value, applied identically to training, validation, and test rows.\n\n**Fix 2 — Mahalanobis distance:**\n\n$$d_M(\\mathbf{u}, \\mathbf{v}) = \\sqrt{(\\mathbf{u} - \\mathbf{v})^\\top \\boldsymbol{\\Sigma}^{-1} (\\mathbf{u} - \\mathbf{v})}.$$\n\n- $\\mathbf{u} - \\mathbf{v}$: the $D$-dimensional difference column vector between the two inputs.\n- $(\\mathbf{u} - \\mathbf{v})^\\top$: its transpose (a row vector).\n- $\\boldsymbol{\\Sigma}$: the $D \\times D$ feature covariance matrix (must be invertible, meaning no exact linear dependence among features).\n- $\\boldsymbol{\\Sigma}^{-1}$: the matrix inverse of $\\boldsymbol{\\Sigma}$.\n\nWhen $\\boldsymbol{\\Sigma} = \\operatorname{diag}(\\sigma_1^2, \\dots, \\sigma_D^2)$ is diagonal (feature variances on the diagonal, zeros elsewhere), $d_M^2(\\mathbf{u}, \\mathbf{v}) = \\sum_{j=1}^D (u_j - v_j)^2 / \\sigma_j^2$, which is **identical** to squared Euclidean distance on standardized data because $\\mu_j$ cancels in $(u_j - \\mu_j) - (v_j - \\mu_j)$. A full covariance matrix $\\boldsymbol{\\Sigma}$ additionally accounts for correlations between features.",
+          "id": "step-norms-scale-curse",
+          "question": "Why do unscaled features and high dimensions break $k$-NN?",
+          "bridge": "Even with Euclidean distance fixed, two structural traps distort distances: mismatched units and high dimension $D$.",
+          "body": "**1. Feature scaling distortion:** If $x_1$ ranges in $1000$–$5000\\,\\text{cm}^3$ while $x_2$ ranges in $4$–$15\\,\\text{s}$, $x_1$ swamps squared Euclidean distance and erases $x_2$. Two fixes:\n\n$$x_{j,\\mathrm{std}} = \\frac{x_j - \\mu_j}{\\sigma_j}, \\qquad d_M(\\mathbf{u}, \\mathbf{v}) = \\sqrt{(\\mathbf{u} - \\mathbf{v})^\\top \\boldsymbol{\\Sigma}^{-1} (\\mathbf{u} - \\mathbf{v})}.$$\n\n- $\\mu_j, \\sigma_j$: mean and standard deviation of feature $j$, estimated **on the training set only** (handle $\\sigma_j = 0$ separately) and applied identically to validation/test rows.\n- $d_M$: **Mahalanobis distance**, where $\\boldsymbol{\\Sigma}$ is the invertible $D \\times D$ covariance matrix, $\\boldsymbol{\\Sigma}^{-1}$ is its inverse, and $\\top$ denotes transpose.\n- **Key link**: when $\\boldsymbol{\\Sigma} = \\operatorname{diag}(\\sigma_1^2, \\dots, \\sigma_D^2)$ is diagonal, $d_M$ equals Euclidean distance on standardized data (the means $\\mu_j$ cancel in $u_j - v_j$). Full $\\boldsymbol{\\Sigma}$ also accounts for feature correlations.\n\n**2. Curse of Dimensionality:** Space grows exponentially with $D$, leaving a fixed sample size $N$ sparse:\n\n$$\\text{Grid coverage} \\le \\min\\!\\left(1,\\; \\frac{N}{10^D}\\right), \\qquad s^D = f \\implies s = f^{1/D}.$$\n\n- $10^D$: cells when each of $D$ features takes $10$ discrete values ($N = 20$ covers at most $100\\%$ in $1$D, $20\\%$ in $2$D, $2\\%$ in $3$D).\n- $s$: side length of a sub-cube inside $[0, 1]^D$ needed to capture volume fraction $f$ (for $f = 0.10$ in $D = 10$, $s = 0.10^{1/10} \\approx 0.79$—spanning nearly $80\\%$ of every axis!).\n\nKeeping neighborhoods local therefore requires $N$ to grow exponentially with $D$.",
           "practice": [
-            {
-              "questionId": "ex02-p03-vehicles",
-              "part": "Vehicle diagnosis",
-              "label": "Diagnose why unscaled vehicle features hurt $k$-NN",
-              "styleHint": "Connect each failure symptom to feature scale or data quality."
-            },
             {
               "questionId": "r19-p1-scaling-knn-dt",
               "part": "Parts (a)–(b)",
-              "label": "Compare how unit rescaling affects $k$-NN vs Decision Trees",
-              "styleHint": "Track Euclidean distances separately from axis-aligned split thresholds."
-            }
-          ]
-        },
-        {
-          "id": "step-norms-curse",
-          "question": "Once features are standardized, why can't we just add dozens of features to help $k$-NN?",
-          "bridge": "Standardization balances the axes, but it cannot fill the rapidly expanding empty space created by extra dimensions.",
-          "body": "In high dimensions, the volume of feature space grows exponentially—the **Curse of Dimensionality**. Two concrete calculations show why:\n\n1. **Discrete grid coverage**: suppose each of $D$ features takes $10$ discrete values $\\{1, \\dots, 10\\}$, creating $10^D$ grid cells, and we have $N = 20$ training points:\n\n$$\\text{Maximum grid coverage} = \\min\\!\\left(1,\\; \\frac{N}{10^D}\\right), \\qquad \\text{Expected coverage (i.i.d. uniform)} = 1 - \\left(1 - 10^{-D}\\right)^N.$$\n\n- $D$: the number of features (dimensions).\n- $10^D$: the total number of cells in the $D$-dimensional grid.\n- $N$: the number of training samples.\n\nIn $D = 1$ there are $10$ cells, so $20$ points can cover up to $100\\%$ (expected coverage $87.8\\%$). In $D = 2$ there are $100$ cells, capping coverage at $20/100 = 20\\%$. By $D = 3$ there are $1000$ cells, capping coverage at $20/1000 = 2\\%$.\n\n2. **Continuous hypercube volume**: inside the $D$-dimensional unit cube $[0, 1]^D$ (every coordinate between $0$ and $1$), a smaller sub-cube of side length $s$ has volume $s^D$. To enclose a target volume fraction $f$:\n\n$$s^D = f \\quad\\Longrightarrow\\quad s = f^{1/D}.$$\n\n- $s$: the side length of the sub-cube along every feature axis.\n- $f$: the fraction of total space captured (for example, $f = 0.10$ for $10\\%$).\n\nFor $f = 0.10$, we need $s = 0.10$ in $D = 1$, $s \\approx 0.32$ in $D = 2$, and $s = 0.10^{1/10} \\approx 0.79$ in $D = 10$—a \"local\" neighborhood must stretch nearly $80\\%$ across **every feature** just to collect $10\\%$ of the data. Keeping neighborhoods local requires $N$ to grow exponentially with $D$.",
-          "practice": [
+              "label": "Compare unit rescaling on $k$-NN vs Decision Trees",
+              "styleHint": "Contrast Euclidean distances against axis-aligned split thresholds."
+            },
             {
               "questionId": "pred-aon-traps",
               "part": "All statements",
               "label": "Test $k$-NN geometry, norms & dimensionality traps (All-or-Nothing)",
-              "styleHint": "Check every mathematical condition before marking a statement true."
+              "styleHint": "Verify every mathematical condition before marking a statement true."
             }
           ]
         }
@@ -167,82 +111,68 @@
       "id": "sec-dt",
       "navLabel": "Decision Trees",
       "eyebrow": "03 · Decision Trees",
-      "title": "Decision Trees and Impurity Reduction",
+      "title": "Decision Trees, Splitting & Impurity Traps",
       "labId": "decision-tree-lab",
       "steps": [
         {
           "id": "step-dt-partition",
-          "question": "Instead of measuring distances to all $N$ points, how can a model classify by asking sequential questions?",
-          "bridge": "$k$-NN is sensitive to feature units, slows down as $N$ grows, and breaks down in high dimensions. Look at a model with completely different geometry.",
+          "question": "How does a Decision Tree partition space—and how does its geometry differ from $k$-NN?",
+          "bridge": "Instead of measuring distances to all $N$ points, a Decision Tree routes a query down a sequence of single-feature tests.",
           "figureId": "fig-teach-dt-partition",
-          "body": "A **Decision Tree** works like the 20-Questions Game. Each internal **node** tests one feature—either a category or a numerical threshold $x_j \\le c$ (where $x_j$ is the $j$-th feature and $c$ is a real threshold). Each **branch** follows an outcome, and each **leaf** represents a box-shaped (**cuboid**) region $R$ of the input space storing the training class counts $(n_{1,R}, \\dots, n_{C,R})$.\n\nTrace the query $\\mathbf{x} = (8.5, 3.5)$ in the diagram above:\n\n1. Root test $x_2 \\le 3$? Since $3.5 > 3$, take **False**.\n2. Next test $x_1 \\le 7.8$? Since $8.5 > 7.8$, take **False**.\n3. Final test $x_2 \\le 3.9$? Since $3.5 \\le 3.9$, take **True** into the highlighted leaf region $R = \\{x_1 > 7.8,\\; 3 < x_2 \\le 3.9\\}$ with class counts $(4, 0, 1)$.\n\nInside any leaf region $R$, estimate each class probability and predict the majority class:\n\n$$p(y = c \\mid R) = \\frac{n_{c,R}}{\\sum_{k \\in \\mathcal{C}} n_{k,R}}, \\qquad \\hat{y}(\\mathbf{x}) = \\arg\\max_{c \\in \\mathcal{C}} p(y = c \\mid R).$$\n\n- $R$: the leaf region containing query $\\mathbf{x}$.\n- $n_{c,R}$: the number of training examples of class $c$ inside region $R$.\n- $\\sum_{k \\in \\mathcal{C}} n_{k,R}$: the total number of training examples inside region $R$.\n\nFor counts $(4, 0, 1)$, the probabilities are $(4/5, 0, 1/5)$, so the tree predicts Class 1.\n\nThis structure gives Decision Trees two signature traits: first, **positive rescaling invariance**—multiplying feature $x_j$ by any $a > 0$ preserves every split by scaling $x_j \\le c$ to $a x_j \\le a c$, so feature units do not distort trees. Second, **axis-aligned cuts** cannot represent a diagonal boundary in a single split and must approximate it with a staircase of horizontal and vertical cuts.",
+          "body": "Each internal node tests one feature (e.g., $x_j \\le c$, where $x_j$ is feature $j$ and $c$ is a threshold), and each leaf represents an axis-aligned box (**cuboid**) region $R$ storing training class counts $(n_{1,R}, \\dots, n_{C,R})$. Tracing $\\mathbf{x} = (8.5, 3.5)$ in the diagram above ($x_2 \\le 3$ False $\\to$ $x_1 \\le 7.8$ False $\\to$ $x_2 \\le 3.9$ True) lands in region $R$ with counts $(4, 0, 1)$:\n\n$$p(y = c \\mid R) = \\frac{n_{c,R}}{\\sum_{k \\in \\mathcal{C}} n_{k,R}}, \\qquad \\hat{y}(\\mathbf{x}) = \\arg\\max_{c \\in \\mathcal{C}} p(y = c \\mid R).$$\n\n- $n_{c,R}$: count of class-$c$ training examples inside leaf region $R$; the denominator is the total training count in $R$. Here probabilities are $(4/5, 0, 1/5) \\implies \\hat{y} = 1$.\n\n**Two exam-critical properties:**\n\n- **Scale invariance**: scaling $x_j$ by any $a > 0$ preserves every split via $a x_j \\le a c$, so unit changes never distort Decision Trees.\n- **Axis-aligned staircase**: a single test $x_j \\le c$ cannot draw a diagonal boundary and must approximate it with a staircase of horizontal/vertical cuts. With binary features each tested at most once per path, a tree of depth $h$ has at most $2^h$ leaves (bounded by $2^D$ for $D$ binary features).",
           "practice": [
             {
               "questionId": "ex02-p04-stump",
               "part": "Depth one",
-              "label": "Test whether a single axis-aligned split can separate 2D data",
+              "label": "Test whether a single axis-aligned cut separates 2D data",
               "styleHint": "Check both horizontal and vertical thresholds."
             },
             {
-              "questionId": "ex02-p06-curves",
-              "part": "Minimum depth",
-              "label": "Partition two curved regions under a depth limit",
-              "styleHint": "Look for overlapping feature ranges before placing cuts."
-            }
-          ]
-        },
-        {
-          "id": "step-dt-greedy",
-          "question": "How do we choose the best splits during training without checking every possible tree?",
-          "bridge": "Following a finished tree takes only a few comparisons. The hard part is training: deciding which feature and threshold to put at each node.",
-          "body": "For a numerical feature with $U$ distinct sorted training values, any threshold inside the same gap between two consecutive values produces the exact same left/right split, giving $U - 1$ candidate cuts per feature. With $2$ features and $300$ distinct values each, there are already $2 \\times 299 = 598$ candidates at the root alone, and each spawns two subtrees. Finding the globally optimal tree (minimizing expected number of tests) is **NP-hard** (its bounded decision version is **NP-complete**).\n\nInstead, we grow the tree **top-down greedily**, one node at a time. First define an **impurity function** $i(t) \\ge 0$ measuring how mixed the labels are in node $t$ ($i(t) = 0$ when pure). The simplest example is **misclassification error**:\n\n$$i_E(t) = 1 - \\max_{c \\in \\mathcal{C}} \\pi_c, \\qquad \\pi_c = p(y = c \\mid t).$$\n\n- $t$: the current tree node.\n- $\\pi_c = p(y = c \\mid t)$: the fraction of training examples in node $t$ belonging to class $c$.\n- $\\max_{c \\in \\mathcal{C}} \\pi_c$: the fraction of the most frequent class in node $t$, so $1 - \\max_c \\pi_c$ is the error rate if we stop at $t$ (for $(4, 0, 1)$, $i_E = 1 - 4/5 = 1/5$).\n\nFor any candidate binary split $s$ dividing node $t$ into left child $t_L$ and right child $t_R$, measure the **impurity gain**:\n\n$$\\Delta i(s, t) = i(t) - p_L\\, i(t_L) - p_R\\, i(t_R), \\qquad p_L = \\frac{|t_L|}{|t|}, \\qquad p_R = \\frac{|t_R|}{|t|}.$$\n\n- $s$: the candidate split rule (for example, $x_1 \\le 5$).\n- $|t|, |t_L|, |t_R|$: the numbers of training examples in the parent, left child, and right child.\n- $p_L, p_R$: the fractions of parent examples routed left and right (so $p_L + p_R = 1$).\n- $\\Delta i(s, t)$: how much weighted impurity drops after split $s$.\n\nAt each node, choose the split maximizing $\\Delta i(s, t)$ (equivalently minimizing $p_L i(t_L) + p_R i(t_R)$), then repeat recursively on $t_L$ and $t_R$.",
-          "practice": [
-            {
-              "questionId": "e25-p1-misclass-online",
-              "part": "Part (a)",
-              "label": "Compute the split improvement $\\Delta(s, t)$ at the root",
-              "styleHint": "Compute parent and child misclassification errors, then weight by $p_L$ and $p_R$."
+              "questionId": "r18-p1-capacity-bounds",
+              "part": "Parts (a)–(b)",
+              "label": "Bound max leaves and depth for binary vs continuous trees",
+              "styleHint": "Check whether a continuous feature can be split multiple times along one path."
             }
           ]
         },
         {
           "id": "step-dt-misclass-trap",
-          "question": "Misclassification error $i_E$ is so intuitive—why does it actually break down when growing trees?",
-          "bridge": "Minimizing immediate errors sounds ideal, yet greedy splitting with $i_E(t) = 1 - \\max_c \\pi_c$ falls into two classic traps.",
+          "question": "How do we grow a tree greedily—and why does Misclassification Error $i_E$ fail?",
+          "bridge": "Finding the globally optimal tree is NP-hard, so we grow top-down greedily—but the choice of impurity measure is critical.",
           "figureId": "fig-teach-dt-quadrants",
-          "body": "**Trap 1 — Premature stopping ($\\Delta i_E = 0$ on a perfectly solvable dataset):** In the $200$-point diagram above, all points sit at four locations: $40$ green at $(2, 5)$, $60$ green at $(8, 5)$, $60$ green at $(2, 1)$, and $40$ red at $(8, 1)$. Because each coordinate takes only two values, there is only one unique candidate cut along $x_1$ ($x_1 \\le 5$) and one along $x_2$ ($x_2 \\le 3$).\n\nThe parent counts $(\\text{green}, \\text{red}) = (160, 40)$ give $i_E(t) = 40/200 = 0.20$. Splitting vertically at $x_1 \\le 5$ yields a pure green left child $(100, 0)$ with $i_E(t_L) = 0$ and a mixed right child $(60, 40)$ with $i_E(t_R) = 40/100 = 0.40$. Splitting horizontally at $x_2 \\le 3$ yields the exact same counts. In both cases:\n\n$$p_L\\, i_E(t_L) + p_R\\, i_E(t_R) = \\frac{100}{200} \\cdot 0 + \\frac{100}{200} \\cdot \\frac{40}{100} = \\frac{40}{200} = 0.20 \\quad\\Longrightarrow\\quad \\Delta i_E = 0.20 - 0.20 = 0.$$\n\nBecause green stays the majority in both children, every possible first split gets zero gain, so greedy training stops immediately—missing that just one more cut separates all $40$ red points with **0% error**.\n\n**Trap 2 — Insensitivity to class-probability shifts:** Start with a balanced parent $(400, 400)$ ($i_E = 0.50$) and compare two splits:\n\n- **Split A**: children $(300, 100)$ and $(100, 300)$ make $100 + 100 = 200$ errors $\\to$ weighted error $200/800 = 0.25$.\n- **Split B**: children $(200, 400)$ and $(200, 0)$ make $200 + 0 = 200$ errors $\\to$ weighted error $200/800 = 0.25$.\n\nBoth tie at $\\Delta i_E = 0.25$, even though Split B isolates a completely pure child $(200, 0)$. Because $i_E(\\pi)$ is **piecewise linear** (a flat tent), shifting class probabilities without changing which class is the majority earns zero extra reward.",
+          "body": "At node $t$ with training class proportions $\\pi_c = p(y = c \\mid t)$, pick the split $s$ maximizing **impurity gain**:\n\n$$\\Delta i(s, t) = i(t) - p_L\\, i(t_L) - p_R\\, i(t_R), \\qquad p_L = \\frac{|t_L|}{|t|}, \\qquad p_R = \\frac{|t_R|}{|t|}.$$\n\n- $i(t)$: impurity of node $t$ ($0$ when pure).\n- $t_L, t_R$: left and right child nodes; $|t|, |t_L|, |t_R|$ are their sample counts.\n- $p_L, p_R$: fractions of parent samples sent left and right ($p_L + p_R = 1$).\n\nThe simplest impurity is **misclassification error** $i_E(t) = 1 - \\max_{c \\in \\mathcal{C}} \\pi_c$ (error rate of predicting the majority class). However, **$i_E$ has two exam-famous flaws**:\n\n1. **Premature stopping ($\\Delta i_E = 0$)**: In the diagram above, $200$ points sit at four locations: $(2, 5)$ ($40$ green), $(8, 5)$ ($60$ green), $(2, 1)$ ($60$ green), and $(8, 1)$ ($40$ red), so parent $(160, 40)$ has $i_E = 40/200 = 0.20$. Both unique candidate splits ($x_1 \\le 5$ and $x_2 \\le 3$) yield $(100, 0)$ and $(60, 40)$, giving weighted error $\\frac{100}{200}(0) + \\frac{100}{200}(\\frac{40}{100}) = 0.20 \\implies \\Delta i_E = 0$. Greedy training stops, missing that one more split gives $0\\%$ error.\n2. **Insensitivity to probability shifts**: From parent $(400, 400)$, **Split A** $\\{(300, 100), (100, 300)\\}$ and **Split B** $\\{(200, 400), (200, 0)\\}$ both make $200$ errors ($i_E = 0.25$, $\\Delta i_E = 0.25$), even though Split B creates a pure node $(200, 0)$! Because $i_E(\\pi)$ is piecewise linear rather than strictly concave, probability shifts that keep the same majority earn zero reward.",
           "practice": [
             {
               "questionId": "e25-p1-misclass-online",
-              "part": "Part (b)",
-              "label": "Name the two problems of misclassification error in tree building",
-              "styleHint": "Cover both early stopping at zero gain and insensitivity to probability shifts."
+              "part": "Parts (a)–(b)",
+              "label": "Compute $\\Delta i_E(s, t)$ and state the two flaws of $i_E$",
+              "styleHint": "Weight children by $p_L, p_R$ and name both early stopping and probability insensitivity."
             },
             {
               "questionId": "tb-bishop-1411-impurity-trap",
               "part": "Parts (a)–(c)",
               "label": "Compare $i_E$, Gini, and Entropy on Split A vs Split B",
-              "styleHint": "Weight each child by its own sample fraction ($400/800$ vs $600/800$ and $200/800$)."
+              "styleHint": "Use each child's exact sample fraction ($400/800$ vs $600/800$ and $200/800$)."
             }
           ]
         },
         {
           "id": "step-dt-gini-entropy",
-          "question": "Which impurity measures fix these traps—and how do we compute Gini and Entropy?",
-          "bridge": "Keep the exact same gain formula $\\Delta i(s, t) = i(t) - p_L i(t_L) - p_R i(t_R)$, and replace $i_E$ with a strictly concave curve.",
-          "body": "A good impurity function $i(t)$ is $0$ at pure nodes, symmetric across classes, maximized at uniform class proportions, and **strictly concave** (curved strictly downward). Strict concavity guarantees $\\Delta i > 0$ whenever two nonempty children have *different* class proportions (if both children keep the parent's exact proportions, gain is still $0$). Two standard measures satisfy all four properties:\n\n$$i_G(t) = \\sum_{c \\in \\mathcal{C}} \\pi_c(1 - \\pi_c) = 1 - \\sum_{c \\in \\mathcal{C}} \\pi_c^2, \\qquad i_H(t) = -\\sum_{c \\in \\mathcal{C}} \\pi_c \\log_2 \\pi_c.$$\n\n- $\\pi_c$: the fraction of training points in node $t$ belonging to class $c$.\n- $i_G(t)$ (**Gini Index**): the probability that a randomly drawn item from node $t$ would be misclassified if given a random label drawn from the node's own distribution.\n- $i_H(t)$ (**Shannon Entropy**, in bits): the expected number of binary bits needed to encode a label drawn from node $t$'s distribution.\n- $\\log_2$: base-2 logarithm, with the standard convention $0 \\log_2 0 = 0$.\n\nWatch both measures break the tie on the parent $(400, 400)$ ($i_G = 0.50$, $i_H = 1.000$ bit):\n\n- **Split A $\\{(300, 100),\\,(100, 300)\\}$**: the children have proportions $(3/4, 1/4)$ and $(1/4, 3/4)$. Each has $i_G = 1 - (\\frac{9}{16} + \\frac{1}{16}) = \\frac{3}{8} = 0.375$ and $i_H = -\\frac{3}{4}\\log_2\\frac{3}{4} - \\frac{1}{4}\\log_2\\frac{1}{4} \\approx 0.8113$ bits. With $p_L = p_R = 400/800$, weighted child Gini $= 0.375$ and weighted child Entropy $\\approx 0.8113$ bits.\n- **Split B $\\{(200, 400),\\,(200, 0)\\}$**: the $600$-point child has proportions $(1/3, 2/3)$, giving $i_G = 1 - (\\frac{1}{9} + \\frac{4}{9}) = \\frac{4}{9}$ and $i_H = -\\frac{1}{3}\\log_2\\frac{1}{3} - \\frac{2}{3}\\log_2\\frac{2}{3} \\approx 0.9183$ bits; the pure $200$-point child has $i_G = i_H = 0$. Weighting by $p_L = 600/800$ and $p_R = 200/800$ gives weighted child Gini $= \\frac{600}{800} \\cdot \\frac{4}{9} = \\frac{1}{3} \\approx 0.333 < 0.375$ and weighted child Entropy $= \\frac{600}{800}(0.9183) \\approx 0.6887 < 0.8113$ bits.\n\nBoth Gini and Entropy strictly prefer Split B. On the four-quadrant trap $(160, 40) \\to (100, 0),\\,(60, 40)$, parent Gini $1 - (0.8^2 + 0.2^2) = 0.32$ drops to weighted child Gini $0.5(0) + 0.5(1 - 0.6^2 - 0.4^2) = 0.24$, giving positive gain $\\Delta i_G = 0.08 > 0$ so the tree keeps growing. In practice Gini and Entropy agree on the best split almost everywhere, with Gini avoiding logarithms.",
+          "question": "How do Gini $i_G$ and Entropy $i_H$ fix both traps?",
+          "bridge": "Replace piecewise-linear $i_E$ with a strictly concave impurity curve so separating child class proportions always yields positive gain.",
+          "body": "Both standard impurities are $0$ when pure, symmetric, maximized at uniform proportions, and **strictly concave** (giving $\\Delta i > 0$ whenever two nonempty children have different class proportions):\n\n$$i_G(t) = \\sum_{c \\in \\mathcal{C}} \\pi_c(1 - \\pi_c) = 1 - \\sum_{c \\in \\mathcal{C}} \\pi_c^2, \\qquad i_H(t) = -\\sum_{c \\in \\mathcal{C}} \\pi_c \\log_2 \\pi_c.$$\n\n- $\\pi_c$: fraction of class $c$ in node $t$.\n- $i_G(t)$ (**Gini Index**): mismatch probability under random labeling from node $t$'s distribution.\n- $i_H(t)$ (**Shannon Entropy**, in bits): expected encoding bits using base-2 log $\\log_2$ (with $0 \\log_2 0 = 0$).\n\n**Breaking the Split A vs Split B tie** from parent $(400, 400)$ ($i_G = 0.50,\\; i_H = 1.000$ bit):\n\n- **Split A $\\{(300, 100),\\,(100, 300)\\}$**: proportions $(3/4, 1/4)$ and $(1/4, 3/4)$ each give $i_G = 1 - (\\frac{9}{16} + \\frac{1}{16}) = \\frac{3}{8} = 0.375$ and $i_H = -\\frac{3}{4}\\log_2\\frac{3}{4} - \\frac{1}{4}\\log_2\\frac{1}{4} \\approx 0.8113$ bits $\\implies$ weighted $i_G = 0.375$, $i_H \\approx 0.8113$.\n- **Split B $\\{(200, 400),\\,(200, 0)\\}$**: the $600$-point child $(1/3, 2/3)$ gives $i_G = \\frac{4}{9}$ and $i_H \\approx 0.9183$ bits; the pure $200$-point child gives $0$ $\\implies$ weighted $i_G = \\frac{600}{800}\\cdot\\frac{4}{9} = \\frac{1}{3} \\approx 0.333 < 0.375$, and weighted $i_H = \\frac{600}{800}(0.9183) \\approx 0.6887 < 0.8113$ bits.\n\nBoth criteria strictly choose Split B—and on the 4-quadrant trap $(160, 40) \\to (100, 0),\\,(60, 40)$, Gini gives $\\Delta i_G = 0.32 - 0.5(0) - 0.5(0.48) = 0.08 > 0$.",
           "practice": [
             {
               "questionId": "r22-p1-gini-fractions",
               "part": "Parts (a)–(b)",
-              "label": "Compute exact-fraction Gini index and split gain $\\Delta i_G$",
-              "styleHint": "Keep exact fractions until the final subtraction to avoid rounding drift."
+              "label": "Compute exact-fraction Gini index and $\\Delta i_G$",
+              "styleHint": "Keep fractions exact through the final subtraction."
             },
             {
               "questionId": "e18-p1-entropy-root",
               "part": "Parts (a)–(b)",
               "label": "Compute Entropy and Information Gain to select the root",
-              "styleHint": "Compare all candidate attributes using the given log values."
+              "styleHint": "Compare all candidate attributes using the supplied log values."
             }
           ]
         }
@@ -251,11 +181,11 @@
     {
       "id": "sec-playbook",
       "navLabel": "Playbook",
-      "eyebrow": "04 · Generalization & Exam Playbook",
-      "title": "Pruning, Regression Trees and Ensembles",
+      "eyebrow": "04 · Pruning, Regression & Ensembles",
+      "title": "Pruning, Regression Trees & k-NN vs DT",
       "tables": [
         {
-          "heading": "How the two models use training data",
+          "heading": "k-NN vs Decision Trees — Exam Comparison",
           "headers": [
             "Property",
             "k-Nearest Neighbors",
@@ -263,94 +193,35 @@
           ],
           "rows": [
             [
-              "Training and prediction",
-              "Store all $N$ inputs and targets. Naive inference computes $N$ distances in $O(ND)$ work.",
-              "Fit splits greedily during training. A query follows one root-to-leaf path in $O(\\text{depth})$ tests."
+              "Training & query cost",
+              "No training; stores $N$ points ($O(ND)$ memory and $O(ND)$ work per query).",
+              "Greedy training; fast $O(\\text{depth})$ root-to-leaf path per query."
             ],
             [
-              "Feature scale",
-              "Relative scales can completely change which neighbors are closest.",
-              "A positive rescaling of units preserves every split when thresholds scale by the same factor."
+              "Feature scaling",
+              "Highly sensitive—requires standardization or Mahalanobis distance.",
+              "Invariant to positive rescaling ($a x_j \\le a c$)."
             ],
             [
-              "Changes to training data",
-              "No retraining needed: updating or adding an example only affects distances to that point.",
-              "Even small data changes can alter optimal early splits, typically requiring rebuilding the tree."
+              "Online data updates",
+              "Easy: update stored points directly without retraining.",
+              "Hard: small changes can shift early splits, requiring rebuilding the tree."
             ],
             [
-              "Decision regions",
-              "Euclidean 1-NN partitions space into polygonal Voronoi cells.",
-              "Single-feature numeric tests $x_j \\le c$ produce axis-aligned box regions."
-            ],
-            [
-              "Model selection",
-              "Tune $k$, distance metric, and weighting on validation data.",
-              "Tune max depth, minimum leaf size, or pruning parameter on validation data."
-            ]
-          ]
-        },
-        {
-          "heading": "Quick calculation checklist",
-          "headers": [
-            "Problem pattern",
-            "First step",
-            "Watch out for"
-          ],
-          "rows": [
-            [
-              "Ties at the $k$-th distance",
-              "Sort distances and apply the specified tie rule.",
-              "A locally enlarged neighborhood includes all tied points, so $|N_k(\\mathbf{x})| > k$."
-            ],
-            [
-              "Inverse-distance weights",
-              "Compute $w_i = 1/d_i$ and sum weights per class.",
-              "Equal distances receive equal weights; handle $d_i = 0$ as an exact match."
-            ],
-            [
-              "1D regression curve matching",
-              "Compare jump locations and interval means.",
-              "Both regression trees and uniform fixed-$k$ $k$-NN produce piecewise-constant step functions."
-            ],
-            [
-              "Impurity gain $\\Delta i(s, t)$",
-              "Compute class proportions separately for parent and each child.",
-              "Weight children by $p_L, p_R$ (not $1/2$ each); use $\\log_2$ for entropy in bits."
-            ],
-            [
-              "Regression tree split",
-              "Sort by feature and test midpoints between distinct values.",
-              "Minimize $\\mathrm{SSE}_L + \\mathrm{SSE}_R$ (or weighted $p_L \\mathrm{MSE}_L + p_R \\mathrm{MSE}_R$, never unweighted average MSE)."
-            ],
-            [
-              "Reduced error pruning",
-              "Pool training counts at candidate node $t$ to pick its replacement label.",
-              "Use validation labels only to score predictions—never to choose leaf labels."
+              "Decision geometry",
+              "Polygonal Voronoi cells (1-NN Euclidean).",
+              "Axis-aligned cuboid regions (staircase on diagonals)."
             ]
           ]
         }
       ],
       "steps": [
         {
-          "id": "step-dt-overfit",
-          "question": "Should we keep splitting until training accuracy reaches $100\\%$?",
-          "bridge": "With Gini or Entropy we can split until every leaf is pure—but fitting the training set perfectly often hurts accuracy on unseen points.",
-          "body": "As a tree grows deeper, training accuracy rises monotonically toward $100\\%$ (whenever no identical feature vectors carry conflicting labels). Yet tiny leaves end up memorizing isolated noisy points instead of the true boundary. On unseen validation data, accuracy rises at first (leaving **underfitting**), peaks, and then falls as **overfitting** takes over.\n\nTo pick tree complexity honestly, lock away the test set $\\mathcal{D}_t$ and apply **$K$-fold Cross-Validation** on the remaining learning set $\\mathcal{D}_L$:\n\n- $\\mathcal{D}_L$: the learning set (all available data except the held-out test set $\\mathcal{D}_t$).\n- $K$: the number of equal folds $\\mathcal{D}_L$ is divided into (commonly $K = 5$ or $10$).\n\nFor each candidate hyperparameter (such as maximum depth), run $K$ rounds—train on $K - 1$ folds and score on the held-out fold—then average the $K$ validation scores. Setting $K = N$ gives **Leave-One-Out Cross-Validation (LOOCV)**, maximizing training data per fit at the cost of fitting $N$ separate models. Finally, refit the winning setting on all of $\\mathcal{D}_L$ and test once on $\\mathcal{D}_t$.\n\nOne direct way to prevent overfitting is **pre-pruning (early stopping)**—stopping growth at node $t$ as soon as any criterion triggers:\n\n- Node $t$ is pure: $i(t) = 0$.\n- Maximum allowed depth is reached.\n- A child branch would contain fewer than $t_n$ examples ($t_n$: minimum sample-count threshold).\n- Best split gain falls below $t_\\Delta$: $\\Delta i(s, t) < t_\\Delta$ ($t_\\Delta$: minimum gain threshold).\n- Validation accuracy stops improving.\n\nIts weakness is short-sightedness: stopping early can miss a strong two-step split whose first cut looks weak on its own.",
-          "practice": [
-            {
-              "questionId": "r18-p1-capacity-bounds",
-              "part": "Parts (a)–(b)",
-              "label": "Bound the maximum leaves and depth of binary vs continuous trees",
-              "styleHint": "Ask whether a feature can be tested more than once along a single path."
-            }
-          ]
-        },
-        {
           "id": "step-dt-pruning",
-          "question": "If we grow a full tree first, how do we cut back overfitting branches without leaking validation labels?",
-          "bridge": "Growing first lets multi-step patterns form; post-pruning then trims away branches that fail to improve validation performance.",
+          "question": "Why do deep trees overfit—and how do Reduced Error Pruning and Cost-Complexity Pruning fix it?",
+          "bridge": "Splitting until pure leaves drives training accuracy toward $100\\%$ while memorizing noise, causing validation accuracy to drop.",
           "figureId": "fig-teach-dt-pruning",
-          "body": "**Method 1 — Reduced Error Pruning ($T \\setminus T_t$):**\n\n- $T$: the fitted decision tree.\n- $t$: an internal node being considered for pruning.\n- $T_t$: the subtree consisting of all descendants below node $t$.\n- $T \\setminus T_t$: the pruned tree formed by deleting $T_t$ so node $t$ itself becomes a leaf.\n- $\\operatorname{err}_{\\mathcal{D}_V}(T)$: the classification error rate of tree $T$ measured on the validation set $\\mathcal{D}_V$.\n\nFollow two strict rules:\n\n1. **Pick $t$'s replacement label from TRAINING counts only**: pool all training examples reaching $t$'s subtree and predict their majority class. In the diagram above, node $t$'s two child leaves hold training counts $(9, 12)$ (Class 1 majority) and $(7, 6)$ (Class 0 majority) for $(\\text{Class } 0, \\text{Class } 1)$. Pooling raw counts gives $(16, 18)$, so the pruned leaf predicts **Class 1**. Counting leaves instead of raw samples would wrongly see a 1–1 tie.\n2. **Score each candidate on VALIDATION data $\\mathcal{D}_V$**: compute $\\operatorname{err}_{\\mathcal{D}_V}(T) - \\operatorname{err}_{\\mathcal{D}_V}(T \\setminus T_t)$ (only validation points passing through $t$ can change). Suppose $4$ validation points reach node $t$: $2$ enter the left leaf (true labels $1, 1$) and $2$ enter the right leaf (true labels $1, 0$). Before pruning, the left leaf gets $2/2$ right and the right leaf predicts Class 0, getting $1/2$ right ($1$ error total). After pruning $t$ into a Class-1 leaf, it gets $3/4$ right (still $1$ error total). Because $\\operatorname{err}_{\\mathcal{D}_V}(T \\setminus T_t) \\le \\operatorname{err}_{\\mathcal{D}_V}(T)$, reduced error pruning prefers the smaller tree, repeating until every remaining prune strictly increases validation error.\n\n**Method 2 — Cost-Complexity Pruning:**\n\n$$C(T) = \\sum_{\\tau=1}^{|T|} Q_\\tau(T) + \\lambda |T|.$$\n\n- $|T|$: the total number of leaf nodes in tree $T$.\n- $\\tau = 1, \\dots, |T|$: index running over all leaves.\n- $Q_\\tau(T)$: the training error inside leaf $\\tau$ (such as sum of squared errors for regression).\n- $\\lambda \\ge 0$: the complexity penalty paid for each extra leaf (chosen by cross-validation).\n\nIf pruning removes $r$ leaves net while increasing training error by $E$, the total cost changes by $E - \\lambda r$, so pruning strictly lowers cost whenever $\\lambda > E / r$.",
+          "body": "Tune tree complexity with **$K$-fold Cross-Validation** on the learning set $\\mathcal{D}_L$ (split into $K$ folds, train on $K - 1$, validate on $1$, average; $K = N$ is **LOOCV**). **Pre-pruning** stops growth early (pure node, max depth, min samples $t_n$, min gain $t_\\Delta$, or validation plateau), but can miss strong two-step splits. **Post-pruning** grows first and cuts back:\n\n**1. Reduced Error Pruning ($T \\setminus T_t$)** — delete all descendants $T_t$ below internal node $t$ so $t$ becomes a leaf:\n\n- **Rule 1 (Fit on TRAINING counts only)**: pool all training samples under $t$ to pick its majority class. In the diagram above, child leaves $(9, 12)$ and $(7, 6)$ pool to $(16, 18) \\implies$ **Class 1** (never count leaves instead of raw samples, and never use validation labels to pick leaf classes).\n- **Rule 2 (Score on VALIDATION $\\mathcal{D}_V$)**: prune if $\\operatorname{err}_{\\mathcal{D}_V}(T \\setminus T_t) \\le \\operatorname{err}_{\\mathcal{D}_V}(T)$ (where $\\operatorname{err}_{\\mathcal{D}_V}$ is validation error rate; only points passing through $t$ can change). On $4$ validation points ($2$ left with true labels $1, 1$; $2$ right with true labels $1, 0$), errors stay $1$ before and $1$ after—a tie that favors the smaller pruned tree.\n\n**2. Cost-Complexity Pruning:**\n\n$$C(T) = \\sum_{\\tau=1}^{|T|} Q_\\tau(T) + \\lambda |T|.$$\n\n- $|T|$: number of leaves in tree $T$; $\\tau = 1, \\dots, |T|$ indexes each leaf.\n- $Q_\\tau(T)$: training error in leaf $\\tau$ (e.g., sum of squared errors).\n- $\\lambda \\ge 0$: per-leaf complexity penalty (tuned by CV). If pruning removes $r$ leaves net while increasing training error by $E$, pruning lowers $C(T)$ strictly when $\\lambda > E / r$.",
           "practice": [
             {
               "questionId": "r23-p1-pruning",
@@ -361,48 +232,48 @@
             {
               "questionId": "pred-cost-complexity-pruning",
               "part": "Parts (a)–(c)",
-              "label": "Solve for the cost-complexity pruning threshold $\\lambda^*$",
-              "styleHint": "Set $C(T) = C(T \\setminus T_t)$ to find the exact break-even penalty."
+              "label": "Solve for the cost-complexity threshold $\\lambda^*$",
+              "styleHint": "Set $C(T) = C(T \\setminus T_t)$ to find the break-even penalty."
             }
           ]
         },
         {
           "id": "step-dt-regression",
-          "question": "How do Decision Trees predict continuous numbers—and why is the leaf prediction the mean?",
-          "bridge": "Cost-complexity pruning uses each leaf's training error $Q_\\tau$. For continuous targets $y_i \\in \\mathbb{R}$, choose leaf values and splits by minimizing squared error directly.",
-          "body": "Inside leaf region $R_\\tau$ containing $N_\\tau > 0$ training targets $y_i \\in \\mathbb{R}$, we want one constant prediction $a$ minimizing the leaf sum of squared errors:\n\n$$Q_\\tau(a) = \\sum_{i \\in R_\\tau} (y_i - a)^2.$$\n\n- $R_\\tau$: the feature region belonging to leaf $\\tau$.\n- $N_\\tau$: the number of training examples inside $R_\\tau$.\n- $y_i \\in \\mathbb{R}$: the true numerical target of training point $i$.\n- $a$: the candidate constant prediction for every point in $R_\\tau$.\n\nDifferentiating $Q_\\tau(a)$ with respect to $a$ and setting the first derivative $Q_\\tau'(a)$ to zero yields:\n\n$$Q_\\tau'(a) = 2 N_\\tau a - 2 \\sum_{i \\in R_\\tau} y_i = 0 \\quad\\Longrightarrow\\quad y_\\tau = \\frac{1}{N_\\tau} \\sum_{i \\in R_\\tau} y_i.$$\n\n- $y_\\tau$: the optimal leaf prediction—the **sample mean** of the targets in leaf $\\tau$.\n- $Q_\\tau''(a) = 2 N_\\tau > 0$: the positive second derivative confirms $y_\\tau$ is the unique minimum.\n\nTo pick the best split on a feature, sort the training points by that feature, test midpoints between consecutive distinct values, fit separate left and right means, and minimize $\\mathrm{SSE}_L + \\mathrm{SSE}_R$ (the sum of squared errors in the left and right children; equivalently, minimize weighted child mean squared error $p_L \\mathrm{MSE}_L + p_R \\mathrm{MSE}_R$, where $\\mathrm{MSE}_L = \\mathrm{SSE}_L / |t_L|$).\n\nComplete 1D example with four points $(x_i, y_i)$: $(-1.0, -1),\\; (0.0, 0),\\; (0.4, 1),\\; (1.3, 4)$. The parent mean is $(-1 + 0 + 1 + 4)/4 = 1$, giving parent $\\mathrm{SSE} = (-2)^2 + (-1)^2 + 0^2 + 3^2 = 14$. Check all three midpoint cuts:\n\n- $x \\le -0.5$: left $\\{-1\\}$ ($\\mathrm{SSE}_L = 0$), right $\\{0, 1, 4\\}$ (mean $5/3$, $\\mathrm{SSE}_R = 26/3 \\approx 8.67$) $\\to$ total $8.67$.\n- $x \\le 0.2$: left $\\{-1, 0\\}$ (mean $-0.5$, $\\mathrm{SSE}_L = 0.5$), right $\\{1, 4\\}$ (mean $2.5$, $\\mathrm{SSE}_R = 4.5$) $\\to$ total $5.0$.\n- $x \\le 0.85$: left $\\{-1, 0, 1\\}$ (mean $0$, $\\mathrm{SSE}_L = 2$), right $\\{4\\}$ (mean $4$, $\\mathrm{SSE}_R = 0$) $\\to$ total **$2.0$** (gain $14 - 2 = 12$). So $x \\le 0.85$ wins.\n\nWhen comparing 1D regression curves, note that a regression tree produces a **piecewise-constant step function** jumping at split thresholds—and **uniform fixed-$k$ $k$-NN regression is also piecewise constant**, jumping at midpoints where one neighbor leaves $N_k(x)$ and another enters. Only **inverse-distance weighted $k$-NN** varies smoothly between training points while the neighbor set stays fixed (and can still jump when membership changes).",
+          "question": "How do Regression Trees work—and how do their curves compare to 1D $k$-NN?",
+          "bridge": "For continuous targets $y_i \\in \\mathbb{R}$, replace class majority and impurity with squared error.",
+          "body": "In leaf region $R_\\tau$ with $N_\\tau > 0$ targets $y_i \\in \\mathbb{R}$, choose constant $a$ minimizing leaf sum of squared errors $Q_\\tau(a) = \\sum_{i \\in R_\\tau} (y_i - a)^2$:\n\n$$Q_\\tau'(a) = 2 N_\\tau a - 2 \\sum_{i \\in R_\\tau} y_i = 0 \\quad\\Longrightarrow\\quad y_\\tau = \\frac{1}{N_\\tau} \\sum_{i \\in R_\\tau} y_i.$$\n\n- $y_\\tau$: optimal leaf prediction = **sample mean** ($Q_\\tau''(a) = 2 N_\\tau > 0$ proves it is the unique minimum).\n\nTo split a feature, test midpoints between consecutive distinct values and minimize $\\mathrm{SSE}_L + \\mathrm{SSE}_R$ (equivalently weighted $p_L \\mathrm{MSE}_L + p_R \\mathrm{MSE}_R$, where $\\mathrm{MSE} = \\mathrm{SSE}/|t_{\\text{child}}|$; never unweighted average MSE).\n\n**Worked 4-point check** on $(-1.0, -1),\\; (0.0, 0),\\; (0.4, 1),\\; (1.3, 4)$ (parent mean $1$, $\\mathrm{SSE} = 14$):\n\n- $x \\le -0.5 \\implies \\mathrm{SSE} = 0 + 26/3 \\approx 8.67$.\n- $x \\le 0.2 \\implies \\mathrm{SSE} = 0.5 + 4.5 = 5.0$.\n- $x \\le 0.85 \\implies$ left $\\{-1, 0, 1\\}$ (mean $0$, $\\mathrm{SSE}_L = 2$) and right $\\{4\\}$ (mean $4$, $\\mathrm{SSE}_R = 0$) $\\implies \\mathrm{SSE} = \\mathbf{2.0}$ (best gain $14 - 2 = 12$).\n\n**1D curve trap:** Both a regression tree **and uniform fixed-$k$ $k$-NN** are **piecewise-constant step functions** (uniform $k$-NN jumps at midpoints where neighbor membership switches). Only **inverse-distance weighted $k$-NN** varies smoothly between training points while $N_k(x)$ stays fixed.",
           "practice": [
             {
               "questionId": "e23-p1-reg-tree",
               "part": "Parts (a)–(c)",
-              "label": "Find the greedy MSE regression split on four observations",
-              "styleHint": "Compute both child means and total SSE for every midpoint threshold."
+              "label": "Find the greedy MSE regression split on four points",
+              "styleHint": "Compute both child means and total SSE for every midpoint."
             },
             {
-              "questionId": "tb-bishop-1410-leaf-mean",
-              "part": "Derivation",
-              "label": "Derive why the sample mean minimizes leaf squared error",
-              "styleHint": "Set the first derivative to zero and verify convexity via the second derivative."
+              "questionId": "e24-p1-1d-regressors",
+              "part": "Parts (a)–(e)",
+              "label": "Match five 1D regression curves to $k$-NN and Decision Trees",
+              "styleHint": "Use step jump locations, smoothness, and interval means."
             }
           ]
         },
         {
           "id": "step-dt-ensembles",
-          "question": "A single tree is unstable when data changes—how do Ensembles fix it, and when should you pick $k$-NN vs a Decision Tree?",
-          "bridge": "One changed training row can flip an early split and reshape the entire subtree below it.",
-          "body": "Rather than relying on one unstable tree, **ensemble methods** combine many trees:\n\n- **Bagging (Bootstrap Aggregating)**: draw multiple datasets of size $N$ by sampling the training set *with replacement*, train one tree on each independently, and aggregate by majority vote (classification) or average (regression). Averaging diverse models sharply reduces **variance**.\n- **Random Forests**: bagged trees stay correlated if the same strong feature keeps winning the root split. Random Forests decorrelate them by searching only a **random subset of features** at each split—for $D$ total features, common rules of thumb are $\\sqrt{D}$ features for classification and $\\log_2(D)$ for regression.\n- **Boosting (AdaBoost & XGBoost)**: instead of averaging parallel trees, Boosting trains **weak learners** (such as depth-1 decision stumps) **sequentially** so each new tree focuses on fixing prior mistakes. **AdaBoost** increases weights on misclassified examples via closed-form updates and takes an error-weighted vote; **XGBoost** greedily adds trees using gradients of a regularized loss function.\n\nFinally, choose between **$k$-NN** and a **Decision Tree** by matching the problem structure:\n\n- **Online / incremental updates** (training points or labels change over time): **$k$-NN is preferable** because it has no training phase—updating a stored point is immediate and only changes distances to that point, whereas a Decision Tree typically must be rebuilt since small edits can alter optimal splits.\n- **Mixed feature scales, interpretability & fast inference**: **Decision Trees excel**—positive unit changes preserve splits, categorical and numerical features mix naturally, and prediction follows a readable root-to-leaf path in $O(\\text{depth})$ tests rather than $O(ND)$ work.",
+          "question": "How do Ensembles stabilize trees—and when should you choose $k$-NN vs a Decision Tree?",
+          "bridge": "A single tree has high variance—one edited training point can shift an early split and reshape the whole tree.",
+          "body": "**Ensembles** combine multiple trees:\n\n- **Bagging**: train trees independently on bootstrap samples (size $N$, drawn *with replacement*) and vote/average $\\to$ reduces **variance**.\n- **Random Forests**: bagging + restrict each split to a **random feature subset** (course rule of thumb for $D$ features: $\\sqrt{D}$ for classification, $\\log_2 D$ for regression) to decorrelate trees.\n- **Boosting (AdaBoost / XGBoost)**: train weak learners (e.g. depth-1 stumps) **sequentially** to fix prior errors—AdaBoost reweights misclassified points; XGBoost splits greedily using loss gradients.\n\n**Exam choice — $k$-NN vs Decision Tree** (see table below): for **online updates** (training points arrive or change over time), choose **$k$-NN** (no retraining needed; only distances to changed points update), whereas a **Decision Tree** generally must be rebuilt. For **mixed scales, interpretability, and fast $O(\\text{depth})$ queries**, choose a **Decision Tree**.",
           "practice": [
             {
               "questionId": "e25-p1-misclass-online",
               "part": "Part (c)",
-              "label": "Compare $k$-NN vs Decision Trees under online training updates",
-              "styleHint": "Contrast incremental distance recomputation against rebuilding recursive splits."
+              "label": "Choose between $k$-NN and Decision Trees for online updates",
+              "styleHint": "Contrast instant storage updates against rebuilding recursive splits."
             },
             {
-              "questionId": "e24-p1-1d-regressors",
-              "part": "Parts (a)–(e)",
-              "label": "Match five 1D regression curves to $k$-NN and Decision Tree models",
-              "styleHint": "Use step jump locations, smoothness, and interval means to distinguish each model."
+              "questionId": "r19-p1-scaling-knn-dt",
+              "part": "Parts (a)–(b)",
+              "label": "Compare $k$-NN vs Decision Trees under unit rescaling",
+              "styleHint": "Contrast distance distortion in $k$-NN against threshold scaling in trees."
             }
           ]
         }
