@@ -30,7 +30,7 @@ const { labId } = Astro.props;
 {(labId === "prob-bayes-lab" ||
   labId === "ridge-bias-lab" ||
   labId === "linclf-boundary-lab" ||
-  labId === "convex-gd-lab") && <CoreMlLabs client:visible labId={labId} />}
+  labId === "convex-gd-lab") && <CoreMlLabs client:load labId={labId} />}
 
 {(labId === "backprop-graph-lab" ||
   labId === "svm-margin-lab" ||

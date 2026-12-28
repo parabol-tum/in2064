@@ -6,71 +6,174 @@
     <div class="lab-header">
       <div class="lab-title-group">
         <span class="lab-eyebrow">Interactive Lab 2.1</span>
-        <h3 class="lab-title">Bayesian Inference: Prior × Likelihood → Posterior (Beta–Binomial)</h3>
+        <h3 class="lab-title">Coin-Flip Bayesian Lab: Prior × Likelihood → Posterior (Beta–Binomial)</h3>
       </div>
-      <div class="seg-group">
-        <button type="button" class="seg-btn" @click="setBetaPreset(1, 1, 7, 3)">Flat Prior (MLE=MAP)</button>
-        <button type="button" class="seg-btn" @click="setBetaPreset(5, 5, 7, 3)">Strong Prior (Shrinkage)</button>
-        <button type="button" class="seg-btn" @click="setBetaPreset(5, 5, 35, 15)">Large N (Data Wins)</button>
+      <div class="seg-group" role="group" aria-label="Beta-Binomial presets">
+        <button
+          v-for="pr in betaPresets"
+          :key="pr.id"
+          type="button"
+          class="seg-btn"
+          :class="{ active: activeBetaPreset === pr.id }"
+          @click="setBetaPreset(pr.a, pr.b, pr.h, pr.t)"
+        >
+          {{ pr.label }}
+        </button>
       </div>
     </div>
 
     <div class="lab-body lab-2col">
       <div class="svg-card">
-        <svg viewBox="0 0 380 230" class="viz-svg">
-          <line x1="36" y1="196" x2="360" y2="196" class="ax" />
-          <line x1="36" y1="18" x2="36" y2="196" class="ax" />
-          <!-- Prior curve (dashed muted) -->
-          <polyline :points="betaPriorPts" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 3" />
-          <!-- Likelihood curve (scaled) -->
-          <polyline :points="betaLikPts" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="2 3" />
-          <!-- Posterior curve (solid TUM blue) -->
+        <svg
+          viewBox="0 0 400 248"
+          class="viz-svg"
+          role="img"
+          aria-label="True probability density plot comparing Beta prior, scaled likelihood, and Beta posterior over coin bias theta"
+          @mousemove="onBetaHover"
+          @mouseleave="hoverTheta = null"
+        >
+          <!-- Horizontal gridlines & true density Y-axis ticks -->
+          <g v-for="tk in betaYTicks" :key="tk.val">
+            <line x1="42" :y1="tk.y" x2="380" :y2="tk.y" stroke="#e2e8f0" stroke-width="0.9" stroke-dasharray="3 3" />
+            <text x="36" :y="tk.y + 3.5" text-anchor="end" font-size="9" fill="#64748b" font-family="monospace">{{ tk.label }}</text>
+          </g>
+          <!-- Axes -->
+          <line x1="42" y1="204" x2="380" y2="204" class="ax" />
+          <line x1="42" y1="22" x2="42" y2="204" class="ax" />
+
+          <!-- Shaded Posterior & Prior regions (true density scale!) -->
+          <path :d="betaPriorArea" fill="rgba(100,116,139,0.10)" />
+          <path :d="betaPostArea" fill="rgba(48,112,179,0.15)" />
+
+          <!-- Prior curve (true PDF, dashed slate) -->
+          <polyline :points="betaPriorPts" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4" />
+          <!-- Posterior curve (true PDF, solid TUM blue) -->
           <polyline :points="betaPostPts" fill="none" stroke="#3070b3" stroke-width="2.8" />
-          <!-- MLE & MAP vertical markers -->
-          <line :x1="bx(mleTheta)" y1="22" :x2="bx(mleTheta)" y2="196" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="3 3" />
-          <line :x1="bx(mapTheta)" y1="22" :x2="bx(mapTheta)" y2="196" stroke="#3070b3" stroke-width="1.6" />
-          <circle :cx="bx(mapTheta)" :cy="196" r="4.5" fill="#3070b3" />
-          <circle :cx="bx(mleTheta)" :cy="196" r="4" fill="#dc2626" />
+          <!-- Likelihood curve (scaled to posterior peak so shape is directly comparable, drawn on top with crisp dashes) -->
+          <polyline
+            v-if="totalFlips > 0"
+            :points="betaLikPts"
+            fill="none"
+            stroke="#dc2626"
+            stroke-width="2"
+            stroke-dasharray="3 3"
+          />
+
+          <!-- Vertical estimate markers: MLE, MAP, Posterior Mean -->
+          <template v-if="mleTheta !== null">
+            <line :x1="bx(mleTheta)" y1="26" :x2="bx(mleTheta)" y2="204" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="3 3" />
+            <circle :cx="bx(mleTheta)" :cy="204" r="4" fill="#dc2626" />
+          </template>
+          <template v-if="mapTheta !== null">
+            <line :x1="bx(mapTheta)" y1="26" :x2="bx(mapTheta)" y2="204" stroke="#3070b3" stroke-width="1.8" />
+            <circle :cx="bx(mapTheta)" :cy="204" r="4.5" fill="#3070b3" />
+          </template>
+          <line :x1="bx(postMean)" y1="36" :x2="bx(postMean)" y2="204" stroke="#059669" stroke-width="1.4" stroke-dasharray="2 2" />
+          <circle :cx="bx(postMean)" :cy="204" r="3.6" fill="#059669" />
+
+          <!-- Non-overlapping top callout badges for MLE / MAP / Mean -->
+          <g v-for="tag in betaMarkerTags" :key="tag.id" font-size="9" font-weight="700" font-family="monospace">
+            <rect :x="tag.x - 19" :y="tag.y - 9" width="38" height="12" rx="3" :fill="tag.bg" />
+            <text :x="tag.x" :y="tag.y" text-anchor="middle" :fill="tag.color">{{ tag.label }}</text>
+          </g>
+
+          <!-- Interactive hover crosshair -->
+          <g v-if="hoverTheta !== null">
+            <line :x1="bx(hoverTheta)" y1="22" :x2="bx(hoverTheta)" y2="204" stroke="#0f172a" stroke-width="1" stroke-dasharray="2 2" opacity="0.55" />
+            <circle :cx="bx(hoverTheta)" :cy="by(betaPdf(hoverTheta, a0 + heads, b0 + tails))" r="4" fill="#3070b3" stroke="#fff" stroke-width="1.5" />
+            <circle :cx="bx(hoverTheta)" :cy="by(betaPdf(hoverTheta, a0, b0))" r="3.5" fill="#64748b" stroke="#fff" stroke-width="1.2" />
+          </g>
+
+          <!-- Axis tick labels -->
           <g font-size="9.5" fill="#64748b" font-family="monospace">
-            <text x="36" y="212" text-anchor="middle">0.0</text>
-            <text x="198" y="212" text-anchor="middle">0.5</text>
-            <text x="360" y="212" text-anchor="middle">1.0</text>
-            <text x="198" y="225" text-anchor="middle">Parameter θ ∈ [0, 1]</text>
+            <text x="42" y="219" text-anchor="middle">0.0</text>
+            <text x="126.5" y="219" text-anchor="middle">0.25</text>
+            <text x="211" y="219" text-anchor="middle">0.5</text>
+            <text x="295.5" y="219" text-anchor="middle">0.75</text>
+            <text x="380" y="219" text-anchor="middle">1.0</text>
+            <text x="211" y="236" text-anchor="middle">Coin bias θ = P(Heads) ∈ [0, 1]</text>
+            <text x="12" y="114" text-anchor="middle" transform="rotate(-90 12 114)">Density p(θ)</text>
           </g>
         </svg>
+
+        <div class="hover-readout">
+          <template v-if="hoverTheta !== null">
+            At <code>θ = {{ hoverTheta.toFixed(2) }}</code> ·
+            Prior <code>{{ betaPdf(hoverTheta, a0, b0).toFixed(2) }}</code> ·
+            Posterior <code>{{ betaPdf(hoverTheta, a0 + heads, b0 + tails).toFixed(2) }}</code>
+          </template>
+          <template v-else>
+            Hover over the curve to inspect true densities · Y-axis scales automatically as confidence grows!
+          </template>
+        </div>
+
         <div class="legend-strip">
-          <span><i class="sw" style="background:#94a3b8"></i>Prior Beta({{ a0 }}, {{ b0 }})</span>
-          <span><i class="sw" style="background:#dc2626"></i>Likelihood (MLE = {{ mleTheta.toFixed(2) }})</span>
+          <span><i class="sw" style="background:#64748b"></i>Prior Beta({{ a0 }}, {{ b0 }})</span>
+          <span v-if="totalFlips > 0"><i class="sw" style="background:#dc2626"></i>Likelihood (scaled shape)</span>
           <span><i class="sw" style="background:#3070b3"></i>Posterior Beta({{ a0 + heads }}, {{ b0 + tails }})</span>
+          <span><i class="sw" style="background:#059669"></i>Post. Mean (Next Flip)</span>
         </div>
       </div>
 
       <div class="ctrl-stack">
+        <!-- Quick Coin Flip Buttons -->
+        <div class="flip-bar">
+          <span class="flip-lbl">Try flipping live:</span>
+          <button type="button" class="flip-btn head" :disabled="heads >= 50" @click="heads = Math.min(50, heads + 1)">+1 Head</button>
+          <button type="button" class="flip-btn tail" :disabled="tails >= 50" @click="tails = Math.min(50, tails + 1)">+1 Tail</button>
+          <button type="button" class="flip-btn reset" @click="heads = 0; tails = 0">Clear flips</button>
+        </div>
+
         <div class="ctrl-row">
-          <label>Prior pseudo-heads <code>a = {{ a0 }}</code></label>
+          <label>Prior Beta parameter <code>a = {{ a0 }}</code> <span class="ctrl-hint">({{ a0 - 1 }} imaginary heads)</span></label>
           <input v-model.number="a0" type="range" min="1" max="15" step="1" class="slider" />
         </div>
         <div class="ctrl-row">
-          <label>Prior pseudo-tails <code>b = {{ b0 }}</code></label>
+          <label>Prior Beta parameter <code>b = {{ b0 }}</code> <span class="ctrl-hint">({{ b0 - 1 }} imaginary tails)</span></label>
           <input v-model.number="b0" type="range" min="1" max="15" step="1" class="slider" />
         </div>
         <div class="ctrl-row">
           <label>Observed Heads <code>N₁ = {{ heads }}</code></label>
-          <input v-model.number="heads" type="range" min="0" max="40" step="1" class="slider" />
+          <input v-model.number="heads" type="range" min="0" max="50" step="1" class="slider" />
         </div>
         <div class="ctrl-row">
-          <label>Observed Tails <code>N₀ = {{ tails }}</code></label>
-          <input v-model.number="tails" type="range" min="0" max="40" step="1" class="slider" />
+          <label>Observed Tails <code>N₀ = {{ tails }}</code> <span class="ctrl-hint">(Total N = {{ totalFlips }})</span></label>
+          <input v-model.number="tails" type="range" min="0" max="50" step="1" class="slider" />
         </div>
 
         <div class="metrics-strip">
-          <div class="m-chip"><span>MLE</span><strong>{{ mleTheta.toFixed(3) }}</strong></div>
-          <div class="m-chip"><span>MAP</span><strong>{{ mapTheta.toFixed(3) }}</strong></div>
-          <div class="m-chip"><span>Post Mean</span><strong>{{ postMean.toFixed(3) }}</strong></div>
+          <div class="m-chip">
+            <span>MLE (Data only)</span>
+            <strong style="color:#dc2626">{{ mleTheta === null ? '— (N=0)' : mleTheta.toFixed(3) }}</strong>
+          </div>
+          <div class="m-chip">
+            <span>MAP (Posterior peak)</span>
+            <strong style="color:#3070b3">{{ mapTheta === null ? 'Any [0,1]' : mapTheta.toFixed(3) }}</strong>
+          </div>
+          <div class="m-chip">
+            <span>P(next = H | D)</span>
+            <strong style="color:#059669">{{ postMean.toFixed(3) }}</strong>
+          </div>
         </div>
-        <p class="lab-note">
-          Watch how <strong>MAP sits between the Prior mode and MLE</strong>. Set <code>a = b = 1</code> (Uniform prior) → MAP equals MLE exactly. Increase total data <code>N₁ + N₀</code> → the prior washes out and Posterior concentrates around MLE.
-        </p>
+
+        <div class="live-eq-box">
+          <div>
+            <strong style="color:#dc2626">MLE</strong> = N₁ / N =
+            <template v-if="totalFlips > 0"><code>{{ heads }} / {{ totalFlips }} = {{ mleTheta!.toFixed(3) }}</code></template>
+            <template v-else><code>undefined (flip a coin!)</code></template>
+          </div>
+          <div>
+            <strong style="color:#3070b3">MAP</strong> = (N₁ + a − 1) / (N + a + b − 2) =
+            <template v-if="mapTheta !== null"><code>{{ a0 + heads - 1 }} / {{ a0 + b0 + totalFlips - 2 }} = {{ mapTheta.toFixed(3) }}</code></template>
+            <template v-else><code>flat Beta(1,1) — every θ ∈ [0,1] ties</code></template>
+          </div>
+          <div>
+            <strong style="color:#059669">Predictive</strong> = (N₁ + a) / (N + a + b) =
+            <code>{{ a0 + heads }} / {{ a0 + b0 + totalFlips }} = {{ postMean.toFixed(3) }}</code>
+          </div>
+        </div>
+
+        <p class="lab-note">{{ betaTakeaway }}</p>
       </div>
     </div>
   </div>
@@ -265,11 +368,26 @@ defineProps<{
   labId: "prob-bayes-lab" | "ridge-bias-lab" | "linclf-boundary-lab" | "convex-gd-lab";
 }>();
 
-// ---- Lab 2.1: Beta-Binomial ----
+// ---- Lab 2.1: Beta-Binomial (True Density Scale + Live Coin Flips) ----
 const a0 = ref(2);
 const b0 = ref(2);
 const heads = ref(7);
 const tails = ref(3);
+const hoverTheta = ref<number | null>(null);
+
+const betaPresets = [
+  { id: "three-heads", label: "3 Heads (MLE Overfits)", a: 2, b: 2, h: 3, t: 0 },
+  { id: "flat", label: "Flat Prior (MAP = MLE)", a: 1, b: 1, h: 7, t: 3 },
+  { id: "strong", label: "Strong Prior (Pulls MAP)", a: 6, b: 6, h: 7, t: 3 },
+  { id: "large-n", label: "Large N=50 (Data Wins)", a: 6, b: 6, h: 35, t: 15 },
+] as const;
+
+const activeBetaPreset = computed(() => {
+  const hit = betaPresets.find(
+    (p) => p.a === a0.value && p.b === b0.value && p.h === heads.value && p.t === tails.value
+  );
+  return hit?.id ?? null;
+});
 
 function setBetaPreset(a: number, b: number, h: number, t: number) {
   a0.value = a;
@@ -278,38 +396,157 @@ function setBetaPreset(a: number, b: number, h: number, t: number) {
   tails.value = t;
 }
 
-const mleTheta = computed(() => {
-  const n = heads.value + tails.value;
-  return n === 0 ? 0.5 : heads.value / n;
+const totalFlips = computed(() => heads.value + tails.value);
+
+const mleTheta = computed<number | null>(() => {
+  const n = totalFlips.value;
+  return n === 0 ? null : heads.value / n;
 });
-const mapTheta = computed(() => {
+
+const mapTheta = computed<number | null>(() => {
   const ap = a0.value + heads.value;
   const bp = b0.value + tails.value;
-  if (ap <= 1 && bp <= 1) return mleTheta.value;
-  return Math.max(0, Math.min(1, (ap - 1) / Math.max(1e-6, ap + bp - 2)));
+  if (ap === 1 && bp === 1) return null; // Flat Uniform(0,1): every theta ties
+  if (ap > 1 && bp === 1) return 1;
+  if (ap === 1 && bp > 1) return 0;
+  return (ap - 1) / (ap + bp - 2);
 });
-const postMean = computed(() => (a0.value + heads.value) / (a0.value + b0.value + heads.value + tails.value));
+
+const postMean = computed(() => (a0.value + heads.value) / (a0.value + b0.value + totalFlips.value));
+
+// Exact log-Gamma for integer & positive real arguments (Lanczos)
+function logGamma(z: number): number {
+  const g = 7;
+  const c = [
+    0.99999999999980993, 676.5203681218851, -1259.1392167224028,
+    771.32342877765313, -176.61502916214059, 12.507343278686905,
+    -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7,
+  ];
+  if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - logGamma(1 - z);
+  z -= 1;
+  let x = c[0];
+  for (let i = 1; i < g + 2; i++) x += c[i] / (z + i);
+  const t = z + g + 0.5;
+  return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+}
+
+function betaPdf(theta: number, a: number, b: number): number {
+  if (a === 1 && b === 1) return 1;
+  if (theta <= 0) return a === 1 ? b : 0;
+  if (theta >= 1) return b === 1 ? a : 0;
+  const logNorm = logGamma(a + b) - logGamma(a) - logGamma(b);
+  return Math.exp(logNorm + (a - 1) * Math.log(theta) + (b - 1) * Math.log(1 - theta));
+}
+
+const BETA_STEPS = 100;
+const betaPriorVals = computed(() =>
+  Array.from({ length: BETA_STEPS + 1 }, (_, i) => betaPdf(i / BETA_STEPS, a0.value, b0.value))
+);
+const betaPostVals = computed(() =>
+  Array.from({ length: BETA_STEPS + 1 }, (_, i) => betaPdf(i / BETA_STEPS, a0.value + heads.value, b0.value + tails.value))
+);
+const betaYMax = computed(() => {
+  const maxPrior = Math.max(...betaPriorVals.value);
+  const maxPost = Math.max(...betaPostVals.value);
+  const raw = Math.max(2.0, maxPrior, maxPost);
+  return Math.ceil(raw * 1.12 * 2) / 2; // nice 0.5 step ceiling so flat Beta(1,1)=1 sits calmly at y=1
+});
+const betaYTicks = computed(() => {
+  const ym = betaYMax.value;
+  return [0, ym / 2, ym].map((val) => ({
+    val,
+    y: by(val),
+    label: val.toFixed(1),
+  }));
+});
 
 function bx(t: number) {
-  return 36 + t * 324;
+  return 42 + t * 338;
 }
-function betaCurve(a: number, b: number) {
-  const vals: number[] = [];
-  const N = 80;
-  let mx = 1e-9;
-  for (let i = 0; i <= N; i++) {
-    const t = Math.max(0.005, Math.min(0.995, i / N));
-    const logv = (a - 1) * Math.log(t) + (b - 1) * Math.log(1 - t);
-    vals.push(logv);
+function by(density: number) {
+  const clamped = Math.max(0, Math.min(betaYMax.value, density));
+  return 204 - (clamped / betaYMax.value) * 172;
+}
+function toPolyline(vals: number[]) {
+  return vals.map((v, i) => `${bx(i / BETA_STEPS).toFixed(1)},${by(v).toFixed(1)}`).join(" ");
+}
+function toArea(vals: number[]) {
+  const pts = vals.map((v, i) => `${bx(i / BETA_STEPS).toFixed(1)},${by(v).toFixed(1)}`).join(" L");
+  return `M42,204 L${pts} L380,204 Z`;
+}
+
+const betaPriorPts = computed(() => toPolyline(betaPriorVals.value));
+const betaPriorArea = computed(() => toArea(betaPriorVals.value));
+const betaPostPts = computed(() => toPolyline(betaPostVals.value));
+const betaPostArea = computed(() => toArea(betaPostVals.value));
+
+// Likelihood L(theta) = theta^H (1-theta)^T is NOT a density over theta;
+// scale its peak to 88% of the posterior peak so students can compare its center & width directly!
+const betaLikPts = computed(() => {
+  const h = heads.value;
+  const t = tails.value;
+  if (h + t === 0) return "";
+  const postPeak = Math.max(...betaPostVals.value, 1.0);
+  const logVals = Array.from({ length: BETA_STEPS + 1 }, (_, i) => {
+    const th = i / BETA_STEPS;
+    if (th <= 0) return h === 0 ? 0 : -Infinity;
+    if (th >= 1) return t === 0 ? 0 : -Infinity;
+    return h * Math.log(th) + t * Math.log(1 - th);
+  });
+  const maxLog = Math.max(...logVals);
+  const scaled = logVals.map((lv) => (lv === -Infinity ? 0 : Math.exp(lv - maxLog) * postPeak * 0.88));
+  return toPolyline(scaled);
+});
+
+// Smart stacked tags so MLE, MAP, and Mean labels never overlap on the plot
+const betaMarkerTags = computed(() => {
+  const raw: { id: string; x: number; label: string; color: string; bg: string }[] = [];
+  if (mleTheta.value !== null) {
+    raw.push({ id: "mle", x: Math.max(62, Math.min(360, bx(mleTheta.value))), label: "MLE", color: "#b91c1c", bg: "#fee2e2" });
   }
-  const maxLog = Math.max(...vals);
-  const norm = vals.map((lv) => Math.exp(lv - maxLog));
-  mx = Math.max(...norm, 1e-9);
-  return norm.map((v, i) => `${bx(i / N).toFixed(1)},${(196 - (v / mx) * 165).toFixed(1)}`).join(" ");
+  if (mapTheta.value !== null) {
+    raw.push({ id: "map", x: Math.max(62, Math.min(360, bx(mapTheta.value))), label: "MAP", color: "#1d4e89", bg: "#dbeafe" });
+  }
+  raw.push({ id: "mean", x: Math.max(62, Math.min(360, bx(postMean.value))), label: "Mean", color: "#047857", bg: "#d1fae5" });
+  const placed: (typeof raw[number] & { y: number })[] = [];
+  const rows = [14, 28, 42];
+  for (const item of raw) {
+    let rowIdx = 0;
+    while (rowIdx < rows.length - 1 && placed.some((p) => p.y === rows[rowIdx] && Math.abs(p.x - item.x) < 42)) {
+      rowIdx++;
+    }
+    placed.push({ ...item, y: rows[rowIdx] });
+  }
+  return placed;
+});
+
+function onBetaHover(ev: MouseEvent) {
+  const svgEl = ev.currentTarget as SVGSVGElement;
+  const rect = svgEl.getBoundingClientRect();
+  if (!rect.width) return;
+  const svgX = ((ev.clientX - rect.left) / rect.width) * 400;
+  const t = (svgX - 42) / 338;
+  hoverTheta.value = t >= 0 && t <= 1 ? Math.round(t * 100) / 100 : null;
 }
-const betaPriorPts = computed(() => betaCurve(a0.value, b0.value));
-const betaLikPts = computed(() => betaCurve(heads.value + 1, tails.value + 1));
-const betaPostPts = computed(() => betaCurve(a0.value + heads.value, b0.value + tails.value));
+
+const betaTakeaway = computed(() => {
+  if (totalFlips.value === 0) {
+    return "No flips yet! Posterior equals your Prior. Click +1 Head or +1 Tail to watch Bayes' rule update your belief live.";
+  }
+  if (a0.value === 1 && b0.value === 1) {
+    return "Flat prior Beta(1, 1) adds 0 imaginary flips → MAP equals MLE exactly, while Predictive (Mean) still adds +1/+2 Laplace smoothing so 3 Heads in a row never predicts 100%.";
+  }
+  if (heads.value > 0 && tails.value === 0) {
+    if (b0.value > 1) {
+      return `After ${heads.value} straight Heads, MLE naively bets 100% (1.000). Your Prior Beta(${a0.value}, ${b0.value}) rescues MAP (${mapTheta.value!.toFixed(3)}) and Predictive (${postMean.value.toFixed(3)}) from zero-probability overfitting!`;
+    }
+    return `After ${heads.value} straight Heads with b = 1 (0 imaginary tails), both MLE and MAP hit 1.000—only Full Bayesian Predictive (${postMean.value.toFixed(3)}) stays safely below 100%!`;
+  }
+  if (totalFlips.value >= 30 && totalFlips.value >= 2 * (a0.value + b0.value - 2)) {
+    return `With N = ${totalFlips.value} flips (much larger than the prior's ${a0.value + b0.value - 2} imaginary flips), the Posterior grows tall and narrow—MLE, MAP, and Predictive converge closely!`;
+  }
+  return `Prior Beta(${a0.value}, ${b0.value}) acts like ${a0.value - 1} imaginary heads + ${b0.value - 1} imaginary tails, smoothly pulling MAP between the prior peak and MLE (${mleTheta.value!.toFixed(2)}).`;
+});
 
 // ---- Lab 3.1: Polynomial Ridge Regression ----
 const deg = ref(6);
@@ -570,5 +807,65 @@ const gdFinalLoss = computed(() => {
   font-size: 0.82rem;
   color: var(--ink-secondary);
   line-height: 1.55;
+}
+.hover-readout {
+  margin-top: 0.35rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  min-height: 1.2rem;
+}
+.flip-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.flip-lbl {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.flip-btn {
+  padding: 0.28rem 0.65rem;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  cursor: pointer;
+  transition: transform 110ms ease, background-color 140ms ease;
+}
+.flip-btn:active {
+  transform: scale(0.96);
+}
+.flip-btn.head {
+  border-color: rgba(48, 112, 179, 0.4);
+  background: var(--tum-blue-soft);
+  color: var(--tum-blue-dark);
+}
+.flip-btn.tail {
+  border-color: rgba(234, 88, 12, 0.35);
+  background: rgba(234, 88, 12, 0.08);
+  color: #c2410c;
+}
+.flip-btn.reset {
+  margin-left: auto;
+  color: var(--ink-muted);
+}
+.ctrl-hint {
+  font-weight: 400;
+  color: var(--ink-muted);
+  font-size: 0.76rem;
+}
+.live-eq-box {
+  background: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.77rem;
+  line-height: 1.65;
+  color: var(--ink-secondary);
 }
 </style>
