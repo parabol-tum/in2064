@@ -331,9 +331,19 @@
               </ul>
             </div>
 
-            <!-- Panel 5: Personal Note -->
+            <!-- Panel 5: Personal Note (sticky while scrolling through steps/formulas/traps) -->
             <div v-if="isPanelOpen(q.id, 'notes')" class="scaf-panel notes-panel" :data-panel-key="`${q.id}:notes`">
-              <div class="panel-eyebrow">Personal Cheat-Sheet Note</div>
+              <div class="notes-head">
+                <div class="panel-eyebrow">Personal Cheat-Sheet Note</div>
+                <button
+                  type="button"
+                  class="mini-link-btn note-close-btn"
+                  title="Hide note panel"
+                  @click="togglePanel(q.id, 'notes')"
+                >
+                  ✕ Hide
+                </button>
+              </div>
               <CloudStatus />
               <textarea
                 :value="store.notes[q.id] ?? ''"
@@ -523,7 +533,18 @@ function isPanelOpen(qid: string, panel: string) {
 function togglePanel(qid: string, panel: string) {
   const key = `${qid}:${panel}`;
   openPanels[key] = !openPanels[key];
-  if (openPanels[key]) scrollToPanel(key);
+  if (!openPanels[key]) return;
+  if (panel === "notes") {
+    // Notes panel is sticky in the viewport—focus without yanking scroll away from current step.
+    nextTick(() => {
+      const area = document.querySelector<HTMLTextAreaElement>(
+        `[data-panel-key="${CSS.escape(key)}"] textarea`
+      );
+      area?.focus({ preventScroll: true });
+    });
+    return;
+  }
+  scrollToPanel(key);
 }
 
 function revealedStepCount(qid: string) {
@@ -1333,9 +1354,35 @@ function askAiAbout(q: RenderedQuestion) {
   color: var(--ink-muted);
 }
 
+.notes-panel {
+  position: sticky;
+  top: calc(var(--topbar-h, 57px) + var(--ch-prog-h, 42px) + 56px);
+  bottom: 14px;
+  z-index: 18;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid var(--tum-blue-ring);
+  box-shadow: 0 -6px 22px rgba(15, 23, 42, 0.08), 0 6px 18px rgba(15, 23, 42, 0.08);
+}
+.notes-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+.notes-head .panel-eyebrow {
+  margin-bottom: 0;
+}
+.note-close-btn {
+  color: var(--ink-muted);
+  font-size: 0.74rem;
+}
 .note-area {
   margin-top: 0.55rem;
   width: 100%;
+  max-height: 36vh;
   border-radius: 8px;
   border: 1px solid var(--border-strong);
   padding: 0.6rem 0.75rem;
@@ -1388,6 +1435,7 @@ function askAiAbout(q: RenderedQuestion) {
     padding-right: 0.45rem;
   }
   .q-card.is-split .q-right {
+    align-self: stretch;
     border-left: 1px solid var(--border-subtle);
     padding-left: 1.35rem;
   }
