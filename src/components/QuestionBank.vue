@@ -76,10 +76,10 @@
             <a v-if="q.variantOf" class="icon-btn variant-link" :href="`#${q.variantOf}`"
               :data-practice-jump="q.variantOf">← Original Past Exam</a>
             <button
-              v-if="APP_CONFIG.aiTutorEnabled"
+              v-if="aiVisible"
               type="button"
               class="icon-btn ai-q-btn"
-              title="Ask Parabol AI Tutor with this problem's full TUM rubric & your current attempt"
+              title="Ask about this problem with its practice steps and your current attempt"
               @click="askAiAbout(q)"
             >
               ✦ Ask AI
@@ -369,6 +369,7 @@ import { ref, reactive, computed, nextTick, onMounted, onUnmounted, watch } from
 import CloudStatus from "./CloudStatus.vue";
 import AtomDeck from "./AtomDeck.vue";
 import { APP_CONFIG } from "../lib/config";
+import { isAiTutorVisible } from "../lib/client/ai-preview";
 import type { RenderedAtom, RenderedQuestion, RenderedFormula, NumericCheck, QuestionTier } from "../lib/types";
 import { setNote, setReviewed, setWrong, toggleSavedId, loadStore, saveStore, applySm2, parseNumericInput, scoreAonOptions, type Rating, emptyStore } from "../lib/sm2";
 
@@ -397,6 +398,7 @@ function setStudyMode(mode: "test" | "review") {
 }
 
 const store = ref(emptyStore());
+const aiVisible = ref(APP_CONFIG.aiTutorEnabled);
 
 const openPanels = reactive<Record<string, boolean>>({});
 const stepCounts = reactive<Record<string, number>>({});
@@ -436,6 +438,7 @@ function onFocusQuestion(event: Event) {
 }
 
 onMounted(() => {
+  aiVisible.value = isAiTutorVisible();
   syncLocalStore();
   notifyProgress();
   window.addEventListener("ml-study-updated", syncLocalStore);

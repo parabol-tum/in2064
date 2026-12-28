@@ -1,8 +1,38 @@
-name = "parabol-ai-proxy"
+name = "parabol-in2064-tutor"
 main = "src/index.ts"
 compatibility_date = "2026-01-01"
 
-# Uncomment after running: npx wrangler kv namespace create PASS_KV
-# [[kv_namespaces]]
-# binding = "PASS_KV"
-# id = "REPLACE_WITH_KV_ID"
+[vars]
+FIREBASE_PROJECT_ID = "i2dl-c79f8"
+SITE_ORIGIN = "https://parabol-tum.github.io"
+# Maximum DeepSeek requests per Berlin day, including upstream failures.
+DAILY_CALLS = "100"
+# Applies even before billing is enabled. Set to 0 to pause all free model requests.
+FREE_CALL_CUTOFF = "60"
+PASS_DAILY_ANSWERS = "20"
+# Private-only testing lock: comma-separated Google emails allowed to use the hosted Worker.
+# Remove or set to "" when ready to launch publicly to all TUM students.
+# ALLOWED_TESTER_EMAILS = "you@gmail.com,your-second-test@gmail.com"
+# Optional paid access requires two one-time Polar product IDs and a token.
+# POLAR_ENV = "sandbox"
+# POLAR_MONTH_ID = "..."
+# POLAR_SEMESTER_ID = "..."
+
+[[d1_databases]]
+binding = "DB"
+database_name = "parabol-tutor"
+database_id = "REPLACE_WITH_D1_ID"
+
+[[ratelimits]]
+name = "BURST"
+namespace_id = "20641"
+[ratelimits.simple]
+limit = 12
+period = 60
+
+[[ratelimits]]
+name = "NETWORK"
+namespace_id = "20642"
+[ratelimits.simple]
+limit = 90
+period = 60

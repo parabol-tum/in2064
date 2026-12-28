@@ -1,3 +1,5 @@
+import { firebaseWebKey } from "./firebase-web";
+
 // Public Firebase app configuration (security is enforced by server-side
 // Firestore & RTDB rules). Reuses the TUM study Firebase project while
 // storing ML progress under its own isolated `mlProgress` field inside
@@ -31,7 +33,7 @@ export const APP_CONFIG: {
   feedbackFormUrl: string;
 } = {
   firebase: {
-    apiKey: "AIzaSyAoT0ncUPEMNT6bCP8iiNCq4m2GrZUuvas",
+    apiKey: firebaseWebKey,
     authDomain: "i2dl-c79f8.firebaseapp.com",
     projectId: "i2dl-c79f8",
     storageBucket: "i2dl-c79f8.firebasestorage.app",
@@ -48,7 +50,8 @@ export const APP_CONFIG: {
     ga4MeasurementId: import.meta.env.PUBLIC_GA4_MEASUREMENT_ID?.trim().match(/^G-[A-Z0-9]+$/)?.[0] ?? "",
     gtmContainerId: "GTM-MW86NCD8",
   },
-  // Feature flag: keep AI Tutor off production until privacy & per-provider key isolation are shipped.
+  // Feature flag: keep AI Tutor private for public visitors (auto-enabled on localhost,
+  // or privately unlockable in your own browser via `?ai_preview=parabol`).
   aiTutorEnabled: false,
   // Matches existing database.rules.json `/presence` rule (indexed by `t`).
   presencePath: "presence",

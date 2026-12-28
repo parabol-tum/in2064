@@ -216,6 +216,8 @@ export function triggerCloudSignIn(): void {
     });
 }
 
+export const signIn = triggerCloudSignIn;
+
 function stopSession() {
   session++;
   window.clearTimeout(timer);
@@ -286,6 +288,7 @@ export async function bootCloudAndPresence(): Promise<void> {
       });
 
     firebase.auth().onAuthStateChanged((user: any) => {
+      window.dispatchEvent(new Event("parabol-auth-change"));
       stopSession();
       try {
         switchOwner(user?.uid ?? null);

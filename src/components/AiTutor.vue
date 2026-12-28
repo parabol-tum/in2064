@@ -1,5 +1,6 @@
 <template>
-  <div class="ai-root no-print">
+  <div v-if="aiVisible" class="ai-root no-print">
+    <TutorInvite v-if="hostedAvailable" />
     <!-- Selection Floating "Ask AI" Pill (like labuladong's askAboutSelection) -->
     <button
       v-if="selectionText && !open"
@@ -37,6 +38,15 @@
         <div class="ai-head-left">
           <span class="ai-title">AI Tutor</span>
           <span class="ai-model-tag">{{ activeProviderLabel }}</span>
+          <button
+            v-if="showPrivateBadge"
+            type="button"
+            class="ai-private-chip"
+            title="Only visible in your browser. Click to exit private preview and view public site."
+            @click="exitAiPreview"
+          >
+            Private · Exit
+          </button>
         </div>
         <div class="ai-head-actions">
           <button
@@ -44,6 +54,7 @@
             class="ai-icon-btn"
             :class="{ active: showSettings }"
             title="Model & API settings"
+            :disabled="streaming"
             @click="showSettings = !showSettings"
           >
             Settings
@@ -56,9 +67,24 @@
           </button>
         </div>
       </header>
+      <div v-if="hostedAvailable && !showSettings && hosted" class="access-line">
+        <span role="status">{{ accessLabel }}</span>
+        <template v-if="!signedIn">
+          <button @click="signIn">Sign in with Google</button>
+          <a :href="url('/pass/')" target="_blank" rel="noopener">Plans</a>
+        </template>
+        <button v-else-if="access && !access.until" :disabled="streaming" @click="passBox?.open()">View plans</button>
+      </div>
+      <TutorPass ref="passBox" :access="access" @activated="activate" @rewarded="access = $event" />
 
       <!-- Collapsible Provider & Model Config (DeepSeek / Qwen / OpenRouter / Ollama / Custom) -->
       <div v-if="showSettings" class="ai-settings">
+        <div v-if="hostedAvailable" class="preset-pills">
+          <button type="button" class="p-pill" :class="{active:hosted}" @click="switchMode(true)">Parabol · Hosted</button>
+          <button type="button" class="p-pill" :class="{active:!hosted}" @click="switchMode(false)">My own key / Ollama</button>
+        </div>
+        <p v-if="hosted" class="w-sub">One free answer per account, including photo questions. Invite one new user to unlock five in total. Your question, practice history IDs, course context and any attached image go to DeepSeek. Switching services clears this chat.</p>
+        <template v-else>
         <div class="set-row">
           <div class="set-lbl-row">
             <label class="set-lbl">Provider Preset (OpenAI-Compatible)</label>
@@ -119,7 +145,7 @@
           </div>
           <div class="set-row">
             <label class="set-lbl">Model ID</label>
-            <input v-model="cfg.model" type="text" class="set-input" placeholder="gemini-4-hydrogen or deepseek-chat" />
+            <input v-model="cfg.model" type="text" class="set-input" placeholder="gemini-4-hydrogen or deepseek-flash" />
           </div>
         </div>
 
@@ -140,13 +166,18 @@
           {{ testStatus.msg }}
         </div>
 
+        </template>
         <div class="set-foot">
           <label class="lang-toggle">
             <input v-model="cfg.bilingual" type="checkbox" />
             <span>English + 中文点拨</span>
           </label>
+          <label class="lang-toggle">
+            <input v-model="shareNotes" type="checkbox" />
+            <span>Include up to 6 relevant notes in this chat</span>
+          </label>
           <div class="set-btns">
-            <button type="button" class="btn set-test" :disabled="testing" @click="testConnection">
+            <button v-if="!hosted" type="button" class="btn set-test" :disabled="testing" @click="testConnection">
               {{ testing ? "Testing…" : "Test" }}
             </button>
             <button type="button" class="btn btn-primary set-save" @click="saveConfig">
@@ -192,7 +223,7 @@
         </div>
         <div class="focus-title">{{ focusedProblem.title }}</div>
         <div class="focus-meta">
-          Injected: full prompt · {{ focusedFormulas.length }} exact formula{{ focusedFormulas.length === 1 ? "" : "s" }} · TUM grading rubric · {{ focusedProblem.traps.length }} traps{{ focusedProblem.studentAttempt ? " · your attempt" : "" }}
+          Question · {{ focusedFormulas.length }} linked formula{{ focusedFormulas.length === 1 ? "" : "s" }} · {{ focusedProblem.steps.some(s => s.points) ? "practice marks" : "solution steps" }} · {{ focusedProblem.traps.length }} traps{{ focusedProblem.studentAttempt ? " · your attempt" : "" }}
         </div>
         <div class="focus-chips">
           <button type="button" class="f-chip f-chip-snap" @click="triggerPhotoPicker">
@@ -205,7 +236,7 @@
             Check my traps
           </button>
           <button type="button" class="f-chip" @click="askFocused('full')">
-            Full TUM grading steps
+            Full solution steps
           </button>
           <button type="button" class="f-chip" @click="askFocused('twist')">
             Isomorphic exam twist
@@ -227,9 +258,10 @@
         <div v-if="messages.length === 0" class="ai-welcome">
           <p class="w-title">Parabol Exam-Grounded Tutor</p>
           <p class="w-sub">
-            Grounded in <strong>Prof. Günnemann's IN2064 notation, formulas (F1.1–F9.5), grading rubrics &amp; traps</strong>.
+            Use <strong>IN2064 formulas, practice solutions and common mistakes</strong> to check your reasoning. AI feedback and marks are estimates.
             Click <strong>✦ Ask AI</strong> on any problem, highlight any formula, or pick a skill below.
-            Supports <strong>DeepSeek</strong>, <strong>Qwen</strong>, <strong>Gemini</strong>, <strong>OpenRouter</strong> &amp; local <strong>Ollama</strong>.
+            <span v-if="hosted">Try one free answer per account. DeepSeek receives your questions, attachments, page context and study progress IDs. Share only material you may send.</span>
+            <span v-else>Supports <strong>DeepSeek</strong>, <strong>Qwen</strong>, <strong>Gemini</strong>, <strong>OpenRouter</strong> &amp; local <strong>Ollama</strong>.</span>
           </p>
 
           <div class="skills-grid">
@@ -253,7 +285,7 @@
         </div>
 
         <div v-if="streaming" class="thinking-bar">
-          <span>Reasoning &amp; streaming…</span>
+          <span>{{ hosted ? "Getting your answer…" : "Reasoning & streaming…" }}</span>
           <button type="button" class="stop-btn" @click="stopStream">Stop</button>
         </div>
 
@@ -268,7 +300,7 @@
         <img :src="pendingImage" alt="Handwritten draft preview" class="att-thumb" />
         <div class="att-info">
           <strong>Handwritten photo ready</strong>
-          <span>Works with Gemini 4 / 3.8 Flash or Qwen-VL for Snap &amp; Grade</span>
+          <span>{{ hosted ? "Sent to DeepSeek with this question" : "Use a model that supports images" }}</span>
         </div>
         <button type="button" class="quote-clear" @click="pendingImage = ''">Remove</button>
       </div>
@@ -298,6 +330,7 @@
           placeholder="Ask, paste screenshot (Ctrl+V), or tap 📷 to grade handwritten work…"
           @keydown.enter.exact.prevent="handleSubmit"
           @paste="onPasteImage"
+          :disabled="hosted && streaming"
         ></textarea>
         <button type="submit" class="btn btn-primary ai-send" :disabled="streaming || (!draft.trim() && !pendingImage)">
           Send
@@ -308,10 +341,17 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted, onUnmounted, nextTick } from "vue";
+import { ref, reactive, computed, onMounted, onUnmounted, nextTick, watch } from "vue";
 import katex from "katex";
 import { loadStore } from "../lib/sm2";
+import { APP_CONFIG } from "../lib/config";
+import { isAiTutorVisible, isPrivatePreviewBannerVisible, exitAiPreview } from "../lib/client/ai-preview";
 import { trackEvent } from "../lib/client/analytics";
+import { signIn } from "../lib/client/cloud";
+import { currentUser, hostedAvailable, tutorRequest, type Access } from "../lib/client/tutor";
+import TutorPass from "./TutorPass.vue";
+import TutorInvite from "./TutorInvite.vue";
+import { url } from "../lib/paths";
 import type { QuestionAiContext } from "../lib/types";
 
 export interface TutorFormulaContext {
@@ -371,12 +411,12 @@ const PROVIDER_PRESETS: ProviderPreset[] = [
     id: "deepseek",
     name: "DeepSeek",
     endpoint: "https://api.deepseek.com/v1/chat/completions",
-    model: "deepseek-chat",
+    model: "deepseek-flash",
     keyUrl: "https://platform.deepseek.com/api_keys",
     keyPlaceholder: "sk-...",
     models: [
-      { id: "deepseek-chat", label: "DeepSeek-V3" },
-      { id: "deepseek-reasoner", label: "DeepSeek-R1 (Proofs)" },
+      { id: "deepseek-flash", label: "DeepSeek Flash" },
+      { id: "deepseek-v4-pro", label: "DeepSeek V4 Pro" },
     ],
   },
   {
@@ -429,12 +469,58 @@ const PROVIDER_PRESETS: ProviderPreset[] = [
 
 const CFG_KEY = "tum-in2064-ai-tutor-cfg-v1";
 
+const aiVisible = ref(APP_CONFIG.aiTutorEnabled);
+const showPrivateBadge = ref(false);
 const open = ref(false);
 const showSettings = ref(false);
+const hosted = ref(hostedAvailable);
+const shareNotes = ref(false);
+const signedIn = ref(false);
+const accountId = ref("");
+const access = ref<Access | null>(null);
+const passBox = ref<InstanceType<typeof TutorPass>>();
+const accessLabel = computed(() => {
+  if (access.value?.until) return `Pass · ${Math.max(0,access.value.passLimit-access.value.answers)} left today · expires ` + new Date(access.value.until).toLocaleDateString("en-GB", {timeZone:"Europe/Berlin"});
+  if (!access.value) return "1 free answer per account";
+  const left = access.value.trialLimit - access.value.trialUsed;
+  return left > 0 ? `Free trial · ${left} of ${access.value.trialLimit} left` : "Free trial used";
+});
+function activate(status: Access) {
+  access.value = status;
+  trackEvent("tutor_pass_active");
+  errorMsg.value = "";
+}
+function switchMode(value: boolean) {
+  if (hosted.value !== value) {
+    resetChat();
+    hosted.value = value;
+    access.value = null;
+  }
+}
+function syncIdentity() {
+  const uid = currentUser()?.uid || "";
+  if (uid !== accountId.value) {
+    if (hosted.value && accountId.value) {
+      resetChat();
+      clearComposer();
+      clearFocusedProblem();
+    }
+    shareNotes.value = false;
+    accountId.value = uid;
+    access.value = null;
+    passBox.value?.reset();
+  }
+  signedIn.value = !!uid;
+}
 const tutorMode = ref<"hint" | "full">("hint");
 const focusedProblem = ref<QuestionAiContext | null>(null);
 const focusedFormulas = ref<TutorFormulaContext[]>([]);
 const draft = ref("");
+let suggestedDraft = "";
+function suggest(text: string) {
+  if (!draft.value.trim() || draft.value === suggestedDraft) draft.value = suggestedDraft = text;
+}
+const photoPrompt = "Check my handwritten solution against the supplied practice steps. Identify any sign, factor or notation error and suggest a concrete fix. Estimate marks only where points are provided. Flag anything unreadable.";
 const pendingImage = ref("");
 const photoInputRef = ref<HTMLInputElement | null>(null);
 const testing = ref(false);
@@ -449,6 +535,18 @@ const streaming = ref(false);
 const errorMsg = ref("");
 const scrollRef = ref<HTMLElement | null>(null);
 let abortCtrl: AbortController | null = null;
+watch([open, hosted, accountId], async ([visible, managed, uid], _, onCleanup) => {
+  if (!visible || !managed || !uid) return;
+  const ctrl = new AbortController();
+  onCleanup(() => ctrl.abort());
+  const previous = access.value;
+  try {
+    const status = await tutorRequest("access", {}, ctrl.signal);
+    if (!ctrl.signal.aborted && access.value === previous) access.value = status;
+  } catch {
+    // /ask always rechecks quota, even if this optional status refresh fails.
+  }
+});
 
 const cfg = reactive({
   provider: "gemini",
@@ -521,6 +619,7 @@ async function fetchAvailableModels() {
 }
 
 const activeProviderLabel = computed(() => {
+  if (hosted.value) return "DeepSeek Flash";
   return `${activePreset.value?.name ?? "Custom"} · ${cfg.model}`;
 });
 
@@ -565,11 +664,8 @@ async function attachImageFile(file: File) {
   try {
     pendingImage.value = await compressImage(file);
     errorMsg.value = "";
-    if (!draft.value.trim()) {
-      draft.value = focusedProblem.value
-        ? "Grade my handwritten solution strictly against the TUM IN2064 rubric: give a per-step point breakdown, pinpoint any sign/factor/notation error, estimate my score, and suggest one concrete fix."
-        : "Read my handwritten ML derivation in this photo, check every step against TUM IN2064 conventions, pinpoint any mistake, and show how to fix it.";
-    }
+    suggest(photoPrompt);
+    if (draft.value === photoPrompt) tutorMode.value = "full";
   } catch (e) {
     errorMsg.value = (e as Error)?.message ?? "Failed to attach image";
   }
@@ -611,18 +707,31 @@ async function testConnection() {
   try {
     const headers: Record<string, string> = { "Content-Type": "application/json" };
     if (cfg.apiKey.trim()) headers["Authorization"] = `Bearer ${cfg.apiKey.trim()}`;
+    const isReasoningModel = /gemini-4|reasoner|r1|o1|o3/i.test(cfg.model);
+    const payload: Record<string, unknown> = {
+      model: cfg.model,
+      messages: [{ role: "user", content: "Reply with OK" }],
+    };
+    if (isReasoningModel) {
+      if (cfg.provider === "gemini") payload.reasoning_effort = "low";
+    } else {
+      payload.max_tokens = 128;
+    }
     const res = await fetch(cfg.endpoint, {
       method: "POST",
       headers,
-      body: JSON.stringify({
-        model: cfg.model,
-        max_tokens: 12,
-        messages: [{ role: "user", content: "Reply with OK" }],
-      }),
+      body: JSON.stringify(payload),
     });
     if (!res.ok) {
-      const err = await res.text().catch(() => "");
-      throw new Error(`HTTP ${res.status}: ${err.slice(0, 140) || res.statusText}`);
+      const errText = await res.text().catch(() => "");
+      let detail = errText;
+      try {
+        const parsed = JSON.parse(errText);
+        detail = parsed?.error?.message || parsed?.[0]?.error?.message || errText;
+      } catch {
+        // keep raw text
+      }
+      throw new Error(`HTTP ${res.status}: ${detail.slice(0, 220) || res.statusText}`);
     }
     testStatus.value = { ok: true, msg: `✓ Connected successfully (${cfg.model})` };
   } catch (e) {
@@ -641,16 +750,16 @@ const skills = computed(() => [
   {
     title: "Plan Next Study Step",
     desc: "Reads your local reviewed progress & Wrong Book to prioritize what to drill next.",
-    prompt: "Look at my current review progress and Wrong Book items for this module, then recommend the exact next 3 problems I should solve and why.",
+    prompt: "Look at my current review progress and Wrong Book items for this module, then recommend up to 3 problems from the supplied index and explain why. If there is no index, suggest topics only.",
   },
   {
     title: "Visual Diagram Breakdown",
     desc: "Break down the trickiest concept in this module with a clean step-by-step ASCII diagram.",
-    prompt: `Pick the single most frequently missed exam concept in "${props.context.pageTitle}" and explain it with a clean step-by-step visual/ASCII diagram and concrete numbers.`,
+    prompt: `Pick a tricky exam concept in "${props.context.pageTitle}" and explain it with a clean step-by-step visual/ASCII diagram and concrete numbers.`,
   },
   {
     title: "Distill Exam Cheat Sheet",
-    desc: "Turn this module's formulas and your notes into a compact exam-room checklist.",
+    desc: shareNotes.value ? "Summarize formulas, shared notes and common traps." : "Summarize formulas and common traps. You can include notes in Settings.",
     prompt: `Distill the highest-yield formulas (citing their exact formula IDs from this module), exam signals, and top 5 traps in "${props.context.pageTitle}" into a compact Cheat Sheet checklist.`,
   },
 ]);
@@ -668,6 +777,7 @@ function selectPreset(id: string) {
 
 function saveConfig() {
   try {
+    if (hostedAvailable) window.localStorage.setItem("parabol.tutor.mode", hosted.value ? "hosted" : "own");
     window.localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
   } catch {
     // ignore
@@ -677,6 +787,7 @@ function saveConfig() {
 }
 
 function resetChat() {
+  shareNotes.value = false;
   stopStream();
   messages.value = [];
   errorMsg.value = "";
@@ -710,12 +821,11 @@ function onSelectionChange() {
 }
 
 function askAboutSelection() {
+  clearFocusedProblem();
   quotedText.value = selectionText.value;
   selectionText.value = "";
   open.value = true;
-  if (!draft.value.trim()) {
-    draft.value = "Explain this excerpt intuitively, show how it connects to TUM IN2064 exam problems, and point out any traps.";
-  }
+  suggest("Explain this excerpt intuitively, show how it connects to IN2064 practice problems, and point out any traps.");
 }
 
 function clearFocusedProblem() {
@@ -728,14 +838,14 @@ function askFocused(kind: "hint" | "traps" | "full" | "twist") {
   if (kind === "full") {
     tutorMode.value = "full";
     sendMessage(
-      `Walk me through the complete TUM IN2064 grading derivation for "${focusedProblem.value.title}" (${focusedProblem.value.source}), citing exact formula IDs and showing where every point is awarded.`
+      `Walk me through the complete IN2064 practice derivation for "${focusedProblem.value.title}" (${focusedProblem.value.source}), citing supplied formula IDs and marking points only where available.`
     );
     return;
   }
   if (kind === "hint") {
     tutorMode.value = "hint";
     sendMessage(
-      `Give me ONLY a crisp Step-1 Socratic hint for "${focusedProblem.value.title}" without spoiling the final answer. Tell me which formula ID to start from and what single first transformation to compute.`
+      `Give me ONLY a crisp Step-1 Socratic hint for "${focusedProblem.value.title}" without spoiling the final answer. Tell me which formula to start from (give its ID if supplied) and what single first transformation to compute.`
     );
     return;
   }
@@ -756,41 +866,51 @@ function onAskQuestionEvent(e: Event) {
     linkedFormulas?: TutorFormulaContext[];
   }>).detail;
   if (!detail?.question) return;
+  if (focusedProblem.value && focusedProblem.value.id !== detail.question.id) resetChat();
+  quotedText.value = "";
   focusedProblem.value = detail.question;
   focusedFormulas.value = detail.linkedFormulas ?? [];
   open.value = true;
-  if (!draft.value.trim()) {
-    draft.value = detail.question.studentAttempt
-      ? "Review my attempt above without spoiling the full solution — where did I slip, and what's my next step?"
-      : "Guide me into Step 1 of this problem without giving away the final answer.";
-  }
+  if (!pendingImage.value) suggest(detail.question.studentAttempt
+    ? "Review my attempt without spoiling the full solution. Where did I slip, and what's my next step?"
+    : "Guide me into Step 1 of this problem without giving away the final answer.");
 }
 
 function onKeyDown(e: KeyboardEvent) {
+  if (document.querySelector("dialog.offer[open]") || document.body.classList.contains("polar-no-scroll")) return;
   if (e.key === "Escape" && open.value) {
     open.value = false;
   }
 }
 
 onMounted(() => {
+  aiVisible.value = isAiTutorVisible();
+  if (!aiVisible.value) return;
+  showPrivateBadge.value = isPrivatePreviewBannerVisible();
   try {
     const saved = window.localStorage.getItem(CFG_KEY);
     if (saved) {
       Object.assign(cfg, JSON.parse(saved));
+      if (cfg.provider === "deepseek" && cfg.model === "deepseek-chat") cfg.model = "deepseek-flash";
       // Auto-migrate retired Gemini 2.5 defaults to active Gemini 4
       if (cfg.provider === "gemini" && /^gemini-2\.5-/i.test(cfg.model)) {
         cfg.model = "gemini-4-hydrogen";
       }
     }
+    const mode = window.localStorage.getItem("parabol.tutor.mode");
+    hosted.value = hostedAvailable && (mode === "hosted" || (!mode && !cfg.apiKey && cfg.provider !== "ollama"));
   } catch {
     // ignore
   }
+  syncIdentity();
+  window.addEventListener("parabol-auth-change", syncIdentity);
   document.addEventListener("mouseup", onSelectionChange);
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("parabol-ask-question", onAskQuestionEvent);
 });
 
 onUnmounted(() => {
+  window.removeEventListener("parabol-auth-change", syncIdentity);
   document.removeEventListener("mouseup", onSelectionChange);
   window.removeEventListener("keydown", onKeyDown);
   window.removeEventListener("parabol-ask-question", onAskQuestionEvent);
@@ -801,7 +921,10 @@ function buildSystemPrompt(): string {
   const store = loadStore();
   const reviewedIds = Object.keys(store.reviewed);
   const wrongIds = Object.keys(store.wrongBook).filter((k) => store.wrongBook[k]);
-  const noteEntries = Object.entries(store.notes).slice(0, 6);
+  const noteIds = new Set([focusedProblem.value?.id, ...(props.context.questions ?? []).map(q => q.id)]);
+  const noteEntries = shareNotes.value ? Array.from(noteIds)
+    .filter((id): id is string => !!id && !!store.notes[id])
+    .slice(0, 6).map(id => [id, store.notes[id].slice(0, 1000)]) : [];
 
   const formulaList = (props.context.formulas ?? [])
     .map((f) => {
@@ -835,15 +958,15 @@ function buildSystemPrompt(): string {
           .join("\n")
       : "";
     focusedBlock = [
-      `\n=== ACTIVE FOCUSED PROBLEM (GROUND TRUTH) ===`,
+      `\n=== FOCUSED PRACTICE PROBLEM ===`,
       `ID: ${fp.id} | Source: ${fp.source} | Topic: ${fp.topic} | Tier: ${fp.tier}`,
       `Title: ${fp.title}`,
       fp.provenance ? `Provenance: ${fp.provenance}` : "",
       `Prompt:\n${fp.prompt}`,
       fp.givens.length ? `Extracted Givens:\n${fp.givens.map((g) => `  - ${g}`).join("\n")}` : "",
-      linkedF ? `Linked Official Formulas:\n${linkedF}` : "",
-      opts ? `All-or-Nothing Options (Private Teacher Key):\n${opts}` : "",
-      `Official TUM Grading Steps (Private Teacher Rubric — ${tutorMode.value === "hint" ? "DO NOT DUMP VERBATIM IN HINT MODE; guide step by step!" : "You may explain completely with point breakdown"}):\n${rubricSteps}`,
+      linkedF ? `Linked Formulas:\n${linkedF}` : "",
+      opts ? `All-or-Nothing Options (Practice Key):\n${opts}` : "",
+      `Practice solution steps (${tutorMode.value === "hint" ? "DO NOT DUMP VERBATIM IN HINT MODE; guide step by step!" : "You may explain completely with point breakdown"}):\n${rubricSteps}`,
       fp.traps.length ? `Known TUM Exam Traps:\n${fp.traps.map((t) => `  - ${t}`).join("\n")}` : "",
       fp.studentAttempt ? `Student's Live Attempt State:\n${fp.studentAttempt}` : "",
     ]
@@ -854,11 +977,11 @@ function buildSystemPrompt(): string {
   return [
     `You are Parabol's Exam-Grounded Machine Learning Tutor specifically engineered for TUM IN2064 (Prof. Dr. Stephan Günnemann).`,
     `STRICT SYLLABUS & NOTATION GUARDRAIL:`,
-    `- Always follow Prof. Günnemann's exact IN2064 notation and the numbered formulas provided below (F1.1–F9.5). Never silently switch conventions (e.g. keep exact regularization factors, log bases, class label conventions, and TUM All-or-Nothing grading rules).`,
-    `- Stay strictly inside the TUM IN2064 syllabus (Murphy MLAPP / Bishop PRML / Boyd Convex Optimization / Goodfellow DL). If a student asks about out-of-syllabus algorithms (e.g. XGBoost, LightGBM, Transformers), politely state it is NOT tested in IN2064 and redirect to the relevant exam concept.`,
+    `- Use only the numbered formulas provided here. Keep regularization factors, log bases, label conventions and all-or-nothing rules consistent. If a link is missing, explain without inventing an ID. Never assume that marks or coverage are official. Summarize steps without assigning a total if the question has no complete point allocation.`,
+    `- Focus on the supplied IN2064 topics. Flag material beyond the provided context and relate it to the nearest relevant topic. Do not predict exam coverage.`,
     tutorMode.value === "hint"
-      ? `- ACTIVE PEDAGOGY = HINT MODE (Socratic, NO SPOILERS): Do NOT reveal the final numeric answer or full derivation upfront. Diagnose where the student is, cite the exact formula ID (e.g. F1.6), highlight the relevant exam trap, and give ONLY the next small step or guiding question — unless the student explicitly demands the full answer.`
-      : `- ACTIVE PEDAGOGY = FULL SOLUTION MODE: Present a crisp, exam-ready TUM derivation step by step, citing formula IDs and noting where exam points are awarded and where students lose marks.`,
+      ? `- ACTIVE PEDAGOGY = HINT MODE (Socratic, NO SPOILERS): Do NOT reveal the final numeric answer or full derivation upfront. Diagnose where the student is, cite a supplied formula ID if relevant, highlight the relevant exam trap, and give ONLY the next small step or guiding question. Invite the student to switch to Full Solution for the full answer.`
+      : `- ACTIVE PEDAGOGY = FULL SOLUTION MODE: Present a crisp, exam-ready TUM derivation step by step, citing available formula IDs and pointing out practice marks where supplied.`,
     `Style rules: Be crisp, intuition-first, and scannable. Use short paragraphs, bullet points, and LaTeX math ($...$ inline, $$...$$ display).`,
     cfg.bilingual
       ? `Language: Respond primarily in clear academic English, adding brief Chinese intuition cues (中文点拨) for tricky concepts.`
@@ -866,7 +989,7 @@ function buildSystemPrompt(): string {
     `\nCurrent Page: ${props.context.pageTitle}`,
     `Module Context: ${props.context.moduleSummary}`,
     props.context.reading ? `Official Reading: ${props.context.reading}` : "",
-    formulaList ? `\nModule Exact Formulas (Prof. Günnemann Conventions):\n${formulaList}` : "",
+    formulaList ? `\nModule Formulas:\n${formulaList}` : "",
     qList ? `\nModule Problems Index:\n${qList}` : "",
     focusedBlock,
     `\nStudent Local Progress (live from browser):`,
@@ -874,7 +997,7 @@ function buildSystemPrompt(): string {
     `- Wrong Book IDs (${wrongIds.length}): ${wrongIds.join(", ") || "none yet"}`,
     noteEntries.length
       ? `- Personal notes:\n${noteEntries.map(([k, v]) => `  * ${k}: ${v}`).join("\n")}`
-      : `- Personal notes: none yet`,
+      : `- No personal notes shared`,
   ]
     .filter(Boolean)
     .join("\n");
@@ -931,18 +1054,75 @@ function handleSubmit() {
   if ((!txt && !img) || streaming.value) return;
   const effectiveText =
     txt ||
-    "Grade my handwritten solution strictly against the TUM IN2064 rubric: give a per-step point breakdown, pinpoint any mistake, and show one concrete fix.";
+    photoPrompt;
+  if (img && !txt) tutorMode.value = "full";
   const finalPrompt = quotedText.value
     ? `Regarding this excerpt:\n> "${quotedText.value}"\n\n${effectiveText}`
     : effectiveText;
+  void sendMessage(finalPrompt, img || undefined, true);
+}
+
+function clearComposer() {
   draft.value = "";
   quotedText.value = "";
   pendingImage.value = "";
-  sendMessage(finalPrompt, img || undefined);
 }
 
-async function sendMessage(userText: string, imageUrl?: string) {
+async function sendHosted(userText: string, imageUrl?: string, fromComposer = false) {
+  syncIdentity();
+  if (!signedIn.value) {
+    errorMsg.value = "Sign in with Google above to use Ask AI. Your draft is saved here.";
+    await scrollBottom();
+    return;
+  }
+  const ctrl = new AbortController();
+  abortCtrl = ctrl;
+  streaming.value = true;
+  const original = draft.value;
+  const originalImage = pendingImage.value;
+  const originalQuote = quotedText.value;
+  try {
+    const messagesToSend = [
+      { role: "system", content: buildSystemPrompt() },
+      ...messages.value.slice(-10).map(({ role, content }) => ({ role, content })),
+      { role: "user", content: imageUrl ? [
+        { type: "text", text: userText }, { type: "image_url", image_url: { url: imageUrl } },
+      ] : userText },
+    ];
+    await scrollBottom();
+    const data = await tutorRequest("ask", {
+      messages: messagesToSend, mode: tutorMode.value, bilingual: cfg.bilingual,
+    }, ctrl.signal);
+    if (ctrl.signal.aborted) return;
+    const { day, trialUsed, trialLimit, inviteCode, until, billing, sandbox, demo, answers, passLimit } = data;
+    access.value = { day, trialUsed, trialLimit, inviteCode, until, billing, sandbox, demo, answers, passLimit };
+    if (!data.error && data.answer) passBox.value?.reset();
+    if (data.error === "pass_limit") {
+      errorMsg.value = "You've used today's pass allowance. It resets at midnight in Berlin.";
+      return;
+    }
+    if (data.error === "trial_limit") {
+      if (!fromComposer) suggest(userText);
+      trackEvent("tutor_trial_limit");
+      passBox.value?.open();
+      return;
+    }
+    if (!data.answer) throw Error("No answer returned. Please retry.");
+    messages.value.push({ role: "user", content: userText, imageUrl }, { role: "assistant", content: data.answer });
+    if (fromComposer && original === draft.value && originalImage === pendingImage.value && originalQuote === quotedText.value) clearComposer();
+    trackEvent("ai_tutor_ask", {provider: "parabol", has_image: !!imageUrl, mode: tutorMode.value});
+  } catch (err) {
+    if (!ctrl.signal.aborted) errorMsg.value = (err as Error).message;
+  } finally {
+    if (abortCtrl === ctrl) stopStream();
+    await scrollBottom();
+  }
+}
+
+async function sendMessage(userText: string, imageUrl?: string, fromComposer = false) {
+  if (streaming.value) return;
   errorMsg.value = "";
+  if (hosted.value) return sendHosted(userText, imageUrl, fromComposer);
   if (!cfg.endpoint.trim()) {
     showSettings.value = true;
     errorMsg.value = "Please enter an OpenAI-compatible Endpoint URL in Settings.";
@@ -954,6 +1134,7 @@ async function sendMessage(userText: string, imageUrl?: string) {
     return;
   }
 
+  if (fromComposer) clearComposer();
   const attachedImage = Boolean(imageUrl);
   trackEvent("ai_tutor_ask", {
     mode: tutorMode.value,
@@ -1018,7 +1199,7 @@ async function sendMessage(userText: string, imageUrl?: string) {
     }
 
     const reader = res.body?.getReader();
-    if (!reader) {
+    if (!reader || res.headers.get("Content-Type")?.includes("application/json")) {
       const data = await res.json();
       messages.value[assistantIdx].content = data.choices?.[0]?.message?.content ?? "";
       return;
@@ -1065,6 +1246,17 @@ async function sendMessage(userText: string, imageUrl?: string) {
 </script>
 
 <style scoped>
+.access-line {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  padding:9px 16px;
+  color:var(--ink-secondary);
+  font-size:0.8rem;
+  background:var(--bg-subtle);
+}
+.access-line button { border:0; background:transparent; color:#2266ac; font-weight:600; cursor:pointer }
 .sel-pill {
   position: fixed;
   z-index: 95;
@@ -1120,6 +1312,7 @@ async function sendMessage(userText: string, imageUrl?: string) {
 }
 
 .ai-drawer {
+  overflow-y: auto;
   position: fixed;
   top: 0;
   right: 0;
@@ -1169,6 +1362,18 @@ async function sendMessage(userText: string, imageUrl?: string) {
   text-overflow: ellipsis;
   max-width: 170px;
 }
+.ai-private-chip {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  border: 1px solid rgba(154, 91, 19, 0.35);
+  background: var(--accent-amber-soft, #fdf6e9);
+  color: var(--accent-amber, #9a5b13);
+  cursor: pointer;
+  white-space: nowrap;
+}
 
 .ai-head-actions {
   display: flex;
@@ -1191,6 +1396,8 @@ async function sendMessage(userText: string, imageUrl?: string) {
 
 /* Settings Panel */
 .ai-settings {
+  max-height: 60dvh;
+  overflow-y: auto;
   padding: 0.95rem 1.15rem;
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border-subtle);
@@ -1248,6 +1455,7 @@ async function sendMessage(userText: string, imageUrl?: string) {
 }
 .set-foot {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 0.5rem;
@@ -1409,6 +1617,7 @@ async function sendMessage(userText: string, imageUrl?: string) {
 }
 
 .ai-messages {
+  min-height: 112px;
   flex: 1;
   overflow-y: auto;
   padding: 1.15rem;

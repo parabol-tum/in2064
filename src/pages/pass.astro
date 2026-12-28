@@ -1,0 +1,11 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import TutorPass from "../components/TutorPass.vue";
+---
+<BaseLayout
+  title="IN2064 Study Pass · Parabol"
+  description="Ask about the step you got stuck on. Check a handwritten attempt, try a variation and keep the question in view."
+  noindex={true}
+>
+  <TutorPass standalone client:load />
+</BaseLayout>

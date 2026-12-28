@@ -300,7 +300,7 @@
                 {{ problemScore(q).toFixed(1) }} / 6.0 pts
               </span>
             </div>
-            <button v-if="APP_CONFIG.aiTutorEnabled" type="button" class="res-ai-btn" @click="askAiOnResult(q)">
+            <button v-if="aiVisible" type="button" class="res-ai-btn" @click="askAiOnResult(q)">
               ✦ Ask AI about this problem
             </button>
           </div>
@@ -394,6 +394,7 @@ import { ref, reactive, computed, onMounted, onUnmounted, watch, nextTick } from
 import type { NumericCheck, RenderedFormula, RenderedQuestion } from "../lib/types";
 import { loadStore, saveStore, parseNumericInput, scoreAonOptions, emptyStore } from "../lib/sm2";
 import { APP_CONFIG } from "../lib/config";
+import { isAiTutorVisible } from "../lib/client/ai-preview";
 import { pairsSampleUrl } from "../lib/paths";
 import { trackEvent } from "../lib/client/analytics";
 
@@ -413,6 +414,7 @@ const props = defineProps<{
 }>();
 
 const store = ref(emptyStore());
+const aiVisible = ref(APP_CONFIG.aiTutorEnabled);
 
 const phase = ref<"setup" | "running" | "results">("setup");
 const currentMode = ref<"full" | "past" | "sprint" | "wrong">("full");
@@ -439,6 +441,7 @@ const syncStore = () => {
 };
 
 onMounted(() => {
+  aiVisible.value = isAiTutorVisible();
   syncStore();
   window.addEventListener("ml-study-updated", syncStore);
 });

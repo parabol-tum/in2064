@@ -8,3 +8,7 @@ public/i18n/
 .DS_Store
 Thumbs.db
 *.log
+.dev.vars*
+.wrangler/
+.tutor-preview/
+.local-deploy.toml

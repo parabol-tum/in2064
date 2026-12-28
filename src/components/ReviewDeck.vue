@@ -57,7 +57,7 @@
         <span class="pill pill-blue">{{ currentCard.source }}</span>
         <span class="pill pill-neutral">{{ currentCard.topic }}</span>
         <button
-          v-if="APP_CONFIG.aiTutorEnabled"
+          v-if="aiVisible"
           type="button"
           class="fc-ai-btn"
           @click="askAiAboutCard(currentCard)"
@@ -128,6 +128,7 @@ import CloudStatus from "./CloudStatus.vue";
 import { ref, computed, onMounted, onUnmounted } from "vue";
 import type { RenderedFormula, RenderedQuestion } from "../lib/types";
 import { APP_CONFIG } from "../lib/config";
+import { isAiTutorVisible } from "../lib/client/ai-preview";
 import {
   loadStore,
   saveStore,
@@ -149,6 +150,7 @@ const props = defineProps<{
 }>();
 
 const store = ref(emptyStore());
+const aiVisible = ref(APP_CONFIG.aiTutorEnabled);
 
 type Mode = "due" | "wrong" | "all" | "notes";
 const deckMode = ref<Mode>("all");
@@ -166,6 +168,7 @@ const syncLocalStore = () => {
 };
 
 onMounted(() => {
+  aiVisible.value = isAiTutorVisible();
   syncLocalStore();
   if (dueDeck.value.length > 0) deckMode.value = "due";
   window.addEventListener("ml-study-updated", syncLocalStore);

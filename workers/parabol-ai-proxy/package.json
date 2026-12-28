@@ -1,0 +1,21 @@
+{
+  "name": "parabol-ai-proxy",
+  "version": "1.0.0",
+  "description": "IN2064 hosted AI tutor with daily quota and fixed-term passes",
+  "scripts": {
+    "test": "node --experimental-strip-types --test test/*.test.mjs",
+    "check": "tsc --noEmit",
+    "test:ui": "node test/browser.mjs"
+  },
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "jose": "^6.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "playwright-core": "^1.66.0",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.176.0"
+  }
+}

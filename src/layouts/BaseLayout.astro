@@ -15,6 +15,7 @@ interface Props {
   activeNav?: "roadmap" | "chapter" | "exams" | "simulator" | "cheatsheet" | "review";
   tutorContext?: TutorContext;
   zhBundles?: string[];
+  noindex?: boolean;
 }
 
 const {
@@ -22,6 +23,7 @@ const {
   description = "Intuition-first visual lectures, cheat-sheet linked formulas, and grounded exam predictions for TUM IN2064 Machine Learning.",
   activeNav = "roadmap",
   zhBundles = ["common"],
+  noindex = false,
   tutorContext = {
     pageTitle: "Parabol · TUM IN2064 Machine Learning — Overview & Roadmap",
     moduleSummary:
@@ -37,6 +39,7 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#3070b3" />
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -303,19 +306,26 @@ const {
             </p>
           </section>
 
-          {APP_CONFIG.aiTutorEnabled && (
-            <section class="privacy-item">
-              <div class="privacy-item-head">
-                <strong>4. Bring-Your-Own-Key AI Tutor</strong>
-                <span class="privacy-badge" data-state="local">Browser-only</span>
-              </div>
-              <p>
-                Your API key (Gemini, DeepSeek, Qwen, OpenRouter, or custom proxy) stays strictly in
-                your browser's <code>localStorage</code> and is sent only to the provider endpoint you
-                configure when you submit a question.
-              </p>
-            </section>
-          )}
+          <section class="privacy-item" data-privacy-ai-item hidden={!APP_CONFIG.aiTutorEnabled}>
+            <div class="privacy-item-head">
+              <strong>4. AI Tutor</strong>
+            </div>
+            <p>
+              Your API key (Gemini, DeepSeek, Qwen, OpenRouter, or custom proxy) stays strictly in
+              your browser's <code>localStorage</code> and is sent only to the provider endpoint you
+              configure when you submit a question.
+              When you choose Parabol hosting, Google sign-in identifies your one-time trial and any paid pass.
+              Your question, image, attempt, study progress IDs and course context go to the
+              provider you choose. Notes are included only if you enable sharing in Settings.
+              Parabol hosting processes this data through the tutor server and DeepSeek. The quota database stores a pseudonymous account
+              identifier, lifetime trial count, daily usage, a random invite code and a temporary request lock.
+              Opening an invitation creates a one-hour receipt. To confirm a referral we check
+              account creation and login times with Firebase and link two pseudonymous accounts.
+              The inviter sees only the bonus, never the invited user’s details. Paid access is checked with
+              Polar using that identifier. Do not upload sensitive information or material you
+              lack permission to share.
+            </p>
+          </section>
         </div>
 
         <div class="privacy-foot">
@@ -328,16 +338,22 @@ const {
       ↑
     </button>
 
-    {APP_CONFIG.aiTutorEnabled && <AiTutor client:idle context={tutorContext} />}
+    <AiTutor client:idle context={tutorContext} />
 
     <script>
       import { bootCloudAndPresence } from "../lib/client/cloud";
       import { initAnalytics, trackEvent } from "../lib/client/analytics";
       import { initBilingual } from "../lib/client/bilingual";
+      import { isAiTutorVisible } from "../lib/client/ai-preview";
 
       bootCloudAndPresence();
       initAnalytics();
       initBilingual();
+
+      const aiPrivacyItem = document.querySelector<HTMLElement>("[data-privacy-ai-item]");
+      if (aiPrivacyItem && isAiTutorVisible()) {
+        aiPrivacyItem.hidden = false;
+      }
 
       const footerSupport = document.querySelector<HTMLAnchorElement>('[data-support-loc="footer"]');
       footerSupport?.addEventListener("click", () => {
