@@ -267,22 +267,22 @@
       "difficulty": "easy",
       "source": "Exercise 04 · Problem 1 (WS25/26)",
       "title": "Three fits to a noisy curve",
-      "prompt": "Inputs are independent draws from $\\mathrm{Uniform}(-10,10)$ and $y_i=ax_i^3+bx_i^2+cx_i+d+\\epsilon_i$ with independent $\\epsilon_i\\sim\\mathcal N(0,1)$. The coefficients are real. For the intended case of a genuinely cubic signal and a typical finite sample with enough distinct inputs, rate the bias and variance of each unregularized least-squares fit as relatively high or low. Give a brief reason for each.\n\n**(a)** A straight line with intercept. **(b)** A polynomial through degree 3. **(c)** A polynomial through degree 10.",
+      "prompt": "Problem 1: Assume that we are given a dataset, where each sample $x_i$ and regression target $y_i$ is generated according to the following process\n$$\\begin{aligned}x_i&\\sim\\mathrm{Uniform}(-10,10)\\\\y_i&=ax_i^3+bx_i^2+cx_i+d+\\epsilon_i,\\quad\\text{where}\\quad\\epsilon_i\\sim\\mathcal N(0,1)\\quad\\text{and}\\quad a,b,c,d\\in\\mathbb R.\\end{aligned}$$\nThe 3 regression algorithms below are applied to the given data. Your task is to say what the bias and variance of these models are (low or high). Provide a 1-2 sentence explanation to each of your answers.\n\na) Linear regression\n\nb) Polynomial regression with degree 3\n\nc) Polynomial regression with degree 10",
       "formulaRefs": [
         "F3.5"
       ],
       "steps": [
         {
-          "label": "(a) Fit the line",
-          "content": "**Official solution:** High bias, low variance. A straight line cannot capture a degree 3 polynomial, so it underfits the data.\n\n**Explanation:** With only a slope and an intercept, the fitted line usually changes little across samples."
+          "label": "a)",
+          "content": "Bias: high. Variance: low.\n\nA straight line cannot capture a degree 3 polynomial (thus underfitting the data)."
         },
         {
-          "label": "(b) Fit through degree three",
-          "content": "**Official solution:** Low bias, low variance. The model matches the data-generating process, so we can achieve a good fit.\n\n**Explanation:** The four terms $1,x,x^2,x^3$ describe the true mean without any extra powers."
+          "label": "b)",
+          "content": "Bias: low. Variance: low.\n\nThe model is same as the data generating process. We can achieve a good fit."
         },
         {
-          "label": "(c) Fit through degree ten",
-          "content": "**Official solution:** Low bias, high variance. The degree is much higher than that of the true polynomial, so the model tends to overfit.\n\n**Explanation:** The seven extra powers can fit random noise. The resulting curve can change considerably from sample to sample."
+          "label": "c)",
+          "content": "Bias: low. Variance: high.\n\nSince we are using a polynomial regression with a degree much higher compared to the data generating process, the model will overfit the data."
         }
       ],
       "traps": [
@@ -308,30 +308,18 @@
       "difficulty": "medium",
       "source": "Exercise 04 · Problem 2 (WS25/26)",
       "title": "Changing the coordinates of a linear fit",
-      "prompt": "Let $X\\in\\mathbb R^{N\\times D}$ have rows $x_i^\\top$ and let $y\\in\\mathbb R^N$. Alice fits $f(x)=w^\\top x$ by least squares. Bob uses the same targets and fits $g(x)=v^\\top\\Phi(x)$ with $\\Phi(x)=A^\\top x$ for a square $D\\times D$ matrix $A$.\n\n**(a)** For invertible $A$, use the normal equations to show that their fitted functions agree for every input when the least-squares solution is unique.\n\n**(b)** If $A$ is singular, could Bob achieve strictly lower training error than Alice? Justify the comparison.",
+      "prompt": "Problem 2: Given is a training set consisting of samples $\\mathbf X=(\\mathbf x_1,\\mathbf x_2,\\ldots,\\mathbf x_N)^\\mathrm{T}$ with respective regression targets $\\mathbf y=(y_1,y_2,\\ldots,y_N)^\\mathrm{T}$ where $\\mathbf x_i\\in\\mathbb R^D$ and $y_i\\in\\mathbb R$.\n\nAlice fits a linear regression model $f(\\mathbf x_i)=\\mathbf w^T\\mathbf x_i$ to the dataset using the closed form solution for linear regression (normal equations).\n\nBob has heard that by transforming the inputs $\\mathbf x_i$ with a vector-valued function $\\boldsymbol\\Phi$, he can fit an alternative function, $g(\\mathbf x_i)=\\mathbf v^T\\boldsymbol\\Phi(\\mathbf x_i)$, using the same procedure (solving the normal equations). He decides to use a linear transformation $\\boldsymbol\\Phi(\\mathbf x_i)=\\mathbf A^T\\mathbf x_i$, where $\\mathbf A\\in\\mathbb R^{D\\times D}$ has full rank.\n\na) Show that Bob’s procedure will fit the same function as Alice’s original procedure, that is $f(\\mathbf x)=g(\\mathbf x)$ for all $\\mathbf x\\in\\mathbb R^D$ (given that $\\mathbf w$ and $\\mathbf v$ minimize the training set error).\n\nb) Can Bob’s procedure lead to a lower training set error than Alice’s if the matrix $\\mathbf A$ is not invertible? Explain your answer.",
       "formulaRefs": [
         "F3.1"
       ],
       "steps": [
         {
-          "label": "(a) Write the two systems",
-          "content": "Alice solves $X^\\top Xw=X^\\top y$. Bob solves $A^\\top X^\\top XAv=A^\\top X^\\top y$.\n\n**Explanation:** The transformed column is $A^\\top x_i$, so each row becomes $x_i^\\top A$. Bob's design matrix is $XA$."
+          "label": "a)",
+          "content": "Alice uses the normal equation directly and obtains\n$$\\mathbf w^*=(\\mathbf X^\\mathrm{T}\\mathbf X)^{-1}\\mathbf X^\\mathrm{T}\\mathbf y.$$\nBob fits the model to the transformed data and obtains\n$$\\mathbf v^*=((\\mathbf X\\mathbf A)^\\mathrm{T}(\\mathbf X\\mathbf A))^{-1}(\\mathbf X\\mathbf A)^\\mathrm{T}\\mathbf y$$\n$$=(\\mathbf A^\\mathrm{T}\\mathbf X^\\mathrm{T}\\mathbf X\\mathbf A)^{-1}\\mathbf A^\\mathrm{T}\\mathbf X^\\mathrm{T}\\mathbf y\\tag{†}$$\n$$=\\mathbf A^{-1}(\\mathbf X^\\mathrm{T}\\mathbf X)^{-1}(\\mathbf A^\\mathrm{T})^{-1}\\mathbf A^\\mathrm{T}\\mathbf X^\\mathrm{T}\\mathbf y\\tag{‡}$$\n$$=\\mathbf A^{-1}(\\mathbf X^\\mathrm{T}\\mathbf X)^{-1}\\mathbf X^\\mathrm{T}\\mathbf y=\\mathbf A^{-1}\\mathbf w^*.$$\n(Note that $\\boldsymbol\\Phi$ transforms the column vectors $\\mathbf x_i$ via $\\mathbf A^\\mathrm{T}\\mathbf x_i$ but $\\mathbf X$ contains the transposed observations $\\mathbf x_i^\\mathrm{T}$ as rows. Therefore the transformed feature matrix is $\\mathbf X\\mathbf A$)\n\nNow it is immediate to see that\n$$g(\\mathbf x_i)=\\mathbf v^{*\\mathrm{T}}\\boldsymbol\\Phi(\\mathbf x_i)=\\mathbf w^{*\\mathrm{T}}\\mathbf A^{-\\mathrm{T}}\\mathbf A^\\mathrm{T}\\mathbf x_i=\\mathbf w^{*\\mathrm{T}}\\mathbf x_i=f(\\mathbf x_i).$$"
         },
         {
-          "label": "Expand the inverse in Bob’s solution",
-          "content": "Alice obtains $w^*=(X^\\top X)^{-1}X^\\top y$. Bob obtains\n$$\\begin{aligned}\nv^*&=((XA)^\\top XA)^{-1}(XA)^\\top y\\\\\n&=(A^\\top X^\\top XA)^{-1}A^\\top X^\\top y\\\\\n&=A^{-1}(X^\\top X)^{-1}(A^\\top)^{-1}A^\\top X^\\top y\\\\\n&=A^{-1}(X^\\top X)^{-1}X^\\top y=A^{-1}w^*.\n\\end{aligned}$$\n\n**Explanation:** The inverse of a product reverses the order of its factors. Here $A$ is invertible and $X$ has full column rank."
-        },
-        {
-          "label": "Substitute into the fitted function",
-          "content": "**Official solution:** For every $x$, $g(x)=(v^*)^\\top A^\\top x=(Av^*)^\\top x=(w^*)^\\top x=f(x)$.\n\n**Explanation:** The change in the weights cancels the change in the features."
-        },
-        {
-          "label": "(b) Compare feasible weights",
-          "content": "**Official solution:** No. Any weights $v$ Bob finds are also feasible for Alice by setting $w=Av$. Bob can achieve the same training error or a higher one.\n\n**Explanation:** A singular $A$ restricts Bob to a subset of Alice's weights. This restriction could still improve test performance."
-        },
-        {
-          "label": "Extension — Rank-deficient design with invertible A",
-          "content": "**Note:** If $X$ is rank deficient and $A$ is invertible, $v=A^{-1}w$ still pairs minimizers because $\\|XAv-y\\|^2=\\|Xw-y\\|^2$. Independently chosen minimizers agree on the training predictions but may differ on new inputs."
+          "label": "b)",
+          "content": "Any weights $\\mathbf v^*$ Bob finds are also feasible for Alice by letting $\\mathbf w=\\mathbf A\\mathbf v^*$. Therefore Bob can only access a subset of the parameter space and cannot achieve a lower loss value than Alice. (It could still be equal but it cannot be better.)\n\nNote that we are only talking about training error in this example, not test error. Bob might manage to find a model that generalizes better than Alice’s, but Alice will always be able to fit the training data at least as well as Bob."
         }
       ],
       "traps": [
@@ -354,63 +342,30 @@
       "moduleId": "ch03-linreg",
       "topic": "Ordinary Least Squares",
       "tier": "textbook-exercise",
-      "kind": "numeric",
+      "kind": "derivation",
       "difficulty": "easy",
-      "source": "Exercise 04 · Problem 3 (WS25/26) · Notebook companion",
-      "title": "Companion practice with a small design matrix",
-      "prompt": "**Companion practice.** The sheet directs students to `inclass_04_notebook.ipynb`. Use the following independent example to check your least-squares calculations before opening the notebook.\n\nFit $f(x)=w_0+w_1x$ by ordinary least squares to $(0,1),(1,2),(2,2)$. Form the design matrix, compute the coefficients and predict at $x=3$. How could you check the fit in NumPy?",
+      "source": "Exercise 04 · Problem 3 (WS25/26)",
+      "title": "In-class notebook",
+      "prompt": "Problem 3: See Jupyter notebook inclass_04_notebook.ipynb.",
       "formulaRefs": [
         "F3.1"
       ],
       "steps": [
         {
-          "label": "Build the design",
-          "content": "Use $\\Phi=\\begin{pmatrix}1&0\\\\1&1\\\\1&2\\end{pmatrix}$ and $y=(1,2,2)^\\top$. Then $\\Phi^\\top\\Phi=\\begin{pmatrix}3&3\\\\3&5\\end{pmatrix}$ and $\\Phi^\\top y=(5,6)^\\top$."
-        },
-        {
-          "label": "Solve the two equations",
-          "content": "Subtract $3w_0+3w_1=5$ from $3w_0+5w_1=6$ to get $w_1=1/2$. Substitution gives $w_0=7/6$."
-        },
-        {
-          "label": "Predict and verify",
-          "content": "The query gives $7/6+3/2=8/3$. Compute `w = np.linalg.lstsq(Phi, y, rcond=None)[0]` and check that `Phi.T @ (Phi @ w - y)` is numerically zero. The residuals $(1/6,-1/3,1/6)$ are orthogonal to both columns."
+          "label": "Source note",
+          "content": "The PDF refers to the notebook and does not include a sample solution."
         }
       ],
       "traps": [
-        "For noisy observations, checking that every residual vanishes would reject a valid least-squares fit."
+        "The sheet gives no numerical reference output."
       ],
       "givens": [
-        "Two coefficients are shared by three training rows. Keep the query out of the fit.",
-        "The intercept is a coefficient too. What input feature makes its contribution the same in every row?",
-        "Write the row for $x=0$ first, then form the two dot products with the target vector."
+        "Use the notebook named in the exercise sheet."
       ],
       "atomRefs": [
         "S9",
         "M9",
         "S17"
-      ],
-      "numericChecks": [
-        {
-          "label": "Intercept (4 d.p.)",
-          "expected": 1.1666666666666667,
-          "tolerance": 5e-05,
-          "displayExpected": "1.1667",
-          "placeholder": "Enter a fraction or decimal"
-        },
-        {
-          "label": "Slope (4 d.p.)",
-          "expected": 0.5,
-          "tolerance": 5e-05,
-          "displayExpected": "0.5000",
-          "placeholder": "Enter a fraction or decimal"
-        },
-        {
-          "label": "Prediction at x = 3 (4 d.p.)",
-          "expected": 2.6666666666666665,
-          "tolerance": 5e-05,
-          "displayExpected": "2.6667",
-          "placeholder": "Enter a fraction or decimal"
-        }
       ]
     },
     {
@@ -422,31 +377,23 @@
       "difficulty": "medium",
       "source": "Exercise 04 · Problem 4 (WS25/26)",
       "title": "Unequal contributions to a regression fit",
-      "prompt": "Each row has a feature vector $\\phi(x_i)$, a target $y_i$ and a fixed weight $t_i>0$. For $N$ observations, derive an equation for the minimizer of\n\n$$E(w)=\\frac12\\sum_{i=1}^N t_i\\big(w^\\top\\phi(x_i)-y_i\\big)^2.$$\n\nExplain what $t_i$ means **(1)** for independent Gaussian measurement noise with possibly different variances and **(2)** when identical input–target pairs occur repeatedly.",
+      "prompt": "Problem 4: Let’s assume we have a dataset where each datapoint, $(\\mathbf x_i,y_i)$ is weighted by a scalar factor which we will call $t_i$. We will assume that $t_i>0$ for all $i$. This makes the sum of squares error function look like the following:\n$$E_{\\mathrm{weighted}}(\\mathbf w)=\\frac12\\sum_{i=1}^N t_i\\left[\\mathbf w^T\\boldsymbol\\phi(\\mathbf x_i)-y_i\\right]^2$$\nFind the equation for the value of $\\mathbf w$ that minimizes this error function.\n\nFurthermore, explain how this weighting factor, $t_i$, can be interpreted in terms of\n\n1) the variance of the noise on the data and\n\n2) data points for which there are exact copies in the dataset.",
       "formulaRefs": [
         "F3.1",
         "F2.2"
       ],
       "steps": [
         {
-          "label": "Collect weighted residuals",
-          "content": "Let $T=\\operatorname{diag}(t_1,\\ldots,t_N)$ and $r=\\Phi w-y$. Then $E(w)=\\tfrac12r^\\top Tr$ and $\\nabla E=\\Phi^\\top Tr$."
+          "label": "Step 1",
+          "content": "If we define $\\mathbf T=\\mathrm{diag}(t_1,\\ldots,t_N)$ to be a diagonal matrix with $\\mathbf t$ on the diagonal, we can write the weighted sum-of-squares cost function in the form\n$$E_{\\mathrm{weighted}}(\\mathbf w)=\\frac12(\\boldsymbol\\Phi\\mathbf w-\\mathbf y)^T\\mathbf T(\\boldsymbol\\Phi\\mathbf w-\\mathbf y).$$\nNow we follow along the same steps that we used to derive the optimal solution for ordinary least squares and arrive at\n$$\\mathbf w^*_{\\mathrm{weighted}}=(\\boldsymbol\\Phi^T\\mathbf T\\boldsymbol\\Phi)^{-1}\\boldsymbol\\Phi^T\\mathbf T\\mathbf y.$$"
         },
         {
-          "label": "Solve the normal equations",
-          "content": "$\\Phi^\\top T\\Phi w=\\Phi^\\top Ty$, so $w^*=(\\Phi^\\top T\\Phi)^{-1}\\Phi^\\top Ty$ for full column rank.\n\n**Note:** Since $u^\\top\\Phi^\\top T\\Phi u=\\sum_i t_i(\\phi(x_i)^\\top u)^2\\ge0$, any solution of the normal equations minimizes the loss even if the inverse does not exist."
+          "label": "Step 2",
+          "content": "Can we understand weighted linear regression in a probabilistic context as we did with ordinary least squares? There we had modeled the regression targets as i.i.d. random variables\n$$y_i\\sim\\mathcal N\\left(\\mathbf w^T\\boldsymbol\\phi(\\mathbf x_i),\\beta^{-1}\\right)$$\nwith a common noise precision of $\\beta$. From this we derived the form of the maximum likelihood error (negative log-likelihood) as\n$$E_{\\mathrm{ML}}(\\mathbf w,\\beta)=\\beta\\underbrace{\\frac12\\sum_{i=1}^N(\\mathbf w^T\\boldsymbol\\phi(\\mathbf x_i)-y_i)^2}_{E_{\\mathrm{LS}}}-\\underbrace{\\frac N2\\ln\\beta+\\frac N2\\ln2\\pi}_{\\text{constant w.r.t. }\\mathbf w}.$$\nBut the least squares error part just stems from the definition of the normal distribution marked with (†) below.\n$$\\mathcal N\\left(y_i\\mid\\mathbf w^T\\boldsymbol\\phi(\\mathbf x_i),\\beta^{-1}\\right)\\propto\\exp\\left(-\\overbrace{\\frac\\beta2(\\mathbf w^T\\boldsymbol\\phi(\\mathbf x_i)-y_i)^2}^{(\\dagger)}\\right)$$\nFrom this we deduce that weighted least squares is equivalent to probabilistic least squares where we choose $\\beta=t_i$, in effect modeling $y_i$ as\n$$y_i\\sim\\mathcal N\\left(\\mathbf w^T\\boldsymbol\\phi(\\mathbf x_i),t_i^{-1}\\right)$$\nmaking the regression targets no longer identically distributed but still independent."
         },
         {
-          "label": "(1) Start with a common noise precision",
-          "content": "For independent $y_i\\sim\\mathcal N(w^\\top\\phi(x_i),\\beta^{-1})$,\n$$E_{\\rm ML}(w,\\beta)=\\frac\\beta2\\sum_i r_i^2-\\frac N2\\log\\beta+\\frac N2\\log(2\\pi).$$\n\n**Explanation:** The Gaussian exponent gives each squared residual the same weight $\\beta$. The last two terms are constant in $w$."
-        },
-        {
-          "label": "Allow a different precision for each observation",
-          "content": "**Official solution:** Choose precision $\\beta_i=t_i$. Then $y_i\\sim\\mathcal N(w^\\top\\phi(x_i),t_i^{-1})$ independently, and the noise variance is $1/t_i$.\n\n**Explanation:** The negative log-likelihood is $\\tfrac12\\sum_i t_i r_i^2-\\tfrac12\\sum_i\\log t_i+\\tfrac N2\\log(2\\pi)$. With fixed weights, a more precise measurement contributes more for the same error."
-        },
-        {
-          "label": "(2) Count copies",
-          "content": "**Official solution:** For $t_i\\in\\mathbb N$, the weight is the number of copies of $(x_i,y_i)$.\n\n**Explanation:** Repeating a point $k$ times adds $k$ identical squared residuals. A fractional weight is valid but has no literal copy count."
+          "label": "Step 3",
+          "content": "For $t_i\\in\\mathbb N$, $t_i$ can be regarded as an effective number of replicated observations of data point $(\\mathbf x_i,y_i)$."
         }
       ],
       "traps": [
@@ -473,23 +420,15 @@
       "difficulty": "medium",
       "source": "Exercise 04 · Problem 5 (WS25/26)",
       "title": "Least squares on an augmented dataset",
-      "prompt": "For a design $\\Phi\\in\\mathbb R^{N\\times M}$, targets $y\\in\\mathbb R^N$ and $\\lambda\\ge0$, stack an extra block of rows and targets as follows.\n\n$$\\widehat\\Phi=\\begin{pmatrix}\\Phi\\\\\\sqrt{\\lambda}I_M\\end{pmatrix},\\qquad \\widehat y=\\begin{pmatrix}y\\\\0_M\\end{pmatrix}.$$\n\nProve that ordinary least squares on these arrays is equivalent to minimizing $\\tfrac12\\|\\Phi w-y\\|_2^2+\\tfrac\\lambda2\\|w\\|_2^2$ over $w\\in\\mathbb R^M$.",
+      "prompt": "Problem 5: Show that ridge regression on a design matrix $\\boldsymbol\\Phi\\in\\mathbb R^{N\\times M}$ with regularization strength $\\lambda$ is equivalent to ordinary least squares regression with an augmented design matrix and target vector\n$$\\hat{\\boldsymbol\\Phi}=\\begin{pmatrix}\\boldsymbol\\Phi\\\\\\sqrt\\lambda\\mathbf I_M\\end{pmatrix}\\quad\\text{and}\\quad\\hat{\\mathbf y}=\\begin{pmatrix}\\mathbf y\\\\\\mathbf0_M\\end{pmatrix}.$$",
       "formulaRefs": [
         "F3.1",
         "F3.2"
       ],
       "steps": [
         {
-          "label": "Write the residual blocks",
-          "content": "$\\widehat\\Phi w-\\widehat y=\\begin{pmatrix}\\Phi w-y\\\\\\sqrt\\lambda I_Mw\\end{pmatrix}$."
-        },
-        {
-          "label": "Sum their squared lengths",
-          "content": "$\\tfrac12\\|\\widehat\\Phi w-\\widehat y\\|_2^2=\\tfrac12\\|\\Phi w-y\\|_2^2+\\tfrac12\\|\\sqrt\\lambda w\\|_2^2=\\tfrac12\\|\\Phi w-y\\|_2^2+\\tfrac\\lambda2\\|w\\|_2^2$."
-        },
-        {
-          "label": "Conclude equivalence",
-          "content": "**Official solution:** This is exactly the ridge regression loss, so the minimizers are the same.\n\n**Explanation:** The extra rows add $\\lambda I_M$ to $\\Phi^\\top\\Phi$ and leave $\\Phi^\\top y$ unchanged."
+          "label": "Solution",
+          "content": "Ordinary least squares minimizes $\\frac12(\\boldsymbol\\Phi\\mathbf w-\\mathbf y)^T(\\boldsymbol\\Phi\\mathbf w-\\mathbf y)$. Plugging in the augmented design matrix and regression target, we get\n$$\\begin{aligned}\\frac12(\\hat{\\boldsymbol\\Phi}\\mathbf w-\\hat{\\mathbf y})^T(\\hat{\\boldsymbol\\Phi}\\mathbf w-\\hat{\\mathbf y})&=\\frac12(\\boldsymbol\\Phi\\mathbf w-\\mathbf y)^T(\\boldsymbol\\Phi\\mathbf w-\\mathbf y)+\\frac12\\left(\\sqrt\\lambda\\mathbf I_M\\mathbf w\\right)^\\mathrm{T}\\left(\\sqrt\\lambda\\mathbf I_M\\mathbf w\\right)\\\\&=\\frac12\\sum_{i=1}^N(\\boldsymbol\\Phi_i\\mathbf w-y_i)^2+\\frac\\lambda2\\|\\mathbf w\\|_2^2\\end{aligned}$$\nwhich is equal to the ridge regression loss function."
         }
       ],
       "traps": [
@@ -515,23 +454,19 @@
       "difficulty": "easy",
       "source": "Exercise 04 · Problem 6 (WS25/26)",
       "title": "A loop that selects a polynomial degree",
-      "prompt": "A program loads one dataset $(X,y)$. It initializes `best_error = -1` and leaves the degree unset. For each degree in `range(1, 50)` it fits an unregularized least-squares polynomial including all lower powers, predicts on $X$, and computes mean squared error against $y$. It replaces the saved error and degree if the error is no larger than the best so far or the saved error is still $-1$. Assume exact minimization and arithmetic.\n\n**(a)** Which degree does the program print? Explain why this procedure fails to select for performance on new data.\n\n**(b)** Describe a better selection procedure without writing code.",
+      "prompt": "Problem 6: John Doe is a data scientist, and he wants to fit a polynomial regression model to his data. For this, he needs to choose the degree of the polynomial that works best for his problem.\n\nUnfortunately, John hasn’t attended IN2064, so he writes the following code for choosing the optimal degree of the polynomial:\n\n`X, y = load_data()`\n\n`best_error = -1`\n\n`best_degree = None`\n\n`for degree in range(1, 50):`\n\n`    w = fit_polynomial_regression(X, y, degree)`\n\n`    y_predicted = predict_polynomial_regression(X, w, degree)`\n\n`    error = compute_mean_squared_error(y, y_predicted)`\n\n`    if (error <= best_error) or (best_error == -1):`\n\n`        best_error = error`\n\n`        best_degree = degree`\n\n`print(\"Best degree is \" + str(best_degree))`\n\nAssume that the functions are implemented correctly and do what their name suggests.\n\na) Explain briefly why this code doesn’t do what it’s supposed to do.\n\nb) Describe a possible way to fix the problem with this code. (You don’t need to write any code, just describe the approach.)",
       "formulaRefs": [
         "F3.1",
         "F3.5"
       ],
       "steps": [
         {
-          "label": "(a) Compare consecutive fits",
-          "content": "**Official solution:** Training error cannot increase when we use a higher degree polynomial.\n\n**Explanation:** A degree-$(d+1)$ model can reproduce the degree-$d$ fit by setting its last coefficient to zero.\n\n**Note:** Training error can stay unchanged even when it is positive."
+          "label": "a)",
+          "content": "Output: Best degree is 49\n\nError on the training set always goes down when we use a higher degree polynomial (unless it’s already 0, then it stays at 0)."
         },
         {
-          "label": "Trace the comparison",
-          "content": "**Official solution:** The program prints “Best degree is 49”. It selects the degree using training error.\n\n**Explanation:** Each new fit improves or ties the previous best, and the comparison accepts ties. A lower training error may just mean a better fit to noise."
-        },
-        {
-          "label": "(b) Evaluate on unseen rows",
-          "content": "**Official solution:** Split the data into training and validation sets. Fit each degree on the training set and choose the degree with the lowest validation MSE.\n\n**Explanation:** Validation measures prediction error on unseen data. Adding regularization alone still leaves the code evaluating the training data.\n\n**Note:** Alternatively, average validation MSE across folds. Refit the chosen degree on the development data and use a separate test set for final evaluation."
+          "label": "b)",
+          "content": "Split data into train and validation sets. Choose the degree that achieves the lowest mean squared error on the validation set (not on the training set!).\n\nRemark: Regularization does not help at all in this case. No matter which $\\lambda$ you choose, higher degree polynomial is still able to fit the training data better."
         }
       ],
       "traps": [
@@ -566,7 +501,7 @@
       "difficulty": "hard",
       "source": "Exercise 04 · Problem 7 (WS25/26)",
       "title": "Unknown weights and noise precision",
-      "prompt": "Let $\\Phi\\in\\mathbb R^{N\\times M}$ have rows $\\phi(x_i)^\\top$. Conditional on $w\\in\\mathbb R^M$ and precision $\\beta>0$, the targets are independent with $y_i\\sim\\mathcal N(w^\\top\\phi(x_i),\\beta^{-1})$. The joint prior is\n\n$$p(w,\\beta)=\\mathcal N(w\\mid m_0,\\beta^{-1}S_0)\\,\\mathrm{Gamma}(\\beta\\mid a_0,b_0),$$\n\nwhere $S_0$ is positive definite and the Gamma density is proportional to $\\beta^{a_0-1}e^{-b_0\\beta}$ for $a_0,b_0>0$. For $D=(\\Phi,y)$, prove that the joint posterior is normal–Gamma and derive all four updated parameters $m_N,S_N,a_N,b_N$.\n\n**Hint.** Expand $\\log p(w,\\beta\\mid D)$ twice, first using the likelihood and prior, then using the proposed normal–Gamma posterior. Match the coefficients in the two expansions.",
+      "prompt": "Bayesian linear regression\n\nBishop 3.12\n\nIn the lecture we made the assumption that we already knew the precision (inverse variance) for our Gaussian distributions. What about when we don’t know the precision and we need to put a prior on that as well as our Gaussian prior that we already have on the weights of the model?\n\nProblem 7: It turns out that the conjugate prior for the situation when we have an unknown mean and unknown precision is a normal-gamma distribution (See section 2.3.6 in Bishop). This means that if our likelihood is as follows:\n$$p(\\mathbf y\\mid\\boldsymbol\\Phi,\\mathbf w,\\beta)=\\prod_{i=1}^N\\mathcal N(y_i\\mid\\mathbf w^T\\boldsymbol\\phi(\\mathbf x_i),\\beta^{-1})$$\nThen the conjugate prior for both $\\mathbf w$ and $\\beta$ is\n$$p(\\mathbf w,\\beta)=\\mathcal N(\\mathbf w\\mid\\mathbf m_0,\\beta^{-1}\\mathbf S_0)\\,\\mathrm{Gamma}(\\beta\\mid a_0,b_0)$$\nShow that the posterior distribution takes the same form as the prior, i.e.\n$$p(\\mathbf w,\\beta\\mid\\mathcal D)=\\mathcal N(\\mathbf w\\mid\\mathbf m_N,\\beta^{-1}\\mathbf S_N)\\,\\mathrm{Gamma}(\\beta\\mid a_N,b_N)$$\nAlso be sure to give the expressions for $\\mathbf m_N$, $\\mathbf S_N$, $a_N$, and $b_N$.\n\nHint: Expand $\\log p(\\mathbf w,\\beta\\mid\\mathcal D)$ once with the prior and likelihood and once with the presumed posterior form. The resulting expressions have to be equal, so you should be able to match all terms in the two expansions against each other and then read off the parameters of the posterior distribution.",
       "formulaRefs": [
         "F2.1",
         "F2.5",
@@ -574,28 +509,28 @@
       ],
       "steps": [
         {
-          "label": "Expand the joint log-posterior from the data and prior",
-          "content": "Let $P_0=S_0^{-1}$ and $Q(w)=\\|\\Phi w-y\\|^2+(w-m_0)^\\top P_0(w-m_0)$. Then\n$$\\begin{aligned}\\log p(w,\\beta\\mid D)&=\\log p(w,\\beta)+\\log p(y\\mid\\Phi,w,\\beta)+C\\\\&=\\left(\\tfrac{M+N}{2}+a_0-1\\right)\\log\\beta\\\\&\\quad-b_0\\beta-\\tfrac\\beta2Q(w)+C.\\end{aligned}$$\n\n**Explanation:** Only terms independent of both $w$ and $\\beta$ go into $C$."
+          "label": "Step 1",
+          "content": "It is easiest to work in log space. The log of the posterior distribution is given by\n$$\\begin{aligned}\\log p(\\mathbf w,\\beta\\mid\\mathcal D)&=\\log p(\\mathbf w,\\beta)+\\sum_{i=1}^N\\log p(y_i\\mid\\mathbf w^T\\boldsymbol\\phi(\\mathbf x_i),\\beta^{-1})+\\text{const.}\\\\&=\\frac M2\\log\\beta-\\frac\\beta2(\\mathbf w-\\mathbf m_0)^T\\mathbf S_0^{-1}(\\mathbf w-\\mathbf m_0)-b_0\\beta+(a_0-1)\\log\\beta\\\\&\\quad+\\frac N2\\log\\beta-\\frac\\beta2\\sum_{i=1}^N\\{\\mathbf w^T\\boldsymbol\\phi(\\mathbf x_i)-y_i\\}^2+\\text{const.}\\end{aligned}$$"
         },
         {
-          "label": "Expand the proposed conditional Gaussian",
-          "content": "Write $\\log p(w,\\beta\\mid D)=\\log p(w\\mid\\beta,D)+\\log p(\\beta\\mid D)$ and $P_N=S_N^{-1}$. Then\n$$\\begin{aligned}\n\\log p(w\\mid\\beta,D)\n&=C+\\frac M2\\log\\beta-\\frac\\beta2(w-m_N)^\\top P_N(w-m_N)\\\\\n&=C+\\frac M2\\log\\beta-\\frac\\beta2w^\\top P_Nw\\\\\n&\\quad+\\beta m_N^\\top P_Nw-\\frac\\beta2m_N^\\top P_Nm_N.\n\\end{aligned}$$\n\n**Explanation:** The last term is constant in $w$ but depends on $\\beta$."
+          "label": "Step 2",
+          "content": "Now we use the product rule to write the posterior distribution as $\\log p(\\mathbf w,\\beta\\mid\\mathcal D)=\\log p(\\mathbf w\\mid\\beta,\\mathcal D)+\\log p(\\beta\\mid\\mathcal D)$ and begin some elaborate pattern matching. Consider first the posterior of $\\mathbf w$. The general form of $\\log p(\\mathbf w\\mid\\beta,\\mathcal D)$ is given by\n$$-\\frac\\beta2(\\mathbf w-\\mathbf m_N)^\\mathrm{T}\\mathbf S_N^{-1}(\\mathbf w-\\mathbf m_N)+\\frac M2\\log\\beta+\\text{const.}$$\nwhich we expand to\n$$-\\frac\\beta2\\mathbf w^\\mathrm{T}\\mathbf S_N^{-1}\\mathbf w+\\beta\\mathbf m_N^\\mathrm{T}\\mathbf S_N^{-1}\\mathbf w-\\frac\\beta2\\mathbf m_N^\\mathrm{T}\\mathbf S_N^{-1}\\mathbf m_N+\\frac M2\\log\\beta+\\text{const.}$$"
         },
         {
-          "label": "Match the quadratic and linear terms in w",
-          "content": "$$\\begin{aligned}Q(w)&=w^\\top(P_0+\\Phi^\\top\\Phi)w-2(m_0^\\top P_0+y^\\top\\Phi)w+c,\\\\c&=y^\\top y+m_0^\\top P_0m_0.\\end{aligned}$$\nMatching coefficients gives $P_N=P_0+\\Phi^\\top\\Phi$ and $P_Nm_N=P_0m_0+\\Phi^\\top y$. Hence\n$$S_N=(P_0+\\Phi^\\top\\Phi)^{-1},\\qquad m_N=S_N(P_0m_0+\\Phi^\\top y).$$"
+          "label": "Step 3",
+          "content": "If we can bring some part of the combined likelihood into this form, we can read off the parameters $\\mathbf m_N$ and $\\mathbf S_N$. We begin by rewriting\n$$\\frac\\beta2\\sum_{i=1}^N\\{\\mathbf w^T\\boldsymbol\\phi(\\mathbf x_i)-y_i\\}^2=\\frac\\beta2(\\boldsymbol\\Phi\\mathbf w-\\mathbf y)^\\mathrm{T}(\\boldsymbol\\Phi\\mathbf w-\\mathbf y)=\\frac\\beta2\\mathbf w^\\mathrm{T}\\boldsymbol\\Phi^\\mathrm{T}\\boldsymbol\\Phi\\mathbf w-\\beta\\mathbf y^\\mathrm{T}\\boldsymbol\\Phi\\mathbf w+\\frac\\beta2\\mathbf y^\\mathrm{T}\\mathbf y$$\nand\n$$\\frac\\beta2(\\mathbf w-\\mathbf m_0)^\\mathrm{T}\\mathbf S_0^{-1}(\\mathbf w-\\mathbf m_0)=\\frac\\beta2\\mathbf w^\\mathrm{T}\\mathbf S_0^{-1}\\mathbf w-\\beta\\mathbf m_0^\\mathrm{T}\\mathbf S_0^{-1}\\mathbf w+\\frac\\beta2\\mathbf m_0^\\mathrm{T}\\mathbf S_0^{-1}\\mathbf m_0$$"
         },
         {
-          "label": "Complete the square and separate the two log densities",
-          "content": "$Q(w)=(w-m_N)^\\top P_N(w-m_N)+c-m_N^\\top P_Nm_N$. Thus\n$$\\begin{aligned}\\log p(\\beta\\mid D)&=(a_0-1+N/2)\\log\\beta\\\\&\\quad-\\beta\\left(b_0+\\frac{c-m_N^\\top P_Nm_N}{2}\\right)+C.\\end{aligned}$$\n\n**Explanation:** The conditional Gaussian accounts for $\\tfrac M2\\log\\beta$. Completing the square subtracts $m_N^\\top P_Nm_N$ from the constant part of $Q$."
+          "label": "Step 4",
+          "content": "Now we have to collect all quadratic terms in $\\mathbf w$ and get\n$$\\begin{aligned}\\log p(\\mathbf w,\\beta\\mid\\mathcal D)&=\\frac M2\\log\\beta-\\frac\\beta2\\mathbf w^\\mathrm{T}(\\mathbf S_0^{-1}+\\boldsymbol\\Phi^\\mathrm{T}\\boldsymbol\\Phi)\\mathbf w+\\beta(\\mathbf m_0^\\mathrm{T}\\mathbf S_0^{-1}+\\mathbf y^\\mathrm{T}\\boldsymbol\\Phi)\\overbrace{\\mathbf S_N\\mathbf S_N^{-1}}^{!}\\mathbf w\\\\&\\quad+\\left(\\frac N2+a_0-1\\right)\\log\\beta-\\left(b_0+\\frac12\\mathbf y^\\mathrm{T}\\mathbf y+\\frac12\\mathbf m_0^\\mathrm{T}\\mathbf S_0^{-1}\\mathbf m_0\\right)\\beta+\\text{const.}\\end{aligned}$$\nThis is already quite close and in this form we can already match term by term with the general form of $\\log p(\\mathbf w\\mid\\beta,\\mathcal D)$ and see that\n$$\\mathbf m_N=\\left((\\mathbf m_0^\\mathrm{T}\\mathbf S_0^{-1}+\\mathbf y^\\mathrm{T}\\boldsymbol\\Phi)\\mathbf S_N\\right)^\\mathrm{T}\\quad\\text{and}\\quad \\mathbf S_N=(\\mathbf S_0^{-1}+\\boldsymbol\\Phi^\\mathrm{T}\\boldsymbol\\Phi)^{-1}.$$"
         },
         {
-          "label": "Match the Gamma shape and rate",
-          "content": "Compare with $(a_N-1)\\log\\beta-b_N\\beta+C$. Then\n$$\\begin{aligned}\na_N&=a_0+\\frac N2,\\\\\nb_N&=b_0+\\frac12\\left(m_0^\\top P_0m_0-m_N^\\top P_Nm_N+y^\\top y\\right).\n\\end{aligned}$$\n\n**Explanation:** As a check, $b_N-b_0=Q(m_N)/2\\ge0$."
+          "label": "Step 5",
+          "content": "However, to actually bring the likelihood into the required form, we need to complete the square $\\log p(\\mathbf w,\\beta\\mid\\mathcal D)$.\n$$\\begin{aligned}&\\overbrace{\\frac M2\\log\\beta-\\frac\\beta2\\mathbf w^\\mathrm{T}(\\mathbf S_0^{-1}+\\boldsymbol\\Phi^\\mathrm{T}\\boldsymbol\\Phi)\\mathbf w+\\beta(\\mathbf m_0^\\mathrm{T}\\mathbf S_0^{-1}+\\mathbf y^\\mathrm{T}\\boldsymbol\\Phi)\\mathbf S_N\\mathbf S_N^{-1}\\mathbf w-\\frac\\beta2\\mathbf m_N^\\mathrm{T}\\mathbf S_N^{-1}\\mathbf m_N}^{\\log p(\\mathbf w|\\beta,\\mathcal D)}\\\\&+\\underbrace{\\frac\\beta2\\mathbf m_N^\\mathrm{T}\\mathbf S_N^{-1}\\mathbf m_N+\\left(\\frac N2+a_0-1\\right)\\log\\beta-\\left(b_0+\\frac12\\mathbf y^\\mathrm{T}\\mathbf y+\\frac12\\mathbf m_0^\\mathrm{T}\\mathbf S_0^{-1}\\mathbf m_0\\right)\\beta}_{\\log p(\\beta|\\mathcal D)}+\\text{const.}\\end{aligned}$$"
         },
         {
-          "label": "State the joint posterior",
-          "content": "**Official solution:** The posterior is again normal–Gamma.\n$$p(w,\\beta\\mid D)=\\mathcal N(w\\mid m_N,\\beta^{-1}S_N)\\,\\mathrm{Gamma}(\\beta\\mid a_N,b_N).$$\n\n**Explanation:** Given $\\beta$, the weights are Gaussian with covariance $\\beta^{-1}S_N$. The marginal distribution of $\\beta$ is Gamma."
+          "label": "Step 6",
+          "content": "Next we repeat the same pattern matching with $\\beta$. The general form of $\\log p(\\beta\\mid\\mathcal D)$ is\n$$\\log p(\\beta\\mid\\mathcal D)=(a_N-1)\\log\\beta-b_N\\beta+\\text{const.}$$\nLuckily, all the hard work is already done and we read off immediately\n$$a_N=\\frac N2+a_0\\quad\\text{and}\\quad b_N=b_0+\\frac12\\left(\\mathbf m_0^T\\mathbf S_0^{-1}\\mathbf m_0-\\mathbf m_N^T\\mathbf S_N^{-1}\\mathbf m_N+\\mathbf y^T\\mathbf y\\right).$$"
         }
       ],
       "traps": [
@@ -623,27 +558,19 @@
       "difficulty": "medium",
       "source": "Exercise 04 · Problem 8 (WS25/26)",
       "title": "Fitting more basis functions than observations",
-      "prompt": "Let $\\Phi\\in\\mathbb R^{N\\times M}$ contain the feature rows $\\phi(x_i)^\\top$ and let $y$ contain the $N$ observed targets. Derive a closed-form minimizer for $\\lambda>0$ of\n\n$$E(w)=\\frac12\\sum_{i=1}^N(w^\\top\\phi(x_i)-y_i)^2+\\frac\\lambda2 w^\\top w.$$\n\nWhat computational difficulty arises for ordinary least squares when $N<M$? Explain how ridge changes the system and why it resolves the difficulty.",
+      "prompt": "Problem 8: Derive the closed form solution for ridge regression error function\n$$E_{\\mathrm{ridge}}(\\mathbf w)=\\frac12\\sum_{i=1}^N(\\mathbf w^T\\boldsymbol\\phi(\\mathbf x_i)-y_i)^2+\\frac\\lambda2\\mathbf w^T\\mathbf w$$\nAdditionally, discuss the scenario when the number of training samples $N$ is smaller than the number of basis functions $M$. What computational issues arise in this case? How does regularization address them?",
       "formulaRefs": [
         "F3.1",
         "F3.2"
       ],
       "steps": [
         {
-          "label": "Derive the system",
-          "content": "$\\nabla E=\\Phi^\\top(\\Phi w-y)+\\lambda w=0$ gives $(\\Phi^\\top\\Phi+\\lambda I_M)w=\\Phi^\\top y$. Hence $w^*=(\\Phi^\\top\\Phi+\\lambda I_M)^{-1}\\Phi^\\top y$."
+          "label": "Step 1",
+          "content": "$$\\begin{aligned}E_{\\mathrm{ridge}}(\\mathbf w)&=\\frac12\\sum_{i=1}^N(\\mathbf w^T\\boldsymbol\\phi(\\mathbf x_i)-y_i)^2+\\frac\\lambda2\\mathbf w^T\\mathbf w\\\\&=\\frac12(\\boldsymbol\\Phi\\mathbf w-\\mathbf y)^T(\\boldsymbol\\Phi\\mathbf w-\\mathbf y)+\\frac\\lambda2\\mathbf w^T\\mathbf w\\end{aligned}$$\nTaking the gradient\n$$\\begin{aligned}\\nabla_{\\mathbf w}E_{\\mathrm{ridge}}(\\mathbf w)&=\\boldsymbol\\Phi^T\\boldsymbol\\Phi\\mathbf w-\\boldsymbol\\Phi^T\\mathbf y+\\lambda\\mathbf w\\\\&=(\\boldsymbol\\Phi^T\\boldsymbol\\Phi+\\lambda\\mathbf I)\\mathbf w-\\boldsymbol\\Phi^T\\mathbf y\\end{aligned}$$\nSet it to zero\n$$\\begin{aligned}(\\boldsymbol\\Phi^T\\boldsymbol\\Phi+\\lambda\\mathbf I)\\mathbf w&=\\boldsymbol\\Phi^T\\mathbf y\\\\\\mathbf w&=(\\boldsymbol\\Phi^T\\boldsymbol\\Phi+\\lambda\\mathbf I)^{-1}\\boldsymbol\\Phi^T\\mathbf y\\end{aligned}$$"
         },
         {
-          "label": "Locate the degeneracy",
-          "content": "**Official solution:** If $N<M$, $\\Phi^\\top\\Phi$ is singular and cannot be inverted.\n\n**Explanation:** Its rank is at most $N<M$, so some $u\\ne0$ satisfies $\\Phi u=0$ and $w+u$ gives the same predictions as $w$. Linearly dependent columns can also cause singularity when $N\\ge M$."
-        },
-        {
-          "label": "Verify uniqueness",
-          "content": "**Official solution:** Adding $\\lambda I_M$ makes $\\Phi^\\top\\Phi+\\lambda I_M$ positive definite and invertible for $\\lambda>0$. The minimizer is unique.\n\n**Explanation:** For every $u\\ne0$, $u^\\top(\\Phi^\\top\\Phi+\\lambda I_M)u=\\|\\Phi u\\|^2+\\lambda\\|u\\|^2>0$. Each eigenvalue increases by $\\lambda$."
-        },
-        {
-          "label": "Choose a practical solve",
-          "content": "**Note:** Solve the linear system directly to avoid forming the inverse. If $M\\gg N$, solve $(\\Phi\\Phi^\\top+\\lambda I_N)c=y$ and set $w=\\Phi^\\top c$."
+          "label": "Step 2",
+          "content": "If $N<M$ the covariance matrix $\\boldsymbol\\Phi^T\\boldsymbol\\Phi\\in\\mathbb R^{M\\times M}$ will be singular, therefore not invertible. (this may happen even if $N\\ge M$, e.g. when some features are correlated).\n\nWhen regularization is used, $\\lambda\\mathbf I$ is added to the covariance matrix, thus fixing the potential degeneracy issue and making the problem tractable."
         }
       ],
       "traps": [
@@ -666,26 +593,26 @@
       "moduleId": "ch03-linreg",
       "topic": "Ridge Regression",
       "tier": "textbook-exercise",
-      "kind": "numeric",
+      "kind": "derivation",
       "difficulty": "medium",
       "source": "Exercise 04 · Problem 9 (WS25/26)",
       "title": "A change of units in a penalized model",
-      "prompt": "A linear model without an intercept fits $w^*\\in\\mathbb R^D$ by minimizing $\\tfrac12\\|Xw-y\\|_2^2+\\tfrac\\lambda2\\|w\\|_2^2$ for $X\\in\\mathbb R^{N\\times D}$ and $\\lambda>0$. All feature values are rescaled to $X_{\\rm new}=aX$ with $a>0$. Targets stay fixed.\n\n**(a)** Give weights for the new inputs that preserve the old predictions.\n\n**(b)** Choose a regularization strength for refitting on $X_{\\rm new}$ that produces those predictions. Prove the choice.\n\n**Numerical check.** For $a=3$ and $\\lambda=2$, compute the new penalty coefficient and the multiplier on the original weights.",
+      "prompt": "Problem 9: We want to perform regression on a dataset consisting of $N$ samples $\\mathbf x_i\\in\\mathbb R^D$ with corresponding targets $y_i\\in\\mathbb R$ (represented compactly as $\\mathbf X\\in\\mathbb R^{N\\times D}$ and $\\mathbf y\\in\\mathbb R^N$).\n\nAssume that we have fitted an $L_2$-regularized linear regression model and obtained the optimal weight vector $\\mathbf w^*\\in\\mathbb R^D$ as\n$$\\mathbf w^*=\\arg\\min_{\\mathbf w}\\frac12\\sum_{i=1}^N(\\mathbf w^T\\mathbf x_i-y_i)^2+\\frac\\lambda2\\mathbf w^T\\mathbf w$$\nNote that there is no bias term.\n\nNow, assume that we obtained a new data matrix $\\mathbf X_{new}$ by scaling all samples by the same positive factor $a\\in(0,\\infty)$. That is, $\\mathbf X_{new}=a\\mathbf X$ (and respectively $\\mathbf x_i^{new}=a\\mathbf x_i$).\n\na) Find the weight vector $\\mathbf w_{new}$ that will produce the same predictions on $\\mathbf X_{new}$ as $\\mathbf w^*$ produces on $\\mathbf X$.\n\nb) Find the regularization factor $\\lambda_{new}\\in\\mathbb R$, such that the solution $\\mathbf w_{new}^*$ of the new $L_2$-regularized linear regression problem\n$$\\mathbf w^*_{new}=\\arg\\min_{\\mathbf w}\\frac12\\sum_{i=1}^N(\\mathbf w^T\\mathbf X_i^{new}-y_i)^2+\\frac{\\lambda_{new}}2\\mathbf w^T\\mathbf w$$\nwill produce the same predictions on $\\mathbf X_{new}$ as $\\mathbf w^*$ produces on $\\mathbf X$.\n\nProvide a mathematical justification for your answer.",
       "formulaRefs": [
         "F3.2"
       ],
       "steps": [
         {
-          "label": "(a) Match the scores",
-          "content": "**Official solution:** Choose $w_{\\rm new}=w^*/a$. Then $w_{\\rm new}^\\top(ax)=(w^*)^\\top x$ for every $x$.\n\n**Explanation:** Dividing the weights by $a$ cancels the input scaling."
+          "label": "a)",
+          "content": "Predictions of a linear regression model are generated as $\\hat y=\\mathbf w^T\\mathbf x$.\n\nThis means that we need to ensure that $\\mathbf w^{*T}\\mathbf x_i=\\mathbf w_{new}^T\\mathbf x_i^{new}$ or equivalently $\\mathbf w^{*T}\\mathbf x_i=\\mathbf w_{new}^Ta\\mathbf x_i$. Solving for $\\mathbf w_{new}$ we get $\\mathbf w_{new}=\\frac{\\mathbf w^*}a$"
         },
         {
-          "label": "(b) Transform the full objective",
-          "content": "**Official solution:** Set $\\lambda_{\\rm new}=a^2\\lambda$. For $v=w/a$,\n$$\\tfrac12\\|aXv-y\\|^2+\\tfrac{\\lambda_{\\rm new}}2\\|v\\|^2=\\tfrac12\\|Xw-y\\|^2+\\tfrac{\\lambda_{\\rm new}}{2a^2}\\|w\\|^2.$$\n\n**Explanation:** The squared weight norm shrinks by a factor of $a^2$, so the penalty coefficient must grow by the same factor."
+          "label": "b)",
+          "content": "The closed form solution for $\\mathbf w^*$ on the original data $\\mathbf X$ is\n$$\\mathbf w^*=(\\mathbf X^T\\mathbf X+\\lambda\\mathbf I)^{-1}\\mathbf X^T\\mathbf y$$\nThe closed form solution for $\\mathbf w^*_{new}$ on the new data $\\mathbf X_{new}$ is\n$$\\begin{aligned}\\mathbf w^*_{new}&=(\\mathbf X_{new}^T\\mathbf X_{new}+\\lambda_{new}\\mathbf I)^{-1}\\mathbf X_{new}^T\\mathbf y\\\\&=a(a^2\\mathbf X^T\\mathbf X+\\lambda_{new}\\mathbf I)^{-1}\\mathbf X^T\\mathbf y\\end{aligned}$$\nby setting $\\lambda_{new}=a^2\\lambda$, we get\n$$\\begin{aligned}&=a(a^2\\mathbf X^T\\mathbf X+a^2\\lambda\\mathbf I)^{-1}\\mathbf X^T\\mathbf y\\\\&=\\frac1a(\\mathbf X^T\\mathbf X+\\lambda\\mathbf I)^{-1}\\mathbf X^T\\mathbf y\\\\&=\\frac1a\\mathbf w^*\\end{aligned}$$\nWhich (according to our answer in part (a) of this problem) will produce the same predictions on $\\mathbf X_{new}$ as $\\mathbf w^*$ does on $\\mathbf X$, as desired."
         },
         {
-          "label": "Transfer the minimum",
-          "content": "**Official solution:** Thus $w_{\\rm new}^*=w^*/a$ gives the same predictions on $X_{\\rm new}$ as $w^*$ on $X$.\n\n**Explanation:** Since $a>0$, the substitution pairs every candidate in one problem with exactly one in the other.\n\n**Note:** For $a=3$ and $\\lambda=2$, the new coefficient is $3^2\\cdot2=18$ and the weight multiplier is $1/3$."
+          "label": "b) Alternative",
+          "content": "Equivalent solution\n$$\\begin{aligned}\\mathbf w^*_{new}&\\overset{!}{=}\\frac{\\mathbf w^*}a=\\frac1a\\arg\\min_{\\mathbf w}\\frac12\\sum_{i=1}^N(\\mathbf w^T\\mathbf x_i-y_i)^2+\\frac\\lambda2\\mathbf w^T\\mathbf w\\\\&=\\frac1a\\arg\\min_{\\mathbf w}\\frac12\\sum_{i=1}^N\\left(\\frac{\\mathbf w^T}a a\\mathbf x_i-y_i\\right)^2+\\frac{a^2\\lambda}2\\frac{\\mathbf w^T}a\\frac{\\mathbf w}a\\\\&=\\frac aa\\arg\\min_{\\mathbf w_{new}=\\frac{\\mathbf w}a}\\frac12\\sum_{i=1}^N(\\mathbf w_{new}^T\\mathbf x_i^{new}-y_i)^2+\\frac{a^2\\lambda}2\\mathbf w_{new}^T\\mathbf w_{new}\\\\&\\overset{!}{=} \\mathbf w^*_{new}=\\arg\\min_{\\mathbf w_{new}}\\frac12\\sum_{i=1}^N(\\mathbf w_{new}^T\\mathbf x_i^{new}-y_i)^2+\\frac{\\lambda_{new}}2\\mathbf w_{new}^T\\mathbf w_{new}\\end{aligned}$$\nFor this equality to hold we need to match the regularization term by setting $\\lambda_{new}=a^2\\lambda$."
         }
       ],
       "traps": [
@@ -700,22 +627,6 @@
         "S18",
         "M9",
         "S9"
-      ],
-      "numericChecks": [
-        {
-          "label": "New regularization strength",
-          "expected": 18,
-          "tolerance": 0,
-          "displayExpected": "18",
-          "placeholder": "Enter an integer"
-        },
-        {
-          "label": "Multiplier on each weight (4 d.p.)",
-          "expected": 0.3333333333333333,
-          "tolerance": 5e-05,
-          "displayExpected": "0.3333",
-          "placeholder": "Enter a fraction or decimal"
-        }
       ]
     },
     {
@@ -723,64 +634,31 @@
       "moduleId": "ch03-linreg",
       "topic": "Ridge Regression",
       "tier": "textbook-exercise",
-      "kind": "numeric",
+      "kind": "derivation",
       "difficulty": "medium",
-      "source": "Exercise 04 · Problem 10 (WS25/26) · Notebook companion",
-      "title": "Companion practice comparing two fitted models",
-      "prompt": "**Companion practice.** The sheet asks students to complete `exercise_04_linear_regression.ipynb` and append the solution to their PDF submission. The data and tasks below are a separate practice example.\n\nFit $f(x)=wx$ with no intercept using training pairs $(1,2),(2,4)$ and validation pair $(3,5)$. Minimize $\\tfrac12\\sum_{\\rm train}(wx_i-y_i)^2+\\tfrac\\lambda2 w^2$ for $\\lambda=0$ and $1$. Compute both validation predictions and squared errors, choose the better candidate, and describe how to reproduce the comparison in NumPy.",
+      "source": "Exercise 04 · Problem 10 (WS25/26)",
+      "title": "Programming Task",
+      "prompt": "Problem 10: Download the notebook exercise_04_linear_regression.ipynb from Moodle. Fill in the missing code and follow the instructions in the notebook to append the solution to your PDF submission.\n\nNote: We suggest that you use Anaconda for installing Python and Jupyter, as well as for managing packages. We recommend that you use Python 3.\n\nFor more information on Jupyter notebooks and how to convert them to other formats, consult the Jupyter documentation and nbconvert documentation.",
       "formulaRefs": [
         "F3.1",
         "F3.2"
       ],
       "steps": [
         {
-          "label": "Compute the training statistics",
-          "content": "The two training rows give $\\sum x_i^2=5$ and $\\sum x_iy_i=10$. Differentiation gives $(5+\\lambda)w=10$. For NumPy vectors `x` and `y` containing just those rows, use `w = (x @ y) / (x @ x + lam)`."
-        },
-        {
-          "label": "Score the candidates",
-          "content": "With $\\lambda=0$, $w=2$ predicts $6$ and incurs $(6-5)^2=1$. With $\\lambda=1$, $w=5/3$ predicts $5$ and incurs zero error."
-        },
-        {
-          "label": "Select on validation loss",
-          "content": "Compare `np.square(3*w - 5)` for the two candidates. Choose $\\lambda=1$ for this example. A single validation point is weak evidence about future performance, especially after using it to choose the penalty."
+          "label": "Source note",
+          "content": "The PDF gives instructions only. It does not include a sample solution for this notebook."
         }
       ],
       "traps": [
-        "Leave the penalty out of validation MSE. The model selection score measures prediction error on held-out data."
+        "The sheet gives no numerical reference output."
       ],
       "givens": [
-        "There is one fitted weight for each penalty strength and one unused row for scoring.",
-        "Both fits use the same training data. Which sums over the training rows can you reuse?",
-        "Write the scalar normal equation first. Keep the validation target out of that equation."
+        "Use the notebook named in the exercise sheet."
       ],
       "atomRefs": [
         "S17",
         "M9",
         "S18"
-      ],
-      "numericChecks": [
-        {
-          "label": "Weight for λ = 1 (4 d.p.)",
-          "expected": 1.6666666666666667,
-          "tolerance": 5e-05,
-          "displayExpected": "1.6667",
-          "placeholder": "Enter a fraction or decimal"
-        },
-        {
-          "label": "Validation squared error for λ = 0",
-          "expected": 1,
-          "tolerance": 0,
-          "displayExpected": "1",
-          "placeholder": "Enter an integer"
-        },
-        {
-          "label": "Validation squared error for λ = 1",
-          "expected": 0,
-          "tolerance": 0,
-          "displayExpected": "0",
-          "placeholder": "Enter an integer"
-        }
       ]
     },
     {
@@ -793,7 +671,7 @@
       "source": "Retake 2026 · P3 (3 pts)",
       "examYear": "2026R",
       "title": "Dual Form of Ridge Regression & Computational Advantage",
-      "prompt": "Consider ridge regression on $N$ samples $\\mathbf{x}_i \\in \\mathbb{R}^D$ ($D > 1$) with targets $y_i \\in \\mathbb{R}$, stored as $\\mathbf{X} \\in \\mathbb{R}^{N \\times D}$ and $\\mathbf{y} \\in \\mathbb{R}^N$. The primal closed-form solution for $\\lambda > 0$ is:\n$$\\mathbf{w}^* = (\\mathbf{X}^\\top \\mathbf{X} + \\lambda \\mathbf{I}_D)^{-1}\\mathbf{X}^\\top \\mathbf{y}.$$\n\n**(a)** Prove that $\\mathbf{w}^*$ can be written equivalently in its **dual form**:\n$$\\mathbf{w}^* = \\mathbf{X}^\\top (\\mathbf{X}\\mathbf{X}^\\top + \\lambda \\mathbf{I}_N)^{-1}\\mathbf{y}.$$\n*Hint:* Use the identity $(\\mathbf{X}\\mathbf{X}^\\top + \\lambda \\mathbf{I}_N)(\\mathbf{X}\\mathbf{X}^\\top + \\lambda \\mathbf{I}_N)^{-1} = \\mathbf{I}_N$.\n**(b)** When is the dual form advantageous from a computational perspective?",
+      "prompt": "We want to perform ridge regression on a dataset consisting of $N$ samples $\\mathbf x_i\\in\\mathbb R^D$ ($D>1$) with corresponding targets $y_i\\in\\mathbb R$, represented compactly as $\\mathbf X\\in\\mathbb R^{N\\times D}$ and $\\mathbf y\\in\\mathbb R^N$.\nThe closed-form solution for ridge regression is given by $\\mathbf w^*=(\\mathbf X^T\\mathbf X+\\lambda\\mathbf I)^{-1}\\mathbf X^T\\mathbf y$, where $\\lambda>0$ is the regularization strength.\n\na) Show that $\\mathbf w^*$ can be equivalently written as $\\mathbf w^*=\\mathbf X^T(\\mathbf X\\mathbf X^T+\\lambda\\mathbf I)^{-1}\\mathbf y$, which is called the dual form of ridge regression.\nHint: Use the fact that $(\\mathbf X\\mathbf X^T+\\lambda\\mathbf I)(\\mathbf X\\mathbf X^T+\\lambda\\mathbf I)^{-1}=\\mathbf I$.\n\nb) When is the dual form useful from a computational perspective?",
       "givens": [
         "The two expressions return a feature-length vector, but their inverses act in different spaces. Annotate the two identity sizes.",
         "To move a transpose across an inverse, first multiply out the corresponding products **without inverses**. Look for associativity.",
@@ -810,14 +688,14 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Part (a): Prove Matrix Identity (XᵀX + λI)⁻¹Xᵀ = Xᵀ(XXᵀ + λI)⁻¹",
-          "points": "2 pts",
-          "content": "**Official solution:** Let $A=X^\\top X+\\lambda I_D$ and $B=XX^\\top+\\lambda I_N$. Then\n$$\\begin{aligned}A^{-1}X^\\top&=A^{-1}X^\\top BB^{-1}\\\\&=A^{-1}(X^\\top XX^\\top+\\lambda X^\\top)B^{-1}\\\\&=A^{-1}AX^\\top B^{-1}=X^\\top B^{-1}.\\end{aligned}$$\nTherefore $w^*=X^\\top(XX^\\top+\\lambda I_N)^{-1}y$.\n\n**Explanation:** Inserting $BB^{-1}=I_N$ lets us factor out $A$ and cancel it with $A^{-1}$."
+          "label": "a)",
+          "content": "We need to show that $(X^TX+\\lambda I)^{-1}X^T=X^T(XX^T+\\lambda I)^{-1}$.\n$$\\begin{aligned}(X^TX+\\lambda I)^{-1}X^T&=(X^TX+\\lambda I)^{-1}X^T\\underbrace{(XX^T+\\lambda I)(XX^T+\\lambda I)^{-1}}_I\\\\&=(X^TX+\\lambda I)^{-1}(X^TXX^T+\\lambda X^T)(XX^T+\\lambda I)^{-1}\\\\&=\\underbrace{(X^TX+\\lambda I)^{-1}(X^TX+\\lambda I)}_I X^T(XX^T+\\lambda I)^{-1}\\\\&=X^T(XX^T+\\lambda I)^{-1}\\end{aligned}$$\nTherefore, $w^*=(X^TX+\\lambda I)^{-1}X^Ty=X^T(XX^T+\\lambda I)^{-1}y$",
+          "points": "2 pts"
         },
         {
-          "label": "Step 2 — Part (b): Computational Complexity Comparison",
-          "points": "1 pt",
-          "content": "**Official solution:** The primal form requires inverting a $D\\times D$ matrix, while the dual form requires inverting an $N\\times N$ matrix. When $D\\gg N$, the dual form is computationally more efficient.\n\n**Explanation:** For a dense system, the solve costs $O(N^3)$ in the dual form and $O(D^3)$ in the primal form."
+          "label": "b)",
+          "content": "The primal form requires inverting a $D\\times D$ matrix, while the dual form requires inverting an $N\\times N$ matrix. When $D>>N$, the dual form is therefore computationally more efficient.",
+          "points": "1 pt"
         }
       ],
       "traps": [
@@ -835,7 +713,7 @@
       "source": "Exam 2025 · P3 (4 pts)",
       "examYear": "2025",
       "title": "Poisson Regression: NLL, Gradient Descent Update & Modeling Advantages",
-      "prompt": "Consider a count regression problem with targets $y_i \\in \\mathbb{N}_0$ modeled by a Poisson distribution $p(y \\mid \\lambda) = \\frac{e^{-\\lambda}\\lambda^y}{y!}$ ($\\lambda > 0$). In **Poisson regression**, we link the rate to input features $\\mathbf{x}_i \\in \\mathbb{R}^d$ via $\\log \\lambda_i = \\boldsymbol{\\theta}^\\top \\mathbf{x}_i$ (so $\\lambda_i = e^{\\boldsymbol{\\theta}^\\top \\mathbf{x}_i}$).\n\n**(a)** For i.i.d. data $\\mathbf{X} = (\\mathbf{x}_1, \\dots, \\mathbf{x}_n)^\\top$ and $\\mathbf{y} = (y_1, \\dots, y_n)^\\top$, derive the negative log-likelihood $-\\log p(\\mathbf{y} \\mid \\mathbf{X}, \\boldsymbol{\\theta})$ in terms of $\\boldsymbol{\\theta}$, $\\mathbf{x}_i$, and $y_i$.\n**(b)** Derive the gradient descent update rule for the $j$-th parameter $\\theta_j$ with learning rate $\\alpha > 0$.\n**(c)** State one advantage of Poisson regression for count data over **(i)** ordinary linear regression and **(ii)** linear classification.",
+      "prompt": "In this task, we consider a regression problem where the target variable is a count variable, e.g., the number of emails expected on a specific day. In this case, a common choice for the likelihood function is the Poisson distribution, which has its support over positive integers. Specifically, a random variable $Y\\in\\mathbb N_0$ has a Poisson distribution with rate $\\lambda>0$ if its probability mass function is given by:\n$$p(y|\\lambda)=\\frac{e^{-\\lambda}\\lambda^y}{\\lambda!}.$$\nIn Poisson regression, instead of assuming a fixed $\\lambda$, we model it as a function of some input data $\\mathbf x\\in\\mathbb R^d$, e.g., the day of the week might influence the number of expected emails on that day. Specifically, we assume $\\log\\lambda=\\boldsymbol\\theta^\\top\\mathbf x$, where $\\boldsymbol\\theta\\in\\mathbb R^d$ is the parameter vector.\n\na) Consider a training dataset consisting of features $\\mathbf X=(\\mathbf x_1,...,\\mathbf x_n)^\\top$ with respective count targets $\\mathbf y=(y_1,...,y_n)^\\top$, where $\\mathbf x_i\\in\\mathbb R^d$ and $y_i\\in\\mathbb N_0$. Write down the negative log-likelihood, $-\\log p(\\mathbf y|\\mathbf X,\\boldsymbol\\theta)$, of a Poisson regression model with parameter $\\boldsymbol\\theta\\in\\mathbb R^d$ in terms of $\\boldsymbol\\theta$, $\\mathbf x_i$ and $y_i$.\n\nb) To find the optimal parameters $\\boldsymbol\\theta^\\star$, we need to minimize the negative log-likelihood. However, this optimization problem has no closed-form solution, so we need to use gradient-based methods instead. **Derive** the gradient descent update rule for the $j$-th parameter $\\theta_j$ of a Poisson regression model. Assume a learning rate $\\alpha\\in\\mathbb R$.\n\nc) What are the advantages of using a Poisson regression model for a count prediction problem over (i) a linear regression model, and (ii) a linear classification model? Name one advantage for each case.",
       "givens": [
         "Each target is a count and its rate depends on a linear score. You need a parameter update, so keep track of which factors depend on that score.",
         "Start with one Poisson mass, substitute the rate and take its negative logarithm. Sum over independent samples.",
@@ -851,22 +729,23 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Part (a): Derive the Negative Log-Likelihood",
-          "points": "1 pt",
-          "content": "Let $\\lambda_i=e^{\\boldsymbol\\theta^\\top\\mathbf x_i}$. Then\n$$\\begin{aligned}\\mathcal L&=-\\log p(\\mathbf y\\mid\\mathbf X,\\boldsymbol\\theta)\\\\&=-\\sum_i\\log\\frac{e^{-\\lambda_i}\\lambda_i^{y_i}}{y_i!}\\\\&=\\sum_i\\left[e^{\\boldsymbol\\theta^\\top\\mathbf x_i}-y_i\\boldsymbol\\theta^\\top\\mathbf x_i+\\log(y_i!)\\right].\\end{aligned}$$\n\n**Note:** The question on p. 6 prints $\\lambda!$ in the denominator. The Poisson mass function uses $y!$, as in the worked solution."
+          "label": "a)",
+          "content": "$$\\begin{aligned}-\\log p(\\mathbf y|\\mathbf X,\\boldsymbol\\theta)&=-\\log\\prod_{i=1}^n p(y_i|\\mathbf x_i,\\boldsymbol\\theta)\\qquad\\text{(i.i.d)}\\\\&=-\\sum_{i=1}^n\\log\\frac{e^{-\\lambda_i}\\lambda_i^{y_i}}{y_i!},\\quad\\lambda_i=e^{\\boldsymbol\\theta^\\top\\mathbf x_i}\\\\&=-\\sum_{i=1}^n-\\lambda_i+y_i\\log\\lambda_i-\\log(y_i!)\\\\&=-\\sum_{i=1}^n-e^{\\boldsymbol\\theta^\\top\\mathbf x_i}+y_i\\boldsymbol\\theta^\\top\\mathbf x_i-\\log(y_i!)\\\\&=\\sum_{i=1}^n e^{\\boldsymbol\\theta^\\top\\mathbf x_i}-y_i\\boldsymbol\\theta^\\top\\mathbf x_i+\\log(y_i!)\\end{aligned}$$",
+          "points": "1 pt"
         },
         {
-          "label": "Step 2 — Part (b): Partial Derivative & GD Update for θ_j",
-          "points": "2 pts",
-          "content": "$$\\begin{aligned}\\frac{\\partial\\mathcal L}{\\partial\\theta_j}&=\\sum_i(e^{\\boldsymbol\\theta^\\top\\mathbf x_i}-y_i)x_{i,j},\\\\\\theta_j&\\leftarrow\\theta_j-\\alpha\\sum_i(e^{\\boldsymbol\\theta^\\top\\mathbf x_i}-y_i)x_{i,j}.\\end{aligned}$$\n\n**Explanation:** The derivative of $\\boldsymbol\\theta^\\top\\mathbf x_i$ is $x_{i,j}$, and $\\log(y_i!)$ is constant in $\\theta_j$."
+          "label": "b)",
+          "content": "$$\\begin{aligned}\\frac{\\partial(-\\log p(\\mathbf y|\\mathbf X,\\boldsymbol\\theta))}{\\partial\\theta_j}&=\\frac{\\partial(\\sum_{i=1}^n e^{\\boldsymbol\\theta^\\top\\mathbf x_i}-y_i\\boldsymbol\\theta^\\top\\mathbf x_i+\\log(y_i!))}{\\partial\\theta_j}\\\\&=\\sum_{i=1}^n\\frac{\\partial(e^{\\boldsymbol\\theta^\\top\\mathbf x_i})}{\\partial\\theta_j}-\\frac{\\partial(y_i\\boldsymbol\\theta^\\top\\mathbf x_i)}{\\partial\\theta_j}+\\frac{\\partial(\\log(y_i!))}{\\partial\\theta_j}\\\\&=\\sum_{i=1}^n e^{\\boldsymbol\\theta^\\top\\mathbf x_i} x_{i,j}-y_i x_{i,j}\\\\&=\\sum_{i=1}^n(e^{\\boldsymbol\\theta^\\top\\mathbf x_i}-y_i)x_{i,j}\\end{aligned}$$\nGradient update rule:\n$$\\begin{aligned}\\theta_j&:=\\theta_j-\\alpha\\frac{\\partial(-\\log p(\\mathbf y|\\mathbf X,\\boldsymbol\\theta))}{\\partial\\theta_j}\\\\&=\\theta_j-\\alpha\\sum_{i=1}^n(e^{\\boldsymbol\\theta^\\top\\mathbf x_i}-y_i)x_{i,j}\\end{aligned}$$",
+          "points": "2 pts"
         },
         {
-          "label": "Step 3 — Part (c): Advantages Over Linear Regression & Classification",
-          "points": "1 pt",
-          "content": "**Official solution:**\n1. Poisson regression gives a positive mean because $\\lambda_i=e^{\\boldsymbol\\theta^\\top\\mathbf x_i}$. Linear regression can predict negative counts.\n2. Poisson regression allows counts up to infinity. A classifier with finitely many labels must cap or group counts, which can lose information.\n\n**Explanation:** A positive rate still allows a count of zero. Grouping all counts above ten into one class loses the difference between eleven and fifty."
+          "label": "c)",
+          "content": "(i) A Poisson regression model ensures that the predicted values are non-negative, as the rate parameter $\\lambda$ is modeled as an exponential function of the input features. In contrast, a linear regression model can produce negative predictions, which are not meaningful for count data.\n\n(ii) A Poisson regression model produces count values up to infinity, while a linear classification model typically outputs discrete class labels. Using a classification model for count data would require discretizing the counts into classes, which can lead to loss of information and reduced predictive performance.",
+          "points": "1 pt"
         }
       ],
       "traps": [
+        "The printed question uses $\\lambda!$. The solution uses the Poisson denominator $y_i!$.",
         "Using $+$ instead of $-$ in the gradient descent update because you confuse minimizing NLL with maximizing log-likelihood!",
         "Leaving $\\lambda_i$ unexpanded instead of substituting $\\lambda_i = e^{\\boldsymbol{\\theta}^\\top \\mathbf{x}_i}$ as explicitly requested."
       ]
@@ -881,7 +760,7 @@
       "source": "Exam 2023 · P3 (5 pts)",
       "examYear": "2023",
       "title": "Which regression matrices are invertible?",
-      "prompt": "In linear regression, we seek optimal weights $\\mathbf{w}^*$ approximating $\\mathbf{y} \\approx \\mathbf{\\Phi}\\mathbf{w}^*$ with design matrix $\\mathbf{\\Phi} \\in \\mathbb{R}^{n \\times d}$.\n\n**(a)** Can we simply solve the problem by computing $\\mathbf{w}^* = \\mathbf{\\Phi}^{-1}\\mathbf{y}$? Justify your answer.\n**(b)** The OLS closed-form solution is $\\mathbf{w}^* = (\\mathbf{\\Phi}^\\top \\mathbf{\\Phi})^{-1}\\mathbf{\\Phi}^\\top \\mathbf{y}$. Explain why $(\\mathbf{\\Phi}^\\top \\mathbf{\\Phi})^{-1}\\mathbf{\\Phi}^\\top$ might still fail to exist, and give a concrete data condition that causes this.\n**(c)** For ridge regression, $\\mathbf{w}^*_{\\text{ridge}} = (\\mathbf{\\Phi}^\\top \\mathbf{\\Phi} + \\mu \\mathbf{I})^{-1}\\mathbf{\\Phi}^\\top \\mathbf{y}$. Prove that for any $\\mu > 0$, the matrix $\\mathbf{\\Phi}^\\top \\mathbf{\\Phi} + \\mu \\mathbf{I}$ is **always invertible**.\n\n**Hint for (c).** A square matrix is invertible exactly when none of its eigenvalues is zero. The Gram matrix $\\mathbf\\Phi^\\top\\mathbf\\Phi$ is positive semidefinite, so its eigenvalues are nonnegative.",
+      "prompt": "The goal of linear regression is to find an optimal $\\mathbf w^*$ to approximate $\\mathbf y\\approx\\boldsymbol\\Phi\\mathbf w^*$ with the design matrix $\\boldsymbol\\Phi\\in\\mathbb R^{n\\times d}$.\n\na) Could we solve the optimization problem by simply computing $\\mathbf w^*=\\boldsymbol\\Phi^{-1}\\mathbf y$? **Justify** your answer.\n\nb) The closed form solution for linear regression is given by $\\mathbf w^*=(\\boldsymbol\\Phi^T\\boldsymbol\\Phi)^{-1}\\boldsymbol\\Phi^T\\mathbf y$. Explain why the pseudo inverse $(\\boldsymbol\\Phi^T\\boldsymbol\\Phi)^{-1}\\boldsymbol\\Phi^T$ might not be computable and provide a possible factor in the data that can lead to it. **Justify** your answer.\n\nc) When applying ridge regression the closed-form solution changes to $\\mathbf w^*_{ridge}=(\\boldsymbol\\Phi^T\\boldsymbol\\Phi+\\mu\\mathbb I)^{-1}\\boldsymbol\\Phi^T\\mathbf y$. **Prove** that if $\\mu>0$ then $(\\boldsymbol\\Phi^T\\boldsymbol\\Phi+\\mu\\mathbb I)$ is always invertible.\n\n**Hint**: A square matrix is invertible iff none of the eigenvalues are zero. Further, any covariance matrix $\\boldsymbol\\Phi^T\\boldsymbol\\Phi$ is positive semi-definite, i.e., for all eigenvalues we know $\\lambda\\ge0$.",
       "givens": [
         "Three different matrices appear. Record their shapes and distinguish a square matrix from one with independent columns.",
         "Look for a nonzero direction the design sends to zero. What does its Gram matrix do to the same direction?",
@@ -899,19 +778,19 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Part (a): Non-Square Design Matrix Φ",
-          "points": "1 pt",
-          "content": "**Official solution:** No. In general $\\Phi\\in\\mathbb R^{n\\times d}$ is not invertible, e.g., when $n\\ne d$. We use the pseudoinverse instead.\n\n**Explanation:** An ordinary inverse requires a square matrix with full rank."
+          "label": "a)",
+          "content": "In general $\\boldsymbol\\Phi\\in\\mathbb R^{n\\times d}$ is not invertible, e.g., $n\\ne d$. For this reason we compute the pseudo inverse instead.",
+          "points": "1 pt"
         },
         {
-          "label": "Step 2 — Part (b): When ΦᵀΦ Is Singular",
-          "points": "1.5 pts",
-          "content": "**Official solution:** $\\Phi^\\top\\Phi$ is positive semidefinite but may be singular. This happens when columns of $\\Phi$ are linearly dependent, for example when there are more features than samples.\n\n**Explanation:** Duplicate columns give the same problem. For $d>n$, $\\operatorname{rank}(\\Phi^\\top\\Phi)=\\operatorname{rank}(\\Phi)\\le n<d$.\n\n**Note:** The Moore–Penrose pseudoinverse still exists. The formula $(\\Phi^\\top\\Phi)^{-1}\\Phi^\\top$ requires full column rank."
+          "label": "b)",
+          "content": "While $\\boldsymbol\\Phi^T\\boldsymbol\\Phi$ is positive semi-definite it might be singular, e.g., when columns of $\\boldsymbol\\Phi$ are linearly dependent or when we have more features than data samples, which result in $\\boldsymbol\\Phi^T\\boldsymbol\\Phi$ not having full rank.",
+          "points": "1.5 pts"
         },
         {
-          "label": "Step 3 — Part (c): Eigenvalue Proof of Invertibility for μ > 0",
-          "points": "2.5 pts",
-          "content": "**Official solution:** Let $A=\\Phi^\\top\\Phi$ and $Av=\\lambda v$ for any eigenvector $v$. Then\n$$(A+\\mu I)v=Av+\\mu v=(\\lambda+\\mu)v.$$\nSince $\\lambda\\ge0$ and $\\mu>0$, all eigenvalues are positive. Thus $A+\\mu I$ is positive definite and invertible.\n\n**Explanation:** Even a zero eigenvalue of $A$ becomes $\\mu>0$."
+          "label": "c)",
+          "content": "Let $\\mathbf A=\\boldsymbol\\Phi^T\\boldsymbol\\Phi$ and $\\mathbf v$ be an arbitrary eigenvector of $\\mathbf A$. Then\n$$\\begin{aligned}(\\mathbf A+\\mu\\mathbb I)\\mathbf v&=(\\mathbf A\\mathbf v+\\mu\\mathbb I\\mathbf v)\\\\&=(\\lambda\\mathbf v+\\mu\\mathbf v)\\\\&=(\\lambda+\\mu)\\mathbf v\\end{aligned}$$\nFor $\\mu>0$ all eigenvalues of $(\\boldsymbol\\Phi^T\\boldsymbol\\Phi+\\mu\\mathbb I)$ are greater than 0 since $\\lambda\\ge0$ (remember $\\mathbf A$ is positive semi-definite). Thus, $(\\boldsymbol\\Phi^T\\boldsymbol\\Phi+\\mu\\mathbb I)$ is positive definite and hence, invertible (even if $\\lambda=0$, i.e., $\\boldsymbol\\Phi^T\\boldsymbol\\Phi$ is singular).",
+          "points": "2.5 pts"
         }
       ],
       "traps": [
@@ -928,7 +807,7 @@
       "source": "Exam 2022 · P3 (5 pts)",
       "examYear": "2022",
       "title": "Regression with independent Laplace weight priors",
-      "prompt": "We perform regularized linear regression (without bias) on $\\mathbf{X} \\in \\mathbb{R}^{N \\times D}, \\mathbf{y} \\in \\mathbb{R}^N$ under an i.i.d. Gaussian likelihood:\n$$p(y_i \\mid \\mathbf{x}_i, \\mathbf{w}) = \\mathcal{N}(\\mathbf{x}_i^\\top \\mathbf{w}, 1) = \\frac{1}{\\sqrt{2\\pi}} \\exp\\!\\left(-\\frac{1}{2}(y_i - \\mathbf{x}_i^\\top \\mathbf{w})^2\\right)$$\nand an independent Laplace prior on $\\mathbf{w} \\in \\mathbb{R}^D$ with scale $\\lambda > 0$:\n$$p(\\mathbf{w}) = \\prod_{j=1}^D \\frac{1}{2\\lambda} \\exp\\!\\left(-\\frac{|w_j|}{\\lambda}\\right).$$\n\n**(a)** Derive the negative log-posterior $-\\log p(\\mathbf{w} \\mid \\mathbf{X}, \\mathbf{y})$ up to an additive constant independent of $\\mathbf{w}$.\n**(b)** Explain the main advantage/difference of using this Laplace prior compared to a Gaussian prior on $\\mathbf{w}$. Justify your answer.",
+      "prompt": "We want to perform regularized linear regression (without bias) on a dataset with $N$ samples $\\mathbf x_i\\in\\mathbb R^D$ with corresponding targets $y_i$ (represented compactly as $\\mathbf X\\in\\mathbb R^{N\\times D}$ and $\\mathbf y\\in\\mathbb R^N$). You assume that your targets are normal distributed, i.e.,\n$$p(y_i|\\mathbf x_i,\\mathbf w)=\\mathcal N(\\mathbf x_i^\\top\\mathbf w,1)=\\frac1{\\sqrt{2\\pi}}\\exp\\left(-\\frac12\\left(y_i-\\mathbf x_i^\\top\\mathbf w\\right)^2\\right).\\tag{3.1}$$\nTo add regularization, you choose a Laplace prior on the parameters $\\mathbf w\\in\\mathbb R^D$, i.e.,\n$$p(\\mathbf w)=\\frac1{2\\lambda}\\prod_{i=1}^D\\exp\\left(-\\frac{|w_i|}{\\lambda}\\right).\\tag{3.2}$$\nwith hyperparameter $\\lambda>0$.\n\na) **Derive** the negative logarithm of the posterior distribution, i.e., $-\\log p(\\mathbf w|\\mathbf X,\\mathbf y)$ (up to some normalization constant).\n\nb) What is the advantage/difference of having such a Laplace prior over a Gaussian prior? **Justify your answer!**",
       "givens": [
         "The likelihood describes errors in observations. The prior describes weights. The target is a function of the weights alone.",
         "Use Bayes’ rule and take negative logs. Keep every scale factor multiplying a weight-dependent term.",
@@ -940,18 +819,18 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Part (a): Derive Negative Log-Posterior (LASSO Objective)",
-          "points": "4 pts",
-          "content": "$p(\\mathbf w\\mid\\mathbf X,\\mathbf y)\\propto p(\\mathbf y\\mid\\mathbf X,\\mathbf w)p(\\mathbf w)$. Hence\n$$\\begin{aligned}p(\\mathbf w\\mid\\mathbf X,\\mathbf y)&\\propto\\exp\\left[-\\tfrac12\\sum_i(y_i-\\mathbf x_i^\\top\\mathbf w)^2-\\tfrac1\\lambda\\sum_j|w_j|\\right],\\\\-\\log p(\\mathbf w\\mid\\mathbf X,\\mathbf y)&=\\tfrac12\\|\\mathbf y-\\mathbf X\\mathbf w\\|_2^2+\\tfrac1\\lambda\\|\\mathbf w\\|_1+C.\\end{aligned}$$\n\n**Explanation:** The constant $C=\\tfrac N2\\log(2\\pi)+D\\log(2\\lambda)+\\log p(\\mathbf y\\mid\\mathbf X)$ is independent of $\\mathbf w$. This gives LASSO with penalty strength $1/\\lambda$.\n\n**Note:** Equation (3.2) needs $(2\\lambda)^{-D}$. Equations (3.5)–(3.6) omit the minus sign in the Gaussian exponent. Equation (3.7) mixes signs and labels the result as a log-posterior. Both terms in the negative log-posterior have positive signs."
+          "label": "a)",
+          "content": "$$p(\\mathbf w|\\mathbf X,\\mathbf y)=\\frac{p(\\mathbf y|\\mathbf X,\\mathbf w)p(\\mathbf w)}{p(\\mathbf y|\\mathbf X)}\\tag{3.3}$$\n$$\\propto p(\\mathbf y|\\mathbf X,\\mathbf w)p(\\mathbf w)\\tag{3.4}$$\n$$=\\prod_{i=1}^N\\frac1{\\sqrt{2\\pi}}\\exp\\left(\\frac12(y_i-\\mathbf x_i^T\\mathbf w)^2\\right)\\frac1{2\\lambda}\\prod_{i=1}^D\\exp\\left(-\\frac{|w_i|}{\\lambda}\\right)\\tag{3.5}$$\n$$\\propto\\prod_{i=1}^N\\exp\\left(\\frac12(y_i-\\mathbf x_i^T\\mathbf w)^2\\right)\\prod_{i=1}^D\\exp\\left(-\\frac{|w_i|}{\\lambda}\\right)\\tag{3.6}$$\n$$\\log p(\\mathbf w|\\mathbf X,\\mathbf y)=\\frac12\\sum_{i=1}^N(y_i-\\mathbf x_i^T\\mathbf w)^2+\\frac1\\lambda\\sum_{i=1}^D|w_i|\\tag{3.7}$$",
+          "points": "4 pts"
         },
         {
-          "label": "Step 2 — Part (b): Laplace vs. Gaussian Prior (Sparsity & Tails)",
-          "points": "1 pt",
-          "content": "**Official solution:** The Laplace prior has heavier tails and a sharper peak at zero than the Gaussian prior. It penalizes large weights less and encourages sparsity.\n\n**Explanation:** The linear penalty $|w_j|/\\lambda$ grows more slowly for large weights than $w_j^2/(2\\tau^2)$. Its sharp corner at zero allows a coefficient to stay zero whenever the loss derivative there lies in $[-1/\\lambda,1/\\lambda]$."
+          "label": "b)",
+          "content": "The Laplace distribution is more fat-tailed than a Gaussian due to the lower exponent, i.e., it penalizes larger values less while small values are penalized to a larger amount due to the sharp decrease around 0. As an optimal point estimate, the Laplace distribution results in the median while the Gaussian results in the mean. Thus, sparsity is encouraged.",
+          "points": "1 pt"
         }
       ],
       "traps": [
-        "Flipping the sign of the negative log-posterior and writing $-\\frac{1}{2}\\sum(y_i-\\mathbf{x}_i^\\top\\mathbf{w})^2 - \\frac{1}{\\lambda}\\|\\mathbf{w}\\|_1$—remember $-\\log(\\exp(-A)) = +A$!",
+        "In (3.2) the normalized independent prior has factor $(2\\lambda)^{-D}$. The Gaussian exponents in (3.5) and (3.6) need a minus sign. The right side of (3.7) gives the negative log posterior up to a constant.",
         "Saying Laplace prior makes the model robust to *data outliers*—that is a Laplace **likelihood** on $y_i$; a Laplace **prior** on $\\mathbf{w}$ induces **weight sparsity**!"
       ],
       "atomRefs": [
@@ -1163,17 +1042,17 @@
     {
       "id": "pred-var-r26-dual-ridge",
       "moduleId": "ch03-linreg",
-      "topic": "Ridge Regression & Duality",
+      "topic": "Dual ridge and minimum norm",
       "tier": "prediction",
       "kind": "numeric",
-      "difficulty": "medium",
+      "difficulty": "hard",
       "source": "Exam Variant · Retake 2026 P3",
-      "provenance": "1-to-1 variant of Retake 2026 · P3 solving a clean N = 2, D = 4 Dual Ridge problem by hand.",
-      "title": "Exact Dual Ridge Solution on an Underdetermined ($N = 2, D = 4$) Dataset",
-      "prompt": "Consider $N = 2$ observations in $D = 4$ dimensions with Ridge penalty $\\lambda = 2$:\n\n$$\\mathbf{X} = \\begin{pmatrix} 1 & 1 & 0 & 0 \\\\ 1 & 0 & 1 & 1 \\end{pmatrix}, \\qquad \\mathbf{y} = \\begin{pmatrix} 4 \\\\ 1 \\end{pmatrix}.$$\n\n**(a)** Compute the $2 \\times 2$ Gram matrix $\\mathbf{K} = \\mathbf{X}\\mathbf{X}^\\top$ and solve $(\\mathbf{K} + \\lambda\\mathbf{I}_2)\\boldsymbol{\\alpha} = \\mathbf{y}$ for the dual vector $\\boldsymbol{\\alpha}$.\n**(b)** Recover the primal weight vector $\\hat{\\mathbf{w}} = \\mathbf{X}^\\top\\boldsymbol{\\alpha}$ and verify directly that $(\\mathbf{X}^\\top\\mathbf{X} + \\lambda\\mathbf{I}_4)\\hat{\\mathbf{w}} = \\mathbf{X}^\\top\\mathbf{y}$.\n**(c)** State the asymptotic inversion complexity of Primal vs Dual Ridge and when Dual wins.",
+      "provenance": "Original practice based on Retake 2026 · P3 (3 pts).",
+      "title": "Which interpolator does vanishing ridge select?",
+      "prompt": "For $\\mathbf X\\in\\mathbb R^{N\\times D}$ minimize $\\tfrac12\\|\\mathbf X\\mathbf w-\\mathbf y\\|_2^2+\\tfrac\\lambda2\\|\\mathbf w\\|_2^2$ with $\\lambda>0$.\n\na) Derive the dual representation from the normal equations. Compare dense primal and dual costs including Gram formation. Where is the dimension crossover?\n\nb) For $N<D$ and full row rank, take $\\lambda\\downarrow0$. Prove that the limit interpolates and uniquely minimizes the Euclidean norm among interpolators. What breaks if two rows coincide but their targets differ?\n\nc) For $\\mathbf X=\\begin{pmatrix}1&0&1\\\\0&1&0\\end{pmatrix}$ and $\\mathbf y=(4,3)^\\top$, compute the ridge vector at $\\lambda=1$ and its limit. Compare the limit with $(4,3,0)^\\top$.",
       "givens": [
-        "$K_{ij} = \\mathbf{x}_i^\\top \\mathbf{x}_j$: here $\\|\\mathbf{x}_1\\|_2^2 = 2$, $\\|\\mathbf{x}_2\\|_2^2 = 3$, and $\\mathbf{x}_1^\\top\\mathbf{x}_2 = 1$.",
-        "Adding $\\lambda\\mathbf{I}_2 = 2\\mathbf{I}_2$ gives $\\begin{pmatrix} 4 & 1 \\\\ 1 & 5 \\end{pmatrix}$ with determinant $19$."
+        "Multiply both shifted Gram matrices by the transpose on the appropriate side.",
+        "Compare two interpolators by subtracting them."
       ],
       "atomRefs": [
         "M1",
@@ -1184,62 +1063,60 @@
       ],
       "numericChecks": [
         {
-          "label": "Dual coordinate α₁",
-          "expected": 1,
-          "tolerance": 0.001,
-          "displayExpected": "1",
-          "placeholder": "e.g. 1"
+          "label": "First weight at λ = 1",
+          "expected": 1.3333333333333333,
+          "tolerance": 5e-05,
+          "displayExpected": "4/3",
+          "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Dual coordinate α₂",
-          "expected": 0,
-          "tolerance": 0.001,
-          "displayExpected": "0",
-          "placeholder": "e.g. 0"
+          "label": "Second weight at λ = 1",
+          "expected": 1.5,
+          "tolerance": 5e-05,
+          "displayExpected": "3/2",
+          "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Recovered primal weight ŵ₁",
-          "expected": 1,
-          "tolerance": 0.001,
-          "displayExpected": "1",
-          "placeholder": "e.g. 1"
+          "label": "Squared norm of the limit",
+          "expected": 17,
+          "tolerance": 5e-05,
+          "displayExpected": "17",
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
         {
-          "label": "(a) Gram matrix & dual solution α",
-          "points": "1.5 pts",
-          "content": "**Official solution:**\n\n$$\\mathbf{K} = \\mathbf{X}\\mathbf{X}^\\top = \\begin{pmatrix} 2 & 1 \\\\ 1 & 3 \\end{pmatrix}, \\qquad \\mathbf{K} + 2\\mathbf{I}_2 = \\begin{pmatrix} 4 & 1 \\\\ 1 & 5 \\end{pmatrix}.$$\n\nWith determinant $4 \\cdot 5 - 1 = 19$:\n\n$$\\boldsymbol{\\alpha} = \\frac{1}{19}\\begin{pmatrix} 5 & -1 \\\\ -1 & 4 \\end{pmatrix}\\begin{pmatrix} 4 \\\\ 1 \\end{pmatrix} = \\frac{1}{19}\\begin{pmatrix} 19 \\\\ 0 \\end{pmatrix} = \\begin{pmatrix} 1 \\\\ 0 \\end{pmatrix}.$$"
+          "label": "a)",
+          "content": "Let $A=\\mathbf X^\\top\\mathbf X+\\lambda\\mathbf I_D$ and $B=\\mathbf X\\mathbf X^\\top+\\lambda\\mathbf I_N$. Both are positive definite. Since $A\\mathbf X^\\top=\\mathbf X^\\top B$, solving $B\\alpha=\\mathbf y$ gives $A\\mathbf X^\\top\\alpha=\\mathbf X^\\top\\mathbf y$. Thus $\\hat{\\mathbf w}_\\lambda=\\mathbf X^\\top B^{-1}\\mathbf y$.\n\nDense primal work is $O(ND^2+D^3)$, dual work $O(DN^2+N^3)$, including the respective Gram matrices and direct solves. Recovery costs $O(ND)$. With comparable constants the crossover is $N=D$. Choose dual for $N<D$ and primal for $D<N$. Actual runtimes also depend on the solver."
         },
         {
-          "label": "(b) Primal weight recovery & verification",
-          "points": "1 pt",
-          "content": "**Official solution:**\n\n$$\\hat{\\mathbf{w}} = \\mathbf{X}^\\top\\boldsymbol{\\alpha} = 1 \\cdot (1, 1, 0, 0)^\\top + 0 \\cdot (1, 0, 1, 1)^\\top = (1, 1, 0, 0)^\\top.$$\n\nCheck: $\\mathbf{X}\\hat{\\mathbf{w}} = (2, 1)^\\top$, so $\\mathbf{X}^\\top(\\mathbf{X}\\hat{\\mathbf{w}}) + 2\\hat{\\mathbf{w}} = 2\\mathbf{x}_1 + 1\\mathbf{x}_2 + 2(1,1,0,0)^\\top = (5, 4, 1, 1)^\\top = 4\\mathbf{x}_1 + 1\\mathbf{x}_2 = \\mathbf{X}^\\top\\mathbf{y}$. Exact match!"
+          "label": "b)",
+          "content": "Full row rank makes $\\mathbf X\\mathbf X^\\top$ invertible, so continuity gives $\\mathbf w_0=\\mathbf X^\\top(\\mathbf X\\mathbf X^\\top)^{-1}\\mathbf y$ and $\\mathbf X\\mathbf w_0=\\mathbf y$. Any interpolator is $\\mathbf w_0+z$ with $\\mathbf X z=0$. Since $\\mathbf w_0$ belongs to the row space, $\\mathbf w_0^\\top z=0$, so its squared norm increases by $\\|z\\|_2^2$ for any nonzero perturbation in the null space. Conflicting duplicate rows make the Gram matrix singular and interpolation impossible. The limit then gives the minimum-norm least-squares fit via the pseudoinverse."
         },
         {
-          "label": "(c) Computational advantage",
-          "points": "0.5 pt",
-          "content": "**Official solution:**\n\nPrimal Ridge inverts a $D \\times D$ matrix in $O(D^3)$ time; Dual Ridge inverts an $N \\times N$ matrix in $O(N^3)$ time. Dual wins whenever $D \\gg N$ (and allows kernelizing via $K_{ij} = k(\\mathbf{x}_i, \\mathbf{x}_j)$)."
+          "label": "c)",
+          "content": "$\\mathbf X\\mathbf X^\\top=\\operatorname{diag}(2,1)$ gives $\\hat{\\mathbf w}_\\lambda=(4/(2+\\lambda),3/(1+\\lambda),4/(2+\\lambda))^\\top$. At 1 this is $(4/3,3/2,4/3)^\\top$. The limit $(2,3,2)^\\top$ has squared norm 17 versus 25 for the other interpolator."
         }
       ],
       "traps": [
-        "Forgetting to multiply α by Xᵀ at the end to recover ŵ ∈ ℝ^D."
-      ]
+        "More columns than rows does not imply full row rank."
+      ],
+      "variantOf": "r26-p3-dual-ridge"
     },
     {
       "id": "pred-var-e25-poisson-reg",
       "moduleId": "ch03-linreg",
-      "topic": "Generalized Linear Models",
+      "topic": "Poisson regression and moment matching",
       "tier": "prediction",
       "kind": "numeric",
-      "difficulty": "medium",
+      "difficulty": "hard",
       "source": "Exam Variant · Exam 2025 P3",
-      "provenance": "1-to-1 variant of Exam 2025 · P3 using Exponential-rate regression for strictly positive waiting times.",
-      "title": "Exponential-Rate Regression: NLL, Gradient & One Gradient Descent Step",
-      "prompt": "Suppose positive waiting times $y_i > 0$ follow an Exponential distribution $p(y_i \\mid \\mathbf{x}_i, \\mathbf{w}) = \\lambda_i e^{-\\lambda_i y_i}$ with log-linear rate $\\lambda_i = \\exp(\\mathbf{w}^\\top \\mathbf{x}_i)$.\n\n**(a)** Derive the negative log-likelihood $\\mathcal{L}(\\mathbf{w}) = -\\sum_{i=1}^N \\ln p(y_i \\mid \\mathbf{x}_i, \\mathbf{w})$ and its gradient $\\nabla_{\\mathbf{w}} \\mathcal{L}(\\mathbf{w})$.\n**(b)** On the 1D dataset $\\{(x_1 = 1, y_1 = 2),\\; (x_2 = -1, y_2 = 0.5)\\}$, compute one gradient descent step from $w^{(0)} = 0$ with step size $\\eta = 0.1$.\n**(c)** Give two modeling advantages of this GLM over Gaussian OLS for positive survival/waiting times.",
+      "provenance": "Original practice based on Exam 2025 · P3 (4 pts).",
+      "title": "Does a convex Poisson loss always have a finite minimizer?",
+      "prompt": "Independent counts $y_i$ have Poisson rates $\\lambda_i=e^{\\mathbf w^\\top\\mathbf x_i}$, with an intercept $x_{i0}=1$. No weights are penalized.\n\na) Derive the negative log likelihood, gradient and Hessian. Why does least squares admit linear normal equations while this model generally does not?\n\nb) Show which moments match at a finite optimum. For $\\mathbf x_i=(1,z_i)^\\top$, $z=(0,0,1,1)$ and $y=(1,3,2,6)$, recover the two fitted rates and the slope without iteration. Why is this special?\n\nc) Replace all counts by zero. Show what happens as the intercept varies with slopes fixed. Is the same conclusion inevitable without an intercept? Test a scalar design with inputs $-1,1$.",
       "givens": [
-        "$\\ln p(y_i \\mid \\mathbf{x}_i, \\mathbf{w}) = \\ln\\lambda_i - \\lambda_i y_i = \\mathbf{w}^\\top\\mathbf{x}_i - y_i e^{\\mathbf{w}^\\top\\mathbf{x}_i}$.",
-        "At $w^{(0)} = 0$, $\\lambda_i = e^0 = 1$ for both observations."
+        "Differentiate a single count term before summing.",
+        "Read the score one column at a time."
       ],
       "atomRefs": [
         "M8",
@@ -1250,55 +1127,67 @@
       ],
       "numericChecks": [
         {
-          "label": "Gradient dL/dw at w⁽⁰⁾ = 0",
-          "expected": 1.5,
-          "tolerance": 0.001,
-          "displayExpected": "1.5",
-          "placeholder": "e.g. 1.5"
+          "label": "Rate for z = 0",
+          "expected": 2,
+          "tolerance": 5e-05,
+          "displayExpected": "2",
+          "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Updated weight w⁽¹⁾ with η = 0.1",
-          "expected": -0.15,
-          "tolerance": 0.001,
-          "displayExpected": "-0.15",
-          "placeholder": "e.g. -0.15"
+          "label": "Rate for z = 1",
+          "expected": 4,
+          "tolerance": 5e-05,
+          "displayExpected": "4",
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "Slope",
+          "expected": 0.6931471805599453,
+          "tolerance": 5e-05,
+          "displayExpected": "ln 2 ≈ 0.69315",
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "Minimum loss without intercept",
+          "expected": 2,
+          "tolerance": 5e-05,
+          "displayExpected": "2",
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
         {
-          "label": "(a) NLL and gradient",
-          "points": "2 pts",
-          "content": "**Official solution:**\n\n$$\\mathcal{L}(\\mathbf{w}) = \\sum_{i=1}^N \\left(y_i e^{\\mathbf{w}^\\top\\mathbf{x}_i} - \\mathbf{w}^\\top\\mathbf{x}_i\\right), \\qquad \\nabla_{\\mathbf{w}}\\mathcal{L}(\\mathbf{w}) = \\sum_{i=1}^N \\left(y_i e^{\\mathbf{w}^\\top\\mathbf{x}_i} - 1\\right)\\mathbf{x}_i.$$\n\n**Explanation:** Note $\\mathcal{L}$ is convex in $\\mathbf{w}$ because $y_i > 0$ and $e^{\\mathbf{w}^\\top\\mathbf{x}_i}$ is convex."
+          "label": "a)",
+          "content": "Writing $\\eta_i=\\mathbf w^\\top\\mathbf x_i$ gives\n$$\\begin{aligned}\\mathcal L&=\\sum_{i=1}^N(e^{\\eta_i}-y_i\\eta_i+\\log(y_i!)),\\\\\\nabla\\mathcal L&=\\sum_{i=1}^N(e^{\\eta_i}-y_i)\\mathbf x_i,\\\\\\nabla^2\\mathcal L&=\\mathbf X^\\top\\operatorname{diag}(\\lambda_i)\\mathbf X\\succeq0.\\end{aligned}$$\nThe score equation $\\mathbf X^\\top e^{\\mathbf X\\mathbf w}=\\mathbf X^\\top\\mathbf y$ couples the weights through componentwise exponentials. Unlike $\\mathbf X^\\top\\mathbf X\\mathbf w=\\mathbf X^\\top\\mathbf y$, it generally requires a nonlinear solve."
         },
         {
-          "label": "(b) Gradient descent step from w⁽⁰⁾ = 0",
-          "points": "1 pt",
-          "content": "**Official solution:**\n\nAt $w^{(0)} = 0$, $e^0 = 1$, so:\n\n$$\\mathcal{L}'(0) = (2 \\cdot 1 - 1)(1) + (0.5 \\cdot 1 - 1)(-1) = 1 + 0.5 = 1.5,$$\n\n$$w^{(1)} = 0 - 0.1(1.5) = -0.15.$$"
+          "label": "b)",
+          "content": "For each column $j$, $\\sum_i x_{ij}\\lambda_i=\\sum_i x_{ij}y_i$. The intercept gives equality of predicted and observed means. The binary column isolates group 1, so $2\\lambda_{z=1}=8$. The total gives $2\\lambda_{z=0}+8=12$. Thus the rates are 2 and 4, the overall mean is 3, the intercept is $\\log 2$ and the slope is $\\log(4/2)=\\log2$. Two free scores fit two positive group means exactly."
         },
         {
-          "label": "(c) Modeling advantages over OLS",
-          "points": "1 pt",
-          "content": "**Official solution:**\n\n1. **Strictly positive support & rates**: $\\lambda_i = e^{\\mathbf{w}^\\top\\mathbf{x}_i} > 0$ guarantees positive expected waiting times $1/\\lambda_i > 0$ (OLS can predict impossible negative times).\n2. **Right-skewed heteroscedastic noise**: Exponential variance $1/\\lambda_i^2$ grows with the mean, matching skewed survival times better than symmetric constant-variance Gaussian noise."
+          "label": "c)",
+          "content": "With all counts zero, $\\mathcal L=e^{w_0}\\sum_i e^{\\sum_{j>0}w_jx_{ij}}>0$. Its intercept derivative equals the loss, so the infimum 0 is approached as $w_0\\to-\\infty$ and never attained. Without an intercept, the example gives $e^{-w}+e^w\\ge2$ with equality at $w=0$. Zero counts alone do not ensure divergence."
         }
       ],
       "traps": [
-        "Flipping the sign of NLL (maximizing instead of minimizing) or forgetting to multiply by x_i via the chain rule."
-      ]
+        "The intercept diverges in the all-zero example. The negative log likelihood stays bounded below."
+      ],
+      "variantOf": "e25-p3-poisson-reg"
     },
     {
       "id": "pred-var-e23-ridge-invertible",
       "moduleId": "ch03-linreg",
-      "topic": "OLS & Ridge Invertibility",
+      "topic": "Spectral conditioning and partial regularization",
       "tier": "prediction",
       "kind": "numeric",
-      "difficulty": "easy",
+      "difficulty": "hard",
       "source": "Exam Variant · Exam 2023 P3",
-      "provenance": "1-to-1 variant of Exam 2023 · P3 computing exact eigenvalues of a rank-1 design matrix and its Ridge-shifted inverse.",
-      "title": "Eigenvalues of Singular $\\mathbf{X}^\\top\\mathbf{X}$ vs Invertible $\\mathbf{X}^\\top\\mathbf{X} + \\lambda\\mathbf{I}$",
-      "prompt": "Consider the collinear design matrix $\\mathbf{X} = \\begin{pmatrix} 1 & 2 \\\\ 2 & 4 \\\\ -1 & -2 \\end{pmatrix}$.\n\n**(a)** Compute $\\mathbf{X}^\\top\\mathbf{X}$ and its two eigenvalues $\\mu_1 \\ge \\mu_2$. Is $\\mathbf{X}^\\top\\mathbf{X}$ invertible?\n**(b)** State the exact eigenvalues of $\\mathbf{M}(\\lambda) = \\mathbf{X}^\\top\\mathbf{X} + \\lambda\\mathbf{I}_2$ for any $\\lambda > 0$ and prove $\\mathbf{M}(\\lambda)$ is invertible.\n**(c)** Compute $\\det(\\mathbf{M}(2))$ for $\\lambda = 2$.",
+      "provenance": "Original practice based on Exam 2023 · P3 (5 pts).",
+      "title": "Is an invertible Hessian enough for a ridge minimum?",
+      "prompt": "Let $\\mathbf X=\\begin{pmatrix}1&-1&-1\\\\1&1&1\\end{pmatrix}$, with intercept in column 0. The objective is $\\tfrac12\\|\\mathbf X\\mathbf w-\\mathbf y\\|^2+\\tfrac\\lambda2\\mathbf w^\\top P\\mathbf w$.\n\na) Find an orthonormal eigenbasis of $G=\\mathbf X^\\top\\mathbf X$. For $P=I$, determine when $G+\\lambda I$ is invertible and when it is positive definite. Contrast $\\lambda=-1$ and $-2$.\n\nb) For $\\lambda>0$ derive the spectral condition number under full regularization. Find the smallest $\\lambda$ giving condition number at most 3.\n\nc) Set $P=\\operatorname{diag}(0,1,1)$ and $\\lambda>0$. Prove a general null-space test for any positive semidefinite $P$. Apply it here and compute the condition number at $\\lambda=2$. What changes if the first column is replaced by zeros?",
       "givens": [
-        "Column 2 equals $2 \\times$ Column 1, so $\\operatorname{rank}(\\mathbf{X}) = 1$ and one eigenvalue is $0$.",
-        "The sum of eigenvalues equals $\\operatorname{tr}(\\mathbf{X}^\\top\\mathbf{X})$."
+        "Use the sum and difference of the duplicate columns.",
+        "Look for a direction invisible to both terms."
       ],
       "atomRefs": [
         "M2",
@@ -1310,50 +1199,60 @@
       ],
       "numericChecks": [
         {
-          "label": "Largest eigenvalue μ₁ of XᵀX",
-          "expected": 30,
-          "tolerance": 0.001,
-          "displayExpected": "30",
-          "placeholder": "e.g. 30"
+          "label": "Largest eigenvalue of G",
+          "expected": 4,
+          "tolerance": 5e-05,
+          "displayExpected": "4",
+          "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Determinant det(XᵀX + 2I₂)",
-          "expected": 64,
-          "tolerance": 0.001,
-          "displayExpected": "32 × 2 = 64",
-          "placeholder": "e.g. 64"
+          "label": "Smallest full penalty for κ₂ ≤ 3",
+          "expected": 2,
+          "tolerance": 5e-05,
+          "displayExpected": "2",
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "Partial penalty κ₂ at λ = 2",
+          "expected": 3,
+          "tolerance": 5e-05,
+          "displayExpected": "3",
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
         {
-          "label": "(a) XᵀX and its eigenvalues",
-          "points": "2 pts",
-          "content": "**Official solution:**\n\n$$\\mathbf{X}^\\top\\mathbf{X} = \\begin{pmatrix} 6 & 12 \\\\ 12 & 24 \\end{pmatrix}.$$\n\nSince $\\det(\\mathbf{X}^\\top\\mathbf{X}) = 144 - 144 = 0$ and $\\operatorname{tr}(\\mathbf{X}^\\top\\mathbf{X}) = 6 + 24 = 30$, the eigenvalues are **$\\mu_1 = 30$** and **$\\mu_2 = 0$**. Because $0$ is an eigenvalue, $\\mathbf{X}^\\top\\mathbf{X}$ is **not invertible**."
+          "label": "a)",
+          "content": "$$G=\\begin{pmatrix}2&0&0\\\\0&2&2\\\\0&2&2\\end{pmatrix}.$$\nEigenvectors $(1,0,0)^\\top$, $(0,1,1)^\\top/\\sqrt2$, $(0,1,-1)^\\top/\\sqrt2$ have eigenvalues $2,4,0$. Full regularization shifts each by $\\lambda$. Invertibility fails exactly at $0,-2,-4$, whereas positive definiteness requires $\\lambda>0$. At $-1$ the spectrum is $1,3,-1$ and the stationary point is a saddle. At $-2$ it is $0,2,-2$, so the Hessian is singular. Every negative shift makes the objective unbounded below along the original null direction."
         },
         {
-          "label": "(b)–(c) Ridge-shifted eigenvalues & determinant at λ = 2",
-          "points": "2 pts",
-          "content": "**Official solution:**\n\nAdding $\\lambda\\mathbf{I}_2$ shifts every eigenvalue by $+\\lambda$, giving eigenvalues **$30 + \\lambda$** and **$\\lambda$**. For every $\\lambda > 0$, both eigenvalues are strictly positive, so $\\mathbf{M}(\\lambda)$ is symmetric positive definite and invertible.\n\nAt $\\lambda = 2$, the eigenvalues are $32$ and $2$, so $\\det(\\mathbf{M}(2)) = 32 \\cdot 2 = \\mathbf{64}$."
+          "label": "b)",
+          "content": "Collinearity gives infinite condition number at zero. For $\\lambda>0$, $\\kappa_2=(4+\\lambda)/\\lambda=1+4/\\lambda$, decreasing toward 1. Requiring $\\kappa_2\\le3$ gives $\\lambda\\ge2$."
+        },
+        {
+          "label": "c)",
+          "content": "For any $v$, $v^\\top(G+\\lambda P)v=\\|\\mathbf X v\\|^2+\\lambda\\|P^{1/2}v\\|^2$. Thus invertibility holds exactly when $\\ker \\mathbf X\\cap\\ker P=\\{0\\}$. Here the unpenalized direction maps to a nonzero column. The eigenvalues are $2,4+\\lambda,\\lambda$, giving $\\kappa_2=6/2=3$ at 2. A zero first column leaves a shared null direction and makes the Hessian singular for every positive penalty."
         }
       ],
       "traps": [
-        "Thinking det(A + λI) = det(A) + λ—actually det(A + λI) = ∏(μ_i + λ)!"
-      ]
+        "A negative eigenvalue obstructs minimization even when the Hessian has an inverse."
+      ],
+      "variantOf": "e23-p3-ridge-invertible"
     },
     {
       "id": "pred-var-e22-laplace-lasso",
       "moduleId": "ch03-linreg",
-      "topic": "LASSO & Sparsity",
+      "topic": "LASSO subgradients and feature scaling",
       "tier": "prediction",
       "kind": "numeric",
-      "difficulty": "medium",
+      "difficulty": "hard",
       "source": "Exam Variant · Exam 2022 P3",
-      "provenance": "1-to-1 variant of Exam 2022 · P3 deriving closed-form 1D LASSO soft-thresholding and exact sparsity cutoff.",
-      "title": "1D LASSO Soft-Thresholding: Exact Nonzero Solution vs Exact Zero Sparsity",
-      "prompt": "Minimize the 1D LASSO objective (arising from Gaussian likelihood $\\sigma^2 = 1$ and Laplace prior $p(w) = \\frac{\\lambda}{2}e^{-\\lambda|w|}$) on two points $(x_1 = 1, y_1 = 3)$ and $(x_2 = 1, y_2 = 5)$:\n\n$$J(w) = \\frac{1}{2}\\left[(3 - w)^2 + (5 - w)^2\\right] + \\lambda |w|, \\qquad \\lambda > 0.$$\n\n**(a)** Derive the closed-form minimizer $w^*(\\lambda)$ as a function of $\\lambda > 0$ (soft-thresholding).\n**(b)** Evaluate $w^*$ for $\\lambda = 3$ and for $\\lambda = 9$.\n**(c)** What is the smallest $\\lambda_{\\min}$ that forces $w^* = 0$ exactly?",
+      "provenance": "Original practice based on Exam 2022 · P3 (5 pts).",
+      "title": "Which feature disappears first, and can units reverse the choice?",
+      "prompt": "Minimize $\\mathcal L(\\mathbf w)=\\tfrac12\\|\\mathbf y-\\mathbf X\\mathbf w\\|_2^2+\\lambda\\|\\mathbf w\\|_1$ without an intercept, $\\lambda\\ge0$. The columns are $x_1=(1,-1,0)^\\top$, $x_2=(1,1,-2)^\\top$ and $\\mathbf y=(3,1,-1)^\\top$.\n\na) Use $0\\in\\partial\\mathcal L$ to derive the zero-coordinate test in terms of the partial residual. Find the smallest penalty $\\lambda_{\\max}$ for which the whole zero vector is optimal.\n\nb) Find the separate threshold for feature 1 and the solution at $\\lambda=3$. Why is its threshold independent of the other fitted weight here?\n\nc) Double only $x_1$ and refit at the same penalty. Which feature changes selection? Explain in prediction units why rescaling matters and how to remove this dependence.",
       "givens": [
-        "Check three regimes: $w > 0$ (derivative $2w - 8 + \\lambda = 0$), $w < 0$, and $w = 0$ (subgradient condition $0 \\in [-8 - \\lambda, -8 + \\lambda]$).",
-        "Here $\\mathbf{x}^\\top\\mathbf{x} = 2$ and $\\mathbf{x}^\\top\\mathbf{y} = 8$."
+        "At zero, use the whole subgradient interval.",
+        "Check the cross product of the two columns."
       ],
       "atomRefs": [
         "M8",
@@ -1364,35 +1263,52 @@
       ],
       "numericChecks": [
         {
-          "label": "LASSO solution w* at λ = 3",
-          "expected": 2.5,
-          "tolerance": 0.001,
-          "displayExpected": "2.5 (5/2)",
-          "placeholder": "e.g. 2.5"
+          "label": "All-zero threshold",
+          "expected": 6,
+          "tolerance": 5e-05,
+          "displayExpected": "6",
+          "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Smallest λ forcing w* = 0",
-          "expected": 8,
-          "tolerance": 0.001,
-          "displayExpected": "8",
-          "placeholder": "e.g. 8"
+          "label": "Original feature 1 threshold",
+          "expected": 2,
+          "tolerance": 5e-05,
+          "displayExpected": "2",
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "Original weight 2 at λ = 3",
+          "expected": 0.5,
+          "tolerance": 5e-05,
+          "displayExpected": "1/2",
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "Rescaled weight 1 at λ = 3",
+          "expected": 0.125,
+          "tolerance": 5e-05,
+          "displayExpected": "1/8",
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
         {
-          "label": "(a) Soft-thresholding derivation",
-          "points": "2 pts",
-          "content": "**Official solution:**\n\nFor $w > 0$, $J'(w) = (w - 3) + (w - 5) + \\lambda = 2w - 8 + \\lambda = 0 \\implies w = \\frac{8 - \\lambda}{2}$, which stays positive iff $\\lambda < 8$. For $\\lambda \\ge 8$, the right derivative at $0$ is $-8 + \\lambda \\ge 0$ and the left derivative is $-8 - \\lambda < 0$, so $w^* = 0$ uniquely minimizes $J$:\n\n$$w^*(\\lambda) = \\max\\!\\left(0,\\; \\frac{8 - \\lambda}{2}\\right).$$"
+          "label": "a)",
+          "content": "For $r_{-j}=\\mathbf y-\\sum_{k\\ne j}x_kw_k$, the coordinate condition is\n$$0\\in\\|x_j\\|^2w_j-x_j^\\top r_{-j}+\\lambda\\partial|w_j|.$$\nAt zero the subgradient interval is $[-1,1]$, so zero minimizes this coordinate exactly when $|x_j^\\top r_{-j}|\\le\\lambda$. At the all-zero vector every partial residual equals $\\mathbf y$, hence $\\lambda_{\\max}=\\|\\mathbf X^\\top\\mathbf y\\|_\\infty=\\max(2,6)=6$. Convexity makes the joint condition sufficient."
         },
         {
-          "label": "(b)–(c) Numerical values and sparsity threshold",
-          "points": "2 pts",
-          "content": "**Official solution:**\n\n- At $\\lambda = 3$: $w^* = \\frac{8 - 3}{2} = \\mathbf{2.5}$ (shrunk from OLS $\\hat{w} = 4$).\n- At $\\lambda = 9$: $w^* = \\mathbf{0}$.\n- Exact sparsity threshold: **$\\lambda_{\\min} = |\\mathbf{x}^\\top\\mathbf{y}| = 8$**.\n\n**Explanation:** Unlike Ridge ($w^* = 8 / (2 + \\lambda) > 0$ for every finite $\\lambda$), LASSO hits exact zero at finite $\\lambda = 8$!"
+          "label": "b)",
+          "content": "Orthogonality gives $x_j^\\top r_{-j}=x_j^\\top\\mathbf y=c_j$ regardless of the other coefficient. For nonzero weights the subgradient is the sign, yielding $w_j=\\operatorname{sign}(c_j)(|c_j|-\\lambda)_+/\\|x_j\\|^2$. The squared norms are 2 and 6. Feature 1 vanishes for $\\lambda\\ge2$. At 3 the unique solution is $(0,1/2)^\\top$."
+        },
+        {
+          "label": "c)",
+          "content": "The first correlation doubles to 4 and its squared norm becomes 8. Its new weight is $(4-3)/8=1/8$, so the fit is $(1/8,1/2)^\\top$. Feature 1 enters. The same contribution $x_1b$ costs only $\\lambda|b|/2$ when written as $(2x_1)(b/2)$. Standardize columns to a common norm before fitting or double the penalty weight on the rescaled coefficient to preserve the original fit."
         }
       ],
       "traps": [
-        "Reporting w = (8 - 9)/2 = -0.5 for λ = 9—that assumed w > 0, violating the sign assumption!"
-      ]
+        "The all-zero threshold and a single coordinate’s threshold can differ. With correlated columns the partial residual can vary with the penalty."
+      ],
+      "variantOf": "e22-p3-laplace-lasso"
     },
     {
       "id": "pred-book-bishop-bayesian-linreg",

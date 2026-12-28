@@ -16,7 +16,7 @@
       </div>
       <div class="stat-box surface-card">
         <span class="s-lbl">Personal Notes</span>
-        <strong class="s-val">{{ notesCount }}</strong>
+        <strong class="s-val">{{ notesDeck.length }}</strong>
       </div>
     </div>
 
@@ -32,9 +32,13 @@
         <button type="button" class="seg-btn" :class="{ active: deckMode === 'all' }" @click="setDeck('all')">
           Full Deck ({{ questions.length }})
         </button>
+        <button type="button" class="seg-btn" :class="{ active: deckMode === 'notes' }" @click="setDeck('notes')">
+          My Notes ({{ notesDeck.length }})
+        </button>
       </div>
 
       <div class="io-actions">
+        <CloudStatus />
         <button type="button" class="btn" @click="downloadBackup">Export JSON</button>
         <label class="btn">
           Import JSON
@@ -44,6 +48,7 @@
           Reset progress
         </button>
       </div>
+      <small>Google syncs devices on the same account. To transfer notes and progress, export JSON and import it on the other account. Newer note edits and deletions win.</small>
     </div>
 
     <!-- Flashcard Stage -->
@@ -65,6 +70,17 @@
       <h2 class="fc-title" v-html="currentCard.titleHtml"></h2>
       <div v-if="currentCard.figureId && figures[currentCard.figureId]" class="fc-fig" v-html="figures[currentCard.figureId]"></div>
       <div class="fc-prompt" v-html="currentCard.promptHtml"></div>
+
+      <div v-if="flipped || deckMode === 'notes'" :key="currentCard.id" class="fc-note">
+        <strong>Personal Cheat-Sheet Note</strong>
+        <CloudStatus />
+        <textarea rows="4" aria-label="Personal Cheat-Sheet Note" :value="store.notes[currentCard.id] ?? ''"
+          placeholder="Write your own reminder…" @input="updateNote(currentCard.id, ($event.target as HTMLTextAreaElement).value)"></textarea>
+        <div v-if="deckMode === 'notes'" class="rate-btns">
+          <button type="button" class="btn" :disabled="idx === 0" @click="moveNote(-1)">← Previous note</button>
+          <button type="button" class="btn" :disabled="idx + 1 >= notesDeck.length" @click="moveNote(1)">Next note →</button>
+        </div>
+      </div>
 
       <div v-if="!flipped" class="fc-reveal-row">
         <button type="button" class="btn btn-primary" @click="flipped = true">
@@ -108,12 +124,17 @@
 </template>
 
 <script setup lang="ts">
+import CloudStatus from "./CloudStatus.vue";
 import { ref, computed, onMounted, onUnmounted } from "vue";
 import type { RenderedFormula, RenderedQuestion } from "../lib/types";
 import { APP_CONFIG } from "../lib/config";
 import {
   loadStore,
   saveStore,
+  setNote,
+  setReviewed,
+  setWrong,
+  resetStudyProgress,
   emptyStore,
   applySm2,
   exportBackupJson,
@@ -129,12 +150,19 @@ const props = defineProps<{
 
 const store = ref(emptyStore());
 
-const deckMode = ref<"due" | "wrong" | "all">("all");
+type Mode = "due" | "wrong" | "all" | "notes";
+const deckMode = ref<Mode>("all");
 const idx = ref(0);
 const flipped = ref(false);
 
 const syncLocalStore = () => {
+  const id = currentCard.value?.id;
   store.value = loadStore();
+  if (deckMode.value === "notes") {
+    const position = notesDeck.value.findIndex(q => q.id === id);
+    idx.value = position >= 0 ? position : Math.max(0, Math.min(idx.value, notesDeck.value.length - 1));
+    if (position < 0) flipped.value = false;
+  }
 };
 
 onMounted(() => {
@@ -159,7 +187,10 @@ const wrongDeck = computed(() =>
   props.questions.filter((q) => !!store.value.wrongBook[q.id])
 );
 
+const notesDeck = computed(() => props.questions.filter(q => store.value.notes[q.id]?.trim()));
+
 const activeDeck = computed(() => {
+  if (deckMode.value === "notes") return notesDeck.value;
   if (deckMode.value === "due") return dueDeck.value;
   if (deckMode.value === "wrong") return wrongDeck.value;
   return props.questions;
@@ -169,9 +200,18 @@ const currentCard = computed(() => activeDeck.value[idx.value] ?? null);
 const reviewedCount = computed(
   () => props.questions.filter((q) => !!store.value.reviewed[q.id]).length
 );
-const notesCount = computed(() => Object.keys(store.value.notes).length);
+function updateNote(id: string, text: string) {
+  const data = loadStore();
+  setNote(data, id, text);
+  saveStore(data);
+}
 
-function setDeck(mode: "due" | "wrong" | "all") {
+function moveNote(delta: number) {
+  idx.value += delta;
+  flipped.value = false;
+}
+
+function setDeck(mode: Mode) {
   deckMode.value = mode;
   idx.value = 0;
   flipped.value = false;
@@ -180,10 +220,10 @@ function setDeck(mode: "due" | "wrong" | "all") {
 function rateAndNext(rating: Rating) {
   const card = currentCard.value;
   if (!card) return;
-  store.value.srs[card.id] = applySm2(store.value.srs[card.id], rating);
-  store.value.reviewed[card.id] = Date.now();
-  if (rating === 1) store.value.wrongBook[card.id] = true;
-  else if (rating >= 3) delete store.value.wrongBook[card.id];
+  setReviewed(store.value, card.id, true);
+  store.value.srs[card.id] = applySm2(store.value.srs[card.id], rating, store.value.reviewed[card.id]);
+  if (rating === 1) setWrong(store.value, card.id, true);
+  else if (rating >= 3) setWrong(store.value, card.id, false);
   saveStore(store.value);
   flipped.value = false;
 
@@ -238,12 +278,11 @@ function askAiAboutCard(card: RenderedQuestion) {
 }
 
 function resetProgress() {
-  if (!window.confirm("Reset all local reviewed progress, Wrong Book, flashcard review schedules, and personal notes? Export a JSON backup first if you want to keep a copy.")) {
+  if (!window.confirm("Reset reviewed progress, Wrong Book, flashcard review schedules, and personal notes on this browser and any synced account? Export a JSON backup first if you want to keep a copy.")) {
     return;
   }
-  const { savedIds, savedChanges } = loadStore();
-  store.value = { ...emptyStore(), savedIds, savedChanges };
-  saveStore(store.value, true, { replace: true });
+  store.value = resetStudyProgress(loadStore());
+  saveStore(store.value);
   idx.value = 0;
   flipped.value = false;
 }
@@ -251,8 +290,13 @@ function resetProgress() {
 async function onImportFile(e: Event) {
   const file = (e.target as HTMLInputElement).files?.[0];
   if (!file) return;
-  const txt = await file.text();
-  store.value = importBackupJson(txt);
+  (e.target as HTMLInputElement).value = "";
+  try {
+    store.value = importBackupJson(await file.text());
+  } catch {
+    alert("Import failed. Check the IN2064 JSON backup and available browser storage.");
+    return;
+  }
   idx.value = 0;
   flipped.value = false;
 }
@@ -309,6 +353,23 @@ async function onImportFile(e: Event) {
   gap: 0.8rem;
   flex-wrap: wrap;
 }
+.fc-note {
+  display: grid;
+  gap: 0.55rem;
+  font-size: 0.88rem;
+}
+.fc-note textarea {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 0.7rem;
+  font: inherit;
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+}
+.deck-bar small { color: var(--ink-muted); }
+.deck-bar .seg-group { flex-wrap: wrap; }
 .io-actions {
   display: flex;
   gap: 0.5rem;

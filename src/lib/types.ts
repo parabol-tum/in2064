@@ -97,6 +97,7 @@ export interface QuestionItem {
   difficulty: "easy" | "medium" | "hard";
   source: string;
   examYear?: string;
+  variantOf?: string;
   provenance?: string;
   title: string;
   prompt: string;

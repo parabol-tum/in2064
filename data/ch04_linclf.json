@@ -266,22 +266,22 @@
       "difficulty": "medium",
       "source": "Exercise 05 · Problem 1 (WS26/27)",
       "title": "Estimating class probabilities from labeled rows",
-      "prompt": "A generative model has $C$ classes with probabilities $\\pi_c\\ge0$, $\\sum_c\\pi_c=1$, and class densities $p(x\\mid y=c,\\theta_c)$ on $\\mathbb R^D$. The $N>0$ independent training pairs $(x^{(n)},y^{(n)})$ have one-hot targets with $y_c^{(n)}=1$ exactly when row $n$ belongs to class $c$. Define $N_c=\\sum_n y_c^{(n)}$. Starting from the joint likelihood, prove that maximum likelihood assigns each class its observed fraction $N_c/N$.",
+      "prompt": "Consider a generative classification model for $C$ classes defined by class probabilities $\\mathrm p(y=c)=\\pi_c$ and general class-conditional densities $\\mathrm p(\\mathbf{x}\\mid y=c,\\boldsymbol{\\theta}_c)$ where $\\mathbf{x}\\in\\mathbb R^D$ is the input feature vector and $\\boldsymbol{\\theta}=\\{\\boldsymbol{\\theta}_c\\}_{c=1}^C$ are further model parameters. Suppose we are given a training set $\\mathcal D=\\{(\\mathbf{x}^{(n)},\\mathbf{y}^{(n)})\\}_{n=1}^N$ where $\\mathbf{y}^{(n)}$ is a binary target vector of length $C$ that uses the 1-of-$C$ (one-hot) encoding scheme, so that it has components $y_c^{(n)}=\\delta_{ck}$ if pattern $n$ is from class $y=k$. Assuming that the data points are i.i.d., show that the maximum-likelihood solution for the class probabilities $\\boldsymbol{\\pi}$ is given by\n$$\\pi_c=\\frac{N_c}N$$\nwhere $N_c$ is the number of data points assigned to class $c$.",
       "formulaRefs": [
         "F2.2"
       ],
       "steps": [
         {
-          "label": "Joint likelihood",
-          "content": "**Official solution:**\n$$p(D\\mid\\pi,\\theta)=\\prod_{n,c}[\\pi_c\\,p(x^{(n)}\\mid y=c,\\theta_c)]^{y_c^{(n)}}.$$\n$$\\ell(\\pi)=\\sum_c N_c\\log\\pi_c+\\text{const}.$$\n\n**Explanation:** The one-hot label picks one class per observation, so $\\log\\pi_c$ occurs $N_c$ times."
+          "label": "Data likelihood",
+          "content": "The data likelihood given the parameters $\\{\\pi_c,\\boldsymbol{\\theta}_c\\}_{c=1}^C$ is\n$$\\mathrm p(\\mathcal D|\\{\\pi_c,\\boldsymbol{\\theta}_c\\}_{c=1}^C)=\\prod_{n=1}^N\\prod_{c=1}^C(\\mathrm p(\\mathbf{x}^{(n)}|\\boldsymbol{\\theta}_c)\\pi_c)^{y_c^{(n)}}$$\nand so the data log-likelihood is given by\n$$\\log \\mathrm p(\\mathcal D|\\{\\pi_c,\\boldsymbol{\\theta}_c\\}_{c=1}^C)=\\sum_{n=1}^N\\sum_{c=1}^C y_c^{(n)}\\log\\pi_c+\\text{const w.r.t. }\\pi_c.$$"
         },
         {
-          "label": "Lagrange multiplier",
-          "content": "**Official solution:** To preserve $\\sum_c\\pi_c=1$, maximize\n$$\\mathcal L=\\sum_c N_c\\log\\pi_c-\\lambda\\left(\\sum_c\\pi_c-1\\right).$$\nFor $N_c>0$, $\\partial\\mathcal L/\\partial\\pi_c=N_c/\\pi_c-\\lambda=0$, so $\\pi_c=N_c/\\lambda$.\n\n**Explanation:** The same multiplier applies to all classes because they share one constraint."
+          "label": "Lagrange multipliers",
+          "content": "In order to maximize the log likelihood with respect to $\\pi_c$ we need to preserve the constraint $\\sum_c\\pi_c=1$. For this we use the method of Lagrange multipliers where we introduce $\\lambda$ as an unconstrained additional parameter and find a local extremum of the unconstrained function\n$$\\sum_{n=1}^N\\sum_{c=1}^C y_c^{(n)}\\log\\pi_c-\\lambda\\left(\\sum_{c=1}^C\\pi_c-1\\right).$$\ninstead. See wikipedia article on Lagrange multipliers for an intuition of why this works. This function is a sum of concave terms in $\\pi_c$ as well as $\\lambda$ and is therefore itself concave in these variables. We can find the extremum by finding the root of the derivatives. Setting the derivative with respect to $\\pi_c$ equal to zero, we obtain\n$$\\pi_c=\\frac1\\lambda\\sum_{n=1}^N y_c^{(n)}=\\frac{N_c}\\lambda.$$"
         },
         {
           "label": "Class probabilities",
-          "content": "**Official solution:** $\\sum_c\\pi_c=1$ gives $\\lambda=\\sum_c N_c=N$. Hence $\\hat\\pi_c=N_c/N$.\n\n**Explanation:** The log-likelihood is concave in $\\pi$, so this is a global maximum. An unseen class gets zero because assigning it mass would reduce the mass available to observed classes."
+          "content": "Setting the derivative with respect to $\\lambda$ equal to zero, we obtain the original constraint\n$$\\sum_{c=1}^C\\pi_c=1$$\nwhere we can now plug in the previous result $\\pi_c=\\frac{N_c}\\lambda$ and obtain $\\lambda=\\sum_c N_c=N$. Plugging this in turn into the expression for $\\pi_c$ we obtain\n$$\\pi_c=\\frac{N_c}N$$\nwhich we wanted to show."
         }
       ],
       "traps": [
@@ -308,27 +308,27 @@
       "difficulty": "hard",
       "source": "Exercise 05 · Problem 2 (WS26/27)",
       "title": "Fitting Gaussian classes with shared spread",
-      "prompt": "For $N$ independent pairs $(x_n,y_n)$, $x_n\\in\\mathbb R^D$ and $y_n\\in\\{1,\\ldots,C\\}$, let $P(y_n=c)=\\pi_c$ and $x_n\\mid y_n=c\\sim\\mathcal N(\\mu_c,\\Sigma)$. Each class has $N_c>0$ rows and all classes share one positive definite covariance. Assume the pooled within-class scatter is nonsingular.\n\nDerive the maximum likelihood class means and show that the shared covariance estimate is a weighted average of the within-class estimates $S_c=N_c^{-1}\\sum_{n:y_n=c}(x_n-\\hat\\mu_c)(x_n-\\hat\\mu_c)^\\top$ with weights $N_c/N$.",
+      "prompt": "Using the same classification model as in the previous question, now suppose that the class-conditional densities are given by Gaussian distributions with a shared covariance matrix, so that\n$$\\mathrm p(\\mathbf{x}\\mid y=c,\\boldsymbol{\\theta})=\\mathrm p(\\mathbf{x}\\mid \\boldsymbol{\\theta}_c)=\\mathcal N(\\mathbf{x}\\mid \\boldsymbol{\\mu}_c,\\boldsymbol{\\Sigma}).$$\nShow that the maximum likelihood estimate for the mean of the Gaussian distribution for class $c$ is given by\n$$\\boldsymbol{\\mu}_c=\\frac1{N_c}\\sum_{\\substack{n=1\\\\y^{(n)}=c}}^N \\mathbf{x}^{(n)}$$\nwhich represents the mean of the observations assigned to class $c$.\n\nSimilarly, show that the maximum likelihood estimate for the shared covariance matrix is given by\n$$\\boldsymbol{\\Sigma}=\\sum_{c=1}^C\\frac{N_c}N \\mathbf{S}_c\\quad\\text{where}\\quad \\mathbf{S}_c=\\frac1{N_c}\\sum_{\\substack{n=1\\\\y^{(n)}=c}}^N (\\mathbf{x}^{(n)}-\\boldsymbol{\\mu}_c)(\\mathbf{x}^{(n)}-\\boldsymbol{\\mu}_c)^{\\mathrm T}.$$\nThus $\\boldsymbol{\\Sigma}$ is given by a weighted average of the sample covariances of the data associated with each class, in which the weighting coefficients $N_c/N$ are the prior probabilities of the classes.",
       "formulaRefs": [
         "F4.3",
         "F2.2"
       ],
       "steps": [
         {
-          "label": "Gaussian log-likelihood",
-          "content": "**Official solution:** Let $r_n=x_n-\\mu_{y_n}$ and $P=\\Sigma^{-1}$.\n$$\\ell=\\frac N2\\log\\det P-\\frac12\\sum_n r_n^\\top P r_n+\\text{const}.$$\n\n**Explanation:** The priors are constant with respect to the means and covariance."
+          "label": "Data log-likelihood",
+          "content": "We begin by writing out the data log-likelihood.\n$$\\begin{aligned}&\\log\\mathrm p(\\mathcal D|\\{\\pi_c,\\boldsymbol{\\theta}_c\\}_{c=1}^C)\\\\&=\\sum_{n=1}^N\\sum_{c=1}^C y_c^{(n)}\\log\\pi_c\\cdot\\mathrm p(\\mathbf{x}^{(n)}\\mid \\boldsymbol{\\mu}_c,\\boldsymbol{\\Sigma})\\end{aligned}$$\nThen we plug in the definition of the multivariate Gaussian\n$$=\\sum_{n=1}^N\\sum_{c=1}^C y_c^{(n)}\\log\\left((2\\pi)^{-\\frac D2}\\det(\\boldsymbol{\\Sigma})^{-\\frac12}\\exp\\left(-\\frac12(\\mathbf{x}^{(n)}-\\boldsymbol{\\mu}_c)^{\\mathrm T}\\Sigma^{-1}(\\mathbf{x}^{(n)}-\\boldsymbol{\\mu}_c)\\right)\\right)+y_c^{(n)}\\log\\pi_c$$\nand simplify.\n$$=-\\frac12\\sum_{n=1}^N\\sum_{c=1}^C y_c^{(n)}\\left(D\\log2\\pi+\\log\\det(\\boldsymbol{\\Sigma})+(\\mathbf{x}^{(n)}-\\boldsymbol{\\mu}_c)^{\\mathrm T}\\Sigma^{-1}(\\mathbf{x}^{(n)}-\\boldsymbol{\\mu}_c)-2\\log\\pi_c\\right)$$"
         },
         {
           "label": "Class means",
-          "content": "**Official solution:**\n$$\\nabla_{\\mu_c}\\ell=P\\sum_{n:y_n=c}(x_n-\\mu_c)=0.$$\nThus $\\hat\\mu_c=\\frac1{N_c}\\sum_{n:y_n=c}x_n$.\n\n**Explanation:** The Hessian $-N_cP$ is negative definite for every positive definite $P$, so the class mean maximizes the log-likelihood."
+          "content": "This expression is concave in $\\boldsymbol{\\mu}_c$, so we can obtain the maximizer by finding the root of the derivative. With the help of the matrix cookbook, we identify the derivative with respect to $\\boldsymbol{\\mu}_c$ as\n$$\\sum_{n=1}^N y_c^{(n)}\\Sigma^{-1}(\\mathbf{x}^{(n)}-\\boldsymbol{\\mu}_c)$$\nwhich we can set to $0$ and solve for $\\boldsymbol{\\mu}_c$ to obtain\n$$\\boldsymbol{\\mu}_c=\\frac1{\\sum_{n=1}^N y_c^{(n)}}\\sum_{n=1}^N y_c^{(n)}\\mathbf{x}^{(n)}=\\frac1{N_c}\\sum_{\\substack{n=1\\\\y^{(n)}=c}}^N \\mathbf{x}^{(n)}.$$"
+        },
+        {
+          "label": "Trace trick",
+          "content": "To find the optimal $\\boldsymbol{\\Sigma}$, we need the trace trick\n$$a=\\mathrm{Tr}(a)\\text{ for all }a\\in\\mathbb R\\quad\\text{and}\\quad\\mathrm{Tr}(\\mathbf{A}\\mathbf{B}\\mathbf{C})=\\mathrm{Tr}(\\mathbf{B}\\mathbf{C}\\mathbf{A}).$$\nWith this we can rewrite\n$$(\\mathbf{x}^{(n)}-\\boldsymbol{\\mu}_c)^{\\mathrm T}\\Sigma^{-1}(\\mathbf{x}^{(n)}-\\boldsymbol{\\mu}_c)=\\mathrm{Tr}\\left(\\Sigma^{-1}(\\mathbf{x}^{(n)}-\\boldsymbol{\\mu}_c)(\\mathbf{x}^{(n)}-\\boldsymbol{\\mu}_c)^{\\mathrm T}\\right)$$\nand use the matrix-trace derivative rule $\\frac{\\partial}{\\partial \\mathbf{A}}\\mathrm{Tr}(\\mathbf{A}\\mathbf{B})=\\mathbf{B}^{\\mathrm T}$ to find the derivative of the data log-likelihood with respect to $\\boldsymbol{\\Sigma}$. Because the log-likelihood contains both $\\boldsymbol{\\Sigma}$ and $\\boldsymbol{\\Sigma}^{-1}$, we convert one into the other with $\\log\\det \\mathbf{A}=-\\log\\det \\mathbf{A}^{-1}$ to obtain\n$$-\\frac12\\sum_{n=1}^N\\sum_{c=1}^C y_c^{(n)}\\left(-\\log\\det \\boldsymbol{\\Sigma}^{-1}+\\mathrm{Tr}\\left(\\boldsymbol{\\Sigma}^{-1}(\\mathbf{x}^{(n)}-\\boldsymbol{\\mu}_c)(\\mathbf{x}^{(n)}-\\boldsymbol{\\mu}_c)^{\\mathrm T}\\right)\\right)+\\text{const w.r.t. }\\boldsymbol{\\Sigma}.$$"
         },
         {
           "label": "Shared covariance",
-          "content": "**Official solution:** At the fitted means, let $R=\\sum_n r_nr_n^\\top$. Use $\\sum_n r_n^\\top P r_n=\\operatorname{tr}(PR)$.\n$$\\frac{\\partial\\ell}{\\partial P}=\\frac12(NP^{-\\top}-R^\\top)=0\\quad\\Rightarrow\\quad\\hat\\Sigma=\\hat P^{-1}=\\frac RN.$$\n\n**Explanation:** The trace makes the second term linear in $P$. The log-determinant is concave, so the stationary point is a maximum."
-        },
-        {
-          "label": "Class weights",
-          "content": "**Official solution:**\n$$\\hat\\Sigma=\\frac1N\\sum_c N_c S_c=\\sum_c\\frac{N_c}{N}S_c.$$\nThe shared covariance is a weighted average of the class covariances.\n\n**Explanation:** Each observation contributes once, so a class with twice as many observations gets twice the weight."
+          "content": "Finally, we use rule (57) from the matrix cookbook $\\frac{\\partial\\log|\\det \\mathbf{X}|}{\\partial \\mathbf{X}}=(\\mathbf{X}^{-1})^{\\mathrm T}$ and compute the derivative of the log-likelihood with respect to $\\boldsymbol{\\Sigma}^{-1}$ as\n$$-\\frac12\\sum_{n=1}^N\\sum_{c=1}^C y_c^{(n)}\\left(-\\boldsymbol{\\Sigma}^{\\mathrm T}+(\\mathbf{x}^{(n)}-\\boldsymbol{\\mu}_c)(\\mathbf{x}^{(n)}-\\boldsymbol{\\mu}_c)^{\\mathrm T}\\right).$$\nWe find the root with respect to $\\boldsymbol{\\Sigma}$ and find\n$$\\boldsymbol{\\Sigma}=\\frac1{\\sum_{n=1}^N\\sum_{c=1}^C y_c^{(n)}}\\left(\\sum_{n=1}^N\\sum_{c=1}^C y_c^{(n)}(\\mathbf{x}^{(n)}-\\boldsymbol{\\mu}_c)(\\mathbf{x}^{(n)}-\\boldsymbol{\\mu}_c)^{\\mathrm T}\\right)^{\\mathrm T}=\\frac1N\\sum_{c=1}^C\\sum_{\\substack{n=1\\\\y^{(n)}=c}}^N(\\mathbf{x}^{(n)}-\\boldsymbol{\\mu}_c)(\\mathbf{x}^{(n)}-\\boldsymbol{\\mu}_c)^{\\mathrm T}$$\nwhich we can immediately break apart into the representation in the instructions."
         }
       ],
       "traps": [
@@ -352,31 +352,23 @@
       "moduleId": "ch04-linclf",
       "topic": "Generative Classification",
       "tier": "textbook-exercise",
-      "kind": "numeric",
+      "kind": "derivation",
       "difficulty": "medium",
       "source": "Exercise 05 · Problem 3 (WS26/27)",
       "title": "Two waiting-time populations",
-      "prompt": "A nonnegative observation $x$ comes from one of two equally likely classes $y\\in\\{0,1\\}$. For $k=0,1$ the class density is $p(x\\mid y=k)=\\lambda_k e^{-\\lambda_k x}$ on $[0,\\infty)$, with fixed distinct positive rates $\\lambda_0,\\lambda_1$.\n\n**(a)** Name the distribution of $y\\mid x$.\n\n**(b)** Under maximum posterior probability classification, derive the region where class 1 wins strictly. Cover both possible rate orderings and state what happens at equality.\n\n**Numerical check.** Locate the tie when $\\lambda_0=2$ and $\\lambda_1=1$.",
+      "prompt": "We want to create a generative binary classification model for classifying *non-negative* one-dimensional data. This means, that the labels are binary ($y\\in\\{0,1\\}$) and the samples are $x\\in[0,\\infty)$.\n\nWe assume uniform class probabilities\n$$\\mathrm p(y=0)=\\mathrm p(y=1)=\\frac12.$$\nAs our samples $x$ are non-negative, we use exponential distributions (and not Gaussians) as class conditionals:\n$$\\mathrm p(x\\mid y=0)=\\mathrm{Expo}(x\\mid\\lambda_0)\\quad\\text{and}\\quad\\mathrm p(x\\mid y=1)=\\mathrm{Expo}(x\\mid\\lambda_1),$$\nwhere $\\lambda_0\\ne\\lambda_1$. Assume, that the parameters $\\lambda_0$ and $\\lambda_1$ are known and fixed.\n\na) Suppose you are given an observation $x$. What is the name of the posterior distribution $\\mathrm p(y\\mid x)$? You only need to provide the name of the distribution (e.g., “normal”, “gamma”, etc.), not estimate its parameters.\n\nb) What values of $x$ are classified as class 1? (As usual, we assume that the classification decision is $\\hat y=\\arg\\max_k\\mathrm p(y=k\\mid x)$)",
       "formulaRefs": [
         "F4.2",
         "F2.1"
       ],
       "steps": [
         {
-          "label": "(a) Posterior distribution",
-          "content": "**Official solution:** Bernoulli.\n\n**Explanation:** Given $x$, the label $y$ can only be $0$ or $1$."
+          "label": "a)",
+          "content": "Bernoulli.\n\n*Remark: $y$ can only take values in $\\{0,1\\}$, so obviously Bernoulli is the only possible answer.*"
         },
         {
-          "label": "(b) Decision rule",
-          "content": "**Official solution:** Classify $x$ as class 1 if $p(y=1\\mid x)>p(y=0\\mid x)$, i.e.\n$$\\log\\frac{p(y=1\\mid x)}{p(y=0\\mid x)}=\\log\\frac{\\lambda_1}{\\lambda_0}+(\\lambda_0-\\lambda_1)x>0.$$\n\n**Explanation:** The priors cancel because both classes are equally likely."
-        },
-        {
-          "label": "(b) Class 1 region",
-          "content": "**Official solution:** Let $t=(\\log\\lambda_0-\\log\\lambda_1)/(\\lambda_0-\\lambda_1)$. Class 1 wins for\n$$\\begin{cases}x>t & \\lambda_0>\\lambda_1,\\\\0\\le x<t & \\lambda_0<\\lambda_1.\\end{cases}$$\n\n**Explanation:** Dividing by a negative $\\lambda_0-\\lambda_1$ reverses the inequality. At $x=t>0$ both posteriors equal $1/2$."
-        },
-        {
-          "label": "Numerical check",
-          "content": "**Note:** For $\\lambda_0=2$ and $\\lambda_1=1$, the log odds are $x-\\log 2$. The tie is at $t=\\log 2\\approx0.6931$, and class 1 wins above it."
+          "label": "b)",
+          "content": "Sample $x$ is classified as class 1 if $\\mathrm p(y=1\\mid x)>\\mathrm p(y=0\\mid x)$. This is the same as saying\n$$\\frac{\\mathrm p(y=1\\mid x)}{\\mathrm p(y=0\\mid x)}\\overset!>1\\quad\\text{or equivalently}\\quad\\log\\frac{\\mathrm p(y=1\\mid x)}{\\mathrm p(y=0\\mid x)}\\overset!>0.$$\nWe begin by simplifying the left hand side.\n$$\\begin{aligned}\\log\\frac{\\mathrm p(y=1\\mid x)}{\\mathrm p(y=0\\mid x)}&=\\log\\frac{\\mathrm p(x\\mid y=1)\\mathrm p(y=1)}{\\mathrm p(x\\mid y=0)\\mathrm p(y=0)}\\\\\n&=\\log\\frac{\\mathrm p(x\\mid y=1)}{\\mathrm p(x\\mid y=0)}\\\\\n&=\\log\\frac{\\lambda_1\\exp(-\\lambda_1x)}{\\lambda_0\\exp(-\\lambda_0x)}\\\\\n&=\\log\\frac{\\lambda_1}{\\lambda_0}+\\lambda_0x-\\lambda_1x=\\log\\frac{\\lambda_1}{\\lambda_0}+(\\lambda_0-\\lambda_1)x\\end{aligned}$$\nTo figure out which $x$ are classified as class 1, we need to solve for $x$.\n$$\\log\\frac{\\lambda_1}{\\lambda_0}+(\\lambda_0-\\lambda_1)x>\\log1\\quad\\Leftrightarrow\\quad(\\lambda_0-\\lambda_1)x>-\\log\\frac{\\lambda_1}{\\lambda_0}=\\log\\lambda_0-\\log\\lambda_1$$\nWe have to be careful, because if $(\\lambda_0-\\lambda_1)<0$, dividing by it will flip the inequality sign. Hence the answer is\n$$\\begin{cases}x\\in\\left(\\frac{\\log\\lambda_0-\\log\\lambda_1}{\\lambda_0-\\lambda_1},\\infty\\right)&\\text{if }\\lambda_0>\\lambda_1\\\\x\\in\\left[0,\\frac{\\log\\lambda_0-\\log\\lambda_1}{\\lambda_0-\\lambda_1}\\right)&\\text{otherwise.}\\end{cases}$$"
         }
       ],
       "traps": [
@@ -392,15 +384,6 @@
         "S7",
         "S18",
         "M12"
-      ],
-      "numericChecks": [
-        {
-          "label": "Tie location for rates 2 and 1 (4 d.p.)",
-          "expected": 0.6931471805599453,
-          "tolerance": 5e-05,
-          "displayExpected": "0.6931",
-          "placeholder": "Enter a fraction or decimal"
-        }
       ]
     },
     {
@@ -412,27 +395,27 @@
       "difficulty": "hard",
       "source": "Exercise 05 · Problem 4 (WS26/27)",
       "title": "Logistic fitting on separated classes",
-      "prompt": "Given a nonempty binary training set $(x_i,y_i)$ with $y_i\\in\\{0,1\\}$, include an intercept in $w$ by augmenting each $x_i$ with a one. A vector $u$ strictly separates the data, so $u^\\top x_i>0$ for ones and $u^\\top x_i<0$ for zeros. The model uses $P(y_i=1\\mid x_i)=\\sigma(w^\\top x_i)$ with $\\sigma(z)=1/(1+e^{-z})$.\n\nShow why maximizing the unregularized likelihood requires weights whose norm tends to infinity. How can training be modified to favor a finite vector?",
+      "prompt": "Let $\\mathcal D=\\{(\\mathbf{x}_i,y_i)\\}$ be a linearly separable dataset for 2-class classification, i.e. there exists a vector $\\mathbf{w}$ such that $\\operatorname{sign}\\left(\\mathbf{w}^{\\mathrm T}\\mathbf{x}\\right)$ separates the classes. Show that the maximum likelihood parameter $\\mathbf{w}$ of a logistic regression model has $\\|\\mathbf{w}\\|\\to\\infty$. Assume that $\\mathbf{w}$ contains the bias term.\n\nHow can we modify the training process to prefer a $\\mathbf{w}$ of finite magnitude?",
       "formulaRefs": [
         "F4.4",
         "F5.2"
       ],
       "steps": [
         {
-          "label": "Negative log-likelihood",
-          "content": "**Official solution:** Set $w=tu$ with $t>0$ and $s_i=tu^\\top x_i$.\n$$L(tu)=-\\sum_i[y_i\\log\\sigma(s_i)+(1-y_i)\\log(1-\\sigma(s_i))].$$\n\n**Explanation:** Maximizing the likelihood is equivalent to minimizing this loss."
+          "label": "Logistic regression",
+          "content": "In logistic regression, we model the posterior distribution as\n$$y_i\\mid \\mathbf{x}\\sim\\mathrm{Bernoulli}(\\sigma(\\mathbf{w}^{\\mathrm T}\\mathbf{x}_i))\\quad\\text{where}\\quad\\sigma(a)=\\frac1{1+\\exp(-a)}.$$\nWe fit the logistic regression model by choosing the parameter $\\mathbf{w}$ that maximizes the data log-likelihood or alternatively minimizes the negative log-likelihood which expands to\n$$E(\\mathbf{w})=-\\log\\mathrm p\\left(\\mathbf{y}\\mid \\mathbf{w},\\mathbf{X}\\right)=-\\sum_{i=1}^N y_i\\log\\sigma(\\mathbf{w}^{\\mathrm T}\\mathbf{x}_i)+(1-y_i)\\log(1-\\sigma(\\mathbf{w}^{\\mathrm T}\\mathbf{x}_i)).$$"
         },
         {
-          "label": "Scale the separator",
-          "content": "**Official solution:** As $t\\to\\infty$, $\\sigma(s_i)\\to1$ for $y_i=1$ and $\\sigma(s_i)\\to0$ for $y_i=0$. Thus\n$$\\lim_{t\\to\\infty}L(tu)=-\\sum_{i:y_i=1}\\log 1-\\sum_{i:y_i=0}\\log(1-0)=0.$$\n\n**Explanation:** Scaling preserves the predicted labels and makes the probability of each correct label approach one."
+          "label": "Scaling the separator",
+          "content": "We assumed that the data-set is linearly separable, so by definition there is a $\\tilde{\\mathbf{w}}$ such that\n$$\\tilde{\\mathbf{w}}^{\\mathrm T}\\mathbf{x}_i>0\\text{ if }y_i=1\\quad\\text{and}\\quad\\tilde{\\mathbf{w}}^{\\mathrm T}\\mathbf{x}_i<0\\text{ if }y_i=0.$$\nScaling this separator $\\tilde{\\mathbf{w}}$ by a factor $\\lambda\\gg0$ makes the negative log-likelihood smaller and smaller. To see this, we compute the limit\n$$\\lim_{\\lambda\\to\\infty}E(\\lambda\\tilde{\\mathbf{w}})=-\\left(\\sum_{\\substack{i=1\\\\y_i=1}}^N\\log\\lim_{\\lambda\\to\\infty}\\sigma(\\lambda\\overbrace{\\tilde{\\mathbf{w}}^{\\mathrm T}\\mathbf{x}_i}^{>0})+\\sum_{\\substack{i=1\\\\y_i=0}}^N\\log\\left(1-\\lim_{\\lambda\\to\\infty}\\sigma(\\lambda\\overbrace{\\tilde{\\mathbf{w}}^{\\mathrm T}\\mathbf{x}_i}^{<0})\\right)\\right)=0$$\nwhich equals the smallest achievable value ($E$ is the negative log of a probability, so $E(\\mathbf{w})\\in[0,\\infty)$ and thus $E(\\mathbf{w})\\ge0$)."
         },
         {
-          "label": "No finite maximum",
-          "content": "**Official solution:** For every finite $w$, $0<\\sigma(w^\\top x_i)<1$, so $L(w)>0$. The loss approaches zero only as $\\|w\\|\\to\\infty$.\n\n**Explanation:** Each signed score $(2y_i-1)w^\\top x_i$ must tend to $+\\infty$. Since $|w^\\top x_i|\\le\\|w\\|\\|x_i\\|$ and $x_i$ is fixed, the weights cannot stay bounded."
+          "label": "Convexity",
+          "content": "We can see that $E$ is a convex function because $\\log$ is concave and $\\sigma$ is convex if $a<0$ and concave if $a>0$. So $\\log\\sigma(a)$ is concave if $a>0$ and $\\log(1-\\sigma(a))$ is concave if $a<0$. It follows that $E$ is a convex function because $E$ is the negative sum of concave functions.\n\nA convex function has a unique minimum *if* it attains its minimum value. We know that $E$ tends towards its minimum as $\\lambda\\to\\infty$, so $E$ cannot have a finite minimizer and all its minima are only achieved in the limit. It follows that any solution to the loss minimization problem has infinite norm."
         },
         {
-          "label": "Weight regularization",
-          "content": "**Official solution:** Add a penalty such as $\\frac{\\lambda}{2}w^\\top w$ with $\\lambda>0$.\n\n**Explanation:** Penalizing all weights makes the objective strongly convex and forces it to grow as $\\|w\\|\\to\\infty$. It has a unique finite minimizer.\n\n**Note:** Convexity alone does not imply uniqueness."
+          "label": "Regularization",
+          "content": "Because $E$ is convex and tends towards a limit of $0$ in some directions, we can move the minimum into the space of finite vectors by adding any convex term that achieves its minimum such as $\\mathbf{w}^{\\mathrm T}\\mathbf{w}$ or similar forms of weight regularization."
         }
       ],
       "traps": [
@@ -458,23 +441,19 @@
       "difficulty": "easy",
       "source": "Exercise 05 · Problem 5 (WS26/27)",
       "title": "Two scores for a binary decision",
-      "prompt": "A binary softmax model uses linear scores $z_0=w_0^\\top x$ and $z_1=w_1^\\top x$, assigning $P(y=k\\mid x)=e^{z_k}/(e^{z_0}+e^{z_1})$. Show that this model is equivalent to a sigmoid of a single linear score, where $\\sigma(u)=(1+e^{-u})^{-1}$. Identify the effective weight vector.",
+      "prompt": "In the 2-class case, show that a softmax of a linear function is equivalent to a sigmoid of a linear function.",
       "formulaRefs": [
         "F4.5",
         "F4.4"
       ],
       "steps": [
         {
-          "label": "Divide by the class 1 term",
-          "content": "**Official solution:**\n$$P(y=1\\mid x)=\\frac{e^{z_1}}{e^{z_1}+e^{z_0}}=\\frac1{1+e^{z_0-z_1}}.$$"
-        },
-        {
-          "label": "Effective weight",
-          "content": "**Official solution:**\n$$P(y=1\\mid x)=\\frac1{1+e^{-(w_1-w_0)^\\top x}}=\\sigma(w^\\top x),\\qquad w=w_1-w_0.$$\n\n**Explanation:** The other probability is $1-\\sigma(w^\\top x)$. Conversely, set $w_1=w$ and $w_0=0$ to recover any binary sigmoid."
+          "label": "Softmax and sigmoid",
+          "content": "$$\\begin{aligned}\\frac{\\exp(\\mathbf{w}_1^T\\mathbf{x})}{\\exp(\\mathbf{w}_1^T\\mathbf{x})+\\exp(\\mathbf{w}_0^T\\mathbf{x})}&=\\frac1{1+\\exp(\\mathbf{w}_0^T\\mathbf{x})/\\exp(\\mathbf{w}_1^T\\mathbf{x})}\\\\\n&=\\frac1{1+\\exp(\\mathbf{w}_0^T\\mathbf{x}-\\mathbf{w}_1^T\\mathbf{x})}\\\\\n&=\\frac1{1+\\exp(-(\\mathbf{w}_1-\\mathbf{w}_0)^T\\mathbf{x})}\\\\\n&=\\sigma(\\hat{\\mathbf{w}}^T\\mathbf{x})\\end{aligned}$$\nwhere $\\hat{\\mathbf{w}}=\\mathbf{w}_1-\\mathbf{w}_0$."
         },
         {
           "label": "Identifiability",
-          "content": "**Official solution:** Adding the same vector to both weights gives the same model. We can fix one weight vector to zero.\n\n**Explanation:** Only the difference $w_1-w_0$ affects the probabilities."
+          "content": "One conclusion we can draw from this is that if we have $C$ parameter vectors $\\mathbf{w}_c$ for $C$ classes, the logistic regression model is unidentifiable. This means that adding a constant $\\boldsymbol{\\tau}\\in\\mathbb R^D$ to each vector $\\mathbf{w}_c:=\\mathbf{w}_c+\\boldsymbol{\\tau}$ would lead to the same logistic regression model. We can fix this issue by adding a constraint $\\mathbf{w}_1=\\mathbf{0}$, which is what is done implicitly when we use sigmoid (instead of 2-class softmax) in binary classification."
         }
       ],
       "traps": [
@@ -496,26 +475,18 @@
       "moduleId": "ch04-linclf",
       "topic": "Logistic Regression",
       "tier": "textbook-exercise",
-      "kind": "numeric",
+      "kind": "derivation",
       "difficulty": "easy",
       "source": "Exercise 05 · Problem 6 (WS26/27)",
       "title": "The slope of a probability curve",
-      "prompt": "For the scalar sigmoid $\\sigma(a)=(1+e^{-a})^{-1}$, derive $\\frac{d}{da}\\sigma(a)=\\sigma(a)(1-\\sigma(a))$. Show the chain rule and the algebra that expresses the derivative using the function value alone.\n\n**Numerical check.** Evaluate the derivative at $a=0$.",
+      "prompt": "Show that the derivative of the sigmoid function $\\sigma(a)=(1+e^{-a})^{-1}$ can be written as\n$$\\frac{\\partial\\sigma(a)}{\\partial a}=\\sigma(a)(1-\\sigma(a)).$$",
       "formulaRefs": [
         "F4.4"
       ],
       "steps": [
         {
-          "label": "Chain rule",
-          "content": "**Official solution:**\n$$\\sigma'(a)=-\\frac{1}{(1+e^{-a})^2}\\cdot e^{-a}\\cdot(-1)=\\frac{e^{-a}}{(1+e^{-a})^2}.$$"
-        },
-        {
-          "label": "Factor the derivative",
-          "content": "**Official solution:**\n$$\\sigma'(a)=\\frac1{1+e^{-a}}\\frac{e^{-a}}{1+e^{-a}}=\\sigma(a)(1-\\sigma(a)).$$\n\n**Explanation:** The second factor equals $1-1/(1+e^{-a})$."
-        },
-        {
-          "label": "Numerical check",
-          "content": "**Note:** $\\sigma(0)=1/2$, so $\\sigma'(0)=(1/2)(1/2)=1/4$. The slope tends to zero as the output approaches zero or one."
+          "label": "Derivative",
+          "content": "$$\\frac{\\partial\\sigma(a)}{\\partial a}=-\\frac1{(1+e^{-a})^2}\\cdot e^{-a}\\cdot(-1)=\\frac1{1+e^{-a}}\\frac{e^{-a}}{1+e^{-a}}=\\sigma(a)\\frac{1+e^{-a}-1}{1+e^{-a}}=\\sigma(a)(1-\\sigma(a))$$"
         }
       ],
       "traps": [
@@ -530,15 +501,6 @@
         "S9",
         "M10",
         "S18"
-      ],
-      "numericChecks": [
-        {
-          "label": "Slope at zero (4 d.p.)",
-          "expected": 0.25,
-          "tolerance": 5e-05,
-          "displayExpected": "0.2500",
-          "placeholder": "Enter a fraction or decimal"
-        }
       ]
     },
     {
@@ -550,22 +512,14 @@
       "difficulty": "medium",
       "source": "Exercise 05 · Problem 7 (WS26/27)",
       "title": "Two labels around a ring",
-      "prompt": "The plotted data lie around the unit circle centered at the origin in the $(x_1,x_2)$ plane. Each open quadrant contains eight points, with no point on either axis. Circles occupy the upper-right and lower-left arcs. Crosses occupy the upper-left and lower-right arcs.\n\nGive a basis function $\\phi(x_1,x_2)$ that makes the classes linearly separable in feature space. Specify a separating score and verify it on all four arcs.",
+      "prompt": "Give a basis function $\\phi(x_1,x_2)$ that makes the data in the example below linearly separable (crosses in one class, circles in the other).",
       "formulaRefs": [
         "F4.1"
       ],
       "steps": [
         {
           "label": "Basis function",
-          "content": "**Official solution:** One example is $\\phi(x)=x_1x_2$.\n\n**Explanation:** Both classes have the same radius. The product tells us whether the coordinates have the same sign."
-        },
-        {
-          "label": "Signs on the four arcs",
-          "content": "**Official solution:** Circles map to positive numbers and crosses to negative numbers.\n\n**Explanation:** Circles have signs $(+,+)$ or $(-,-)$ and crosses have signs $(-,+)$ or $(+,-)$. No point lies on either axis."
-        },
-        {
-          "label": "Separating score",
-          "content": "**Official solution:** Choose $w=1$ and zero bias. Then $w\\phi(x)>0$ for circles and $w\\phi(x)<0$ for crosses.\n\n**Explanation:** The threshold $\\phi(x)=0$ corresponds to the two coordinate axes in the original plane."
+          "content": "One example is $\\phi(\\mathbf{x})=x_1x_2$ which makes the data separable by the hyperplane $\\mathbf{w}=(1)$ because the circles will be mapped to the positive real numbers while the crosses go to the negative numbers, i.e. $\\mathbf{w}^{\\mathrm T}\\mathbf{x}>0$ if $\\mathbf{x}$ is a circle and $\\mathbf{w}^{\\mathrm T}\\mathbf{x}<0$ otherwise."
         }
       ],
       "traps": [
@@ -591,27 +545,23 @@
       "difficulty": "hard",
       "source": "Exercise 05 · Problem 8 (WS26/27)",
       "title": "The equal-posterior set of two Gaussian classes",
-      "prompt": "In binary Gaussian naive Bayes, the priors are $\\pi_0,\\pi_1>0$ with $\\pi_0+\\pi_1=1$. For $k=0,1$, $x\\mid y=k\\sim\\mathcal N(\\mu_k,\\Sigma_k)$ on $\\mathbb R^D$, where the covariance matrices are diagonal with positive entries. The boundary $\\Gamma$ consists of all $x$ with equal posterior probabilities for the two classes.\n\nProve that $\\Gamma$ can be written as $x^\\top A x+b^\\top x+c=0$. Give $A,b,c$ explicitly and explain what happens when the covariances coincide.",
+      "prompt": "In 2-class classification the decision boundary $\\Gamma$ is the set of points where both classes are assigned equal probability,\n$$\\Gamma=\\{\\mathbf{x}\\mid\\mathrm p(y=1\\mid \\mathbf{x})=\\mathrm p(y=0\\mid \\mathbf{x})\\}.$$\nShow that Naive Bayes with Gaussian class likelihoods produces a quadratic decision boundary in the 2-class case, i.e. that $\\Gamma$ can be written with a quadratic equation of $\\mathbf{x}$,\n$$\\Gamma=\\{\\mathbf{x}\\mid \\mathbf{x}^{\\mathrm T}\\mathbf{A}\\mathbf{x}+\\mathbf{b}^{\\mathrm T}\\mathbf{x}+c=0\\},$$\nfor some $\\mathbf{A}$, $\\mathbf{b}$ and $c$.\n\nAs a reminder, in Naive Bayes we assume class prior probabilities\n$$\\mathrm p(y=0)=\\boldsymbol{\\pi}_0\\quad\\text{and}\\quad\\mathrm p(y=1)=\\boldsymbol{\\pi}_1$$\nand class likelihoods\n$$\\mathrm p(\\mathbf{x}\\mid y=c)=\\mathcal N(\\mathbf{x}\\mid \\boldsymbol{\\mu}_c,\\boldsymbol{\\Sigma}_c)$$\nwith per-class means $\\boldsymbol{\\mu}_c$ and *diagonal* (because of the feature independence) covariances $\\boldsymbol{\\Sigma}_c$.",
       "formulaRefs": [
         "F4.2",
         "F4.3"
       ],
       "steps": [
         {
-          "label": "Equal posteriors",
-          "content": "**Official solution:** Let $P_k=\\Sigma_k^{-1}$ and $Q_k=(x-\\mu_k)^\\top P_k(x-\\mu_k)$. On $\\Gamma$,\n$$0=\\log\\frac{p(y=1\\mid x)}{p(y=0\\mid x)}=\\log\\frac{\\pi_1}{\\pi_0}+\\frac12\\log\\frac{\\det\\Sigma_0}{\\det\\Sigma_1}+\\frac12(Q_0-Q_1).$$\n\n**Explanation:** Equal probabilities have ratio one, so their log ratio is zero."
+          "label": "Posterior ratio",
+          "content": "Because $\\mathrm p(y=1\\mid \\mathbf{x})+\\mathrm p(y=0\\mid \\mathbf{x})=1$ and we want them to be equal, we can assume that $\\mathrm p(y=0\\mid \\mathbf{x})>0$ and rewrite $\\mathrm p(y=1\\mid \\mathbf{x})=\\mathrm p(y=0\\mid \\mathbf{x})$ as\n$$\\frac{\\mathrm p(y=1\\mid \\mathbf{x})}{\\mathrm p(y=0\\mid \\mathbf{x})}=1.$$"
         },
         {
-          "label": "Expand the quadratic forms",
-          "content": "**Official solution:**\n$$Q_k=x^\\top P_kx-2\\mu_k^\\top P_kx+\\mu_k^\\top P_k\\mu_k.$$\n\n**Explanation:** The two cross terms are equal because $P_k$ is symmetric."
+          "label": "Logarithm",
+          "content": "Now apply the logarithm to both sides and simplify.\n$$\\begin{aligned}\n\\log1&=\\log\\frac{\\mathrm p(y=1\\mid \\mathbf{x})}{\\mathrm p(y=0\\mid \\mathbf{x})}\\\\\n0&=\\log\\left(\\frac{\\mathrm p(\\mathbf{x}\\mid y=1)\\mathrm p(y=1)}{\\mathrm p(\\mathbf{x})}\\cdot\\frac{\\mathrm p(\\mathbf{x})}{\\mathrm p(\\mathbf{x}\\mid y=0)\\mathrm p(y=0)}\\right)\\\\\n&=\\log(\\mathrm p(\\mathbf{x}\\mid y=1)\\mathrm p(y=1))-\\log(\\mathrm p(\\mathbf{x}\\mid y=0)\\mathrm p(y=0))\\\\\n&=\\log\\mathcal N(\\mathbf{x}\\mid \\boldsymbol{\\mu}_1,\\mathbf{S}_1)-\\log\\mathcal N(\\mathbf{x}\\mid \\boldsymbol{\\mu}_0,\\mathbf{S}_0)+\\log\\frac{\\pi_1}{\\pi_0}\\\\\n&=-\\frac12\\log(2\\pi)^D|\\mathbf{S}_1|-\\frac12(\\mathbf{x}-\\boldsymbol{\\mu}_1)^T\\mathbf{S}_1^{-1}(\\mathbf{x}-\\boldsymbol{\\mu}_1)\\\\\n&\\quad+\\frac12\\log(2\\pi)^D|\\mathbf{S}_0|+\\frac12(\\mathbf{x}-\\boldsymbol{\\mu}_0)^T\\mathbf{S}_0^{-1}(\\mathbf{x}-\\boldsymbol{\\mu}_0)+\\log\\frac{\\pi_1}{\\pi_0}\\\\\n&=-\\frac12\\mathbf{x}^T\\mathbf{S}_1^{-1}\\mathbf{x}+\\mathbf{x}^T\\mathbf{S}_1^{-1}\\boldsymbol{\\mu}_1-\\frac12\\boldsymbol{\\mu}_1^T\\mathbf{S}_1^{-1}\\boldsymbol{\\mu}_1\\\\\n&\\quad+\\frac12\\mathbf{x}^T\\mathbf{S}_0^{-1}\\mathbf{x}-\\mathbf{x}^T\\mathbf{S}_0^{-1}\\boldsymbol{\\mu}_0+\\frac12\\boldsymbol{\\mu}_0^T\\mathbf{S}_0^{-1}\\boldsymbol{\\mu}_0+\\frac12\\log\\frac{|\\mathbf{S}_0|}{|\\mathbf{S}_1|}+\\log\\frac{\\pi_1}{\\pi_0}\\\\\n&=\\frac12\\mathbf{x}^T[\\mathbf{S}_0^{-1}-\\mathbf{S}_1^{-1}]\\mathbf{x}+\\mathbf{x}^T[\\mathbf{S}_1^{-1}\\boldsymbol{\\mu}_1-\\mathbf{S}_0^{-1}\\boldsymbol{\\mu}_0]\\\\\n&\\quad-\\frac12\\boldsymbol{\\mu}_1^T\\mathbf{S}_1^{-1}\\boldsymbol{\\mu}_1+\\frac12\\boldsymbol{\\mu}_0^T\\mathbf{S}_0^{-1}\\boldsymbol{\\mu}_0+\\log\\frac{\\pi_1}{\\pi_0}+\\frac12\\log\\frac{|\\mathbf{S}_0|}{|\\mathbf{S}_1|}\n\\end{aligned}$$"
         },
         {
-          "label": "Boundary coefficients",
-          "content": "**Official solution:** The boundary is $x^\\top A x+b^\\top x+c=0$, where\n$$\\begin{aligned}A&=\\tfrac12(P_0-P_1),\\\\b&=P_1\\mu_1-P_0\\mu_0,\\\\c&=\\tfrac12(\\mu_0^\\top P_0\\mu_0-\\mu_1^\\top P_1\\mu_1)\\\\&\\quad+\\log\\frac{\\pi_1}{\\pi_0}+\\tfrac12\\log\\frac{\\det\\Sigma_0}{\\det\\Sigma_1}.\\end{aligned}$$\n\n**Explanation:** Diagonal covariances allow squared terms $x_i^2$ but rule out products $x_ix_j$ for $i\\ne j$."
-        },
-        {
-          "label": "Equal covariances",
-          "content": "**Official solution:** If $\\Sigma_0=\\Sigma_1$, then $A=0$ and the log determinant ratio vanishes. The boundary equation is linear.\n\n**Explanation:** The two classes contribute the same quadratic term, so it cancels. If the means also coincide, equal priors give a tie everywhere and unequal priors give no tie."
+          "label": "Quadratic equation",
+          "content": "This shows that $\\Gamma$ is quadratic and can alternatively be written as\n$$\\Gamma=\\{\\mathbf{x}\\mid \\mathbf{x}^T\\mathbf{A}\\mathbf{x}+\\mathbf{b}^T\\mathbf{x}+c=0\\}$$\nwhere\n$$\\mathbf{A}=\\frac12[\\mathbf{S}_0^{-1}-\\mathbf{S}_1^{-1}]\\qquad \\mathbf{b}=\\mathbf{S}_1^{-1}\\boldsymbol{\\mu}_1-\\mathbf{S}_0^{-1}\\boldsymbol{\\mu}_0$$\n$$c=-\\frac12\\boldsymbol{\\mu}_1^T\\mathbf{S}_1^{-1}\\boldsymbol{\\mu}_1+\\frac12\\boldsymbol{\\mu}_0^T\\mathbf{S}_0^{-1}\\boldsymbol{\\mu}_0+\\log\\frac{\\pi_1}{\\pi_0}+\\frac12\\log\\frac{|\\mathbf{S}_0|}{|\\mathbf{S}_1|}.$$\nIf both classes had the same covariance matrix ($\\mathbf{S}_0=\\mathbf{S}_1$), $\\mathbf{A}$ would be the zero matrix and we would obtain a linear decision boundary as we did in the lecture (also, $\\log\\frac{|\\mathbf{S}_0|}{|\\mathbf{S}_1|}=0$)."
         }
       ],
       "traps": [
@@ -640,7 +590,7 @@
       "source": "Retake 2026 · P4 (4 pts)",
       "examYear": "2026R",
       "title": "Decision scores for two Laplace classes",
-      "prompt": "Consider a 1D binary generative classifier with class priors $p(y = 0) = \\pi_0$ and $p(y = 1) = 1 - \\pi_0$ ($\\pi_0 \\in [0, 1]$), and Laplacian class-conditional densities:\n$$p(x \\mid y = c) = \\frac{1}{2b} \\exp\\!\\left(-\\frac{|x - \\mu_c|}{b}\\right), \\qquad c \\in \\{0, 1\\}, \\; b > 0, \\; \\mu_c \\in \\mathbb R.$$\n\n**(a) 3 pts.** Is this classifier **linear** in $x$? Justify your answer mathematically by deriving the decision boundary equation.\n\n**(b) 1 pt.** State one advantage of using a Laplace distribution instead of a Gaussian distribution for the class-conditional density $p(x \\mid y)$.",
+      "prompt": "Consider a binary generative classifier defined by class probabilities\n$$p(y=0)=\\pi_0,\\qquad p(y=1)=1-\\pi_0,$$\nand class-conditional densities given by Laplacian distributions\n$$p(x|y=c)=\\frac{1}{2b}\\exp(-\\frac{|x-\\mu_c|}{b}),$$\nwhere $x\\in\\mathbb R$ is the input feature, $\\pi_0\\in[0,1]$, $b>0$, $c\\in\\{0,1\\}$, and $\\mu_c\\in\\mathbb R$ are the class-conditional means.\n\na) Is the classifier linear in $x$? Justify your answer.\n\nb) Name one advantage of using a Laplace distribution instead of a Gaussian distribution for $p(x|y)$.",
       "givens": [
         "You have class priors and densities conditional on each class. Classification asks which posterior is larger for a fixed observation.",
         "Check whether either prior vanishes before taking the log of the joint score ratio. Mark both locations on a number line.",
@@ -651,18 +601,14 @@
       ],
       "steps": [
         {
-          "label": "(a) Decision boundary",
-          "points": "3 pts",
-          "content": "**Official solution:** For $0<\\pi_0<1$, set $p(y=1\\mid x)=p(y=0\\mid x)$.\n$$1=\\frac{p(x\\mid y=1)(1-\\pi_0)}{p(x\\mid y=0)\\pi_0}=\\frac{e^{-|x-\\mu_1|/b}(1-\\pi_0)}{e^{-|x-\\mu_0|/b}\\pi_0}.$$\nTaking logs gives\n$$\\frac{|x-\\mu_0|-|x-\\mu_1|}{b}+\\log\\frac{1-\\pi_0}{\\pi_0}=0.$$\nThe log odds are piecewise linear. Thus the classifier is nonlinear in general.\n\n**Explanation:** For distinct means the score is constant outside the interval between them. Inside, its slope is $2/b$ or $-2/b$.\n\n**Note:** If $\\pi_0=0$ always predict class 1, and if $\\pi_0=1$ always predict class 0. If the means coincide, only the priors matter and equal priors give a tie everywhere."
+          "label": "a)",
+          "content": "We look at the decision boundary:\n$$\\begin{aligned}\n&p(y=1|x)=p(y=0|x)\\\\\n\\Longleftrightarrow{}&\\frac{p(y=1|x)}{p(y=0|x)}=1\\\\\n\\Longleftrightarrow{}&\\frac{p(x|y=1)p(y=1)}{p(x|y=0)p(y=0)}=1\\\\\n\\Longleftrightarrow{}&\\frac{\\frac1{2b}\\exp(-\\frac{|x-\\mu_1|}{b})(1-\\pi_0)}{\\frac1{2b}\\exp(-\\frac{|x-\\mu_0|}{b})\\pi_0}=1\\\\\n\\Longleftrightarrow{}&\\log\\frac{\\exp(-\\frac{|x-\\mu_1|}{b})(1-\\pi_0)}{\\exp(-\\frac{|x-\\mu_0|}{b})\\pi_0}=0\\\\\n\\Longleftrightarrow{}&-\\frac{|x-\\mu_1|}{b}+\\frac{|x-\\mu_0|}{b}+\\log\\frac{1-\\pi_0}{\\pi_0}=0\\\\\n\\Longleftrightarrow{}&\\frac1b(|x-\\mu_0|-|x-\\mu_1|)+\\log\\frac{1-\\pi_0}{\\pi_0}=0\n\\end{aligned}$$\nThe decision boundary is not linear but piecewise linear.\nTherefore, the classifier is not linear.",
+          "points": "3 pts"
         },
         {
-          "label": "(a) Threshold in one dimension",
-          "content": "**Note:** For distinct means and positive priors, the score is monotone. A fixed tie rule gives one threshold or a constant prediction. With equal priors the threshold is the midpoint."
-        },
-        {
-          "label": "(b) One advantage",
-          "points": "1 pt",
-          "content": "**Official solution:** Laplace is more robust to outliers because it penalizes deviations linearly, while Gaussian penalizes them quadratically.\n\n**Explanation:** Doubling the distance doubles the Laplace penalty and quadruples the Gaussian penalty. The heavier Laplace tails also fit extreme values better."
+          "label": "b)",
+          "content": "Some possible answers (other answers might be accepted):\n\n- Robustness to outliers: Laplace is more robust because it penalizes deviations linearly, while Gaussian penalizes deviations quadratically.\n- Heavy-tailed: Laplace is a better fit for data with extreme values.",
+          "points": "1 pt"
         }
       ],
       "traps": [
@@ -683,7 +629,7 @@
       "source": "Exam 2025 · P4 (4 pts)",
       "examYear": "2025",
       "title": "Poisson Generative Binary Classifier: Point Classification & Linear Boundary",
-      "prompt": "Consider a binary classification problem on $x \\in \\mathbb{N}_0$ with labels $y \\in \\{0, 1\\}$. A probabilistic generative classifier uses class priors $p(y = 0) = \\frac{4}{5}$ and $p(y = 1) = \\frac{1}{5}$, and Poisson class-conditional PMFs:\n$$p(x \\mid y = k) = \\frac{e^{-\\lambda_k} \\lambda_k^x}{x!}, \\qquad k \\in \\{0, 1\\}, \\; \\lambda_0 \\ne \\lambda_1, \\; \\lambda_k > 0.$$\n\n**(a)** Classify the test point $x = 2$ given $\\lambda_0 = 1$ and $\\lambda_1 = 2$. Show your calculations.\n**(b)** Derive the exact decision boundary $x^*$ in terms of $\\lambda_0$ and $\\lambda_1$, and evaluate $x^*$ numerically for $\\lambda_0 = 1, \\lambda_1 = 2$ (using $\\ln 2 \\approx 0.6931$).",
+      "prompt": "Consider a binary classification problem on the feature space $x\\in\\mathbb N_0$ of natural numbers (including 0) with labels $y\\in\\{0,1\\}$. You are given a probabilistic generative classifier that models the prior class probabilities as\n$$p(y=0)=\\frac45\\quad\\text{and}\\quad p(y=1)=\\frac15,$$\nand the class-conditional feature distribution as a Poisson distributions, i.e.,\n$$p(x\\mid y=k)=\\frac{e^{-\\lambda_k}\\lambda_k^x}{x!}$$\nfor $k\\in\\{0,1\\}$, $\\lambda_0\\ne\\lambda_1$, and $\\lambda_i>0$.\n\na) Classify the point $x=2$ given $\\lambda_0=1$ and $\\lambda_1=2$. **Justify your answer!**\n\nb) Derive the decision boundary of this classifier in terms of $\\lambda_0$ and $\\lambda_1$. **Justify your answer!**",
       "givens": [
         "The rates describe counts given a class. You need the class given a count, then the count where the scores tie.",
         "Multiply each mass by its prior. Which factors are common to both scores at the same $x$?",
@@ -710,14 +656,14 @@
       ],
       "steps": [
         {
-          "label": "(a) Classify the point",
-          "points": "2 pts",
-          "content": "**Official solution:** By Bayes' theorem, $p(y=k\\mid x)\\propto p(x\\mid y=k)p(y=k)$. For $x=2$,\n$$\\begin{aligned}p(y=0\\mid x)&\\propto\\frac{e^{-1}1^2}{2!}\\cdot\\frac45=\\frac25e^{-1},\\\\p(y=1\\mid x)&\\propto\\frac{e^{-2}2^2}{2!}\\cdot\\frac15=\\frac25e^{-2}.\\end{aligned}$$\nSince $e^{-1}>e^{-2}$, we classify $x=2$ as class 0.\n\n**Explanation:** Both scores have the same denominator $p(x)$ when normalized, so we can compare them directly."
+          "label": "a)",
+          "content": "Using Bayes’ theorem, we have\n$$p(y=0\\mid x)\\propto p(x\\mid y=0)p(y=0)=\\frac{e^{-1}1^2}{2!}\\cdot\\frac45=\\frac25e^{-1}$$\nand\n$$p(y=1\\mid x)\\propto p(x\\mid y=1)p(y=1)=\\frac{e^{-2}2^2}{2!}\\cdot\\frac15=\\frac25e^{-2}.$$\nSince $e^{-1}>e^{-2}$, we have $p(y=0\\mid x)>p(y=1\\mid x)$, and thus we classify the point $x=2$ as belonging to class 0: $\\arg\\max_{k\\in\\{0,1\\}}p(y=k\\mid x)=0$.",
+          "points": "2 pts"
         },
         {
-          "label": "(b) Decision boundary",
-          "points": "2 pts",
-          "content": "**Official solution:** Set $p(y=0\\mid x)=p(y=1\\mid x)$.\n$$\\begin{aligned}0&=\\ln\\frac{e^{-\\lambda_1}\\lambda_1^x/x!}{e^{-\\lambda_0}\\lambda_0^x/x!}+\\ln\\frac14,\\\\\\lambda_0-\\lambda_1+x\\ln\\frac{\\lambda_1}{\\lambda_0}&=\\ln 4,\\\\x^*&=\\frac{\\ln 4+\\lambda_1-\\lambda_0}{\\ln(\\lambda_1/\\lambda_0)}.\\end{aligned}$$\n\n**Explanation:** The factorials cancel and the prior odds contribute $-\\ln 4$.\n\n**Note:** For $\\lambda_0=1$ and $\\lambda_1=2$, $x^*=2+1/\\ln 2\\approx3.443$. Integer counts up to 3 give class 0, and counts from 4 give class 1."
+          "label": "b)",
+          "content": "We have to set $p(y=0\\mid x)=p(y=1\\mid x)$ to find the decision boundary. Using Bayes’ theorem, and since the PMF of the Poisson distribution is non-zero, this is equivalent to setting\n$$\\ln\\frac{p(x\\mid y=1)p(y=1)}{p(x\\mid y=0)p(y=0)}\\overset!=0.$$\n$$\\Leftrightarrow\\ln\\frac{p(x\\mid y=1)}{p(x\\mid y=0)}+\\ln\\frac14=0$$\n$$\\Leftrightarrow\\ln\\frac{e^{-\\lambda_1}\\lambda_1^x/x!}{e^{-\\lambda_0}\\lambda_0^x/x!}=\\ln4$$\n$$\\Leftrightarrow\\lambda_0-\\lambda_1+x\\ln\\frac{\\lambda_1}{\\lambda_0}=\\ln4$$\n$$\\Leftrightarrow x=\\frac{\\ln4+\\lambda_1-\\lambda_0}{\\ln\\frac{\\lambda_1}{\\lambda_0}}.$$",
+          "points": "2 pts"
         }
       ],
       "traps": [
@@ -738,7 +684,7 @@
       "source": "Retake 2023 · P4 (4 pts)",
       "examYear": "2023R",
       "title": "Exponential Class-Conditionals: Proving Linearity & Extracting $(w_0, w_1)$",
-      "prompt": "Consider binary classification with $y \\in \\{0, 1\\}$ and a single non-negative feature $x \\in \\mathbb{R}_{\\ge 0}$. Instead of Gaussians (as in LDA), assume exponential class-conditional densities:\n$$p(x \\mid y = c) = \\lambda_c \\exp(-\\lambda_c x), \\qquad \\lambda_c > 0, \\; c \\in \\{0, 1\\},$$\nwith class priors $p(y = 0) = \\pi$ and $p(y = 1) = 1 - \\pi$ ($0 < \\pi < 1$).\n\nProve that the resulting Bayes classifier is **linear**, i.e.,\n$$p(y = 1 \\mid x) = \\sigma(w_1 x + w_0) = \\frac{1}{1 + \\exp(-w_1 x - w_0)},$$\nand explicitly state $w_0$ and $w_1$ in terms of $\\lambda_0, \\lambda_1$, and $\\pi$.",
+      "prompt": "Consider a binary classification problem with two classes $y\\in\\{0,1\\}$ and a single non-negative feature $x\\in\\mathbb R_{\\ge0}$. Instead of assuming Gaussian class-conditionals like in Linear Discriminant Analysis (LDA), we assume an exponential distribution:\n$$p(x\\mid y=c)=\\lambda_c\\exp(-\\lambda_c x)\\quad\\text{with }\\lambda_c>0\\quad\\text{for }c\\in\\{0,1\\}$$\nThe class priors are given by:\n$$p(y=0)=\\pi\\quad\\text{and}\\quad p(y=1)=1-\\pi\\quad\\text{with }0<\\pi<1$$\n**Prove** that the resulting classifier is linear, i.e.:\n$$p(y=1\\mid x)=\\sigma(w_1x+w_0)=\\frac1{1+\\exp(-w_1x-w_0)}$$\nExplicitly state the values of $w_0,w_1\\in\\mathbb R$ in terms of $\\lambda_0$, $\\lambda_1$, and $\\pi$.",
       "givens": [
         "The requested sigmoid represents class 1. Put that class in the numerator of the posterior odds and check which prior belongs to it.",
         "Substitute the exponential densities only on their common support. Keep the rate prefactors as well as the exponential terms.",
@@ -749,19 +695,16 @@
       ],
       "steps": [
         {
-          "label": "Posterior and log odds",
-          "points": "1 pt",
-          "content": "**Official solution:** $p(y=1\\mid x)=\\sigma(a)$, where\n$$a=\\log\\frac{p(x\\mid y=1)p(y=1)}{p(x\\mid y=0)p(y=0)}.$$\n\n**Explanation:** The odds are $e^a$, so the class 1 probability is $e^a/(1+e^a)$."
+          "label": "Log-odds",
+          "content": "From the lecture, we know that $p(y=1\\mid x)=\\sigma(a)$ with $a$ being the log-odds:\n$$a=\\log\\frac{p(x\\mid y=1)p(y=1)}{p(x\\mid y=0)p(y=0)}$$\nIt is sufficient to just state this result, but deriving it is also fine $\\checkmark$."
         },
         {
-          "label": "Substitute the densities",
-          "points": "2 pts",
-          "content": "**Official solution:**\n$$\\begin{aligned}a&=\\log\\frac{\\lambda_1 e^{-\\lambda_1x}(1-\\pi)}{\\lambda_0 e^{-\\lambda_0x}\\pi}\\\\&=\\log\\frac{\\lambda_1}{\\lambda_0}+\\log\\frac{1-\\pi}{\\pi}-(\\lambda_1-\\lambda_0)x.\\end{aligned}$$"
+          "label": "Substitution",
+          "content": "We now plug in the given class-conditional distributions and class priors:\n$$\\begin{aligned}a&=\\log\\frac{\\lambda_1\\exp(-\\lambda_1 x)(1-\\pi)}{\\lambda_0\\exp(-\\lambda_0x)\\pi}\\ \\checkmark\\\\\n&=\\log\\frac{\\lambda_1}{\\lambda_0}+\\log\\frac{1-\\pi}{\\pi}-(\\lambda_1-\\lambda_0)x\\ \\checkmark\\end{aligned}$$"
         },
         {
-          "label": "Linear classifier",
-          "points": "1 pt",
-          "content": "**Official solution:** From $a=w_1x+w_0$ we read off\n$$w_1=\\lambda_0-\\lambda_1,\\qquad w_0=\\log\\frac{\\lambda_1}{\\lambda_0}+\\log\\frac{1-\\pi}{\\pi}.$$\nThus $p(y=1\\mid x)=\\sigma(w_1x+w_0)$.\n\n**Explanation:** The prior changes only the intercept. Using class 1 in the numerator fixes the signs of both weights."
+          "label": "Weights",
+          "content": "From that, we can read off the values of $w_1$ and $w_0$:\n$$w_1=\\lambda_0-\\lambda_1\\ \\checkmark$$\n$$w_0=\\log\\frac{\\lambda_1}{\\lambda_0}+\\log\\frac{1-\\pi}{\\pi}\\ \\checkmark$$\nIf the signs are flipped, deduct half credit."
         }
       ],
       "traps": [
@@ -782,7 +725,7 @@
       "source": "Retake 2022 · P4 (4 pts)",
       "examYear": "2022R",
       "title": "Mixed Bernoulli + Uniform Naive Bayes Classification & Open-Support Traps",
-      "prompt": "You are given a Naive Bayes classifier on features $\\mathbf{x} = (x_1, x_2)^\\top \\in [0,1] \\times \\mathbb{R}$ with classes $y \\in \\{1, 2\\}$, priors $p(y=1) = 0.7$, $p(y=2) = 0.3$, and conditionally independent feature distributions:\n$$p(x_1 \\mid y = 1) = \\operatorname{Bern}(x_1 \\mid 1), \\qquad p(x_1 \\mid y = 2) = \\operatorname{Bern}(x_1 \\mid 0.7)$$\n$$p(x_2 \\mid y = 1) = U(x_2 \\mid 0, 5), \\qquad p(x_2 \\mid y = 2) = U(x_2 \\mid 0, 1)$$\nwhere $U(x \\mid a, b) = \\frac{1}{b-a}$ if $x \\in (a, b)$ and $0$ otherwise (strictly open interval!).\n\nThe Bernoulli feature takes values in $\\{0,1\\}$. Classify the four samples below.\n\n| Feature | Sample 1 | Sample 2 | Sample 3 | Sample 4 |\n|---|---:|---:|---:|---:|\n| $x_1$ | 1 | 1 | 1 | 0 |\n| $x_2$ | 0.7 | 3.5 | 1.0 | 0.4 |",
+      "prompt": "You are given a dataset with $N=4$ samples $\\mathbf{x}\\in[0,1]\\times\\mathbb R$ and a naive Bayes classifier with classes $y\\in\\{1,2\\}$ with the prior\n$$p(y=k)=\\begin{cases}0.7&\\text{if }k=1\\\\0.3&\\text{if }k=2\\end{cases}\\tag{4.1}$$\nand feature distributions\n$$p(x_1|y=k)=\\begin{cases}Bernoulli(x_1|1)&\\text{if }k=1\\\\Bernoulli(x_1|0.7)&\\text{if }k=2\\end{cases},\\tag{4.2}$$\n$$p(x_2|y=k)=\\begin{cases}U(x_2|0,5)&\\text{if }k=1\\\\U(x_2|0,1)&\\text{if }k=2\\end{cases}\\tag{4.3}$$\nwhere $Bernoulli(x|p)=p$ is the Bernoulli distribution and\n$$U(x|a,b)=\\begin{cases}\\frac1{b-a}&\\text{if }x\\in(a,b)\\\\0&\\text{else}\\end{cases}\\tag{4.4}$$\nis the uniform distribution.\n\n**Classify** the following four data points:\n$$\\begin{array}{c|cccc}\\hline &\\mathbf{x}_1&\\mathbf{x}_2&\\mathbf{x}_3&\\mathbf{x}_4\\\\\\hline x_1&1&1&1&0\\\\x_2&0.7&3.5&1.0&0.4\\\\\\hline\\end{array}$$",
       "givens": [
         "One coordinate is discrete and the other continuous. For each point you need two prior-weighted class scores.",
         "The uniform intervals are **open**. Test membership separately for each class before doing any multiplication.",
@@ -798,16 +741,8 @@
       ],
       "steps": [
         {
-          "label": "Samples 1 and 2",
-          "content": "**Official solution:** $\\hat y_1=2,\\quad\\hat y_2=1$.\n\n**Explanation:** Multiply the prior by both feature probabilities or densities. The scores in class order are $(0.7\\cdot1\\cdot0.2,0.3\\cdot0.7\\cdot1)=(0.14,0.21)$ for sample 1 and $(0.14,0)$ for sample 2 since $3.5\\notin(0,1)$."
-        },
-        {
-          "label": "Samples 3 and 4",
-          "content": "**Official solution:** $\\hat y_3=1,\\quad\\hat y_4=2$.\n\n**Explanation:** Sample 3 gives $(0.14,0)$ because the open interval $(0,1)$ excludes $1.0$. Sample 4 gives $(0,0.3\\cdot(1-0.7)\\cdot1)=(0,0.09)$.\n\n**Note:** The paper abbreviates the Bernoulli mass as $p$. This holds only for $x_1=1$. For $x_1=0$ use $1-p$."
-        },
-        {
           "label": "Class assignments",
-          "content": "**Official solution:**\n\n| $\\hat y_1$ | $\\hat y_2$ | $\\hat y_3$ | $\\hat y_4$ |\n|---:|---:|---:|---:|\n| 2 | 1 | 1 | 2 |\n\n**Explanation:** Choose the larger score in each pair."
+          "content": "The correct assignments are\n$$\\begin{array}{cccc}\\hline y_1&y_2&y_3&y_4\\\\\\hline 2&1&1&2\\\\\\hline\\end{array}$$"
         }
       ],
       "traps": [
@@ -1021,14 +956,13 @@
       "topic": "Generative Classifiers",
       "tier": "prediction",
       "kind": "numeric",
-      "difficulty": "medium",
+      "difficulty": "hard",
       "source": "Exam Variant · Retake 2026 P4",
-      "provenance": "1-to-1 variant of Retake 2026 · P4 deriving piecewise log-odds and the exact shifted threshold for two Laplace classes with unequal priors.",
-      "title": "Two Laplace Classes With Unequal Priors: Piecewise Log-Odds & Exact Threshold",
-      "prompt": "Consider a 1D binary generative classifier with Laplace class-conditionals ($b = 1$):\n\n$$p(x \\mid y = 0) = \\frac{1}{2}e^{-|x|}, \\qquad p(x \\mid y = 1) = \\frac{1}{2}e^{-|x - 4|}, \\qquad \\pi_0 = \\frac{1}{3},\\; \\pi_1 = \\frac{2}{3}.$$\n\n**(a)** Write the log-odds $a(x) = \\ln\\frac{p(y=1 \\mid x)}{p(y=0 \\mid x)}$ explicitly on the three intervals $x \\le 0$, $0 < x < 4$, and $x \\ge 4$.\n**(b)** Find the exact decision boundary $x^*$ where $p(y = 1 \\mid x^*) = 0.5$ (use $\\ln 2 \\approx 0.6931$).\n**(c)** What happens to the posterior $p(y = 1 \\mid x)$ as $x \\to +\\infty$—does it converge to $1$?",
+      "provenance": "Original practice problem based on Retake 2026 · P4 (4 pts). When can a Laplace classifier ignore every observation?",
+      "title": "When can a Laplace classifier ignore every observation?",
+      "prompt": "For $c\\in\\{0,1\\}$ let $p(x\\mid c)=e^{-|x-\\mu_c|/s}/(2s)$ on $\\mathbb R$, where $s>0$, $\\mu_0<\\mu_1$ and $P(Y=1)=\\pi_1\\in(0,1)$. Report ties separately.\n\na) A classifier predicts class 1 even far to the left of both centers. Is this necessarily a bug? Derive the three pieces of $\\ell(x)=\\log\\frac{p(y=1\\mid x)}{p(y=0\\mid x)}$ and find all priors giving a unique tie, a ray of ties or no tie. Locate the boundary whenever it is unique.\n\nb) For $(\\mu_0,\\mu_1,s)=(0,2,1)$ compute the upper critical prior and diagnose $\\pi_1=0.9$. Could the same collapse occur for two Gaussians with these means and a common positive variance?",
       "givens": [
-        "The factor $\\frac{1}{2}$ cancels in the density ratio, and $\\ln(\\pi_1/\\pi_0) = \\ln 2$.",
-        "Check the constant value of $a(x)$ for $x \\ge 4$."
+        "Compare the change in the two distances as you move along each tail."
       ],
       "atomRefs": [
         "M12",
@@ -1039,35 +973,34 @@
       ],
       "numericChecks": [
         {
-          "label": "Exact decision boundary x* (4 d.p.)",
-          "expected": 1.6534264097200273,
-          "tolerance": 0.002,
-          "displayExpected": "2 - 0.5 ln 2 ≈ 1.6534",
-          "placeholder": "e.g. 1.6534"
+          "label": "Upper critical class-1 prior",
+          "expected": 0.8807970779778823,
+          "tolerance": 0.00005,
+          "displayExpected": "0.880797",
+          "placeholder": "Enter a fraction or at least 4 decimals"
         },
         {
-          "label": "Constant log-odds a(x) for x ≥ 4 (4 d.p.)",
-          "expected": 4.693147180559945,
-          "tolerance": 0.002,
-          "displayExpected": "4 + ln 2 ≈ 4.6931",
-          "placeholder": "e.g. 4.6931"
+          "label": "Minimum log odds at prior 0.9",
+          "expected": 0.19722457733621956,
+          "tolerance": 0.00005,
+          "displayExpected": "0.197225",
+          "placeholder": "Enter a fraction or at least 4 decimals"
         }
       ],
       "steps": [
         {
-          "label": "(a) Piecewise log-odds",
-          "points": "2 pts",
-          "content": "**Official solution:**\n\n$a(x) = |x| - |x - 4| + \\ln 2$. Evaluating on each interval:\n- $x \\le 0$: $a(x) = -x - (4 - x) + \\ln 2 = -4 + \\ln 2 \\approx -3.3069$.\n- $0 < x < 4$: $a(x) = x - (4 - x) + \\ln 2 = 2x - 4 + \\ln 2$.\n- $x \\ge 4$: $a(x) = x - (x - 4) + \\ln 2 = 4 + \\ln 2 \\approx 4.6931$."
+          "label": "a) Range of the evidence",
+          "content": "Write $a=\\log(\\pi_1/(1-\\pi_1))$ and $d=(\\mu_1-\\mu_0)/s$. The common normalizer cancels, leaving\n$$\\ell(x)=a+\\frac{|x-\\mu_0|-|x-\\mu_1|}{s}=\\begin{cases}a-d&x\\le\\mu_0,\\\\a+(2x-\\mu_0-\\mu_1)/s&\\mu_0<x<\\mu_1,\\\\a+d&x\\ge\\mu_1.\\end{cases}$$\nOutside the centers both distances change at the same rate. Their difference stops changing.\n\nWith $\\sigma(t)=1/(1+e^{-t})$, a unique tie requires $\\sigma(-d)<\\pi_1<\\sigma(d)$. It occurs at $x_*=(\\mu_0+\\mu_1-sa)/2$, with class 1 on the right. At the lower endpoint every $x\\ge\\mu_1$ ties and class 0 wins elsewhere. At the upper endpoint every $x\\le\\mu_0$ ties and class 1 wins elsewhere. Below the lower endpoint class 0 wins everywhere. Above the upper endpoint class 1 wins everywhere."
         },
         {
-          "label": "(b)–(c) Decision boundary & tail limit",
-          "points": "2 pts",
-          "content": "**Official solution:**\n\nSetting $2x^* - 4 + \\ln 2 = 0$ gives **$x^* = 2 - \\frac{1}{2}\\ln 2 \\approx 1.6534 \\in (0, 4)$**.\n\n**(c) No!** For all $x \\ge 4$, $a(x) = 4 + \\ln 2$ stays **constant**, so $p(y = 1 \\mid x) = \\sigma(4 + \\ln 2) = \\frac{2e^4}{1 + 2e^4} \\approx 0.9909 < 1$ never reaches $1$ as $x \\to +\\infty$!\n\n**Explanation:** Unlike Gaussians (whose quadratic log-ratio grows linearly to $+\\infty$), heavy-tailed Laplace densities have a bounded log-ratio in the tails."
+          "label": "b) A diagnostic comparison",
+          "content": "The upper prior is $\\sigma(2)\\approx0.880797$. At $0.9$ even the minimum log odds $\\log9-2\\approx0.197225$ are positive. Predicting class 1 everywhere is correct.\n\nFor common Gaussian variance $v>0$, expanding the two squares gives $\\ell_G(x)=a+(\\mu_1-\\mu_0)(x-(\\mu_0+\\mu_1)/2)/v$. This affine function has positive slope and reaches both signs for any finite $a$. Every nondegenerate prior leaves one crossing."
         }
       ],
       "traps": [
-        "Assuming p(y = 1 | x) → 1 as x → +∞—for equal-scale Laplace classes, the tail posterior saturates strictly below 1!"
-      ]
+        "An entire ray can tie at a critical prior. A tie-breaking convention can hide that distinction."
+      ],
+      "variantOf": "r26-p4-laplace-gen"
     },
     {
       "id": "pred-var-e25-poisson-gen",
@@ -1075,13 +1008,13 @@
       "topic": "Generative Classifiers",
       "tier": "prediction",
       "kind": "numeric",
-      "difficulty": "easy",
+      "difficulty": "hard",
       "source": "Exam Variant · Exam 2025 P4",
-      "provenance": "1-to-1 variant of Exam 2025 · P4 with Poisson rates λ₀ = 2, λ₁ = 6 and equal priors.",
-      "title": "Poisson Binary Classifier: Linear Log-Odds, Exact Boundary & Point Predictions",
-      "prompt": "A binary generative classifier models count $x \\in \\{0, 1, 2, \\dots\\}$ using $p(x \\mid y = 0) = \\operatorname{Poisson}(2)$ and $p(x \\mid y = 1) = \\operatorname{Poisson}(6)$ with equal priors $\\pi_0 = \\pi_1 = 0.5$.\n\n**(a)** Derive the log-odds $a(x) = w_1 x + w_0$ and prove the decision boundary is linear in $x$.\n**(b)** Find the exact threshold $x^*$ (use $\\ln 3 \\approx 1.0986$) and classify $x = 3$ and $x = 4$.",
+      "provenance": "Original practice problem based on Exam 2025 · P4 (4 pts). Which Poisson models produce the same logistic posterior?",
+      "title": "Which Poisson models produce the same logistic posterior?",
+      "prompt": "Let $X\\mid Y=c\\sim\\mathrm{Poisson}(\\lambda_c)$ with $\\lambda_c>0$ and $P(Y=1)=\\pi_1\\in(0,1)$. Predict class 1 only for posterior probability above $1/2$.\n\na) Prove that $p(y=1\\mid x)=\\sigma(wx+b)$. Recover $w,b$ and, conversely, describe every generative triple realizing a given pair. Can the posterior identify both rates?\n\nb) For $(\\lambda_0,\\lambda_1,\\pi_1)=(1,2,1/5)$ compute the real crossing and first count classified as 1. Compare with two fitted logistic scores $x-3.8$ and $x-4.1$. When do the real boundaries, integer predictions and posterior probabilities agree? Explain why fitting the two models to the same observations need not give identical answers.",
       "givens": [
-        "$p(x \\mid \\lambda) = \\frac{\\lambda^x e^{-\\lambda}}{x!}$; the $x!$ cancels in the ratio."
+        "First compare odds at consecutive counts. Then ask which information the conditional model discards."
       ],
       "atomRefs": [
         "M12",
@@ -1092,30 +1025,34 @@
       ],
       "numericChecks": [
         {
-          "label": "Intercept w₀",
-          "expected": -4,
-          "tolerance": 0.001,
-          "displayExpected": "-4",
-          "placeholder": "e.g. -4"
+          "label": "Real crossing",
+          "expected": 3.4426950408889634,
+          "tolerance": 0.00005,
+          "displayExpected": "3.442695",
+          "placeholder": "Enter a fraction or at least 4 decimals"
         },
         {
-          "label": "Exact boundary x* (4 d.p.)",
-          "expected": 3.64095690650735,
-          "tolerance": 0.002,
-          "displayExpected": "4 / ln 3 ≈ 3.6410",
-          "placeholder": "e.g. 3.6410"
+          "label": "First count assigned to class 1",
+          "expected": 4,
+          "tolerance": 0,
+          "displayExpected": "4",
+          "placeholder": "Enter an integer"
         }
       ],
       "steps": [
         {
-          "label": "(a)–(b) Linear log-odds & point classification",
-          "points": "4 pts",
-          "content": "**Official solution:**\n\n$$a(x) = \\ln\\frac{6^x e^{-6} / x!}{2^x e^{-2} / x!} + \\ln\\frac{0.5}{0.5} = x\\ln 3 - 4.$$\n\nThis is linear with $w_1 = \\ln 3 > 0$ and $w_0 = -4$. Setting $a(x^*) = 0$ gives **$x^* = \\frac{4}{\\ln 3} \\approx 3.6410$**. Hence $x = 3 < 3.641$ is classified as **Class 0**, and $x = 4 > 3.641$ is classified as **Class 1**."
+          "label": "a) From a likelihood ratio to a family of models",
+          "content": "The common $x!$ cancels. The posterior odds are\n$$\\frac{\\pi_1}{1-\\pi_1}e^{\\lambda_0-\\lambda_1}(\\lambda_1/\\lambda_0)^x.$$\nTaking logs gives $w=\\log(\\lambda_1/\\lambda_0)$ and $b=\\log(\\pi_1/(1-\\pi_1))+\\lambda_0-\\lambda_1$. Odds $e^{wx+b}$ give probability $1/(1+e^{-(wx+b)})$.\n\nChoose any $t>0$. All solutions are $\\lambda_0=t$, $\\lambda_1=te^w$, $\\pi_1=\\sigma(b+t(e^w-1))$. Only the rate ratio is identified by the slope. When $w=0$ the posterior is constant, with ties everywhere only if $b=0$."
+        },
+        {
+          "label": "b) Three tests for agreement",
+          "content": "Here $w=\\log2$, $b=-1-\\log4$, so $-b/w=2+1/\\log2\\approx3.442695$. The first positive count decision is at $4$. The fitted scores cross at $3.8$ and $4.1$, giving first class-1 counts $4$ and $5$. Only the first fit agrees on every count. Neither fit reproduces the real crossing or the posterior.\n\nFor nonzero slopes the real roots must coincide to share a boundary. A positive rescaling also preserves orientation. For increasing scores, equality of $\\max(0,\\lfloor-b/w\\rfloor+1)$ suffices and is necessary for identical count decisions. For decreasing scores compare the sets $0\\le x<-b/w$ on the integers. Probabilities agree at all counts exactly when both coefficients agree, by taking logits at 0 and 1.\n\nJoint maximum likelihood also fits the count distribution. Conditional maximum likelihood fits labels given counts. Under correct specification both recover the same population conditional probabilities, but sampling error, misspecification or regularization can separate their fitted boundaries."
         }
       ],
       "traps": [
-        "Thinking x = 4 is the midpoint (2+6)/2 = 4—Poisson's boundary is 4/ln(3) ≈ 3.64, NOT the arithmetic mean of rates!"
-      ]
+        "Distinct real roots can lie in the same gap between counts."
+      ],
+      "variantOf": "e25-p4-poisson-gen"
     },
     {
       "id": "pred-var-r23-exp-gen",
@@ -1123,13 +1060,13 @@
       "topic": "Generative Classifiers",
       "tier": "prediction",
       "kind": "numeric",
-      "difficulty": "easy",
+      "difficulty": "hard",
       "source": "Exam Variant · Retake 2023 P4",
-      "provenance": "1-to-1 variant of Retake 2023 · P4 extracting exact linear weights (w₀, w₁) for Exponential class-conditionals with skewed priors.",
-      "title": "Exponential Generative Classifier With Skewed Priors: Extracting $(w_0, w_1)$",
-      "prompt": "For $x \\ge 0$, let $p(x \\mid y = 0) = 3 e^{-3x}$ and $p(x \\mid y = 1) = e^{-x}$ with priors $\\pi_0 = 3/4$ and $\\pi_1 = 1/4$.\n\n**(a)** Write $p(y = 1 \\mid x) = \\sigma(w_1 x + w_0)$ and extract exact values for $w_1$ and $w_0$.\n**(b)** Find the decision threshold $x^*$ where $p(y = 1 \\mid x^*) = 0.5$.",
+      "provenance": "Original practice problem based on Retake 2023 · P4 (4 pts). Can a change of shape create two classification thresholds?",
+      "title": "Can a change of shape create two classification thresholds?",
+      "prompt": "For $x\\ge0$, class 0 has density $p_0(x)=e^{-x}$. Assign class 1 only when its posterior is strictly larger.\n\na) With equal priors and $p_1(x)=2e^{-2x}$, find the exact class-1 region. A colleague claims that any pair of decreasing exponential tails gives at most one tie.\n\nb) Replace class 1 by a Gamma density with shape 2 and rate $r=1+\\log2$, so $p_1(x)=r^2xe^{-rx}$. Set $\\pi_1/\\pi_0=2/r^2$. Find all ties exactly and prove that none are missing. Is the class-1 region a half-line or a bounded interval? Explain the change and classify $x=0$ directly.",
       "givens": [
-        "Compute $\\ln\\frac{1 \\cdot e^{-x} \\cdot (1/4)}{3 e^{-3x} \\cdot (3/4)}$."
+        "Check the endpoint before taking logs. Count turning points of the log odds on the open support."
       ],
       "atomRefs": [
         "M12",
@@ -1140,30 +1077,41 @@
       ],
       "numericChecks": [
         {
-          "label": "Slope w₁",
-          "expected": 2,
-          "tolerance": 0.001,
-          "displayExpected": "2",
-          "placeholder": "e.g. 2"
+          "label": "Exponential tie",
+          "expected": 0.6931471805599453,
+          "tolerance": 0.00005,
+          "displayExpected": "0.693147",
+          "placeholder": "Enter a fraction or at least 4 decimals"
         },
         {
-          "label": "Threshold x* (4 d.p.)",
-          "expected": 1.0986122886681096,
-          "tolerance": 0.002,
-          "displayExpected": "ln 3 ≈ 1.0986",
-          "placeholder": "e.g. 1.0986"
+          "label": "Lower Gamma tie",
+          "expected": 1,
+          "tolerance": 0,
+          "displayExpected": "1",
+          "placeholder": "Enter an integer"
+        },
+        {
+          "label": "Upper Gamma tie",
+          "expected": 2,
+          "tolerance": 0,
+          "displayExpected": "2",
+          "placeholder": "Enter an integer"
         }
       ],
       "steps": [
         {
-          "label": "(a)–(b) Linear parameters and threshold",
-          "points": "4 pts",
-          "content": "**Official solution:**\n\n$$a(x) = \\ln\\frac{e^{-x}}{3 e^{-3x}} + \\ln\\frac{1/4}{3/4} = 2x - \\ln 3 - \\ln 3 = 2x - \\ln 9.$$\n\nThus **$w_1 = 2$** and **$w_0 = -\\ln 9 = -2\\ln 3$**. Setting $2x^* - 2\\ln 3 = 0$ yields **$x^* = \\ln 3 \\approx 1.0986$** (predict Class 1 for $x > \\ln 3$, Class 0 for $0 \\le x < \\ln 3$)."
+          "label": "a) Exponential densities",
+          "content": "The log odds are $\\log2-x$. Class 1 wins on $[0,\\log2)$, with a tie at $\\log2$. The affine score has just one root."
+        },
+        {
+          "label": "b) Gamma density",
+          "content": "At zero only class 0 has positive density. For $x>0$ the posterior odds are $2xe^{-(r-1)x}=2x\\,2^{-x}$. Substitution gives odds 1 at both $x=1$ and $x=2$.\n\nThe log odds $g(x)=\\log(2x)-x\\log2$ have derivative $1/x-\\log2$. The unique maximum lies at $1/\\log2\\approx1.442695$, between the two roots. The score increases before this maximum and decreases afterwards, so no further ties exist. Class 1 wins exactly on $(1,2)$. The extra factor $x$ suppresses its density near zero and the faster exponential decay suppresses it in the right tail. Tail behavior alone cannot determine the number of crossings."
         }
       ],
       "traps": [
-        "Forgetting the leading rate factor λ_c in front of exp(-λ_c x), which contributes -ln(3) to w₀!"
-      ]
+        "An exponential tail does not imply that the whole density is exponential."
+      ],
+      "variantOf": "r23-p4-exp-gen"
     },
     {
       "id": "pred-var-r22-nb-mixed",
@@ -1171,13 +1119,13 @@
       "topic": "Naive Bayes",
       "tier": "prediction",
       "kind": "numeric",
-      "difficulty": "easy",
+      "difficulty": "hard",
       "source": "Exam Variant · Retake 2022 P4",
-      "provenance": "1-to-1 variant of Retake 2022 · P4 testing Naive Bayes with Bernoulli + Uniform features at both overlap and zero-support points.",
-      "title": "Mixed Bernoulli + Uniform Naive Bayes: Overlap vs Zero-Support Query",
-      "prompt": "A binary Naive Bayes classifier with equal priors $\\pi_0 = \\pi_1 = 0.5$ models $(x_1, x_2)$ conditionally independently:\n\n- **Class 0**: $x_1 \\sim \\operatorname{Bern}(0.8)$, $x_2 \\sim U(0, 4)$.\n- **Class 1**: $x_1 \\sim \\operatorname{Bern}(0.4)$, $x_2 \\sim U(2, 6)$.\n\n**(a)** Compute the exact posterior $p(y = 0 \\mid \\mathbf{x})$ for query $\\mathbf{x}^{(a)} = (1, 3)$.\n**(b)** Compute $p(y = 0 \\mid \\mathbf{x})$ for query $\\mathbf{x}^{(b)} = (1, 1)$.\n**(c)** What happens if a query is $\\mathbf{x}^{(c)} = (1, 7)$?",
+      "provenance": "Original practice problem based on Retake 2022 · P4 (4 pts). Duplicate evidence and zero frequencies in naive Bayes",
+      "title": "Duplicate evidence and zero frequencies in naive Bayes",
+      "prompt": "A binary classifier has equal priors. Given $Y$, the bit $B$ and continuous measurement $Z$ are independent. In each class $Z$ is uniform on $(0,2)$. Of four training rows per class, the bit is 1 in three class-1 rows and one class-0 row. Use empirical conditional frequencies.\n\na) At $(B,Z)=(1,1)$ compare the posterior before and after appending $C=B$. Compute both the correct posterior under deterministic copying and the naive Bayes prediction treating $C$ as independent. What exactly gets squared?\n\nb) A revised sample has no ones in class 0, with all other counts of ones unchanged. Drop the copy. Compute the unsmoothed posterior and the posterior after adding one count to each binary outcome in each class. What happens if the copy is retained and smoothed separately?",
       "givens": [
-        "Check the Uniform support indicator $\\mathbb{I}(x_2 \\in [a_c, b_c])$ for every query!"
+        "Compare the joint probability of matching bits with the product of their marginals within a class."
       ],
       "atomRefs": [
         "M12",
@@ -1188,30 +1136,48 @@
       ],
       "numericChecks": [
         {
-          "label": "Posterior p(y = 0 | x = (1, 3))",
-          "expected": 0.6666666666666666,
-          "tolerance": 0.001,
-          "displayExpected": "2/3 ≈ 0.6667",
-          "placeholder": "e.g. 2/3"
+          "label": "Correct posterior with copy",
+          "expected": 0.75,
+          "tolerance": 0.00005,
+          "displayExpected": "0.75",
+          "placeholder": "Enter a fraction or at least 4 decimals"
         },
         {
-          "label": "Posterior p(y = 0 | x = (1, 1))",
-          "expected": 1,
-          "tolerance": 0.001,
-          "displayExpected": "1",
-          "placeholder": "e.g. 1"
+          "label": "Naive posterior with copy",
+          "expected": 0.9,
+          "tolerance": 0.00005,
+          "displayExpected": "0.9",
+          "placeholder": "Enter a fraction or at least 4 decimals"
+        },
+        {
+          "label": "Smoothed posterior without copy",
+          "expected": 0.8,
+          "tolerance": 0.00005,
+          "displayExpected": "0.8",
+          "placeholder": "Enter a fraction or at least 4 decimals"
+        },
+        {
+          "label": "Smoothed naive posterior with copy",
+          "expected": 0.9411764705882353,
+          "tolerance": 0.00005,
+          "displayExpected": "0.941176",
+          "placeholder": "Enter a fraction or at least 4 decimals"
         }
       ],
       "steps": [
         {
-          "label": "(a)–(c) Overlap, single-support, and zero-denominator queries",
-          "points": "4 pts",
-          "content": "**Official solution:**\n\n- **(a) $(1, 3)$**: $3 \\in [0, 4] \\cap [2, 6]$, so $p(\\mathbf{x} \\mid 0) = 0.8 \\cdot \\frac{1}{4} = 0.2$ and $p(\\mathbf{x} \\mid 1) = 0.4 \\cdot \\frac{1}{4} = 0.1 \\implies p(y = 0 \\mid \\mathbf{x}) = \\frac{0.2}{0.2 + 0.1} = \\mathbf{2/3}$.\n- **(b) $(1, 1)$**: $1 \\notin [2, 6]$, so $p(\\mathbf{x} \\mid 1) = 0$ while $p(\\mathbf{x} \\mid 0) = 0.2 > 0 \\implies p(y = 0 \\mid \\mathbf{x}) = \\mathbf{1}$.\n- **(c) $(1, 7)$**: $7$ lies outside **both** Uniform supports, so $p(\\mathbf{x} \\mid 0) = p(\\mathbf{x} \\mid 1) = 0$ and the posterior $0 / 0$ is **undefined**."
+          "label": "a) Counting the same observation twice",
+          "content": "Both scores contain the prior $1/2$ and density $1/2$. The remaining likelihood ratio is $(3/4)/(1/4)=3$, giving posterior $3/4$. Given $B=1$, observing $C=1$ has probability 1 in either class, so the correct posterior remains $3/4$.\n\nNaive Bayes uses the ratio again. It obtains odds $3^2=9$ and posterior $9/10$. The likelihood ratio is squared. The odds also square here because the other factors cancel. The probability itself does not square."
+        },
+        {
+          "label": "b) Zero frequencies",
+          "content": "The unsmoothed class-0 score vanishes, giving posterior 1. Add-one smoothing yields $P(B=1\\mid Y=1)=4/6$ and $P(B=1\\mid Y=0)=1/6$. Thus the posterior is $4/(4+1)=4/5$. With the copy the naive estimate becomes $4^2/(4^2+1)=16/17$. Smoothing removes the zero but leaves the false independence assumption intact."
         }
       ],
       "traps": [
-        "Plugging 1/4 for U(2, 6) at x₂ = 1 or x₂ = 7 without checking whether x₂ lies inside [2, 6]!"
-      ]
+        "A deterministic copy adds no information. Add-one smoothing changes both category counts."
+      ],
+      "variantOf": "r22-p4-naive-bayes-mixed"
     },
     {
       "id": "pred-book-bishop-logreg-hessian",

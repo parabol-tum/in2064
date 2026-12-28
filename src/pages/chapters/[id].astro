@@ -142,7 +142,7 @@ const tutorContext = {
     <div id="ch-return-strip" class="ch-return-strip" hidden>
       <button type="button" id="ch-return-btn" class="ch-return-btn">
         <span aria-hidden="true">←</span>
-        <span>Back to lesson:</span>
+        <span id="ch-return-caption">Back to lesson:</span>
         <span id="ch-return-label" class="ch-return-label"></span>
       </button>
       <button type="button" id="ch-return-close" class="ch-return-close" aria-label="Dismiss return bar">✕</button>
@@ -603,6 +603,14 @@ const tutorContext = {
   }
 
   function showReturnStrip(stepId: string | null) {
+    const exam = stepId && questionIds.has(stepId);
+    document.getElementById("ch-return-caption")!.textContent = exam ? "Back to Original Exam" : "Back to lesson:";
+    if (exam) {
+      currentReturnStep = stepId;
+      returnLabel.textContent = stepId;
+      returnStrip.hidden = false;
+      return;
+    }
     const stepTitle = stepId && getStepTitleClone(stepId);
     if (!stepTitle) {
       returnStrip.hidden = true;
@@ -646,29 +654,36 @@ const tutorContext = {
     if (requestId === focusReqSeq) scrollToElement(id, requestId);
   });
 
-  document.querySelectorAll<HTMLAnchorElement>("[data-practice-jump]").forEach(link => {
-    link.addEventListener("click", event => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-      event.preventDefault();
-      const qid = link.dataset.practiceJump!;
-      const returnStep = link.dataset.returnStep || null;
-      const state = { parabolReturn: returnStep };
-      if (location.hash === "#" + qid) {
-        history.replaceState(state, "", "#" + qid);
-      } else {
-        // Pin the origin before hiding Learn changes the document's scroll range.
-        if (returnStep && location.hash !== "#" + returnStep) {
-          history.replaceState(null, "", "#" + returnStep);
-        }
-        history.pushState(state, "", "#" + qid);
+  // Vue remounts question links when the practice filters change.
+  document.addEventListener("click", event => {
+    const link = event.target instanceof Element
+      ? event.target.closest<HTMLAnchorElement>("a[data-practice-jump]") : null;
+    if (!link) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    const qid = link.dataset.practiceJump!;
+    const returnStep = link.dataset.returnStep || null;
+    const state = { parabolReturn: returnStep };
+    if (location.hash === "#" + qid) {
+      history.replaceState(state, "", "#" + qid);
+    } else {
+      // Preserve the origin in browser history before switching panels or filters.
+      if (returnStep && location.hash !== "#" + returnStep) {
+        history.replaceState(null, "", "#" + returnStep);
       }
-      focusQuestion(qid, returnStep);
-    });
+      history.pushState(state, "", "#" + qid);
+    }
+    focusQuestion(qid, returnStep);
   });
 
   document.getElementById("ch-return-btn")!.addEventListener("click", () => {
     const stepId = currentReturnStep;
     if (!stepId) return;
+    if (questionIds.has(stepId)) {
+      history.replaceState(null, "", "#" + stepId);
+      focusQuestion(stepId, null);
+      return;
+    }
     if (history.state?.parabolReturn === stepId) {
       history.back();
       return;

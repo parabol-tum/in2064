@@ -146,7 +146,7 @@
       "difficulty": "easy",
       "source": "Exercise 01 · Problem 1 (WS25/26)",
       "title": "Dimensions in a scalar expression",
-      "prompt": "Let $\\mathbf{x}\\in\\mathbb R^M$, $\\mathbf{y}\\in\\mathbb R^N$ and $Z\\in\\mathbb R^{P\\times Q}$. The function below returns a real number.\n$$f(\\mathbf{x},\\mathbf{y},Z)=\\mathbf{x}^\\top A\\mathbf{y}+B\\mathbf{x}-\\mathbf{y}^\\top CZD-\\mathbf{y}^\\top E^\\top\\mathbf{y}+F.$$\nWhat dimensions must $A,B,C,D,E,F$ have for this expression to be valid?",
+      "prompt": "Let $\\boldsymbol{x}\\in\\mathbb R^M$, $\\boldsymbol{y}\\in\\mathbb R^N$ and $\\boldsymbol{Z}\\in\\mathbb R^{P\\times Q}$. The function $f:\\mathbb R^M\\times\\mathbb R^N\\times\\mathbb R^{P\\times Q}\\to\\mathbb R$ is defined as\n$$f(\\boldsymbol{x},\\boldsymbol{y},\\boldsymbol{Z})=\\boldsymbol{x}^T\\boldsymbol{A}\\boldsymbol{y}+\\boldsymbol{B}\\boldsymbol{x}-\\boldsymbol{y}^T\\boldsymbol{C}\\boldsymbol{Z}\\boldsymbol{D}-\\boldsymbol{y}^T\\boldsymbol{E}^T\\boldsymbol{y}+\\boldsymbol{F}.$$\nWhat should be the dimensions (shapes) of the matrices $\\boldsymbol{A},\\boldsymbol{B},\\boldsymbol{C},\\boldsymbol{D},\\boldsymbol{E},\\boldsymbol{F}$ for the expression above to be a valid mathematical expression?",
       "givens": [
         "The phrase **“returns a real number”** tells you the shape of the final result. Every term being added or subtracted must produce a scalar, i.e. a $1\\times1$ result.",
         "Write the known shapes directly underneath the expression. $\\mathbf{x}$ is $M\\times1$, $\\mathbf{y}$ is $N\\times1$, and $Z$ is $P\\times Q$. A transpose swaps rows and columns.",
@@ -159,16 +159,8 @@
       ],
       "steps": [
         {
-          "label": "Start with the first two products",
-          "content": "The row $\\mathbf{x}^\\top$ has $M$ entries, so $A$ needs $M$ rows. Its columns must match the $N$ entries of $\\mathbf{y}$. Thus $A$ is $M\\times N$. To turn $\\mathbf{x}$ into a scalar, $B$ must be $1\\times M$."
-        },
-        {
-          "label": "Work outwards from the known matrix",
-          "content": "In $\\mathbf{y}^\\top CZD$, the row $\\mathbf{y}^\\top C$ needs $P$ entries to multiply $Z$. Hence $C$ is $N\\times P$. The product through $Z$ is then $1\\times Q$, so $D$ is $Q\\times1$."
-        },
-        {
-          "label": "Check the remaining terms",
-          "content": "Both vectors around $E^\\top$ have $N$ entries. Thus $E^\\top$ and $E$ are both $N\\times N$. Each term is now a scalar, so $F$ is $1\\times1$."
+          "label": "Solution",
+          "content": "$$\\boldsymbol{A}\\in\\mathbb R^{M\\times N},\\boldsymbol{B}\\in\\mathbb R^{1\\times M},\\boldsymbol{C}\\in\\mathbb R^{N\\times P},\\boldsymbol{D}\\in\\mathbb R^{Q\\times1},\\boldsymbol{E}\\in\\mathbb R^{N\\times N},\\boldsymbol{F}\\in\\mathbb R^{1\\times1}$$"
         }
       ],
       "traps": [
@@ -184,7 +176,7 @@
       "difficulty": "easy",
       "source": "Exercise 01 · Problem 2 (WS25/26)",
       "title": "A double sum in matrix notation",
-      "prompt": "Let $\\mathbf{x}\\in\\mathbb R^N$ and $M\\in\\mathbb R^{N\\times N}$. Express the following function using only matrix and vector products.\n$$f(\\mathbf{x})=\\sum_{i=1}^N\\sum_{j=1}^N x_i x_j M_{ij}.$$",
+      "prompt": "Let $\\boldsymbol{x}\\in\\mathbb R^N$, $\\boldsymbol{M}\\in\\mathbb R^{N\\times N}$. Express the function $f(\\boldsymbol{x})=\\sum_{i=1}^N\\sum_{j=1}^N x_i x_j M_{ij}$ using **only** matrix-vector multiplications.",
       "givens": [
         "You are given a double sum and asked to express it using matrix and vector products. Look for familiar operations hidden inside the indices.",
         "In $M_{ij}$, the index $i$ selects a row and $j$ moves across its columns. Hold $i$ fixed and move everything independent of $j$ outside the inner sum.",
@@ -197,12 +189,8 @@
       ],
       "steps": [
         {
-          "label": "Hold the row index fixed",
-          "content": "For a fixed $i$, take $x_i$ outside the inner sum. The remaining sum $\\sum_{j=1}^N M_{ij}x_j$ is entry $i$ of $M\\mathbf{x}$."
-        },
-        {
-          "label": "Read the outer sum",
-          "content": "Multiply each entry by the matching $x_i$ and add. This is the dot product $f(\\mathbf{x})=\\sum_i x_i(M\\mathbf{x})_i=\\mathbf{x}^\\top M\\mathbf{x}$."
+          "label": "Solution",
+          "content": "$$f(\\boldsymbol{x})=\\boldsymbol{x}^T\\boldsymbol{M}\\boldsymbol{x}$$"
         }
       ],
       "traps": [
@@ -218,7 +206,7 @@
       "difficulty": "medium",
       "source": "Exercise 01 · Problem 3 (WS25/26)",
       "title": "A unique solution for every right-hand side",
-      "prompt": "Consider $A\\mathbf{x}=\\mathbf{b}$ with $A\\in\\mathbb R^{M\\times N}$, $\\mathbf{x}\\in\\mathbb R^N$ and $\\mathbf{b}\\in\\mathbb R^M$.\n\n**(a)** Under what conditions is there exactly one solution for every $\\mathbf{b}$?\n\n**(b)** Suppose $M=N=5$ and the eigenvalues of $A$ are $\\{-5,0,1,1,3\\}$. Does the system have this property? Justify your answer.",
+      "prompt": "Let $\\boldsymbol{A}\\in\\mathbb R^{M\\times N}$, $\\boldsymbol{x}\\in\\mathbb R^N$ and $\\boldsymbol{b}\\in\\mathbb R^M$. We are interested in solving the following system of linear equations for $\\boldsymbol{x}$\n$$\\boldsymbol{A}\\boldsymbol{x}=\\boldsymbol{b}\\tag{1}$$\na) Under what conditions does the system of linear equations have a **unique** solution $\\boldsymbol{x}$ for **any** choice of $\\boldsymbol{b}$?\n\nb) Assume that $M=N=5$ and that $\\boldsymbol{A}$ has the following eigenvalues: $\\{-5,0,1,1,3\\}$. Does Equation 1 have a unique solution $\\boldsymbol{x}$ for any choice of $\\boldsymbol{b}$? Justify your answer.",
       "givens": [
         "The matrix $A$ is fixed, but $\\mathbf{b}$ can be any vector in $\\mathbb R^M$. Pay attention to both **“for every $\\mathbf{b}$”** and **“exactly one solution.”**",
         "**Existence:** Can the columns of $A$ combine to produce every possible $\\mathbf{b}$? Think about the space spanned by those columns.",
@@ -234,20 +222,12 @@
       ],
       "steps": [
         {
-          "label": "(a) Check existence",
-          "content": "Every possible $\\mathbf{b}$ must be a combination of the columns of $A$. The columns must therefore span $\\mathbb R^M$, so $\\operatorname{rank}(A)=M$."
+          "label": "a)",
+          "content": "$M<N$ or $\\operatorname{rank}(\\boldsymbol{A})<N$? No, the solution $\\boldsymbol{x}$ would not always be unique.\n\n$M>N$ or $\\operatorname{rank}(\\boldsymbol{A})<M$? No, a solution $\\boldsymbol{x}$ would not exist for every $\\boldsymbol{b}\\in\\mathbb R^M$.\n\nHence, $M=N$ and $\\boldsymbol{A}$ has full rank and is therefore invertible."
         },
         {
-          "label": "(a) Check uniqueness",
-          "content": "If $A\\mathbf{v}=0$ for some $\\mathbf{v}\\ne0$, adding $\\mathbf{v}$ to any solution gives another one. Ruling this out requires independent columns, so $\\operatorname{rank}(A)=N$."
-        },
-        {
-          "label": "(a) Combine the conditions",
-          "content": "Together these conditions give $M=N=\\operatorname{rank}(A)$. Conversely, such a matrix has an inverse, so $\\mathbf{x}=A^{-1}\\mathbf{b}$ exists and is unique for every right-hand side."
-        },
-        {
-          "label": "(b) Inspect the eigenvalues",
-          "content": "The answer is no. The zero eigenvalue gives a nonzero $\\mathbf{v}$ with $A\\mathbf{v}=0$. For $\\mathbf{b}=0$, both $\\mathbf{v}$ and the zero vector solve the system."
+          "label": "b)",
+          "content": "No, because $\\boldsymbol{A}$ has an eigenvalue $0$ and therefore does not have full rank."
         }
       ],
       "traps": [
@@ -263,7 +243,7 @@
       "difficulty": "easy",
       "source": "Exercise 01 · Problem 4 (WS25/26)",
       "title": "What does a two-sided inverse tell us?",
-      "prompt": "Let $A,B\\in\\mathbb R^{N\\times N}$ satisfy $BA=AB=I$. What can you conclude about the eigenvalues of $A$? Justify your answer.",
+      "prompt": "Let $\\boldsymbol{A}\\in\\mathbb R^{N\\times N}$. Assume that there exists a matrix $\\boldsymbol{B}\\in\\mathbb R^{N\\times N}$ such that $\\boldsymbol{B}\\boldsymbol{A}=\\boldsymbol{A}\\boldsymbol{B}=\\boldsymbol{I}$. What can you say about the eigenvalues of $\\boldsymbol{A}$? Justify your answer.",
       "givens": [
         "The equation $BA=I$ means that applying $B$ after $A$ must recover the original input.",
         "The question asks about eigenvalues. Start with the defining equation $A\\mathbf{v}=\\lambda\\mathbf{v}$, where $\\mathbf{v}\\ne0$.",
@@ -278,12 +258,8 @@
       ],
       "steps": [
         {
-          "label": "Use the inverse on a vector",
-          "content": "Suppose $A\\mathbf{v}=0$. Multiplication by $B$ gives $\\mathbf{v}=BA\\mathbf{v}=0$."
-        },
-        {
-          "label": "Apply the eigenvalue equation",
-          "content": "A zero eigenvalue would require $A\\mathbf{v}=0$ for a nonzero eigenvector. This is impossible. Equivalently, $B=A^{-1}$ means $\\det A=\\prod_i\\lambda_i\\ne0$, so every eigenvalue is nonzero."
+          "label": "Solution",
+          "content": "By definition, $\\boldsymbol{B}$ is the inverse of $\\boldsymbol{A}$. Therefore, $\\boldsymbol{A}$ is invertible, i.e. the determinant of $\\boldsymbol{A}$ is not equal to zero, i.e. none of the eigenvalues of $\\boldsymbol{A}$ are equal to zero."
         }
       ],
       "traps": [
@@ -299,7 +275,7 @@
       "difficulty": "hard",
       "source": "Exercise 01 · Problem 5 (WS25/26)",
       "title": "Two equivalent tests for positive semidefiniteness",
-      "prompt": "Let $A\\in\\mathbb R^{N\\times N}$ be symmetric. Prove that $A$ is positive semidefinite (PSD) if and only if it has no negative eigenvalues.",
+      "prompt": "A symmetric matrix $\\boldsymbol{A}\\in\\mathbb R^{N\\times N}$ is positive semi-definite (PSD) if and only if for any $\\boldsymbol{x}\\in\\mathbb R^N$ it holds that $\\boldsymbol{x}^T\\boldsymbol{A}\\boldsymbol{x}\\geq0$. Prove that a symmetric matrix $\\boldsymbol{A}$ is PSD **if and only if** it has no negative eigenvalues.",
       "givens": [
         "The phrase **“if and only if”** creates two separate proof obligations. Write down both implications before starting either proof.",
         "**Starting from PSD:** The inequality $\\mathbf{x}^\\top A\\mathbf{x}\\ge0$ holds for every vector. Which special choice of $\\mathbf{x}$ would bring an eigenvalue into the expression?",
@@ -315,20 +291,8 @@
       ],
       "steps": [
         {
-          "label": "Start with nonnegative eigenvalues",
-          "content": "By the spectral theorem, symmetry gives an orthonormal basis of eigenvectors $\\mathbf{v}_i$. These are mutually perpendicular unit vectors with $A\\mathbf{v}_i=\\lambda_i\\mathbf{v}_i$. Write any vector as $\\mathbf{x}=\\sum_i w_i\\mathbf{v}_i$."
-        },
-        {
-          "label": "Expand the quadratic form",
-          "content": "Substitute the eigenvalue equation for the second vector in each pair.\n$$\\mathbf{x}^\\top A\\mathbf{x}=\\sum_{i,j}w_iw_j\\mathbf{v}_i^\\top A\\mathbf{v}_j=\\sum_{i,j}w_iw_j\\lambda_j\\delta_{ij}.$$\nHere $\\delta_{ij}=\\mathbf{v}_i^\\top\\mathbf{v}_j$ is the Kronecker delta. It equals one for $i=j$ and zero otherwise."
-        },
-        {
-          "label": "Collect the surviving terms",
-          "content": "Only matching indices remain, so $\\mathbf{x}^\\top A\\mathbf{x}=\\sum_i w_i^2\\lambda_i\\ge0$. This proves the PSD condition for every vector."
-        },
-        {
-          "label": "Prove the reverse implication",
-          "content": "Now assume $A$ is PSD. For any eigenvalue $\\lambda$, choose a corresponding real eigenvector $\\mathbf{v}\\ne0$. Then $0\\le\\mathbf{v}^\\top A\\mathbf{v}=\\lambda\\|\\mathbf{v}\\|_2^2$. Its squared length is strictly positive, so division gives $\\lambda\\ge0$."
+          "label": "Solution",
+          "content": "$1.$ No negative eigenvalues $\\Rightarrow$ PSD:\n\nSince $\\boldsymbol{A}$ is symmetric we can choose orthonormal eigenvectors and then express any vector in $\\mathbb R^N$ as $\\boldsymbol{x}=\\sum_{i=1}^N w_i\\boldsymbol{v}_i$, with the eigenvectors $\\boldsymbol{v}_i$ and some coefficients $w_i$. Hence,\n$$\\boldsymbol{x}^T\\boldsymbol{A}\\boldsymbol{x}=\\sum_{i=1}^N\\sum_{j=1}^N w_iw_j\\boldsymbol{v}_i^T\\boldsymbol{A}\\boldsymbol{v}_j=\\sum_{i=1}^N\\sum_{j=1}^N w_iw_j\\boldsymbol{v}_i^T\\lambda_j\\boldsymbol{v}_j=\\sum_{i=1}^N\\sum_{j=1}^N w_iw_j\\lambda_j\\delta_{ij}=\\sum_{i=1}^N w_i^2\\lambda_i\\geq0,$$\nsince the eigenvalues $\\lambda_i\\geq0$. $\\delta_{ij}=\\begin{cases}0&\\text{if }i\\ne j,\\\\1&\\text{if }i=j\\end{cases}$ denotes the Kronecker delta.\n\n$2.$ PSD $\\Rightarrow$ no negative eigenvalues:\n\nLet $\\boldsymbol{v}$ be an eigenvector of $\\boldsymbol{A}$ with eigenvalue $\\lambda$. By the PSD property of $\\boldsymbol{A}$ we have\n$$0\\leq \\boldsymbol{v}^T\\boldsymbol{A}\\boldsymbol{v}=\\boldsymbol{v}^T\\lambda \\boldsymbol{v}=\\lambda\\|\\boldsymbol{v}\\|_2^2.$$\nBecause the Euclidean norm $\\|\\boldsymbol{v}\\|_2^2$ is non-negative we have $\\lambda\\geq0$. $\\square$"
         }
       ],
       "traps": [
@@ -344,7 +308,7 @@
       "difficulty": "easy",
       "source": "Exercise 01 · Problem 6 (WS25/26)",
       "title": "A matrix multiplied on the left by its transpose",
-      "prompt": "For any $A\\in\\mathbb R^{M\\times N}$, prove that $B=A^\\top A$ is positive semidefinite.",
+      "prompt": "Let $\\boldsymbol{A}\\in\\mathbb R^{M\\times N}$. Prove that the matrix $\\boldsymbol{B}=\\boldsymbol{A}^T\\boldsymbol{A}$ is positive semi-definite for any choice of $\\boldsymbol{A}$.",
       "givens": [
         "The matrix $A$ may be rectangular, but the claim concerns $B=A^\\top A$. First determine the shape of $B$ and check whether it is symmetric.",
         "To prove PSD, choose an arbitrary vector $\\mathbf{x}$ of the appropriate size and write down $\\mathbf{x}^\\top B\\mathbf{x}$.",
@@ -357,12 +321,8 @@
       ],
       "steps": [
         {
-          "label": "Check symmetry",
-          "content": "$B$ is $N\\times N$ and $B^\\top=(A^\\top A)^\\top=A^\\top A=B$."
-        },
-        {
-          "label": "Test an arbitrary vector",
-          "content": "For any $\\mathbf{x}\\in\\mathbb R^N$, group the factors as $\\mathbf{x}^\\top B\\mathbf{x}=(A\\mathbf{x})^\\top(A\\mathbf{x})=\\|A\\mathbf{x}\\|_2^2$. This sum of squares is nonnegative, proving the claim."
+          "label": "Solution",
+          "content": "$$\\boldsymbol{x}^T\\boldsymbol{B}\\boldsymbol{x}=\\boldsymbol{x}^T\\boldsymbol{A}^T\\boldsymbol{A}\\boldsymbol{x}=(\\boldsymbol{A}\\boldsymbol{x})^T(\\boldsymbol{A}\\boldsymbol{x})=\\|\\boldsymbol{A}\\boldsymbol{x}\\|_2^2\\geq0.$$\nSince the norm is always non-negative."
         }
       ],
       "traps": [
@@ -378,7 +338,7 @@
       "difficulty": "medium",
       "source": "Exercise 01 · Problem 7 (WS25/26)",
       "title": "Minimizing a quadratic in one variable",
-      "prompt": "Consider $f(x)=\\tfrac12 ax^2+bx+c$ on $\\mathbb R$.\n\n**(a)** For which coefficients does $\\min_{x\\in\\mathbb R} f(x)$ have (i) a unique solution, (ii) infinitely many solutions or (iii) no solution? Justify each case.\n\n**(b)** Assuming the solution is unique, find a closed form for $x^\\star$.",
+      "prompt": "Consider the following function $f:\\mathbb R\\to\\mathbb R$\n$$f(x)=\\frac12 ax^2+bx+c$$\nWe are interested in solving the following optimization problem\n$$\\min_{x\\in\\mathbb R}f(x)$$\na) Under what conditions does this optimization problem have (i) a unique solution, (ii) infinitely many solutions or (iii) no solution? Justify your answer.\n\nb) Assume that the optimization problem has a unique solution. Write down the closed-form expression for $x^\\star$ that minimizes the objective function, i.e. find $x^\\star=\\arg\\min_{x\\in\\mathbb R}f(x)$.",
       "givens": [
         "The question asks how many minimizers exist before asking you to calculate one. Start by studying the shape of the function over the entire real line.",
         "The coefficient $a$ controls the curvature. Sketch what the graph could look like for $a>0$, $a<0$ and $a=0$.",
@@ -392,16 +352,12 @@
       ],
       "steps": [
         {
-          "label": "(a) Examine the curvature",
-          "content": "The derivatives are $f^\\prime(x)=ax+b$ and $f^{\\prime\\prime}(x)=a$. If $a>0$, the slope crosses zero once from negative to positive, giving a unique minimum. If $a<0$, the quadratic term sends $f(x)$ to $-\\infty$ as $|x|$ grows. There is no minimum."
+          "label": "a)",
+          "content": "We obtain a solution by setting the derivative to zero, i.e. $f'(x)=ax+b=0$, and checking if the second derivative is positive, i.e. $f''(x)=a>0$. Hence, we obtain\n\n(i) a single solution if $a>0$,\n\n(ii) infinitely many solutions if $a=b=0$, and\n\n(iii) no solution if $a=0,b\\ne0$ or $a<0$."
         },
         {
-          "label": "(a) Handle zero curvature",
-          "content": "If $a=0$, then $f(x)=bx+c$. For $b=0$ every real number minimizes this constant function. For $b>0$ let $x\\to-\\infty$, and for $b<0$ let $x\\to+\\infty$. Either way a nonzero slope leaves no minimum."
-        },
-        {
-          "label": "(b) Solve in the unique case",
-          "content": "We now know $a>0$, so we may divide by $a$. Setting $ax^\\star+b=0$ gives $x^\\star=-b/a$."
+          "label": "b)",
+          "content": "This is an important question that we will encounter in multiple disguises throughout the lecture. Since we know that $a>0$ we can solve it by simply setting the derivative to zero:\n$$f'(x)=ax+b=0\\qquad\\Leftrightarrow\\qquad x=-\\frac ba$$"
         }
       ],
       "traps": [
@@ -417,7 +373,7 @@
       "difficulty": "hard",
       "source": "Exercise 01 · Problem 8 (WS25/26)",
       "title": "Minimizing a quadratic in several variables",
-      "prompt": "Let $A\\in\\mathbb R^{N\\times N}$ be symmetric and positive semidefinite (PSD), $\\mathbf{b}\\in\\mathbb R^N$ and $c\\in\\mathbb R$. Consider minimizing\n$$g(\\mathbf{x})=\\tfrac12\\mathbf{x}^\\top A\\mathbf{x}+\\mathbf{b}^\\top\\mathbf{x}+c,\\qquad \\mathbf{x}\\in\\mathbb R^N.$$\n**(a)** Compute the Hessian $\\nabla^2 g(\\mathbf{x})$ and determine when the minimum is unique.\n\n**(b)** Why must $A$ be PSD for a minimum to exist? Consider what happens if a symmetric matrix has a negative eigenvalue.\n\n**(c)** Assume $A$ is positive definite. Find a closed form for the minimizer $\\mathbf{x}^\\star$.",
+      "prompt": "Consider the following function $g:\\mathbb R^N\\to\\mathbb R$\n$$g(\\boldsymbol{x})=\\frac12 \\boldsymbol{x}^T\\boldsymbol{A}\\boldsymbol{x}+\\boldsymbol{b}^T\\boldsymbol{x}+c$$\nwhere $\\boldsymbol{A}\\in\\mathbb R^{N\\times N}$ is a symmetric, PSD matrix, $\\boldsymbol{b}\\in\\mathbb R^N$ and $c\\in\\mathbb R$.\n\nWe are interested in solving the following optimization problem\n$$\\min_{\\boldsymbol{x}\\in\\mathbb R^N}g(\\boldsymbol{x})$$\na) Compute the Hessian $\\nabla^2 g(\\boldsymbol{x})$ of the objective function. Under what conditions does this optimization problem have a unique solution?\n\nb) Why is it necessary for a matrix $\\boldsymbol{A}$ to be PSD for the optimization problem to be well-defined? Hint: What happens if $\\boldsymbol{A}$ has a negative eigenvalue?\n\nc) Assume that the matrix $\\boldsymbol{A}$ is positive definite (PD). Write down the closed-form expression for $\\boldsymbol{x}^\\star$ that minimizes the objective function, i.e. find $\\boldsymbol{x}^\\star=\\arg\\min_{\\boldsymbol{x}\\in\\mathbb R^N}g(\\boldsymbol{x})$.",
       "givens": [
         "Think back to Problem 7. A one-dimensional quadratic has one curvature coefficient. In several dimensions, the curvature can depend on the direction in which you move.",
         "**Part (a):** Differentiate once to obtain the gradient and again to obtain the Hessian. For uniqueness, ask whether moving away from a candidate minimum could leave the function unchanged along some nonzero direction.",
@@ -433,28 +389,16 @@
       ],
       "steps": [
         {
-          "label": "(a) Track both occurrences of each coordinate",
-          "content": "Write $g=\\tfrac12\\sum_{i,j}x_i A_{ij}x_j+\\sum_i b_i x_i+c$. Differentiating the first factor $x_i$ selects row $k$, and differentiating $x_j$ selects column $k$.\n$$\\frac{\\partial g}{\\partial x_k}=\\tfrac12\\sum_j A_{kj}x_j+\\tfrac12\\sum_i A_{ik}x_i+b_k.$$"
+          "label": "a)",
+          "content": "The Hessian is defined as the matrix of partial derivatives (see Section 4.2 of the Stanford Linear Algebra Review and Reference).\n$$\\begin{aligned}\\partial_{x_l}\\partial_{x_k}g(\\boldsymbol{x})&=\\partial_{x_l}\\partial_{x_k}\\left(\\frac12\\sum_i\\sum_j x_i A_{ij} x_j+\\sum_i b_i x_i+c\\right)=\\partial_{x_l}\\left(\\frac12\\sum_i A_{ik}x_i+\\frac12\\sum_j A_{kj}x_j+b_k\\right)\\\\&=\\partial_{x_l}\\left(\\sum_j A_{kj}x_j+b_k\\right)=A_{kl}\\\\\\nabla^2 g(\\boldsymbol{x})&=\\boldsymbol{A}\\end{aligned}$$\nA differentiable function has a unique minimum if the Hessian $\\nabla^2g(\\boldsymbol{x})$ is positive definite for all $\\boldsymbol{x}$. For our case, this means that $g(\\boldsymbol{x})$ has a unique minimum if $\\boldsymbol{A}$ is positive definite.\n\nNote that if we extend the definition of PSD to non-symmetric matrices we would obtain $\\nabla^2g(\\boldsymbol{x})=\\frac12(\\boldsymbol{A}+\\boldsymbol{A}^T)$, which is the symmetric part of the matrix $\\boldsymbol{A}$ and PSD if $\\boldsymbol{A}$ is PSD. The rest of the exercise would work exactly the same way."
         },
         {
-          "label": "(a) Use symmetry and differentiate again",
-          "content": "Since $A_{ik}=A_{ki}$, the two half sums combine into $\\sum_j A_{kj}x_j$. Thus $\\nabla g=A\\mathbf{x}+\\mathbf{b}$. Differentiating entry $k$ with respect to $x_\\ell$ gives $A_{k\\ell}$, so $\\nabla^2 g(\\mathbf{x})=A$."
+          "label": "b)",
+          "content": "The problem is ill-defined if it does not have a minimum. We assume that the matrix $\\boldsymbol{A}$ is not PSD and use the logical equivalence $a\\Rightarrow b\\Leftrightarrow\\neg b\\Rightarrow\\neg a$.\n\nNot being PSD means that the matrix $\\boldsymbol{A}$ has a negative eigenvalue. The eigenvector associated with that eigenvalue gives a direction in which the function always decreases, i.e.\n$$a\\boldsymbol{v}^T\\boldsymbol{A} a\\boldsymbol{v}+\\boldsymbol{b}^T a\\boldsymbol{v}+c=a^2\\boldsymbol{v}^T\\lambda \\boldsymbol{v}+a\\boldsymbol{b}^T\\boldsymbol{v}+c=a^2\\lambda\\|\\boldsymbol{v}\\|_2^2+a\\boldsymbol{b}^T\\boldsymbol{v}+c,$$\nwith the eigenvalue $\\lambda<0$, the corresponding eigenvector $\\boldsymbol{v}$, and $a\\in\\mathbb R$. As we take $a\\to\\infty$ the first term will dominate at some point $a>a_0$ since $a\\boldsymbol{b}^T\\boldsymbol{v}+c\\in\\mathcal O(a)$, with $\\mathcal O(g(x))=\\{f\\mid\\forall c>0,\\exists x_0>0,\\forall x>x_0:|f(x)|\\leq c|g(x)|\\}$. Because $\\lambda<0$ this function will thus keep decreasing and therefore does not have a minimum. In summary, if $\\boldsymbol{A}$ and therefore the Hessian is not PSD the problem does not have a solution, i.e. $g$ does not have a minimum. Hence the problem is not well-defined.\n\nNote that convexity is not related to the problem being well-defined. A non-convex function can still have a global minimum."
         },
         {
-          "label": "(a) Check uniqueness in every direction",
-          "content": "For this quadratic the minimum is unique exactly when $A$ is positive definite, meaning $\\mathbf{v}^\\top A\\mathbf{v}>0$ for every nonzero $\\mathbf{v}$. Indeed, at any point $\\mathbf{u}$ with zero gradient, $g(\\mathbf{u}+\\mathbf{v})-g(\\mathbf{u})=\\tfrac12\\mathbf{v}^\\top A\\mathbf{v}$. Part (c) gives such a point for positive definite $A$."
-        },
-        {
-          "label": "(a) Examine a zero eigenvalue",
-          "content": "If the PSD matrix is singular, choose $\\mathbf{v}\\ne0$ with $A\\mathbf{v}=0$. Every minimum on $\\mathbb R^N$ must have zero gradient, so the difference above vanishes along this direction at any minimum. A minimum, if it exists, cannot be unique."
-        },
-        {
-          "label": "(b) Prove the contrapositive",
-          "content": "Drop the PSD assumption. By Problem 5, a symmetric matrix that fails the PSD test has an eigenvector $\\mathbf{v}$ with eigenvalue $\\lambda<0$. Restrict the objective to the line $\\mathbf{x}=a\\mathbf{v}$.\n$$g(a\\mathbf{v})=\\tfrac12 a^2\\lambda\\|\\mathbf{v}\\|_2^2+a\\mathbf{b}^\\top\\mathbf{v}+c.$$\nAs $a\\to\\infty$, the negative quadratic term dominates the linear term, so $g(a\\mathbf{v})\\to-\\infty$. No minimum exists. Thus existence requires $A$ to be PSD."
-        },
-        {
-          "label": "(c) Solve the gradient equation",
-          "content": "Positive definiteness makes every eigenvalue positive, so $A$ has an inverse. Solving $A\\mathbf{x}^\\star+\\mathbf{b}=0$ gives $\\mathbf{x}^\\star=-A^{-1}\\mathbf{b}$. Part (a) shows every nonzero displacement increases the objective."
+          "label": "c)",
+          "content": "We solve this by setting the gradient to zero (as in the previous exercise). For this, we first calculate the gradient:\n$$\\begin{aligned}\\partial_{x_k}g(\\boldsymbol{x})&=\\partial_{x_k}\\left(\\frac12\\sum_i\\sum_j x_i A_{ij}x_j+\\sum_i b_i x_i+c\\right)\\\\&=\\frac12\\sum_i A_{ik}x_i+\\frac12\\sum_j A_{kj}x_j+b_k=\\sum_j A_{kj}x_j+b_k,\\\\\\nabla g(\\boldsymbol{x})&=\\boldsymbol{A}\\boldsymbol{x}+\\boldsymbol{b}\\end{aligned}$$\nSetting $\\nabla g(\\boldsymbol{x})=0$, we obtain\n$$\\boldsymbol{x}^\\star=-\\boldsymbol{A}^{-1}\\boldsymbol{b}.$$\nSince $\\boldsymbol{A}$ is symmetric and PD it has no zero eigenvalues (see Exercise 5) and is therefore invertible."
         }
       ],
       "traps": [
@@ -471,7 +415,7 @@
       "difficulty": "medium",
       "source": "Exercise 01 · Problem 9 (WS25/26)",
       "title": "From conditional to marginal independence",
-      "prompt": "Prove or disprove the following implication.\n$$p(a\\mid b,c)=p(a\\mid c)\\quad\\Rightarrow\\quad p(a\\mid b)=p(a).$$",
+      "prompt": "Prove or disprove the following statement\n$$p(a|b,c)=p(a|c)\\Rightarrow p(a|b)=p(a)$$",
       "givens": [
         "The premise $p(a\\mid b,c)=p(a\\mid c)$ says that once $C$ is known, learning $B$ gives no additional information about $A$.",
         "The conclusion removes $C$ from both sides. The question is whether independence survives when that information is hidden.",
@@ -485,20 +429,8 @@
       ],
       "steps": [
         {
-          "label": "Choose one coin for both tosses",
-          "content": "Choose a fair coin ($C=F$) or a coin that always lands tails ($C=U$), each with probability $1/2$. Toss the chosen coin twice independently, recording $A$ and $B$. Given the coin, learning $B$ adds nothing about $A$, so the premise holds."
-        },
-        {
-          "label": "Average over the hidden coin",
-          "content": "Write $T$ for tails. Each toss has probability $p(A=T)=p(B=T)=\\tfrac12\\cdot\\tfrac12+\\tfrac12\\cdot1=\\tfrac34$ of landing tails."
-        },
-        {
-          "label": "Count pairs of tails",
-          "content": "For the fair coin, two tails have probability $1/4$. For the other coin they are certain. Thus $p(A=T,B=T)=\\tfrac12\\cdot\\tfrac14+\\tfrac12\\cdot1=\\tfrac58$."
-        },
-        {
-          "label": "Compare before and after observing a tail",
-          "content": "$p(A=T\\mid B=T)=\\frac{5/8}{3/4}=\\tfrac56\\ne\\tfrac34$. Observing tails makes the always-tails coin more likely. The conclusion fails, disproving the implication."
+          "label": "Solution",
+          "content": "Disprove by counterexample: We have a coin and do not know if it is fair, i.e. $p(A=T)=0.5$, or unfair, i.e. $p(A=T)=1$. $C$ denotes the event whether the coin is fair $C=F$ or unfair $C=U$. Both of these events have equal probability $p(C=F)=p(C=U)=0.5$. We perform two coin tosses $A$ and $B$. When we know which coin we have, coin tosses $A$ and $B$ are of course independent, i.e. $p(a|b,c)=p(a|c)$. However, if we do not observe $C$, then\n$$\\begin{aligned}p(A=T)&=p(A=T|C=F)p(C=F)+p(A=T|C=U)p(C=U)=\\frac34,\\\\p(A=T|B=T)&=\\frac{p(A=T,B=T)}{p(B=T)}\\\\&=\\frac{p(A=T,B=T|C=F)p(C=F)+p(A=T,B=T|C=U)p(C=U)}{p(B=T)}\\\\&=\\frac{\\begin{gathered}p(A=T|B=T,C=F)p(B=T|C=F)p(C=F)\\\\+p(A=T|B=T,C=U)p(B=T|C=U)p(C=U)\\end{gathered}}{p(B=T)}\\\\&=\\frac{1/2\\cdot1/2\\cdot1/2+1\\cdot1\\cdot1/2}{3/4}=\\frac{5/8}{3/4}=\\frac56.\\end{aligned}$$\nTherefore, $p(A=T)\\ne p(A=T|B=T)$ and $A$ and $B$ are not independent. $\\square$"
         }
       ],
       "traps": [
@@ -514,7 +446,7 @@
       "difficulty": "medium",
       "source": "Exercise 01 · Problem 10 (WS25/26)",
       "title": "From marginal to conditional independence",
-      "prompt": "Prove or disprove the following implication.\n$$p(a\\mid b)=p(a)\\quad\\Rightarrow\\quad p(a\\mid b,c)=p(a\\mid c).$$",
+      "prompt": "Prove or disprove the following statement\n$$p(a|b)=p(a)\\Rightarrow p(a|b,c)=p(a|c)$$",
       "givens": [
         "Here $p(a\\mid b)=p(a)$ tells you that $A$ and $B$ are independent before any information about $C$ is revealed.",
         "The conclusion introduces $C$ on both sides. Could learning something about the two observations together change what one tells you about the other?",
@@ -528,16 +460,8 @@
       ],
       "steps": [
         {
-          "label": "Start with independent observations",
-          "content": "Roll two fair six-sided dice independently. Let $A$ and $B$ be the rolls and let $C=A+B$. Before observing the sum, $p(a\\mid b)=p(a)$ for every pair of faces."
-        },
-        {
-          "label": "Fix the sum",
-          "content": "Given $C=3$, only $(1,2)$ and $(2,1)$ remain. They are equally likely, so $p(A=1\\mid C=3)=1/2$."
-        },
-        {
-          "label": "Reveal the second die",
-          "content": "Knowing $B=2$ leaves only $(1,2)$. Thus $p(A=1\\mid B=2,C=3)=1\\ne1/2$. The implication is false. This dependence after observing a common outcome is called explaining away. Restricting the sample by the sum illustrates Berkson’s paradox.\n\n| Compare the two problems | Problem 9 | Problem 10 |\n| --- | --- | --- |\n| Starting assumption | Conditional independence | Marginal independence |\n| Change in information | Hide $C$ | Reveal $C$ |\n| Construction | $C$ influences both observations | Both observations determine $C$ |\n| Structure | $A\\leftarrow C\\rightarrow B$ | $A\\rightarrow C\\leftarrow B$ |"
+          "label": "Solution",
+          "content": "Disprove by counterexample: Let the random variables $A$ and $B$ denote two independent dice rolls. $C=A+B$ denotes the sum of these dice rolls. Clearly, $A$ and $B$ are independent and therefore $p(a|b)=p(a)$. However, when we observe their sum the two become dependent. E.g. if we observe $C=3$, then $p(A=1)=1/2$ and $p(A=2)=1/2$. However, if we observe $B=2$, then $p(A=1|B=2)=1$. $\\square$\n\nThis fact is quite interesting. It means that two independent random variables can become dependent when observing a different variable, which is known as the explaining away effect (or selection bias, Berkson’s paradox) in the literature. For example, if students are admitted to a university either by having good school grades or by showing excellent athletic performance, then these two attributes will be negatively correlated in the student population, even though they are independent in general."
         }
       ],
       "traps": [
@@ -553,7 +477,7 @@
       "difficulty": "medium",
       "source": "Exercise 01 · Problem 11 (WS25/26)",
       "title": "Marginal and conditional densities",
-      "prompt": "You are given the joint probability density function $p(a,b,c)$ of three continuous random variables. Using the rules of probability, express (i) $p(a)$, (ii) $p(c\\mid a,b)$ and (iii) $p(b\\mid c)$ in terms of the joint density.",
+      "prompt": "You are given the joint PDF $p(a,b,c)$ of three continuous random variables. Show how the following expressions can be obtained using the rules of probability\n\n1. $p(a)$\n2. $p(c|a,b)$\n3. $p(b|c)$",
       "givens": [
         "You start with the joint density $p(a,b,c)$. For each requested expression, identify which variables must remain and which variables must disappear.",
         "**Marginalization:** A continuous variable that disappears from the requested density must be integrated out over its full range. Apply this idea to part (i).",
@@ -567,20 +491,8 @@
       ],
       "steps": [
         {
-          "label": "(i) Keep only the first variable",
-          "content": "For a fixed $a$, add up the density over both other variables by integration. This gives $p(a)=\\iint p(a,b,c)\\,db\\,dc$."
-        },
-        {
-          "label": "(ii) Fix the first two variables",
-          "content": "At fixed $a,b$, divide by the total density across the possible values of the third variable. Use $t$ for the integration variable so that $c$ remains the value being evaluated.\n$$p(c\\mid a,b)=\\frac{p(a,b,c)}{p(a,b)}=\\frac{p(a,b,c)}{\\int p(a,b,t)\\,dt}.$$"
-        },
-        {
-          "label": "(iii) Remove the first variable before conditioning",
-          "content": "Integrate out $a$ to find $p(b,c)$. Then integrate over the second variable as well to find $p(c)$.\n$$p(b\\mid c)=\\frac{p(b,c)}{p(c)}=\\frac{\\int p(a,b,c)\\,da}{\\iint p(a,t,c)\\,da\\,dt}.$$"
-        },
-        {
-          "label": "Check the total mass",
-          "content": "For any fixed $c$ with $p(c)>0$, the conditional expectation of the constant one must be one. Indeed, integrating $p(b\\mid c)$ over $b$ gives $p(c)/p(c)=1$."
+          "label": "Solution",
+          "content": "$$\\begin{aligned}p(a)&=\\int\\!\\!\\int p(a,b,c)dbdc\\\\p(c\\mid a,b)&=\\frac{p(a,b,c)}{p(a,b)}=\\frac{p(a,b,c)}{\\int p(a,b,c)dc}\\\\p(b\\mid c)&=\\frac{p(b,c)}{p(c)}=\\frac{\\int p(a,b,c)da}{\\int\\!\\!\\int p(a,b,c)dadb}\\end{aligned}$$"
         }
       ],
       "traps": [
@@ -596,7 +508,7 @@
       "difficulty": "medium",
       "source": "Exercise 01 · Problem 12 (WS25/26)",
       "title": "Interpreting a positive test for a rare disease",
-      "prompt": "A disease affects $1$ in $1000$ people. The test is positive for $95\\%$ of people who have the disease and negative for $95\\%$ of healthy people. A person chosen uniformly at random from the population tests positive. What is the probability that this person has the disease?",
+      "prompt": "Researchers have developed a test which determines whether a person has a rare disease. The test is fairly reliable: if a person is sick, the test will be positive with 95% probability, if a person is healthy, the test will be negative with 95% probability. It is known that $\\frac{1}{1000}$ of the population have this rare disease. A person (chosen uniformly at random from the population) takes the test and obtains a positive result. What is the probability that the person has the disease?",
       "givens": [
         "Let $D$ mean having the disease and $\\neg D$ mean being healthy. Let $T^+$ and $T^-$ denote a positive and a negative test result, respectively.",
         "Translate the three facts into probabilities. The disease prevalence gives $P(D)=1/1000$. The test detects $95\\%$ of people with the disease, so $P(T^+\\mid D)=0.95$. It correctly identifies $95\\%$ of healthy people, so $P(T^-\\mid\\neg D)=0.95$.",
@@ -612,16 +524,8 @@
       ],
       "steps": [
         {
-          "label": "Identify the two routes to a positive test",
-          "content": "We have $P(D)=0.001$ and $P(\\neg D)=0.999$. Among people with the disease, $P(T^+\\mid D)=0.95$. Among healthy people, $P(T^+\\mid\\neg D)=1-P(T^-\\mid\\neg D)=1-0.95=0.05$."
-        },
-        {
-          "label": "Find the overall positive rate",
-          "content": "Take the weighted mean of the two positive rates, using the population share of each group as its weight. This gives $P(T^+)=0.95\\cdot0.001+0.05\\cdot0.999=0.0509$."
-        },
-        {
-          "label": "Restrict the calculation to positive tests",
-          "content": "Bayes’ rule gives the share of positive tests that come from people with the disease.\n$$P(D\\mid T^+)=\\frac{P(T^+\\mid D)P(D)}{P(T^+)}=\\frac{0.00095}{0.0509}\\approx0.0187.$$\nAbout $1.87\\%$ of positive tests are true positives. The healthy group is large enough to account for most positive tests even with a low false positive rate."
+          "label": "Solution",
+          "content": "We can use Bayes’ theorem to solve this. We denote the event of having the disease by $D$ and a positive test by $T$.\n$$p(D|T)=\\frac{p(T|D)p(D)}{p(T)}=\\frac{p(T|D)p(D)}{p(T|D)p(D)+p(T|\\neg D)p(\\neg D)}=\\frac{0.95\\cdot0.001}{0.95\\cdot0.001+0.05\\cdot0.999}=0.0187$$"
         }
       ],
       "traps": [
@@ -646,7 +550,7 @@
       "difficulty": "easy",
       "source": "Exercise 01 · Problem 13 (WS25/26)",
       "title": "The mean of a quadratic of a Gaussian variable",
-      "prompt": "Let $X\\sim\\mathcal N(\\mu,\\sigma^2)$ and $f(x)=ax+bx^2+c$. What is $\\mathbb E[f(X)]$?",
+      "prompt": "Let $X\\sim\\mathcal N(\\mu,\\sigma^2)$, and $f(x)=ax+bx^2+c$. What is $\\mathbb E[f(x)]$?",
       "givens": [
         "The notation $X\\sim\\mathcal N(\\mu,\\sigma^2)$ gives you the mean and variance of $X$. The question asks for the average value of a polynomial in $X$.",
         "Because $a$, $b$ and $c$ are constants, use **linearity of expectation** to separate the polynomial into simpler expectations.",
@@ -660,16 +564,8 @@
       ],
       "steps": [
         {
-          "label": "Separate the terms",
-          "content": "Integrate each term against the density $p(x)$. Since $\\int p(x)\\,dx=1$, the constant contributes $c$. Linearity gives $\\mathbb E[f(X)]=a\\mathbb E[X]+b\\mathbb E[X^2]+c$."
-        },
-        {
-          "label": "Recover the second moment",
-          "content": "The variance satisfies $\\sigma^2=\\mathbb E[X^2]-(\\mathbb E[X])^2$. Since $\\mathbb E[X]=\\mu$, the second moment is $\\mathbb E[X^2]=\\sigma^2+\\mu^2$."
-        },
-        {
-          "label": "Substitute both moments",
-          "content": "Putting these together gives $\\mathbb E[f(X)]=a\\mu+b(\\sigma^2+\\mu^2)+c$. The calculation used only the mean and variance. It therefore works for any distribution with a finite second moment."
+          "label": "Solution",
+          "content": "Using the linearity of expectation and $\\sigma^2=\\mathbb E[x^2]-\\mathbb E[x]^2$ we obtain\n$$\\mathbb E[f(x)]=\\mathbb E[ax+bx^2+c]=a\\mathbb E[x]+b\\mathbb E[x^2]+c=a\\mu+b(\\sigma^2+\\mu^2)+c$$"
         }
       ],
       "traps": [
@@ -685,7 +581,7 @@
       "difficulty": "hard",
       "source": "Exercise 01 · Problem 14 (WS25/26)",
       "title": "Moments and covariance of a transformed Gaussian vector",
-      "prompt": "Let $p(\\mathbf{x})=\\mathcal N(\\mathbf{x}\\mid\\boldsymbol{\\mu},\\Sigma)$ and $g(\\mathbf{x})=A\\mathbf{x}$ with $A\\in\\mathbb R^{N\\times N}$. Compute the following quantities.\n\n1. $\\mathbb E[g(\\mathbf{x})]$\n2. $\\mathbb E[g(\\mathbf{x})g(\\mathbf{x})^\\top]$\n3. $\\mathbb E[g(\\mathbf{x})^\\top g(\\mathbf{x})]$\n4. $\\operatorname{Cov}[g(\\mathbf{x})]$",
+      "prompt": "Let $p(\\boldsymbol{x})=\\mathcal N(\\boldsymbol{x}|\\boldsymbol\\mu,\\boldsymbol\\Sigma)$, and $\\boldsymbol{g}(\\boldsymbol{x})=\\boldsymbol{A}\\boldsymbol{x}$ (where $\\boldsymbol{A}\\in\\mathbb R^{N\\times N}$). What are the values of the following expressions:\n\n• $\\mathbb E[\\boldsymbol{g}(\\boldsymbol{x})]$,\n\n• $\\mathbb E[\\boldsymbol{g}(\\boldsymbol{x})\\boldsymbol{g}(\\boldsymbol{x})^T]$,\n\n• $\\mathbb E[\\boldsymbol{g}(\\boldsymbol{x})^T\\boldsymbol{g}(\\boldsymbol{x})]$,\n\n• the covariance matrix $\\operatorname{Cov}[\\boldsymbol{g}(\\boldsymbol{x})]$.",
       "givens": [
         "Write $\\mathbf{y}=A\\mathbf{x}$. The matrix $A$ is fixed, while $\\mathbf{x}$ is random. Identify which factors can move outside an expectation without changing their order.",
         "**Check the shapes before calculating.** For a column vector $\\mathbf{y}$, the outer product $\\mathbf{y}\\mathbf{y}^\\top$ is a matrix, while the inner product $\\mathbf{y}^\\top\\mathbf{y}$ is a scalar.",
@@ -700,24 +596,8 @@
       ],
       "steps": [
         {
-          "label": "1. Find the transformed mean",
-          "content": "Write $\\mathbf{y}=g(\\mathbf{x})$. Since $A$ is fixed, $\\mathbb E[\\mathbf{y}]=A\\mathbb E[\\mathbf{x}]=A\\boldsymbol{\\mu}$."
-        },
-        {
-          "label": "2. Expand the outer product",
-          "content": "The covariance definition gives $\\mathbb E[\\mathbf{x}\\mathbf{x}^\\top]=\\Sigma+\\boldsymbol{\\mu}\\boldsymbol{\\mu}^\\top$. Keep the order of the factors when taking the expectation.\n$$\\mathbb E[\\mathbf{y}\\mathbf{y}^\\top]=A\\mathbb E[\\mathbf{x}\\mathbf{x}^\\top]A^\\top=A(\\Sigma+\\boldsymbol{\\mu}\\boldsymbol{\\mu}^\\top)A^\\top.$$"
-        },
-        {
-          "label": "3. Write the scalar as its own trace",
-          "content": "The inner product has one entry, so taking its trace leaves it unchanged. The cyclic property of the trace lets us move the final factor to the front.\n$$\\mathbf{y}^\\top\\mathbf{y}=\\operatorname{tr}(\\mathbf{y}^\\top\\mathbf{y})=\\operatorname{tr}(\\mathbf{y}\\mathbf{y}^\\top)=\\operatorname{tr}(A\\mathbf{x}\\mathbf{x}^\\top A^\\top).$$"
-        },
-        {
-          "label": "3. Average the diagonal entries",
-          "content": "The trace is a finite sum, so expectation passes through it. Use the matrix from part 2.\n$$\\mathbb E[\\mathbf{y}^\\top\\mathbf{y}]=\\operatorname{tr}(\\mathbb E[\\mathbf{y}\\mathbf{y}^\\top])=\\operatorname{tr}\\!\\left(A(\\Sigma+\\boldsymbol{\\mu}\\boldsymbol{\\mu}^\\top)A^\\top\\right).$$"
-        },
-        {
-          "label": "4. Subtract the contribution of the mean",
-          "content": "Subtract the outer product of the transformed mean from the second moment.\n$$\\operatorname{Cov}[\\mathbf{y}]=A(\\Sigma+\\boldsymbol{\\mu}\\boldsymbol{\\mu}^\\top)A^\\top-A\\boldsymbol{\\mu}\\boldsymbol{\\mu}^\\top A^\\top=A\\Sigma A^\\top.$$"
+          "label": "Solution",
+          "content": "$$\\begin{aligned}\\mathbb E[\\boldsymbol{g}(\\boldsymbol{x})]&=\\boldsymbol{A}\\mathbb E[\\boldsymbol{x}]=\\boldsymbol{A}\\boldsymbol\\mu\\\\\\mathbb E[\\boldsymbol{g}(\\boldsymbol{x})\\boldsymbol{g}(\\boldsymbol{x})^T]&=\\mathbb E[\\boldsymbol{A}\\boldsymbol{x}(\\boldsymbol{A}\\boldsymbol{x})^T]=\\mathbb E[\\boldsymbol{A}\\boldsymbol{x}\\boldsymbol{x}^T\\boldsymbol{A}^T]=\\boldsymbol{A}\\mathbb E[\\boldsymbol{x}\\boldsymbol{x}^T]\\boldsymbol{A}^T=\\boldsymbol{A}(\\boldsymbol\\Sigma+\\boldsymbol\\mu\\boldsymbol\\mu^T)\\boldsymbol{A}^T\\\\\\mathbb E[\\boldsymbol{g}(\\boldsymbol{x})^T\\boldsymbol{g}(\\boldsymbol{x})]&=\\mathbb E[(\\boldsymbol{A}\\boldsymbol{x})^T\\boldsymbol{A}\\boldsymbol{x}]=\\mathbb E[\\boldsymbol{x}^T\\boldsymbol{A}^T\\boldsymbol{A}\\boldsymbol{x}]=\\mathbb E[\\operatorname{Tr}(\\boldsymbol{x}^T\\boldsymbol{A}^T\\boldsymbol{A}\\boldsymbol{x})]\\\\&=\\mathbb E[\\operatorname{Tr}(\\boldsymbol{A}\\boldsymbol{x}\\boldsymbol{x}^T\\boldsymbol{A}^T)]=\\operatorname{Tr}(\\mathbb E[\\boldsymbol{A}\\boldsymbol{x}\\boldsymbol{x}^T\\boldsymbol{A}^T])\\\\&=\\operatorname{Tr}(\\boldsymbol{A}(\\boldsymbol\\Sigma+\\boldsymbol\\mu\\boldsymbol\\mu^T)\\boldsymbol{A}^T)\\\\\\operatorname{Cov}[\\boldsymbol{g}(\\boldsymbol{x})]&=\\mathbb E[\\boldsymbol{g}(\\boldsymbol{x})\\boldsymbol{g}(\\boldsymbol{x})^T]-\\mathbb E[\\boldsymbol{g}(\\boldsymbol{x})]\\mathbb E[\\boldsymbol{g}(\\boldsymbol{x})]^T=\\boldsymbol{A}(\\boldsymbol\\Sigma+\\boldsymbol\\mu\\boldsymbol\\mu^T)\\boldsymbol{A}^T-\\boldsymbol{A}\\boldsymbol\\mu\\boldsymbol\\mu^T\\boldsymbol{A}^T=\\boldsymbol{A}\\boldsymbol\\Sigma\\boldsymbol{A}^T\\end{aligned}$$\nNote that we have used the fact that taking the trace of a scalar does not have any effect, the trace’s cyclic property and that it is defined as a sum and can therefore be pulled out of the expectation when proving $\\mathbb E[\\boldsymbol{g}(\\boldsymbol{x})^T\\boldsymbol{g}(\\boldsymbol{x})]$."
         }
       ],
       "traps": [

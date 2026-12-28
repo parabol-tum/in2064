@@ -192,7 +192,7 @@
       "difficulty": "medium",
       "source": "Exercise 12 · Problem 1 (WS25/26)",
       "title": "Lloyd updates under absolute distance",
-      "prompt": "For one-hot assignments $z_{ik}$ and centers $\\mu_k$, derive alternating updates minimizing $J=\\sum_{i,k}z_{ik}\\|x_i-\\mu_k\\|_1$. Treat ties and even cluster sizes explicitly.",
+      "prompt": "Consider a modified version of the K-means objective, where we use $L_1$ distance instead.\n$$\\mathcal J({\\mathbf{X}},{\\mathbf{Z}},{\\boldsymbol{\\mu}})=\\sum_{i=1}^N\\sum_{k=1}^K z_{ik}||{\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_k||_1$$\nThis variation of the algorithm is called K-medians. Derive the Lloyd’s algorithm for this model.",
       "givens": [
         "There are two groups of unknowns. Freeze one group and identify which remaining decisions are independent.",
         "Expand a single point’s distance as a sum over coordinates. Does choosing one center coordinate affect another?",
@@ -207,16 +207,16 @@
       ],
       "steps": [
         {
-          "label": "Assign the rows",
-          "content": "**Official solution:**\n\nAssign each $x_i$ to a closest center $k^*=\\arg\\min_j\\|x_i-\\mu_j\\|_1$. Set $z_{ik^*}=1$ and all other entries in that row to zero.\n\n**Explanation:** With the centers fixed, each point minimizes its own distance. Break ties consistently so each point has one label."
+          "label": "Assignments",
+          "content": "1. Updating the cluster assignments $z_{ik}$ is the same as for the K-means algorithm:\n$$z_{ik}^{\\mathrm{new}}=\\begin{cases}1&\\text{if }k=\\arg\\min_j||{\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_j||_1\\\\0&\\text{else.}\\end{cases}$$"
         },
         {
-          "label": "Optimize a coordinate",
-          "content": "**Official solution:**\n\nWe can solve for each coordinate separately since\n$$\\sum_i z_{ik}\\|x_i-\\mu_k\\|_1=\\sum_d\\sum_i z_{ik}|x_{id}-\\mu_{kd}|.$$\nBetween observations, the slope is the number of assigned values to the left minus the number to the right.\n\n**Explanation:** Moving right increases the distance to each value on the left and decreases it for each value on the right. A minimum occurs where the one-sided slopes straddle zero.\n\n**Note:** At zero, absolute value has no ordinary derivative. Its subgradient interval is $[-1,1]$."
+          "label": "Centroids",
+          "content": "2. The updates for ${\\boldsymbol{\\mu}}_k$’s should solve\n$${\\boldsymbol{\\mu}}_k^{\\mathrm{new}}=\\arg\\min_{{\\boldsymbol{\\mu}}_k}\\sum_{i=1}^N z_{ik}||{\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_k||_1$$\nThe objective for each single centroid ${\\boldsymbol{\\mu}}_k$ can be rewritten as\n$$\\begin{aligned}\\mathcal J({\\mathbf{X}},{\\mathbf{Z}},{\\boldsymbol{\\mu}}_k)&=\\sum_{i=1}^N z_{ik}||{\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_k||_1\\\\&=\\sum_{i=1}^N z_{ik}\\sum_{d=1}^D|x_{id}-\\mu_{kd}|\\end{aligned}$$\nClearly, this is a convex function of ${\\boldsymbol{\\mu}}_k$, as it is a sum of piecewise linear functions. We can actually solve for each $\\mu_{kd}$ separately, as they do not interact in the objective, by finding the roots of the derivatives.\n\nObserve, that\n$$\\frac{\\partial}{\\partial\\mu_{kd}}|x_{id}-\\mu_{kd}|=\\begin{cases}\\frac{\\partial}{\\partial\\mu_{kd}}(\\mu_{kd}-x_{id})=1&\\text{if }\\mu_{kd}>x_{id}\\\\\\frac{\\partial}{\\partial\\mu_{kd}}(x_{id}-\\mu_{kd})=-1&\\text{if }\\mu_{kd}<x_{id}\\\\0&\\text{if }\\mu_{kd}=x_{id}.\\end{cases}$$\n(Note: actually the absolute value function is not differentiable at 0, so the derivative is undefined. A rigorous treatment of this problem would require us to use subgradients (see https://web.stanford.edu/class/ee364b/lectures/subgradients_notes.pdf), but just ”pretending” that the gradient is 0 suffices for our purpose.)"
         },
         {
-          "label": "Assemble a center",
-          "content": "**Official solution:**\n\nUpdate each center by taking the median in each coordinate, $\\mu_{kd}^{\\rm new}=\\operatorname{median}\\{x_{id}:z_{ik}=1\\}$.\n\n**Explanation:** A median leaves at most half the values strictly on either side. For an even count, every value between the two middle values works.\n\n**Note:** Keep an empty center fixed or reinitialize it. Repeat the two updates until assignments stabilize."
+          "label": "Median",
+          "content": "Hence, the derivative of the entire objective is\n$$\\begin{aligned}\\frac{\\partial}{\\partial\\mu_{kd}}\\mathcal J({\\mathbf{X}},{\\mathbf{Z}},{\\boldsymbol{\\mu}})&=\\sum_{i=1}^N z_{ik}|x_{id}-\\mu_{kd}|\\\\&=\\sum_{i=1}^N z_{ik}\\mathbb I[\\mu_{kd}>x_{id}]-\\sum_{i=1}^N z_{ik}\\mathbb I[\\mu_{kd}<x_{id}]\\overset{!}=0\\end{aligned}$$\nThe first sum represents ”number of points ${\\mathbf{x}}_i$ assigned to class $k$, such that $x_{id}<\\mu_{kd}$”. Each of these sums represents the number of points in class $k$, that are located to the left (right) of the given value of $\\mu_{kd}$. Because we want to set the gradient to zero, we are looking for such a $\\mu_{kd}$, that along the axis $d$ exactly $N_k/2$ points are to left of it, and another $N_k/2$ points are to the right (where $N_k=\\sum_{i=1}^N z_{ik}$). This is exactly the definition of a median.\n\nTherefore, the optimal update is given as\n$$\\mu_{kd}=\\operatorname{median}\\{x_{id}\\text{ such that }z_{ik}=1\\}$$"
         }
       ],
       "traps": [
@@ -232,7 +232,7 @@
       "difficulty": "medium",
       "source": "Exercise 12 · Problem 2 (WS25/26)",
       "title": "Inferring membership in a Gaussian mixture",
-      "prompt": "For mixture weights $\\pi_k$ and component densities $\\mathcal N(x\\mid\\mu_k,\\Sigma_k)$, derive the E-step for each observation $x_i$. State which parameters are held fixed.",
+      "prompt": "Derive the E-step update for the Gaussian mixture model.",
       "givens": [
         "The model gives a density conditional on a component. The target reverses this conditioning after observing a row.",
         "Write the joint weight for one component and the observed row. Which alternatives explain that same row?",
@@ -249,12 +249,12 @@
       ],
       "steps": [
         {
-          "label": "Fix the current parameters",
-          "content": "**Official solution:**\n\nIn the E-step, evaluate the posterior of the latent variables with $\\pi^{(t)},\\mu^{(t)},\\Sigma^{(t)}$ fixed.\n$$\\gamma^{(t)}(Z)=\\prod_i\\gamma^{(t)}(z_i).$$\n\n**Explanation:** The posterior factors over observations, so we only need the update for one data point."
+          "label": "Posterior distribution",
+          "content": "In the E-step we have to evaluate the posterior distribution over the latent variables given the current parameters, i.e. $\\gamma_t({\\mathbf{Z}})$. Because GMMs assume that the latent variables are independent, $\\gamma_t({\\mathbf{Z}})=\\prod_{i=1}^N\\gamma_t(z_i)$ and it is enough to derive the E-step for a single data point. The update rule follows directly from Bayes’ theorem."
         },
         {
-          "label": "Condition on the row",
-          "content": "**Official solution:**\n\nBy Bayes' rule,\n$$\\gamma_{ik}=p(z_i=k\\mid x_i,\\theta^{(t)})=\\frac{a_{ik}}{\\sum_j a_{ij}},\\qquad\na_{ik}=\\pi_k^{(t)}\\mathcal N(x_i\\mid\\mu_k^{(t)},\\Sigma_k^{(t)}).$$\n\n**Explanation:** The denominator sums the joint probabilities over all labels to give the density of $x_i$. Each row sums to one and gives the expected one-hot indicators."
+          "label": "Bayes’ theorem",
+          "content": "$$\\begin{aligned}\\gamma_t(z_i=k)&=p(z_i=k\\mid {\\mathbf{x}}_i,{\\boldsymbol{\\pi}}^{(t)},{\\boldsymbol{\\mu}}^{(t)},{\\boldsymbol{\\Sigma}}^{(t)})\\\\&=\\frac{p({\\mathbf{x}}_i\\mid z_i=k,{\\boldsymbol{\\mu}}^{(t)},{\\boldsymbol{\\Sigma}}^{(t)})\\,p(z_i=k\\mid{\\boldsymbol{\\pi}}^{(t)})}{p({\\mathbf{x}}_i\\mid{\\boldsymbol{\\pi}}^{(t)},{\\boldsymbol{\\mu}}^{(t)},{\\boldsymbol{\\Sigma}}^{(t)})}\\\\&=\\frac{p({\\mathbf{x}}_i\\mid z_i=k,{\\boldsymbol{\\mu}}^{(t)},{\\boldsymbol{\\Sigma}}^{(t)})\\,p(z_i=k\\mid{\\boldsymbol{\\pi}}^{(t)})}{\\sum_{j=1}^K p({\\mathbf{x}}_i\\mid z_i=j,{\\boldsymbol{\\pi}}^{(t)},{\\boldsymbol{\\mu}}^{(t)},{\\boldsymbol{\\Sigma}}^{(t)})\\,p(z_i=j\\mid{\\boldsymbol{\\pi}}^{(t)})}\\\\&=\\frac{\\pi_k^{(t)}\\mathcal N({\\mathbf{x}}_i\\mid{\\boldsymbol{\\mu}}_k^{(t)},{\\boldsymbol{\\Sigma}}_k^{(t)})}{\\sum_{j=1}^K\\pi_j^{(t)}\\mathcal N({\\mathbf{x}}_i\\mid{\\boldsymbol{\\mu}}_j^{(t)},{\\boldsymbol{\\Sigma}}_j^{(t)})}\\end{aligned}$$"
         }
       ],
       "traps": [
@@ -270,7 +270,7 @@
       "difficulty": "hard",
       "source": "Exercise 12 · Problem 3 (WS25/26)",
       "title": "Refitting a Gaussian mixture from responsibilities",
-      "prompt": "Derive the M-step for weights, means and full covariances of a Gaussian mixture. Assume positive effective counts and nonsingular weighted scatter matrices. Enforce $\\sum_k\\pi_k=1$.",
+      "prompt": "Derive the M-step update for the Gaussian mixture model.",
       "givens": [
         "You know the membership probabilities from the preceding step. Freeze them while choosing new parameters.",
         "Separate the logarithm of the component weight from the Gaussian log density. Which parameters couple different components?",
@@ -287,20 +287,20 @@
       ],
       "steps": [
         {
-          "label": "Split the expected complete-data log likelihood",
-          "content": "**Official solution:**\n\nHold $\\gamma_{ik}=\\mathbb E_\\gamma[z_{ik}]$ fixed and write $N_k=\\sum_i\\gamma_{ik}$, so $\\sum_k N_k=N$.\n$$\\begin{aligned}Q&=\\mathbb E_\\gamma[\\log p(X,Z\\mid\\theta)]\\\\\n&=\\sum_{i,k}\\gamma_{ik}\\left[\\log\\pi_k+\\log\\mathcal N(x_i\\mid\\mu_k,\\Sigma_k)\\right]=L_z+L_x.\n\\end{aligned}$$\n$L_z=\\sum_kN_k\\log\\pi_k$ depends only on $\\pi$, and $L_x$ depends only on $\\mu$ and $\\Sigma$.\n\n**Explanation:** The E-step has already supplied the weights $\\gamma_{ik}$. We can optimize the mixing weights separately from the Gaussian parameters."
+          "label": "Expected log likelihood",
+          "content": "In the M-step we maximize $\\mathcal L=\\mathbb E_{{\\mathbf{Z}}\\sim\\gamma_t({\\mathbf{Z}})}[\\log p({\\mathbf{X}},{\\mathbf{Z}}\\mid{\\boldsymbol{\\pi}},{\\boldsymbol{\\mu}},{\\boldsymbol{\\Sigma}})]$ with respect to ${\\boldsymbol{\\pi}}$, ${\\boldsymbol{\\mu}}$ and ${\\boldsymbol{\\Sigma}}$. When we plug in the definition of the expected value and expand, we get\n$$\\begin{aligned}\\mathcal L&=\\sum_{i=1}^N\\sum_{k=1}^K\\gamma_t(z_i=k)\\log p({\\mathbf{x}}_i,z_i=k\\mid{\\boldsymbol{\\pi}},{\\boldsymbol{\\mu}},{\\boldsymbol{\\Sigma}})\\\\&=\\sum_{i=1}^N\\sum_{k=1}^K\\gamma_t(z_i=k)\\log p({\\mathbf{x}}_i\\mid z_i=k,{\\boldsymbol{\\mu}},{\\boldsymbol{\\Sigma}})\\,p(z_i=k\\mid{\\boldsymbol{\\pi}})\\\\&=\\underbrace{\\sum_{i=1}^N\\sum_{k=1}^K\\gamma_t(z_i=k)\\log p({\\mathbf{x}}_i\\mid z_i=k,{\\boldsymbol{\\mu}},{\\boldsymbol{\\Sigma}})}_{\\mathcal L_x}+\\underbrace{\\sum_{i=1}^N\\sum_{k=1}^K\\gamma_t(z_i=k)\\log p(z_i=k\\mid{\\boldsymbol{\\pi}})}_{\\mathcal L_z}\\end{aligned}$$\nwhere $\\mathcal L_z$ only depends on ${\\boldsymbol{\\pi}}$ and $\\mathcal L_x$ only depends on ${\\boldsymbol{\\mu}}$ and ${\\boldsymbol{\\Sigma}}$. To find the optimal ${\\boldsymbol{\\pi}}$, we need to maximize $\\mathcal L_z$ with respect to ${\\boldsymbol{\\pi}}$. Since ${\\boldsymbol{\\pi}}$ has several constraints placed on it, we will have to solve the following convex optimization problem.\n$$\\begin{aligned}\\text{maximize}\\quad&\\mathcal L_z\\\\\\text{subject to}\\quad&\\sum_{k=1}^K\\pi_k-1=0\\end{aligned}$$"
         },
         {
-          "label": "Minimize the dual for the weights",
-          "content": "**Official solution:**\n\nSet $\\mathcal L=L_z+\\lambda(1-\\sum_k\\pi_k)$. Stationarity gives $N_k/\\pi_k-\\lambda=0$, hence $\\pi_k=N_k/\\lambda$. Substitution yields\n$$g(\\lambda)=\\max_{\\pi_k>0}\\mathcal L=\\sum_k N_k\\log(N_k/\\lambda)+\\lambda-N,\\qquad \\lambda>0.$$\nSince $g'(\\lambda)=1-N/\\lambda$ and $g''(\\lambda)=N/\\lambda^2>0$, the minimum is at $\\lambda=N$. Thus $\\pi_k^{\\rm new}=N_k/N$.\n\n**Explanation:** Each component receives the fraction of the total effective count assigned to it. Dividing by $N$ makes the weights sum to one."
+          "label": "Mixing coefficients",
+          "content": "Before we formulate the Lagrangian, we simplify $\\mathcal L_z$ as\n$$\\mathcal L_z=\\sum_{i=1}^N\\sum_{k=1}^K\\gamma_t(z_i=k)\\log p(z_i=k\\mid{\\boldsymbol{\\pi}})=\\sum_{k=1}^K N_k\\log\\pi_k$$\nwhere $N_k=\\sum_{i=1}^N\\gamma_t(z_i=k)$ is the size of the $k$-th cluster. The Lagrangian is given by\n$$f({\\boldsymbol{\\pi}},\\lambda)=\\sum_{k=1}^K N_k\\log\\pi_k+\\lambda\\left(1-\\sum_{k=1}^K\\pi_k\\right)$$\nand it has its maximum in ${\\boldsymbol{\\pi}}$ at\n$$\\frac{\\partial f}{\\partial\\pi_k}=\\frac{N_k}{\\pi_k}-\\lambda\\overset{!}=0\\Leftrightarrow\\pi_k=\\frac{N_k}{\\lambda}$$\nbecause $f$ is concave as a function of ${\\boldsymbol{\\pi}}$. This gives us the dual function as\n$$g(\\lambda)=\\max_{{\\boldsymbol{\\pi}}} f({\\boldsymbol{\\pi}},\\lambda)=f\\left(\\left(\\frac{N_1}{\\lambda},\\ldots,\\frac{N_K}{\\lambda}\\right),\\lambda\\right)=\\sum_{k=1}^K N_k\\log\\frac{N_k}{\\lambda}+\\lambda-N.$$\nWhen $f$ is concave, the dual is convex and we find the minimum of $g$ at\n$$\\frac{\\partial g}{\\partial\\lambda}=\\sum_{k=1}^K N_k\\frac{\\lambda}{N_k}\\left(-\\frac{N_k}{\\lambda^2}\\right)+1=1-\\frac N\\lambda\\overset{!}=0\\Leftrightarrow\\lambda=N.$$\nThis means that the M-step for ${\\boldsymbol{\\pi}}$ is $\\pi_k^{(t+1)}=\\frac{N_k}N$."
         },
         {
-          "label": "Differentiate with respect to the means",
-          "content": "**Official solution:**\n\nWith $r_{ik}=x_i-\\mu_k$,\n$$L_x=-\\tfrac12\\sum_{i,k}\\gamma_{ik}\\left[D\\log(2\\pi)+\\log\\det\\Sigma_k+r_{ik}^\\top\\Sigma_k^{-1}r_{ik}\\right].$$\n$$\\nabla_{\\mu_k} L_x=\\sum_i\\gamma_{ik}\\Sigma_k^{-1}r_{ik}=0\n\\quad\\Longrightarrow\\quad \\mu_k^{\\rm new}=\\frac{\\sum_i\\gamma_{ik}x_i}{N_k}.$$\n\n**Explanation:** Use $\\nabla_r(r^\\top A r)=(A+A^\\top)r$ and $\\partial r_{ik}/\\partial\\mu_k=-I$. The common inverse covariance cancels, leaving a weighted mean."
+          "label": "Means",
+          "content": "To find the M-step rules for ${\\boldsymbol{\\mu}}$ and ${\\boldsymbol{\\Sigma}}$, we need to examine $\\mathcal L_x$.\n$$\\begin{aligned}\\mathcal L_x&=\\sum_{i=1}^N\\sum_{k=1}^K\\gamma_t(z_i=k)\\log(\\mathcal N({\\mathbf{x}}_i\\mid{\\boldsymbol{\\mu}}_k,{\\boldsymbol{\\Sigma}}_k))\\\\&=-\\frac12\\sum_{i=1}^N\\sum_{k=1}^K\\gamma_t(z_i=k)\\left(({\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_k)^T{\\boldsymbol{\\Sigma}}_k^{-1}({\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_k)+D\\log(2\\pi)+\\log\\det{\\boldsymbol{\\Sigma}}_k\\right).\\end{aligned}$$\nwhere $D$ is the feature dimension. We can take the derivative with respect to ${\\boldsymbol{\\mu}}_k$\n$$\\frac{\\partial\\mathcal L_x}{\\partial{\\boldsymbol{\\mu}}_k}=-\\frac12\\sum_{i=1}^N\\gamma_t(z_i=k)\\left((-1)\\cdot\\left({\\boldsymbol{\\Sigma}}_k^{-1}+{\\boldsymbol{\\Sigma}}_k^{-T}\\right)({\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_k)\\right)=\\sum_{i=1}^N\\gamma_t(z_i=k)\\left({\\boldsymbol{\\Sigma}}_k^{-1}({\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_k)\\right)$$\nand then find its root\n$$\\frac{\\partial\\mathcal L_x}{\\partial{\\boldsymbol{\\mu}}_k}=0\\Leftrightarrow\\sum_{i=1}^N\\gamma_t(z_i=k){\\boldsymbol{\\Sigma}}_k^{-1}{\\mathbf{x}}_i=N_k{\\boldsymbol{\\Sigma}}_k^{-1}{\\boldsymbol{\\mu}}_k\\Leftrightarrow{\\boldsymbol{\\mu}}_k=\\frac1{N_k}\\sum_{i=1}^N\\gamma_t(z_i=k){\\mathbf{x}}_i$$\nwhich gives us the update rule\n$${\\boldsymbol{\\mu}}_k^{(t+1)}=\\frac1{N_k}\\sum_{i=1}^N\\gamma_t(z_i=k){\\mathbf{x}}_i.$$"
         },
         {
-          "label": "Differentiate the covariance directly",
-          "content": "**Official solution:**\n\nAt the new mean, let $S_k=\\sum_i\\gamma_{ik}r_{ik}r_{ik}^\\top$. Then\n$$\\frac{\\partial L_x}{\\partial\\Sigma_k}=-\\tfrac12(N_kI-\\Sigma_k^{-\\top}S_k)\\Sigma_k^{-\\top}=0.$$\nBy symmetry, $N_k\\Sigma_k=S_k$, so $\\Sigma_k^{\\rm new}=S_k/N_k$.\n\n**Explanation:** The covariance is the weighted average of the residual outer products about the updated mean.\n\n**Note:** The quadratic term uses $\\operatorname{tr}(\\Sigma_k^{-1}S_k)$. $$dA^{-1}=-A^{-1}(dA)A^{-1},\\qquad \\nabla_A\\log\\det A=A^{-\\top},$$\n$$\\nabla_A\\operatorname{tr}(A^{-1}S)=-A^{-\\top}S^\\top A^{-\\top}.$$"
+          "label": "Covariances",
+          "content": "It remains to find the M-step for ${\\boldsymbol{\\Sigma}}$. Again we proceed by taking the derivative with respect to ${\\boldsymbol{\\Sigma}}_k$\n$$\\begin{aligned}\\frac{\\partial\\mathcal L_x}{\\partial{\\boldsymbol{\\Sigma}}_k}&=-\\frac12\\sum_{i=1}^N\\gamma_t(z_i=k)\\left[-{\\boldsymbol{\\Sigma}}_k^{-T}({\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_k)({\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_k)^T{\\boldsymbol{\\Sigma}}_k^{-T}+{\\boldsymbol{\\Sigma}}_k^{-T}\\right]\\\\&=-\\frac12\\left(N_k I_D-\\sum_{i=1}^N\\gamma_t(z_i=k)\\left[{\\boldsymbol{\\Sigma}}_k^{-T}({\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_k)({\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_k)^T\\right]\\right){\\boldsymbol{\\Sigma}}_k^{-T}\\end{aligned}$$\nwhere $I_D$ is the $D$-dimensional identity matrix. We finish by finding its root\n$$\\frac{\\partial\\mathcal L_x}{\\partial{\\boldsymbol{\\Sigma}}_k}=0\\Leftrightarrow N_k I_D={\\boldsymbol{\\Sigma}}_k^{-T}\\sum_{i=1}^N\\gamma_t(z_i=k)({\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_k)({\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_k)^T$$\nwhich produces the final update rule\n$${\\boldsymbol{\\Sigma}}_k^{(t+1)}=\\frac1{N_k}\\sum_{i=1}^N\\gamma_t(z_i=k)({\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_k)({\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_k)^T.$$\nIn this exercise we have used the following matrix calculus rules which you can look up in the matrix cookbook.\n$$\\frac{\\partial {\\mathbf{a}}^T {\\mathbf{X}}{\\mathbf{a}}}{\\partial {\\mathbf{a}}}=({\\mathbf{X}}+{\\mathbf{X}}^T){\\mathbf{a}}^T\\qquad\\frac{\\partial {\\mathbf{a}}^T {\\mathbf{X}}^{-1}{\\mathbf{b}}}{\\partial {\\mathbf{X}}}=-{\\mathbf{X}}^{-T}{\\mathbf{b}}{\\mathbf{a}}^T {\\mathbf{X}}^{-T}\\qquad\\frac{\\partial\\log|\\det {\\mathbf{X}}|}{\\partial {\\mathbf{X}}}={\\mathbf{X}}^{-T}$$"
         }
       ],
       "traps": [
@@ -316,7 +316,7 @@
       "difficulty": "hard",
       "source": "Exercise 12 · Problem 4 (WS25/26)",
       "title": "EM for binary images",
-      "prompt": "A binary image $x_i\\in\\{0,1\\}^D$ has a uniformly chosen latent component $k$. Given $k$, pixels are independent Bernoulli variables with probabilities $\\theta_{kd}$. Derive EM for these parameters with component weights fixed at $1/K$.",
+      "prompt": "Consider a mixture model where the components are given by independent Bernoulli variables. This is useful when modelling, e.g., binary images, where each of the $D$ dimensions of the image ${\\mathbf{x}}$ corresponds to a different pixel that is either black or white. More formally, we have\n$$p({\\mathbf{x}}\\mid {\\mathbf{z}}=k)=\\prod_{d=1}^D\\theta_{kd}^{x_d}(1-\\theta_{kd})^{1-x_d}.$$\nThat is, for a given mixture index ${\\mathbf{z}}=k$, we have a product of independent Bernoullis, where $\\theta_{kd}$ denotes the Bernoulli parameter for component $k$ at pixel $d$.\n\nDerive the EM algorithm for the parameters ${\\boldsymbol{\\theta}}=\\{\\theta_{kd}\\mid k=1,\\ldots,K,d=1,\\ldots,D\\}$ of a mixture of Bernoullis.\n\nAssume here for simplicity, that the distribution of components $p({\\mathbf{z}})$ is uniform: $p({\\mathbf{z}})=\\prod_{k=1}^K\\pi_k^{z_k}=\\prod_{k=1}^K(\\frac1K)^{z_k}$.",
       "givens": [
         "The component is drawn once per image. Given that component, how do you combine the evidence from its pixels?",
         "For the E-step, compare whole-image likelihoods across components. Which common factor can cancel?",
@@ -333,20 +333,20 @@
       ],
       "steps": [
         {
-          "label": "Compute image weights",
-          "content": "**Official solution:**\n\nSince the prior is uniform, it cancels in the E-step.\n$$a_{ik}=\\prod_d\\theta_{kd}^{x_{id}}(1-\\theta_{kd})^{1-x_{id}},\\qquad\n\\gamma_{ik}=\\frac{a_{ik}}{\\sum_j a_{ij}}.$$\n\n**Explanation:** Each component has the same prior $1/K$, so only the image likelihoods affect their relative weights."
+          "label": "E-step",
+          "content": "Due to the uniform prior on $z_i$, the $p(z_i)$ cancel and the responsibilities compute as\n$$\\gamma_t(z_i=k)=\\frac{p({\\mathbf{x}}_i\\mid z_i=k,{\\boldsymbol{\\theta}})\\cdot p(z_i=k)}{\\sum_{l=1}^K p({\\mathbf{x}}_i\\mid z_i=l,{\\boldsymbol{\\theta}})\\cdot p(z_i=l)}=\\frac{p({\\mathbf{x}}_i\\mid z_i=k,{\\boldsymbol{\\theta}})}{\\sum_{l=1}^K p({\\mathbf{x}}_i\\mid z_i=l,{\\boldsymbol{\\theta}})}$$\nwhich constitues the E-step."
         },
         {
-          "label": "Expand the expectation over all pixels",
-          "content": "**Official solution:**\n\nUse $\\mathbb E_\\gamma[z_{ik}]=\\gamma_{ik}$. The fixed uniform prior contributes $C=-N\\log K$.\n$$\\begin{aligned}\nQ&=\\mathbb E_\\gamma\\left[\\sum_{i,k}z_{ik}\\log(a_{ik}/K)\\right]\\\\\n&=C+\\sum_{i,k}\\gamma_{ik}\\sum_d\\left[x_{id}\\log\\theta_{kd}+(1-x_{id})\\log(1-\\theta_{kd})\\right].\n\\end{aligned}$$\n\n**Explanation:** The logarithm turns the product over pixels into a sum. The constant $C$ is independent of $\\theta$."
+          "label": "M-step",
+          "content": "It remains to derive the M-step. Similiar to mixture of Gaussians:\n$$\\begin{aligned}\\mathbb E_{{\\mathbf{z}}\\sim\\gamma_t({\\mathbf{z}})}[\\log p({\\mathbf{X}},{\\mathbf{z}}\\mid{\\boldsymbol{\\theta}}^{(t)})]&=\\sum_{i=1}^N\\sum_{k=1}^K\\gamma_t(z_i=k)\\log\\left(\\frac1K\\prod_{d=1}^D\\theta_{kd}^{x_{id}}(1-\\theta_{kd})^{1-x_{id}}\\right)\\\\&=C+\\sum_{i=1}^N\\underbrace{\\sum_{k=1}^K\\gamma_t(z_i=k)\\sum_{d=1}^D(x_{id}\\log\\theta_{kd}+(1-x_{id})\\log(1-\\theta_{kd}))}_{=:\\mathcal L_i}\\end{aligned}$$\nThe constant $C$ collects all terms independent of ${\\boldsymbol{\\theta}}$ and hence irrelevant for further optimization."
         },
         {
-          "label": "Differentiate one parameter",
-          "content": "**Official solution:**\n\nFor $s=\\sum_i\\gamma_{ik}x_{id}$ and $N_k=\\sum_i\\gamma_{ik}$,\n$$\\frac{\\partial Q}{\\partial\\theta_{kd}}=\\sum_i\\gamma_{ik}\\left[\\frac{x_{id}}{\\theta_{kd}}-\\frac{1-x_{id}}{1-\\theta_{kd}}\\right]\n=\\frac{s}{\\theta_{kd}}-\\frac{N_k-s}{1-\\theta_{kd}}=0.$$\n\n**Explanation:** The parameters do not interact. Terms for other pixels or components have zero derivative."
+          "label": "Derivatives",
+          "content": "We now need to take derivatives with respect to ${\\boldsymbol{\\theta}}$.\n$$\\begin{aligned}\\frac{\\partial\\mathcal L_i}{\\partial\\theta_{k',d'}}&=\\sum_{k=1}^K\\gamma_t(z_i=k)\\sum_{d=1}^D\\left(x_{id}\\frac{\\partial\\log\\theta_{kd}}{\\partial\\theta_{k',d'}}+(1-x_{id})\\frac{\\partial\\log(1-\\theta_{kd})}{\\partial\\theta_{k',d'}}\\right)\\\\&=\\gamma_t(z_i=k)\\left(\\frac{x_{id}}{\\theta_{k',d'}}-\\frac{1-x_{id}}{1-\\theta_{k',d'}}\\right)\\end{aligned}$$\nWe observe that the $\\theta_{kd}$ do not interact, so their optimal values are independent from each other and we can handle them individually.\n$$\\frac{\\partial\\mathbb E_{{\\mathbf{z}}\\sim\\gamma_t({\\mathbf{z}})}[\\log p({\\mathbf{X}},{\\mathbf{z}}\\mid{\\boldsymbol{\\theta}})]}{\\partial\\theta_{kd}}=\\sum_{i=1}^N\\frac{\\partial\\mathcal L_i}{\\partial\\theta_{kd}}=\\sum_{i=1}^N\\gamma_t(z_i=k)\\left(\\frac{x_{id}}{\\theta_{kd}}-\\frac{1-x_{id}}{1-\\theta_{kd}}\\right)$$"
         },
         {
-          "label": "Refit the pixel",
-          "content": "**Official solution:**\n\nSetting the derivative to zero gives\n$$\\theta_{kd}^{\\rm new}=\\frac{s}{N_k}=\\frac{\\sum_i\\gamma_{ik}x_{id}}{\\sum_i\\gamma_{ik}}.$$\n\n**Explanation:** This is the weighted fraction of images with pixel $d$ switched on. Repeat the E- and M-steps with the prior fixed.\n\n**Note:** For $N_k>0$, all-zero or all-one weighted observations give the boundary values 0 or 1."
+          "label": "Update",
+          "content": "By finding the roots $\\frac{\\partial\\mathbb E_{{\\mathbf{z}}\\sim\\gamma_t({\\mathbf{z}})}[\\log p({\\mathbf{X}},{\\mathbf{z}}\\mid{\\boldsymbol{\\theta}})]}{\\partial\\theta_{kd}}=0$, we obtain the optimal update in a similar fashion as in the standard Bernoulli MLE:\n$$\\theta_{kd}=\\frac{\\sum_{i=1}^N\\gamma_t(z_i=k)\\,x_{id}}{\\sum_{i=1}^N\\gamma_t(z_i=k)}$$"
         }
       ],
       "traps": [
@@ -362,7 +362,7 @@
       "difficulty": "medium",
       "source": "Exercise 12 · Problem 5 (WS25/26)",
       "title": "Mean and covariance of a mixture",
-      "prompt": "For $p(x)=\\sum_k\\pi_k\\mathcal N(x\\mid\\mu_k,\\Sigma_k)$ derive $\\mathbb E[x]$ and $\\operatorname{Cov}(x)$. Distinguish variation within and between components.",
+      "prompt": "Consider a mixture of $K$ Gaussians\n$$p({\\mathbf{x}})=\\sum_k\\pi_k\\,\\mathcal N({\\mathbf{x}}\\mid{\\boldsymbol{\\mu}}_k,{\\boldsymbol{\\Sigma}}_k).$$\nDerive the expected value $\\mathbb E[{\\mathbf{x}}]$ and the covariance $\\operatorname{Cov}[{\\mathbf{x}}]$.\n\nHint: it is helpful to remember the identity $\\operatorname{Cov}[{\\mathbf{x}}]=\\mathbb E[{\\mathbf{x}}{\\mathbf{x}}^T]-\\mathbb E[{\\mathbf{x}}]\\,\\mathbb E[{\\mathbf{x}}]^T$.",
       "givens": [
         "Condition on a single latent component. Its own mean and covariance are known.",
         "For the matrix second moment use an outer product. What term must be added to a component covariance to recover this moment?",
@@ -377,16 +377,16 @@
       ],
       "steps": [
         {
-          "label": "Average conditional means",
-          "content": "**Official solution:**\n\nBy iterated expectation, $m=\\mathbb E[x]=\\sum_k\\pi_k\\mathbb E[x\\mid k]=\\sum_k\\pi_k\\mu_k$.\n\n**Explanation:** Each component mean contributes in proportion to its mixing weight."
+          "label": "Expected value",
+          "content": "For $\\mathbb E[{\\mathbf{x}}]$ we use the law of iterated expectations.\n$$\\mathbb E[{\\mathbf{x}}]=\\underset{z}{\\mathbb E}\\left[\\underset{{\\mathbf{x}}}{\\mathbb E}[{\\mathbf{x}}\\mid z]\\right]=\\sum_{k=1}^K\\pi_k\\,\\mathbb E[{\\mathbf{x}}\\mid z=k]=\\sum_{k=1}^K\\pi_k{\\boldsymbol{\\mu}}_k$$"
         },
         {
-          "label": "Average second moments",
-          "content": "**Official solution:**\n\n$$\\mathbb E[xx^\\top]=\\sum_k\\pi_k\\mathbb E[xx^\\top\\mid k]=\\sum_k\\pi_k(\\Sigma_k+\\mu_k\\mu_k^\\top).$$\n\n**Explanation:** Rearrange the covariance identity inside each component to get its second moment."
+          "label": "Second moment",
+          "content": "For covariance, we first compute $\\mathbb E[{\\mathbf{x}}{\\mathbf{x}}^T]$ again using the law of iterated expectations\n$$\\begin{aligned}\\mathbb E[{\\mathbf{x}}{\\mathbf{x}}^T]&=\\underset{z}{\\mathbb E}\\left[\\underset{{\\mathbf{x}}}{\\mathbb E}[{\\mathbf{x}}{\\mathbf{x}}^T\\mid z]\\right]=\\sum_{k=1}^K\\pi_k\\,\\mathbb E[{\\mathbf{x}}{\\mathbf{x}}^T\\mid z=k]\\\\&=\\sum_{k=1}^K\\pi_k\\left(\\operatorname{Cov}[{\\mathbf{x}}\\mid z=k]+\\mathbb E[{\\mathbf{x}}\\mid z=k]\\,\\mathbb E[{\\mathbf{x}}\\mid z=k]^T\\right)\\\\&=\\sum_{k=1}^K\\pi_k\\left({\\boldsymbol{\\Sigma}}_k+{\\boldsymbol{\\mu}}_k{\\boldsymbol{\\mu}}_k^T\\right)\\end{aligned}$$"
         },
         {
-          "label": "Center the result",
-          "content": "**Official solution:**\n\n$$\\begin{aligned}\n\\operatorname{Cov}(x)&=\\mathbb E[xx^\\top]-mm^\\top\\\\\n&=\\sum_k\\pi_k(\\Sigma_k+\\mu_k\\mu_k^\\top)-mm^\\top.\n\\end{aligned}$$\n\n**Explanation:** Equivalently, $\\sum_k\\pi_k\\Sigma_k$ measures variation within components and $\\sum_k\\pi_k(\\mu_k-m)(\\mu_k-m)^\\top$ measures variation between means. The latter vanishes when all means coincide."
+          "label": "Covariance",
+          "content": "and thus\n$$\\operatorname{Cov}[{\\mathbf{x}}]=\\mathbb E[{\\mathbf{x}}{\\mathbf{x}}^T]-\\mathbb E[{\\mathbf{x}}]\\,\\mathbb E[{\\mathbf{x}}]^T=\\sum_{k=1}^K\\pi_k({\\boldsymbol{\\Sigma}}_k+{\\boldsymbol{\\mu}}_k{\\boldsymbol{\\mu}}_k^T)-\\sum_{k=1}^K\\sum_{j=1}^K\\pi_k\\pi_j{\\boldsymbol{\\mu}}_k{\\boldsymbol{\\mu}}_j^T$$"
         }
       ],
       "traps": [
@@ -402,7 +402,7 @@
       "difficulty": "hard",
       "source": "Exercise 12 · Problem 6 (WS25/26)",
       "title": "A shared variance approaching zero",
-      "prompt": "A Gaussian mixture uses a shared known covariance $\\sigma^2 I$. Derive the limiting E- and M-steps as $\\sigma^2\\to0^+$ and compare them with Lloyd’s algorithm. Address ties and empty clusters.",
+      "prompt": "Consider a mixture of $K$ isotropic Gaussians, all with the same known covariances ${\\boldsymbol{\\Sigma}}_k=\\sigma^2 {\\mathbf{I}}$. Derive the EM algorithm for the case when $\\sigma^2\\to0$, and show that it’s equivalent to Lloyd’s algorithm for K-means.",
       "givens": [
         "Cancel all common density factors for one fixed observation. Keep the mixing weights until the limit is taken.",
         "Compare two candidate centers by the difference of their squared distances. What happens if that difference vanishes?",
@@ -420,20 +420,20 @@
       ],
       "steps": [
         {
-          "label": "Apply Bayes’ rule and insert the densities",
-          "content": "**Official solution:**\n\nFix $x_i$, the means and positive priors. Write $d_l=\\|x_i-\\mu_l\\|^2$ and $C=(2\\pi\\sigma^2)^{-D/2}$.\n$$\\gamma_{ik}=\\frac{p(x_i\\mid z_i=k)p(z_i=k)}{\\sum_l p(x_i\\mid z_i=l)p(z_i=l)}\\tag{1}$$\n$$=\\frac{\\pi_k\\mathcal N(x_i\\mid\\mu_k,\\sigma^2I)}{\\sum_l\\pi_l\\mathcal N(x_i\\mid\\mu_l,\\sigma^2I)}\\tag{2}$$"
+          "label": "Responsibilities",
+          "content": "We consider a GMM with identical, isotropic covariances. In that case, the responsibilities take the following form:\n$$p(z_{ik}=1\\mid {\\mathbf{x}}_i,{\\boldsymbol{\\theta}})=\\frac{p({\\mathbf{x}}_i\\mid z_{ik}=1,{\\boldsymbol{\\mu}}_k,{\\boldsymbol{\\Sigma}}_k)\\,p(z_{ik}=1\\mid\\pi_k)}{\\int p({\\mathbf{x}}_i\\mid {\\mathbf{z}})\\,p({\\mathbf{z}})\\,\\mathrm d{\\mathbf{z}}}\\tag{1}$$\n$$=\\frac{\\pi_k\\,\\mathcal N({\\mathbf{x}}_i\\mid{\\boldsymbol{\\mu}}_k,{\\boldsymbol{\\Sigma}}_k)}{\\sum_{l=1}^K\\pi_l\\,\\mathcal N({\\mathbf{x}}_i\\mid{\\boldsymbol{\\mu}}_l,{\\boldsymbol{\\Sigma}}_l)}\\tag{2}$$\n$$=\\frac{\\pi_k\\exp\\left(-\\frac{||{\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_k||^2}{2\\sigma^2}\\right)}{\\sum_l\\pi_l\\exp\\left(-\\frac{||{\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_l||^2}{2\\sigma^2}\\right)}\\tag{3}$$\n$$=\\frac{1}{\\sum_l\\frac{\\pi_l}{\\pi_k}\\exp\\left(\\frac{-||{\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_l||^2+||{\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_k||^2}{2\\sigma^2}\\right)}\\tag{4}$$"
         },
         {
-          "label": "Cancel the common factor and divide by the numerator",
-          "content": "**Official solution:**\n\nRemoving $C$ from every density gives\n$$\\gamma_{ik}=\\frac{\\pi_k\\exp[-d_k/(2\\sigma^2)]}{\\sum_l\\pi_l\\exp[-d_l/(2\\sigma^2)]}\\tag{3}$$\n$$=\\frac{1}{\\sum_l(\\pi_l/\\pi_k)\\exp[(d_k-d_l)/(2\\sigma^2)]}.\\tag{4}$$"
+          "label": "Closest center",
+          "content": "If ${\\boldsymbol{\\mu}}_k$ denotes the center that is closest to ${\\mathbf{x}}_i$, then\n$$\\frac{-||{\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_l||^2+||{\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_k||^2}{2\\sigma^2}\\le0$$\nfor all $l$, with equality if and only if $k=l$. For $\\sigma\\to0$, the denominator of Equation 4 converges to 1: If $k=l$, the argument of $\\exp(\\cdot)$ is exactly zero, while for $k\\ne l$ we are exponentiating increasingly negative arguments."
         },
         {
-          "label": "Take the limit in (4)",
-          "content": "**Official solution:**\n\nIf $\\mu_k$ is the unique closest center, the denominator in (4) tends to one. Otherwise, for a strictly farther center it tends to infinity. Thus the nearest center gets responsibility one and all others get zero.\n\n**Explanation:** For the nearest center, the term $l=k$ is one and every other exponential tends to zero. For a farther center, some $d_l<d_k$ makes one exponential diverge.\n\n**Note:** If several centers tie for nearest, each $k$ in the tied set $T_i$ gets $\\pi_k/\\sum_{l\\in T_i}\\pi_l$ in the limit."
+          "label": "Other centers",
+          "content": "If ${\\boldsymbol{\\mu}}_k$ denotes a center that is not closest to ${\\mathbf{x}}_i$, there is at least one $l\\ne k$ for which\n$$0<\\frac{-||{\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_l||^2+||{\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_k||^2}{2\\sigma^2}\\longrightarrow\\infty\\qquad\\text{as }\\sigma\\to0.$$\nConsequently, the denominator of Equation 4 diverges to $\\infty$."
         },
         {
-          "label": "Recover Lloyd’s update",
-          "content": "**Official solution:**\n\nThe hard assignment is step 1 of Lloyd's algorithm. For a nonempty cluster $C_k$, the M-step gives step 2,\n$$\\mu_k^{\\rm new}=\\frac{\\sum_i\\gamma_{ik}x_i}{\\sum_i\\gamma_{ik}}\\longrightarrow\\frac{1}{|C_k|}\\sum_{i\\in C_k}x_i.$$\nThus K-means is a limiting case of EM for a GMM with fixed shared isotropic covariance.\n\n**Explanation:** With a unique nearest center, the exponential dominates any fixed positive prior ratio. Only assigned points contribute to the mean.\n\n**Note:** An empty cluster needs a separate rule, such as keeping its previous center."
+          "label": "Lloyd’s algorithm",
+          "content": "This means that the responsibilities degenerate to a hard one-hot assignment of the data point ${\\mathbf{x}}_i$ to the component closest to ${\\mathbf{x}}_i$. This coincides with step 1 of Lloyd’s algorithm.\n\nInserting one-hot responsibilities into the general GMM M-step immediately yields step 2 in Lloyd’s algorithm. Notice that we do not learn covariances, they are assumed fixed. Moreover, we don’t have to worry about $\\pi_k$s, because they are irrelevant as the term $\\pi_l/\\pi_k$ always gets overshadowed by the $\\exp(\\cdot)$ next to it.\n\nWe can conclude that Lloyd’s algorithm for K-Means is a special case of the more general EM algorithm for GMM."
         }
       ],
       "traps": [
@@ -449,7 +449,7 @@
       "difficulty": "medium",
       "source": "Exercise 12 · Problem 7 (WS25/26)",
       "title": "Adding two mixture-distributed vectors",
-      "prompt": "Let $x$ and $y$ be independent draws from Gaussian mixtures with $K_x,K_y$ components and parameters $(\\pi^x_k,\\mu^x_k,\\Sigma^x_k)$ and $(\\pi^y_l,\\mu^y_l,\\Sigma^y_l)$. Describe how to sample $z=x+y$, explain its family and give its density. Why is independence relevant?",
+      "prompt": "Consider two random variables ${\\mathbf{x}}\\in\\mathbb R^D$ and ${\\mathbf{y}}\\in\\mathbb R^D$ distributed according to two different Gaussian mixture models with ${\\boldsymbol{\\theta}}^x=\\{{\\boldsymbol{\\pi}}^x,{\\boldsymbol{\\mu}}^x,{\\boldsymbol{\\Sigma}}^x\\}$ and ${\\boldsymbol{\\theta}}^y=\\{{\\boldsymbol{\\pi}}^y,{\\boldsymbol{\\mu}}^y,{\\boldsymbol{\\Sigma}}^y\\}$, i.e.\n$$p({\\mathbf{x}}\\mid{\\boldsymbol{\\theta}}^x)=\\sum_{k=1}^{K_x}\\pi_k^x\\mathcal N({\\mathbf{x}}\\mid{\\boldsymbol{\\mu}}_k^x,{\\boldsymbol{\\Sigma}}_k^x),$$\n$$p({\\mathbf{y}}\\mid{\\boldsymbol{\\theta}}^y)=\\sum_{l=1}^{K_y}\\pi_l^y\\mathcal N({\\mathbf{y}}\\mid{\\boldsymbol{\\mu}}_l^y,{\\boldsymbol{\\Sigma}}_l^y),$$\nand the random variable ${\\mathbf{z}}={\\mathbf{x}}+{\\mathbf{y}}$.\n\na) Describe a generative process (process of drawing samples) for ${\\mathbf{z}}$.\n\nb) Explain in a few sentences why $p({\\mathbf{z}}\\mid{\\boldsymbol{\\theta}}^x,{\\boldsymbol{\\theta}}^y)$ is again a mixture of Gaussians.\n\nc) State the probability density function $p({\\mathbf{z}}\\mid{\\boldsymbol{\\theta}}^x,{\\boldsymbol{\\theta}}^y)$ of ${\\mathbf{z}}$.",
       "givens": [
         "One output draw involves two hidden choices. Make a grid with a row per component of the first mixture and a column per component of the second.",
         "Freeze a pair of labels. Which distribution describes each summand now?",
@@ -464,16 +464,16 @@
       ],
       "steps": [
         {
-          "label": "Sample both labels",
-          "content": "**Official solution:**\n\nDraw $x$ and $y$ independently from their respective mixtures. Add them to get $z=x+y$.\n\n**Explanation:** Choose labels $k$ and $l$ with probabilities $\\pi^x_k$ and $\\pi^y_l$, then draw one sample from each selected Gaussian."
+          "label": "a)",
+          "content": "a) Draw a sample ${\\mathbf{x}}$ from $p({\\mathbf{x}}\\mid{\\boldsymbol{\\theta}}^x)$ with the usual GMM sampling method and the same for ${\\mathbf{y}}$ from $p({\\mathbf{y}}\\mid{\\boldsymbol{\\theta}}^y)$. Now add them together to get ${\\mathbf{z}}={\\mathbf{x}}+{\\mathbf{y}}$."
         },
         {
-          "label": "Condition on a pair",
-          "content": "**Official solution:**\n\nGiven $k,l$, the sum is Gaussian,\n$$z\\mid k,l\\sim\\mathcal N(\\mu^x_k+\\mu^y_l,\\Sigma^x_k+\\Sigma^y_l).$$\nThere are $K_xK_y$ possible pairs, each with probability $\\pi^x_k\\pi^y_l$. Hence $z$ is a Gaussian mixture.\n\n**Explanation:** Independence makes the cross-covariances zero and lets us multiply the label probabilities."
+          "label": "b)",
+          "content": "b) Let ${\\mathbf{x}}$ be drawn from the component $k$ of $p({\\mathbf{x}}\\mid{\\boldsymbol{\\theta}}^x)$ and ${\\mathbf{y}}$ be drawn from the component $l$ of $p({\\mathbf{y}}\\mid{\\boldsymbol{\\theta}}^y)$. Then ${\\mathbf{z}}$ is the sum of two normally distributed random variables ${\\mathbf{x}}\\sim\\mathcal N({\\boldsymbol{\\mu}}_k^x,{\\boldsymbol{\\Sigma}}_k^x)$ and ${\\mathbf{y}}\\sim\\mathcal N({\\boldsymbol{\\mu}}_l^y,{\\boldsymbol{\\Sigma}}_l^y)$. Therefore, it also follows a normal distribution ${\\mathbf{z}}\\sim\\mathcal N({\\boldsymbol{\\mu}}_k^x+{\\boldsymbol{\\mu}}_l^y,{\\boldsymbol{\\Sigma}}_k^x+{\\boldsymbol{\\Sigma}}_l^y)$. There are $K_x\\cdot K_y$ such possible $(k,l)$ combinations, each having probability $\\pi_k^x\\pi_l^y$ respectively.\n\nThat is, $p({\\mathbf{z}}\\mid{\\boldsymbol{\\theta}}^x,{\\boldsymbol{\\theta}}^y)$ is a mixture of $K_x K_y$ Gaussians."
         },
         {
-          "label": "Marginalize",
-          "content": "**Official solution:**\n\n$$p(z)=\\sum_{k=1}^{K_x}\\sum_{l=1}^{K_y}\\pi^x_k\\pi^y_l\\mathcal N(z\\mid\\mu^x_k+\\mu^y_l,\\Sigma^x_k+\\Sigma^y_l).$$\n\n**Explanation:** The pair weights sum to one. Without a joint sampling assumption, the two marginal distributions alone do not determine the law of the sum."
+          "label": "c)",
+          "content": "c) It follows from the argument in b) that the probability density function of ${\\mathbf{z}}$ is\n$$p({\\mathbf{z}}\\mid{\\boldsymbol{\\theta}}^x,{\\boldsymbol{\\theta}}^y)=\\sum_{k=1}^{K_x}\\sum_{l=1}^{K_y}\\pi_k^x\\pi_l^y\\,\\mathcal N({\\mathbf{z}}\\mid{\\boldsymbol{\\mu}}_k^x+{\\boldsymbol{\\mu}}_l^y,{\\boldsymbol{\\Sigma}}_k^x+{\\boldsymbol{\\Sigma}}_l^y).$$"
         }
       ],
       "traps": [
@@ -489,7 +489,7 @@
       "difficulty": "medium",
       "source": "Exercise 12 · Problem 8 (WS25/26)",
       "title": "Two starts for the same fourteen points",
-      "prompt": "The grid has both heights $0.5,1.5$ at each horizontal coordinate $0.5,1.5,\\ldots,6.5$. **(a)** Run Lloyd’s algorithm with $K=2$ from $(3.5,1.5)$ and $(4.5,1.5)$. Mark the final groups, centers and iteration count. **(b)** Choose another pair of grid points that reaches the same result in more iterations without ties. Count updates that change centers.",
+      "prompt": "a) Given is the dataset displayed in the figure below. Apply the K-means algorithm to this data using $K=2$ and using the circled points as initial centroids.\n\nWhat are the clusters after K-Means converges? Draw your solution in the figure above, i.e. mark the location of the centroids with $\\times$’s and show the clusters by drawing two bounding boxes around the points assigned to each cluster.\n\nHow many iterations did it take for K-Means to converge in the above problem?\n\nFigure 1: K-Means Dataset\n\nb) Provide a different initialization, for which the algorithm will take more iterations to converge to the same solution. Make sure that your initialization does not lead to ties. Circle the initial centroids in the figure below.\n\nFigure 2: Provide your initialization",
       "givens": [
         "Start with squared distances. Which terms cancel when both starting centers have the same height?",
         "After fitting the two means, compare the old and new bisectors with the grid. Does any point switch sides?",
@@ -504,23 +504,19 @@
       ],
       "steps": [
         {
-          "label": "Assign the original grid",
-          "content": "**Official solution:**\n\nBox the first four columns together and the last three together. Mark the centers at $(2,1)$ and $(5.5,1)$.\n\n**Explanation:** The initial bisector is $x_1=4$. Averaging the points on each side gives the two centers.",
+          "label": "a)",
+          "content": "K-means takes one iteration to converge.",
           "figureId": "fig-ex12-result"
         },
         {
-          "label": "Check the stopping rule",
-          "content": "**Official solution:**\n\nK-means takes one iteration to converge.\n\n**Explanation:** The new bisector $x_1=3.75$ still lies between $3.5$ and $4.5$. The stability check changes no assignments.",
+          "label": "b) Figure 2",
+          "content": "",
           "figureId": "fig-ex12-blank"
         },
         {
-          "label": "Try an asymmetric start",
-          "content": "**Official solution:**\n\nCircle $(3.5,1.5)$ and $(5.5,0.5)$.\n\n**Explanation:** The bisector $x_1=4.5+(x_2-1)/2$ puts the upper point at $x_1=4.5$ on the left and the lower one on the right. The groups of 9 and 5 points have means $(20.5/9,9.5/9)$ and $(28.5/5,4.5/5)$.",
+          "label": "b)",
+          "content": "",
           "figureId": "fig-ex12-restart"
-        },
-        {
-          "label": "Reassign and verify",
-          "content": "**Explanation:** At both heights the next bisector lies strictly between $3.5$ and $4.5$, so the extra point moves right. The second update gives the same final centers $(2,1)$ and $(5.5,1)$ without ties."
         }
       ],
       "traps": [
@@ -556,16 +552,12 @@
       "moduleId": "ch09-cluster",
       "topic": "Clustering and mixtures",
       "tier": "textbook-exercise",
-      "kind": "numeric",
+      "kind": "derivation",
       "difficulty": "medium",
-      "source": "Exercise 12 · Problem 9 (WS25/26) · Notebook companion",
-      "title": "Clustering notebook and a one-step check",
-      "prompt": "Download the notebook from Moodle. Complete and run `exercise_12_clustering.ipynb` as directed on the sheet.\n\n**Independent companion practice** uses observations $0,2,8,10$ and initial centers $0,8$. Perform one Lloyd update, compute the new squared error and compare with a soft update whose first-component responsibilities are $(0.9,0.8,0.2,0.1)$.",
-      "givens": [
-        "For hard assignments, locate the midpoint of the old centers before fitting new ones.",
-        "For the soft update, use the supplied memberships directly. What belongs in the second component’s column?",
-        "Check that the two effective counts sum to four. Keep the two update rules separate."
-      ],
+      "source": "Exercise 12 · Problem 9 (WS25/26)",
+      "title": "Clustering notebook",
+      "prompt": "Download the notebook exercise_12_clustering.ipynb from Moodle. Fill in the missing code and run the notebook.",
+      "givens": [],
       "atomRefs": [
         "S20",
         "M13"
@@ -576,33 +568,11 @@
       ],
       "steps": [
         {
-          "label": "Update the hard partition",
-          "content": "The midpoint is 4. The pairs $(0,2)$ and $(8,10)$ have means 1 and 9. Each residual has magnitude 1 so the squared error is 4."
-        },
-        {
-          "label": "Compute weighted centers",
-          "content": "The first effective count is 2. Its mean is $(0+1.6+1.6+1)/2=2.1$. The complementary weights also sum to 2 and give $(20-4.2)/2=7.9$."
+          "label": "No sample solution on this sheet",
+          "content": ""
         }
       ],
-      "traps": [
-        "These values check a small independent example. They are not reported training results from the Moodle notebook."
-      ],
-      "numericChecks": [
-        {
-          "label": "Companion hard squared error",
-          "expected": 4,
-          "tolerance": 0,
-          "displayExpected": "4",
-          "placeholder": "Enter an integer"
-        },
-        {
-          "label": "Companion first soft center (4 d.p.)",
-          "expected": 2.1,
-          "tolerance": 0.00005,
-          "displayExpected": "2.1000",
-          "placeholder": "Enter a fraction or decimal"
-        }
-      ]
+      "traps": []
     },
     {
       "id": "r26-p9-gmm-kmeans-limit",
@@ -614,7 +584,7 @@
       "source": "Retake 2026 · P9 (6 pts)",
       "examYear": "2026R",
       "title": "Proof That Shared-Isotropic GMM (σ → 0) Converges to Hard K-Means Assignments & Updates",
-      "prompt": "Consider a $K$-component Gaussian Mixture Model where every component shares the same isotropic covariance matrix $\\Sigma_k = \\sigma^2 I \\in \\mathbb{R}^{D\\times D}$ (with positive mixing weights $\\pi_k > 0$ and distinct means $\\boldsymbol{\\mu}_1, \\dots, \\boldsymbol{\\mu}_K$). Let $\\gamma_{ik}$ denote the E-step responsibility of component $k$ for data point $\\mathbf{x}_i$.\n\n**(a)** Assume $\\mathbf{x}_i$ has a unique nearest mean $k^* = \\arg\\min_{j} \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_j\\|_2^2$. Prove that in the limit $\\sigma \\to 0^+$, the responsibilities converge to hard assignments: $\\gamma_{ik^*} \\to 1$ and $\\gamma_{ik} \\to 0$ for all $k \\ne k^*$.\n*Hint*: Consider the ratio $\\gamma_{ik^*} / \\gamma_{ik}$ for $k \\ne k^*$.\n**(b)** Show how this limit simplifies the M-step mean update $\\boldsymbol{\\mu}_k^{\\text{new}}$, and explain the exact relationship between GMM-EM and K-Means.",
+      "prompt": "a) Consider a GMM with $K$ components where all components share the same covariance matrix ${\\boldsymbol{\\Sigma}}=\\sigma^2 {\\mathbf{I}}\\in\\mathbb R^{D\\times D}$. Let $\\gamma_{ik}$ denote the responsibility of component $k$ for data point ${\\mathbf{x}}_i$, computed in the E-step.\n\nProve that in the limit $\\sigma\\to0$, the responsibilities $\\gamma_{ik}$ converge to hard assignments, where each data point is assigned entirely to the component with the nearest mean.\n\nHint: Consider the ratio $\\frac{\\gamma_{ik^*}}{\\gamma_{ik}}$ where $k^*=\\arg\\min_j\\|{\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_j\\|^2$ and $k\\ne k^*$.\n\nb) How does this change the M-step? Explain how this limit case relates to the K-means algorithm. Justify your answer.",
       "givens": [
         "The component variances shrink together. Fix one observation and identify the assumption about its nearest center.",
         "Compare two responsibilities as a ratio. Cancel common factors and inspect the sign of the difference in squared distances before taking the limit.",
@@ -627,14 +597,14 @@
       ],
       "steps": [
         {
-          "label": "(a) Hard assignments in the limit",
-          "points": "4.5 pts",
-          "content": "**Official solution:**\n\nLet $d_j=\\|x_i-\\mu_j\\|_2^2$. For $k\\ne k^*$,\n$$\\gamma_{ik}=\\frac{\\pi_k\\mathcal N(x_i\\mid\\mu_k,\\sigma^2 I)}{\\sum_j\\pi_j\\mathcal N(x_i\\mid\\mu_j,\\sigma^2 I)},\\qquad\n\\frac{\\gamma_{ik^*}}{\\gamma_{ik}}=\\frac{\\pi_{k^*}}{\\pi_k}\\exp\\left(\\frac{d_k-d_{k^*}}{2\\sigma^2}\\right).$$\nSince $d_{k^*}<d_k$, the ratio tends to infinity as $\\sigma\\to0^+$. With $\\gamma_{ik}\\ge0$ and $\\sum_k\\gamma_{ik}=1$, this gives $\\gamma_{ik}\\to0$ for $k\\ne k^*$ and $\\gamma_{ik^*}\\to1$.\n\n**Explanation:** The common denominator and Gaussian prefactor cancel in the ratio. Since the numerator responsibility is at most one, the denominator responsibility must vanish."
+          "label": "a)",
+          "points": "4 pts",
+          "content": "The responsibility of component $k$ for data point ${\\mathbf{x}}_i$ is given by\n$$\\gamma_{ik}=\\frac{\\pi_k\\mathcal N({\\mathbf{x}}_i|{\\boldsymbol{\\mu}}_k,\\sigma^2 {\\mathbf{I}})}{\\sum_{j=1}^K\\pi_j\\mathcal N({\\mathbf{x}}_i|{\\boldsymbol{\\mu}}_j,\\sigma^2 {\\mathbf{I}})}.$$\nLet $k^*=\\arg\\min_j\\|{\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_j\\|^2$. For any $k\\ne k^*$, the ratio of responsibilities is\n$$\\frac{\\gamma_{ik^*}}{\\gamma_{ik}}=\\frac{\\pi_{k^*}}{\\pi_k}\\exp\\left(-\\frac{\\|{\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_{k^*}\\|^2-\\|{\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_k\\|^2}{2\\sigma^2}\\right).$$\nSince $\\|{\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_{k^*}\\|^2<\\|{\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_k\\|^2$ by definition of $k^*$, the exponent is positive and diverges as $\\sigma\\to0$, i.e. $\\frac{\\gamma_{ik^*}}{\\gamma_{ik}}\\to\\infty$. Combined with $\\sum_k\\gamma_{ik}=1$ and $\\gamma_{ik}\\ge0$, this implies $\\gamma_{ik}\\to0$ for all $k\\ne k^*$.\n\nThus, we conclude that in the limit\n$$\\gamma_{ik}\\to\\begin{cases}1&\\text{if }k=\\arg\\min_j\\|{\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_j\\|^2\\\\0&\\text{otherwise.}\\end{cases}$$"
         },
         {
-          "label": "(b) K-means centroid update",
-          "points": "1.5 pts",
-          "content": "**Official solution:**\n\nEach point is assigned to its nearest centroid. For a nonempty cluster $C_k$ of size $n_k$, the M-step becomes\n$$\\mu_k^{\\rm new}=\\frac1{n_k}\\sum_{i\\in C_k}x_i.$$\nThis is the K-means centroid update. Thus K-means is a limiting case of GMM-EM with shared isotropic covariance as $\\sigma\\to0$.\n\n**Explanation:** With unique nearest means, only points assigned to $k$ retain weight one. Their effective count $\\sum_i\\gamma_{ik}$ tends to $n_k$."
+          "label": "b)",
+          "points": "2 pts",
+          "content": "This is exactly the assignment step in K-means, where each point is assigned to its nearest centroid. The subsequent M-step update for the means becomes ${\\boldsymbol{\\mu}}_k=\\frac1{n_k}\\sum_{i:\\gamma_{ik}=1}{\\mathbf{x}}_i$, which is the K-means centroid update. Thus, K-means can be viewed as a limiting case of GMM-EM with isotropic covariances as $\\sigma\\to0$."
         }
       ],
       "traps": [
@@ -657,7 +627,7 @@
       "source": "Exam 2025 · P9 (3 pts)",
       "examYear": "2025",
       "title": "Two GMM fits and K-means++ initialization",
-      "prompt": "**(a)** The four downward triangles are observations at $(\\pm4,\\pm2)$ with all sign combinations. Sketch two possible optima of a two-component GMM fitted by EM. Mark each mean with a cross and represent the covariance by an ellipse.\n\n**(b)** For $D=\\{0,1,3\\}$, initialize two centroids with K-means++. What is the probability of choosing one centroid in $\\{0,1\\}$ and one in $\\{3\\}$? Justify your answer.",
+      "prompt": "This problem is about Gaussian mixture models (GMM) and fitting them to data with the expectation maximization (EM) algorithm.\n\nIn this problem, the observed data are depicted as downwards pointing triangles.\n\na) In the figures below, sketch two possible optima that we can achieve when fitting a 2-component GMM to this data with EM. When you sketch components of a GMM, mark the component center with a cross (x) and indicate the shape of the component covariance matrix with an ellipse.\n\nb) Consider the three 1-dimensional data points $\\mathcal D=\\{0,1,3\\}$. We want to run K-means++ to initialize $K=2$ centroids. What is the probability that the two centroids are initialized in different “clusters”, i.e. one centroid in the subset $\\{0,1\\}\\subset\\mathcal D$ and one centroid in $\\{3\\}\\subset\\mathcal D$? Justify your answer!",
       "givens": [
         "Which pairs share a coordinate? For each pairing, compare the spread along the two axes.",
         "Within a branch, square each remaining point’s distance to the selected center. Which remaining points satisfy the separation event?",
@@ -691,14 +661,14 @@
       ],
       "steps": [
         {
-          "label": "(a) Group by column or by row",
-          "content": "**Official solution:**\n\n1. Draw vertical ellipses centered at $(-4,0)$ and $(4,0)$.\n2. Draw horizontal ellipses centered at $(0,-2)$ and $(0,2)$.\n\n**Explanation:** Each cross is the midpoint of a pair. The long axis of the ellipse follows the line through the points.\n\n**Note:** Each two-point scatter matrix has rank one. A small positive minor radius illustrates the limiting fit.",
+          "label": "a)",
+          "content": "",
           "points": "1 pt",
           "figureId": "fig-e25-ellipses"
         },
         {
-          "label": "(b) Condition on the first centroid",
-          "content": "**Official solution:**\n\nEach point is chosen first with probability $1/3$.\n\n| First draw | Probability of different groups |\n| --- | --- |\n| $3$ | $1$ because both remaining points are in the other group |\n| $0$ | $3^2/(3^2+1^2)=9/10$ |\n| $1$ | $2^2/(2^2+1^2)=4/5$ |\n\nThus $P=\\tfrac13(1+9/10+4/5)=27/30=9/10$.\n\n**Explanation:** K-means++ weights the second draw by squared distance from the first. Starting at $3$ guarantees a point from $\\{0,1\\}$ next.\n\n**Note:** Uniform sampling without replacement would give two favorable pairs out of three, hence $2/3$.",
+          "label": "b)",
+          "content": "With probability $\\frac13$, we select 3 as the initial centroid, so the second has to go in the other cluster.\n\nWith probability $\\frac13$, we select 0 as the initial centroid, and we select 3 with probability\n$$\\frac{3^2}{3^2+1^2}=\\frac9{10}.\\tag{9.1}$$\nWith probability $\\frac13$, we select 1 as the initial centroid, and we select 3 with probability\n$$\\frac{2^2}{2^2+1^2}=\\frac45.\\tag{9.2}$$\nThis gives a total probability of\n$$\\frac13\\cdot\\left(1+\\frac9{10}+\\frac45\\right)=\\frac13\\cdot\\frac{10+9+8}{10}=\\frac{27}{30}=\\frac9{10}.\\tag{9.3}$$",
           "points": "2 pts"
         }
       ],
@@ -722,7 +692,7 @@
       "source": "Exam 2023 · P9 (4 pts)",
       "examYear": "2023",
       "title": "Covariance geometry and mixture likelihoods",
-      "prompt": "**(a)** Each panel shows the most likely assignments after fitting a three-component GMM by EM. Match each plot to one row of the table and justify the match.\n\n| Method | Covariance of component $k$ |\n| --- | --- |\n| (i) GMM | $\\Sigma_k=\\sigma_k I$ with a positive scalar for each component |\n| (ii) GMM | Unrestricted positive-definite $\\Sigma_k$ |\n| (iii) GMM | Diagonal $\\Sigma_k$ |\n\n**(b)** Show that there is a degenerate case in which the EM proxy objective $Q$ and the GMM likelihood are unbounded above. Explain how the responsibilities and covariance behave.",
+      "prompt": "a) Consider the following three two-dimensional datasets. Each figure shows the most likely cluster assignments based on a Gaußian Mixture Model (GMM) after convergence with $K=3$ number of clusters. Each symbol represents one cluster assignment.\n\nThe table below contains the methods used to create the cluster predictions. Assign each Figure a), b), and c) to their respective clustering method. Justify your answers.\n\n| | Method | ${\\boldsymbol{\\Sigma}}_k$ |\n| --- | --- | --- |\n| $(i)$ | GMM | ${\\boldsymbol{\\Sigma}}_k=\\sigma_k {\\mathbf{I}}$ |\n| $(ii)$ | GMM | No constraints on ${\\boldsymbol{\\Sigma}}_k$ |\n| $(iii)$ | GMM | ${\\boldsymbol{\\Sigma}}_k$ diagonal |\n\nb) Show that there exists a degenerate case where the proxy objective used in the expectation maximization (EM) algorithm, and thus the likelihood, becomes unbounded when applying the EM-algorithm to GMMs. Justify your answer.\n\nHint: The probability density function of the multivariate Gaussian with mean ${\\boldsymbol{\\mu}}\\in\\mathbb R^D$ and covariance matrix ${\\boldsymbol{\\Sigma}}\\in\\mathbb R^{D\\times D}$ is\n$$\\mathcal N({\\boldsymbol{\\mu}},{\\boldsymbol{\\Sigma}})=(2\\pi)^{-D/2}\\det({\\boldsymbol{\\Sigma}})^{-1/2}\\exp\\left(-\\frac12({\\mathbf{x}}-{\\boldsymbol{\\mu}})^T{\\boldsymbol{\\Sigma}}^{-1}({\\mathbf{x}}-{\\boldsymbol{\\mu}})\\right).$$",
       "givens": [
         "Each covariance restriction controls axis lengths and orientation. Determine which restrictions can produce each outline.",
         "To study likelihood, isolate one observation and shrink a component around it. Track both the density normalization and the exponent.",
@@ -740,22 +710,14 @@
       ],
       "steps": [
         {
-          "label": "(a) Match the plots in order",
-          "content": "**Official solution:**\n\n- **(a) → (iii).** The green and blue clusters have different variances along the two axes. A diagonal covariance gives axis-aligned Gaussians.\n- **(b) → (ii).** The clusters are tilted. We need a full covariance matrix with nonzero off-diagonal entries.\n- **(c) → (i).** The Gaussians are isotropic. Each can have a different variance.\n\n**Explanation:** Look for the orientation of each cluster and compare its width with its height. In (a), a flat Gaussian fits the curved green cluster poorly.",
+          "label": "a)",
+          "content": "- a) The green and blue clusters have different variance along the x and y axis, so the diagonal entries of the covariance matrix can not be equal. However, all clusters can be fit with a diagonal covariance matrix (iii, i.e. axis aligned Gaussians), although the x and y dimension for the green ($\\triangledown$) cluster are clearly correlated. The green ($\\triangledown$) cluster is fitted via a flat Gaussian, and is not a good representation for this cluster.\n- b) This can only be solved using the full covariance matrix (ii) with non-zero off-diagonals, because we have non-zero covariance. The variance of the clusters is not axis aligned.\n- c) We fit isotropic Gaussians (i), each Gaussian can have different variance. In c) each cluster has different variance and zero covariance, so they can be fitted using an isotropic Gaussian.",
           "points": "2 pts"
         },
         {
-          "label": "(b) Collapse a component in the EM objective",
-          "content": "**Official solution:**\n\nLet one Gaussian collapse onto $x_j$. Take $\\mu_k=x_j$, $\\Sigma_k=\\epsilon^2I$ and a limiting assignment with $\\gamma_{jk}>0$ and $\\gamma_{ik}=0$ for $i\\ne j$. For $r_{ik}=x_i-\\mu_k$,\n$$\\begin{aligned}\nQ_k&=C-\\tfrac12\\sum_i\\gamma_{ik}\\left[r_{ik}^\\top\\Sigma_k^{-1}r_{ik}+\\log\\det\\Sigma_k\\right]\\\\\n&=C-D\\gamma_{jk}\\log\\epsilon\\longrightarrow+\\infty\n\\end{aligned}$$\nas $\\epsilon\\downarrow0$. The other components can keep finite variance.\n\n**Explanation:** At $x_j$ the residual is zero while $\\det\\Sigma_k=\\epsilon^{2D}$ tends to zero. The log determinant therefore makes the objective unbounded above.\n\n**Note:** Matching one point alone is insufficient. With distinct observations and a fixed positive-weight background Gaussian, $\\gamma_{jk}\\to1$ and the other responsibilities decay as $O(\\epsilon^{-D}\\exp[-\\|x_i-x_j\\|^2/(2\\epsilon^2)])$, fast enough to cancel the growing residual penalties.",
+          "label": "b)",
+          "content": "The M-Step for ${\\boldsymbol{\\Sigma}}_k$ is:\n$$\\begin{aligned}{\\boldsymbol{\\Sigma}}_k^{t+1}&=\\arg\\max_{{\\boldsymbol{\\Sigma}}}\\underset{{\\mathbf{Z}}\\sim\\gamma_t({\\mathbf{Z}})}{\\mathbb E}[\\log p({\\mathbf{X}},{\\mathbf{Z}}|\\pi,{\\boldsymbol{\\mu}},{\\boldsymbol{\\Sigma}})]\\\\&=\\arg\\max_{{\\boldsymbol{\\Sigma}}}-\\sum_{i=1}^N\\sum_{k=1}^K\\gamma_t(z_i=k)(({\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_k)^T{\\boldsymbol{\\Sigma}}_k^{-1}({\\mathbf{x}}_i-{\\boldsymbol{\\mu}}_k)+\\log(\\det({\\boldsymbol{\\Sigma}}_k)))\\end{aligned}$$\nAssume there exists $i$ and $k$ for that ${\\mathbf{x}}_i={\\boldsymbol{\\mu}}_k$ and $\\gamma(z_{ik})\\ne0$. When ${\\boldsymbol{\\Sigma}}_k$ becomes singular, $\\det({\\boldsymbol{\\Sigma}}_k)\\to0$ and the objective is unbounded from above. The Gaussian collapses to one point. The other mixture components can still have finite variance. There is nothing that would balance this in comparison of fitting a single Gaussian.",
           "points": "2 pts"
-        },
-        {
-          "label": "Verify the observed likelihood",
-          "content": "**Explanation:** With fixed weight $0<\\pi<1$, the collapsing component contributes $\\pi(2\\pi)^{-D/2}\\epsilon^{-D}\\to\\infty$ at $x_j$. A second positive-weight Gaussian with full support keeps every other sample density bounded away from zero, so the observed log likelihood also tends to infinity."
-        },
-        {
-          "label": "Check the assumptions",
-          "content": "**Note:** For a single Gaussian with full-rank empirical covariance, shrinking a variance incurs a penalty proportional to its reciprocal, which grows faster than the logarithmic gain. The optimum is the empirical mean and covariance. A fixed-responsibility M-step with positive counts and full-rank weighted covariances likewise has a finite maximum, even though the mixture likelihood is unbounded."
         }
       ],
       "traps": [
@@ -773,7 +735,7 @@
       "source": "Retake 2023 · P9 (5 pts)",
       "examYear": "2023R",
       "title": "Mixture density curves and a factored latent model",
-      "prompt": "**(a)** Fix the means at $(-3,0,3)$. Match each row to the density curve (a), (b) or (c) for $p(x)=\\sum_{j=1}^3\\pi_j\\mathcal N(x\\mid\\mu_j,\\sigma_j^2)$. The last three columns give standard deviations.\n\n| Case | $\\pi_1$ | $\\pi_2$ | $\\pi_3$ | $\\sigma_1$ | $\\sigma_2$ | $\\sigma_3$ |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 | 0.4 | 0.4 | 0.2 | 1 | 2 | 0.5 |\n| 2 | 0.2 | 0.6 | 0.2 | 0.5 | 2 | 1 |\n| 3 | 0.6 | 0.2 | 0.2 | 1 | 2 | 1 |\n\n**(b)** Consider 1D data $X = \\{x_i\\}_{i=1}^N$ ($x_i \\in \\mathbb{R}$) modeled with **two** independent discrete latent variables per sample: $Z = \\{(m_i, v_i)\\}_{i=1}^N$, where $m_i \\in \\{1, \\dots, M\\}$ selects a mean $\\mu_j$ and $v_i \\in \\{1, \\dots, L\\}$ selects a variance $\\sigma_k^2$.\n- Independent categorical priors: $p(m_i = j) = \\pi_j$ and $p(v_i = k) = q_k$ (with $\\sum_{j=1}^M \\pi_j = 1$, $\\sum_{k=1}^L q_k = 1$).\n- Conditional observation model: $p(x_i \\mid m_i = j, v_i = k, \\boldsymbol{\\theta}) = \\mathcal{N}(x_i \\mid \\mu_j, \\sigma_k^2)$,\nwhere $\\boldsymbol{\\theta} = \\{\\mu_1,\\dots,\\mu_M,\\; \\pi_1,\\dots,\\pi_M,\\; \\sigma_1^2,\\dots,\\sigma_L^2,\\; q_1,\\dots,q_L\\}$.\n\nDerive the marginal observation likelihood $p(x_i \\mid \\boldsymbol{\\theta})$.\nDerive the joint posterior responsibilities $p(m_i = j, v_i = k \\mid x_i, \\boldsymbol{\\theta})$ required for the EM E-step.",
+      "prompt": "a) Consider three 1-dimensional Gaussian distributions $\\mathcal N(\\mu_i,\\sigma_i^2)$ with means $\\mu_1=-3$, $\\mu_2=0$ and $\\mu_3=3$. The probability of a Gaussian mixture model with three components for a point $x\\in\\mathbb R$ is defined as\n$$p(x)=\\sum_{i=1}^3\\pi_i\\mathcal N(x\\mid\\mu_i,\\sigma_i^2),$$\nwhere $\\pi_i\\in[0,1]$ are the mixing coefficients from the categorical cluster priors and $\\sigma_i^2\\in\\mathbb R_{>0}$ are the variances of the Gaussian distributions. Match each parameter configuration for $\\pi_i$ and $\\sigma_i$ given by cases (1), (2) and (3) in the table below with one of the probability density functions (a), (b) or (c) of the resulting Gaussian mixture model shown in the figures below.\n\n| | $\\pi_1$ | $\\pi_2$ | $\\pi_3$ | $\\sigma_1$ | $\\sigma_2$ | $\\sigma_3$ |\n| --- | --- | --- | --- | --- | --- | --- |\n| (1) | 0.4 | 0.4 | 0.2 | 1 | 2 | 0.5 |\n| (2) | 0.2 | 0.6 | 0.2 | 0.5 | 2 | 1 |\n| (3) | 0.6 | 0.2 | 0.2 | 1 | 2 | 1 |\n\nb) Consider data ${\\mathbf{X}}=\\{x_i\\}_{i=1}^N$, $x_i\\in\\mathbb R$ with unknown latent variables ${\\mathbf{Z}}=\\{(m_i,v_i)\\}_{i=1}^N$, $m_i\\in\\{1,...,M\\}$, $v_i\\in\\{1,...,L\\}$. We define the categorical priors $p(m_i=j)=\\pi_j$, $p(v_i=k)=q_k$ and model $p({\\mathbf{X}}|{\\boldsymbol{\\theta}})$ with a mixture of Gaussians $p(x_i|m_i=j,v_i=k,{\\boldsymbol{\\theta}})=\\mathcal N(x_i|\\mu_j,\\sigma_k^2)$, where ${\\boldsymbol{\\theta}}=\\{\\mu_1,...,\\mu_M,\\pi_1,...,\\pi_M,\\sigma_1^2,...,\\sigma_L^2,q_1,...,q_L\\}$. Derive the mixture model likelihood $p(x_i|{\\boldsymbol{\\theta}})$ and derive the responsibilities $p(m_i=j,v_i=k|x_i,{\\boldsymbol{\\theta}})$ needed for the EM algorithm.",
       "givens": [
         "A component's peak contribution scales with its weight divided by its standard deviation.",
         "A hidden mean index and a hidden variance index together specify one Gaussian. The observation alone reveals neither choice.",
@@ -792,19 +754,19 @@
       ],
       "steps": [
         {
-          "label": "(a) Compare component widths and weights",
-          "content": "**Official solution:**\n\n(1) is (a), (2) is (c), (3) is (b).\n\n**Explanation:** Case 1 has a narrow peak at $3$ and case 2 at $-3$ because the corresponding standard deviation is $0.5$. Case 3 has the largest left peak because its weight is $0.6$ with unit standard deviation.\n\n**Note:** At least one correct match earns 1 point. All three earn 2 points.",
+          "label": "a)",
+          "content": "(1) is (a), (2) is (c), (3) is (b)",
           "points": "2 pts"
         },
         {
-          "label": "(b) Marginalize both indices",
+          "label": "b) Likelihood",
           "points": "1.5 pts",
-          "content": "**Official solution:**\n\nBy marginalizing over both labels we get\n$$p(x_i\\mid\\theta)=\\sum_{j=1}^M\\pi_j\\sum_{k=1}^L q_k\\,\\mathcal N(x_i\\mid\\mu_j,\\sigma_k^2).$$\n\n**Explanation:** Each mean can be paired with every variance. The independent priors give each pair weight $\\pi_jq_k$."
+          "content": "The model can be seen as a mixture of $M$ components where each component combines Gaussians with different variances. By marginalizing we get\n$$p(x_i|{\\boldsymbol{\\theta}})=\\sum_{j=1}^M\\pi_j\\sum_{k=1}^L q_k\\mathcal N(x_i|\\mu_j,\\sigma_k^2).$$"
         },
         {
-          "label": "(b) Apply Bayes’ rule",
+          "label": "b) Responsibilities",
           "points": "1.5 pts",
-          "content": "**Official solution:**\n\nBy Bayes' rule,\n$$\\begin{aligned}\n\\gamma_{i,j,k}&=p(m_i=j,v_i=k\\mid x_i,\\theta)\\\\\n&=\\frac{p(x_i,m_i=j,v_i=k\\mid\\theta)}{p(x_i\\mid\\theta)}\\\\\n&=\\frac{\\pi_jq_k\\,\\mathcal N(x_i\\mid\\mu_j,\\sigma_k^2)}\n{\\sum_{j'=1}^M\\pi_{j'}\\sum_{k'=1}^L q_{k'}\\,\\mathcal N(x_i\\mid\\mu_{j'},\\sigma_{k'}^2)}.\n\\end{aligned}$$\n\n**Explanation:** The numerator uses one mean and variance pair. The denominator sums over all pairs, so the responsibilities add up to one."
+          "content": "Via Bayes’ rule, the responsibilities are\n$$\\begin{aligned}p(m_i=j,v_i=k|x_i,{\\boldsymbol{\\theta}})&=\\frac{p(x_i,m_i=j,v_i=k|{\\boldsymbol{\\theta}})}{p(x_i|{\\boldsymbol{\\theta}})}\\\\&=\\frac{p(m_i=j)p(v_i=k)p(x_i|m_i=j,v_i=k,{\\boldsymbol{\\theta}})}{p(x_i|{\\boldsymbol{\\theta}})}\\\\&=\\frac{\\pi_j q_k\\mathcal N(x_i|\\mu_j,\\sigma_k^2)}{\\sum_{j'=1}^M\\pi_{j'}\\sum_{k'=1}^L q_{k'}\\mathcal N(x_i|\\mu_{j'},\\sigma_{k'}^2)}.\\end{aligned}$$"
         }
       ],
       "traps": [
@@ -1042,12 +1004,11 @@
       "kind": "derivation",
       "difficulty": "medium",
       "source": "Exam Variant · Retake 2026 P9",
-      "provenance": "1-to-1 variant of Retake 2026 · P9 proving that shared-isotropic GMM still collapses to hard K-Means even when mixing weights π_k > 0 are unequal.",
-      "title": "Does Shared-Isotropic GMM ($\\sigma \\to 0$) Still Collapse to K-Means When Priors $\\pi_k$ Are Unequal?",
-      "prompt": "Consider a $K$-component GMM with shared isotropic covariance $\\boldsymbol{\\Sigma}_k = \\sigma^2\\mathbf{I}_D$ and strictly positive **unequal** mixing weights $\\pi_1, \\dots, \\pi_K > 0$ ($\\sum_k \\pi_k = 1$). Assume point $\\mathbf{x}_i$ has a unique closest centroid $k^* = \\arg\\min_k \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_k\\|_2^2$.\n\n**(a)** Write $\\gamma_{i k^*}$ by dividing numerator and denominator by $\\pi_{k^*}\\exp\\!\\left(-\\frac{\\|\\mathbf{x}_i - \\boldsymbol{\\mu}_{k^*}\\|_2^2}{2\\sigma^2}\\right)$.\n**(b)** Take the limit $\\sigma \\to 0^+$ and prove that $\\gamma_{i k^*} \\to 1$ despite the unequal priors $\\pi_k$.\n**(c)** What happens if two centroids $k_1, k_2$ are **equidistant** from $\\mathbf{x}_i$ as $\\sigma \\to 0^+$?",
+      "provenance": "Concept variant of r26-p9-gmm-kmeans-limit. Do unequal priors decide every nearest-mean tie?",
+      "title": "Do unequal priors decide every nearest-mean tie?",
+      "prompt": "A GMM has fixed means, fixed positive weights $\\pi_k$ and common covariance $\\sigma^2I$. For a fixed observation $x$, set $d_k=\\|x-\\mu_k\\|^2$ and $T=\\{k:d_k=\\min_j d_j\\}$.\n\n**(a)** Derive the limiting responsibility of every component as $\\sigma^2\\downarrow0$. Can a very small positive prior defeat a unique nearest mean in this limit?\n\n**(b)** Take means $-1,1,4$ and weights $0.1,0.3,0.6$. Compare the limiting responsibilities at $x=0$ and $x=-0.01$. Does the limiting E-step itself implement a hard tie-breaking rule?",
       "givens": [
-        "For $j \\ne k^*$, let $\\Delta_j = \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_j\\|_2^2 - \\|\\mathbf{x}_i - \\boldsymbol{\\mu}_{k^*}\\|_2^2 > 0$.",
-        "Notice the constant ratio $\\pi_j / \\pi_{k^*}$ is multiplied by $\\exp(-\\Delta_j / (2\\sigma^2)) \\to 0$."
+        "Cancel the exponential corresponding to the smallest squared distance before taking the limit."
       ],
       "atomRefs": [
         "M12",
@@ -1059,14 +1020,20 @@
       ],
       "steps": [
         {
-          "label": "(a)–(c) Unequal-prior limit & equidistant tie behavior",
-          "points": "4 pts",
-          "content": "**Official solution:**\n\n- **(a)** After canceling $(2\\pi\\sigma^2)^{-D/2}$ and dividing by the $k^*$ term:\n\n$$\\gamma_{i k^*} = \\frac{1}{1 + \\sum_{j \\ne k^*} \\frac{\\pi_j}{\\pi_{k^*}}\\exp\\!\\left(-\\frac{\\Delta_j}{2\\sigma^2}\\right)}.$$\n\n- **(b)** Since $\\Delta_j > 0$ and $\\pi_j / \\pi_{k^*}$ is a fixed finite constant, $\\frac{\\pi_j}{\\pi_{k^*}}\\exp(-\\Delta_j / 2\\sigma^2) \\to 0$ as $\\sigma \\to 0^+$. Hence **$\\gamma_{i k^*} \\to 1$** and $\\gamma_{ij} \\to 0$—unequal positive priors do **not** prevent convergence to hard K-Means!\n- **(c)** If $k_1$ and $k_2$ tie ($\\Delta_{k_2} = 0$), $\\exp(0) = 1$, so the tie splits proportionally to the priors: $\\gamma_{i k_1} \\to \\frac{\\pi_{k_1}}{\\pi_{k_1} + \\pi_{k_2}}$."
+          "label": "a) Normalize by the closest distance",
+          "points": "3 pts",
+          "content": "Writing $m=\\min_j d_j$ gives\n$$\\gamma_k=\\frac{\\pi_k e^{-(d_k-m)/(2\\sigma^2)}}{\\sum_j\\pi_j e^{-(d_j-m)/(2\\sigma^2)}}\\longrightarrow\\begin{cases}\\pi_k/\\sum_{j\\in T}\\pi_j&k\\in T,\\\\0&k\\notin T.\\end{cases}$$\nEvery strictly positive distance gap makes its exponential vanish, while each tied exponential equals one. The limiting denominator is positive. For a single nearest mean its weight cancels, giving responsibility one regardless of its fixed positive size."
+        },
+        {
+          "label": "b) A point on the bisector",
+          "content": "At zero the squared distances are $(1,1,16)$, so the limit is $(1/4,3/4,0)$. A separate maximum-posterior decision selects the second component. EM still splits the point between the two means, whereas a hard K-means update needs one assignment. Equal largest tied priors would leave the decision ambiguous. At $-0.01$ the distances to the first two means are $0.99$ and $1.01$, so the limit is $(1,0,0)$.",
+          "points": "1 pt"
         }
       ],
       "traps": [
-        "Thinking unequal priors π_k stop convergence to K-Means—exponential decay exp(-Δ/2σ²) overwhelms any finite prior ratio!"
-      ]
+        "An argmax decision and a responsibility vector are different objects."
+      ],
+      "variantOf": "r26-p9-gmm-kmeans-limit"
     },
     {
       "id": "pred-var-e25-kmeanspp",
@@ -1076,11 +1043,11 @@
       "kind": "numeric",
       "difficulty": "easy",
       "source": "Exam Variant · Exam 2025 P9",
-      "provenance": "1-to-1 variant of Exam 2025 · P9 computing exact K-Means++ second-center probabilities on four 1D points.",
-      "title": "Exact K-Means++ Second-Center Sampling Probabilities",
-      "prompt": "Four 1D data points are located at $x_1 = 0,\\; x_2 = 1,\\; x_3 = 3,\\; x_4 = 7$. Suppose K-Means++ chooses $c_1 = x_1 = 0$ as the first centroid.\n\n**(a)** Compute the exact probability that K-Means++ selects each of $x_1, x_2, x_3, x_4$ as the second centroid $c_2$.\n**(b)** Explain why K-Means++ weights by $D(x_i)^2$ instead of uniform random sampling.",
+      "provenance": "Concept variant of e25-p9-kmeanspp-prob. When does K-means++ spend a center on an outlier?",
+      "title": "When does K-means++ spend a center on an outlier?",
+      "prompt": "For $K=2$, the data are $\\{0,1,10,11,100\\}$. The intended groups are the tight pairs $\\{0,1\\}$ and $\\{10,11\\}$, with 100 a measurement error. Condition on choosing 0 first.\n\n**(a)** Compare uniform sampling without replacement and K-means++ for the second draw. Compute the probabilities of selecting the outlier and of covering the other tight pair under both rules.\n\n**(b)** Compare the initial sums of squared distances for centers $(0,100)$ and $(0,10)$, first on all points and then on the four inliers. Why can the preferred initialization depend on the evaluation criterion?",
       "givens": [
-        "Distances to $c_1 = 0$ are $0, 1, 3, 7$; square them to get $0, 1, 9, 49$ (sum $= 59$)."
+        "Keep the first center fixed. Which observations contribute most to the full squared-distance objective?"
       ],
       "atomRefs": [
         "S20",
@@ -1091,30 +1058,36 @@
       ],
       "numericChecks": [
         {
-          "label": "Probability of picking x₄ = 7 as c₂ (4 d.p.)",
-          "expected": 0.8305084745762712,
-          "tolerance": 0.001,
-          "displayExpected": "49/59 ≈ 0.8305",
-          "placeholder": "e.g. 49/59"
+          "label": "Uniform probability of selecting the outlier",
+          "expected": 0.25,
+          "tolerance": 0.00005,
+          "displayExpected": "1/4",
+          "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Probability of picking x₃ = 3 as c₂ (4 d.p.)",
-          "expected": 0.15254237288135594,
-          "tolerance": 0.001,
-          "displayExpected": "9/59 ≈ 0.1525",
-          "placeholder": "e.g. 9/59"
+          "label": "K-means++ probability of selecting the outlier",
+          "expected": 0.9782821365681863,
+          "tolerance": 0.00005,
+          "displayExpected": "5000/5111",
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
         {
-          "label": "(a)–(b) Exact D² probabilities & spread rationale",
-          "points": "3 pts",
-          "content": "**Official solution:**\n\n- **(a)** $D^2 = (0, 1, 9, 49)$, sum $= 59$, so $P = (0,\\; \\frac{1}{59},\\; \\frac{9}{59},\\; \\frac{49}{59}) \\approx (0,\\; 0.0169,\\; 0.1525,\\; 0.8305)$.\n- **(b)** Weighting by $D(x_i)^2$ strongly favors distant uncovered clusters, spreading initial centroids apart and avoiding poor local minima where two centroids collapse onto the same cluster."
+          "label": "a) Second draw",
+          "points": "2 pts",
+          "content": "Uniform sampling gives $1/4$ to 100 and $2/4=1/2$ to the other pair. The K-means++ weights for $1,10,11,100$ are $1,100,121,10000$, summing to $10222$. Thus\n$$P(100\\mid0)=\\frac{10000}{10222}=\\frac{5000}{5111}\\approx0.9783,\\qquad P(\\{10,11\\}\\mid0)=\\frac{221}{10222}\\approx0.0216.$$"
+        },
+        {
+          "label": "b) Which objective?",
+          "content": "With $(0,100)$ all inliers use 0, giving $1+100+121=222$ on both datasets. With $(0,10)$ the two pairs contribute $1+1=2$ but the outlier adds $90^2=8100$, giving 8102 overall. Squared-distance sampling favors coverage of distant mass and can sharply reduce the full objective, yet a single corrupted observation can consume the center needed to separate the inlier groups.",
+          "points": "1 pt"
         }
       ],
       "traps": [
-        "Normalizing unsquared distances (0, 1, 3, 7)/11 instead of squared distances (0, 1, 9, 49)/59!"
-      ]
+        "The specified probabilities are conditional on the first draw."
+      ],
+      "variantOf": "e25-p9-kmeanspp-prob"
     },
     {
       "id": "pred-var-e23-gmm-singularity",
@@ -1124,11 +1097,11 @@
       "kind": "derivation",
       "difficulty": "medium",
       "source": "Exam Variant · Exam 2023 P9",
-      "provenance": "1-to-1 variant of Exam 2023 · P9 proving unbounded log-likelihood blow-up in a 1D 2-component GMM and comparing covariance parameter counts.",
-      "title": "Proving Unbounded 1D GMM Log-Likelihood & Counting Covariance Parameters",
-      "prompt": "Consider a 1D 2-component GMM $p(x) = \\frac{1}{2}\\mathcal{N}(x \\mid \\mu_1, \\sigma_1^2) + \\frac{1}{2}\\mathcal{N}(x \\mid \\mu_2, \\sigma_2^2)$ fitted to $N \\ge 2$ distinct points $x_1, \\dots, x_N$.\n\n**(a)** Fix $\\mu_1 = x_1$, $\\mu_2 = 0$, $\\sigma_2 = 1$, and prove that the log-likelihood $\\sum_{i=1}^N \\ln p(x_i)$ diverges to **$+\\infty$** as $\\sigma_1 \\to 0^+$.\n**(b)** For a $D$-dimensional $K$-component GMM, compare the number of covariance parameters across (i) isotropic $\\sigma_k^2\\mathbf{I}_D$, (ii) diagonal, and (iii) full symmetric $\\boldsymbol{\\Sigma}_k$.",
+      "provenance": "Concept variant of e23-p9-gmm-cov-singularity. Which remedies prevent a Gaussian likelihood spike?",
+      "title": "Which remedies prevent a Gaussian likelihood spike?",
+      "prompt": "Fit $p_s(x)=\\tfrac13\\mathcal N(x\\mid0,s^2)+\\tfrac23\\mathcal N(x\\mid1,1)$ to the three observations $-1,0,1$.\n\n**(a)** Derive the log likelihood through its constant term as $s\\downarrow0$. Identify the observation causing divergence and explain why the others do not offset it.\n\n**(b)** Now allow both means to move. Prove that a shared variance prevents collapse on these data. Would that proof hold for just two distinct observations? Compare a positive variance floor and a proper inverse-Wishart prior with positive scale in one dimension.",
       "givens": [
-        "Drop the nonnegative second component inside $p(x_1) \\ge \\frac{1}{2}\\mathcal{N}(x_1 \\mid x_1, \\sigma_1^2)$ and keep the strictly positive second component for $i \\ge 2$!"
+        "Separate the density at zero from the two off-center densities. With a shared scale, ask how many distinct observations two means can cover."
       ],
       "atomRefs": [
         "S8",
@@ -1139,14 +1112,25 @@
       ],
       "steps": [
         {
-          "label": "(a)–(b) Blow-up proof & covariance parameter counts",
-          "points": "4 pts",
-          "content": "**Official solution:**\n\n- **(a)** At $x_1$: $p(x_1) \\ge \\frac{1}{2}\\cdot\\frac{1}{\\sqrt{2\\pi}\\sigma_1}$, so $\\ln p(x_1) \\ge -\\ln(2\\sqrt{2\\pi}) - \\ln\\sigma_1 \\to +\\infty$ as $\\sigma_1 \\to 0^+$. For every other point $x_i$ ($i \\ge 2$), $p(x_i) \\ge \\frac{1}{2}\\mathcal{N}(x_i \\mid 0, 1) > 0$ is bounded below by a fixed finite constant independent of $\\sigma_1$. Therefore $\\sum_{i=1}^N \\ln p(x_i) \\to +\\infty$!\n- **(b)** Covariance parameters across $K$ components: (i) isotropic: **$K$**; (ii) diagonal: **$KD$**; (iii) full symmetric: **$K \\frac{D(D+1)}{2}$**."
+          "label": "a) Isolate the singular term",
+          "points": "2 pts",
+          "content": "Let $b(x)=\\tfrac23\\mathcal N(x\\mid1,1)$. Then\n$$\\ell(s)=\\log\\left(\\frac1{3\\sqrt{2\\pi}s}+b(0)\\right)+\\sum_{x\\in\\{-1,1\\}}\\log\\left(\\frac{e^{-1/(2s^2)}}{3\\sqrt{2\\pi}s}+b(x)\\right).$$\nThe exponential beats $1/s$ away from zero and both $b(x)$ are positive. Factoring out the spike at zero yields\n$$\\ell(s)=-\\log s-\\log(3\\sqrt{2\\pi})+2\\log(2/3)-\\log(2\\pi)-2+o(1)\\to+\\infty.$$"
+        },
+        {
+          "label": "b) Shared variance",
+          "content": "With two means at least one observation lies at distance at least $1/2$ from both. Otherwise one mean would be strictly within $1/2$ of two points separated by at least 1. For common standard deviation $s$, every density is at most $1/(\\sqrt{2\\pi}s)$ and that observation incurs an extra factor at most $e^{-1/(8s^2)}$. Hence $\\ell\\le-3\\log(\\sqrt{2\\pi}s)-1/(8s^2)\\to-\\infty$. With two distinct observations one can place one mean at each and shrink both scales together.",
+          "points": "1 pt"
+        },
+        {
+          "label": "Variance floor and prior",
+          "content": "If every $v_k=\\sigma_k^2\\ge\\epsilon>0$, the density is bounded by $(2\\pi\\epsilon)^{-1/2}$. Alternatively, the one-dimensional inverse-Wishart log prior for each variance contributes $-(\\nu+2)\\log v_k/2-\\Psi/(2v_k)+C$ with $\\nu,\\Psi>0$. The negative reciprocal term dominates every logarithmic gain at zero, preventing collapse in MAP estimation.",
+          "points": "1 pt"
         }
       ],
       "traps": [
-        "Thinking a probability density cannot exceed 1—continuous densities can be arbitrarily large as σ → 0, making log p(x_1) → +∞!"
-      ]
+        "A prior changes the MAP objective. The unpenalized likelihood remains unbounded when variances are free."
+      ],
+      "variantOf": "e23-p9-gmm-cov-singularity"
     },
     {
       "id": "pred-var-r23-gmm-mstep",
@@ -1156,11 +1140,11 @@
       "kind": "numeric",
       "difficulty": "easy",
       "source": "Exam Variant · Retake 2023 P9",
-      "provenance": "1-to-1 variant of Retake 2023 · P9 computing exact closed-form 1D GMM M-step updates (π_k, μ_k, σ_k²) from soft responsibilities.",
-      "title": "Exact 1D GMM M-Step From Soft Responsibilities $\\gamma_{ik}$",
-      "prompt": "After the E-step on three 1D points $x_1 = 0,\\; x_2 = 2,\\; x_3 = 4$, a 2-component GMM has responsibilities:\n\n| $i$ | $x_i$ | $\\gamma_{i1}$ | $\\gamma_{i2}$ |\n|---|---|---|---|\n| 1 | $0$ | $1.0$ | $0.0$ |\n| 2 | $2$ | $0.5$ | $0.5$ |\n| 3 | $4$ | $0.0$ | $1.0$ |\n\nCompute exact M-step updates for Component 1: effective count $N_1$, mixing weight $\\pi_1^{\\text{new}}$, mean $\\mu_1^{\\text{new}}$, and variance $(\\sigma_1^{\\text{new}})^2$.",
+      "provenance": "Concept variant of r23-p9-factored-gmm-em. How many covariance parameters does a mixture need?",
+      "title": "How many covariance parameters does a mixture need?",
+      "prompt": "A $K$-component GMM in $D$ dimensions has free means and mixing weights.\n\n**(a)** Count all free parameters for separate full covariances, separate diagonal covariances and one shared isotropic covariance. Evaluate for $K=D=2$. Discuss overfitting and whether each model can collapse onto individual observations.\n\n**(b)** For rows $(0,0),(2,0),(0,4),(2,4)$, the first component has responsibilities $(3/4,1/4,1/4,1/4)$ and the second has the complements. Perform one diagonal M-step for both components. Verify each variance using a second-moment identity.",
       "givens": [
-        "$N_1 = \\sum_{i=1}^3 \\gamma_{i1} = 1.5$; use $\\mu_1^{\\text{new}}$ (NOT old $\\mu_1$) inside $(\\sigma_1^{\\text{new}})^2$!"
+        "Count a symmetric matrix only once per independent entry. Which mean belongs in the weighted residuals?"
       ],
       "atomRefs": [
         "M13",
@@ -1171,30 +1155,55 @@
       ],
       "numericChecks": [
         {
-          "label": "Updated mean μ₁^new",
-          "expected": 0.6666666666666666,
-          "tolerance": 0.001,
-          "displayExpected": "2/3 ≈ 0.6667",
-          "placeholder": "e.g. 2/3"
+          "label": "First variance of component 1",
+          "expected": 0.8888888888888888,
+          "tolerance": 0.00005,
+          "displayExpected": "8/9",
+          "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Updated variance (σ₁^new)²",
-          "expected": 0.8888888888888888,
-          "tolerance": 0.001,
-          "displayExpected": "8/9 ≈ 0.8889",
-          "placeholder": "e.g. 8/9"
+          "label": "Second variance of component 1",
+          "expected": 3.5555555555555554,
+          "tolerance": 0.00005,
+          "displayExpected": "32/9",
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "First variance of component 2",
+          "expected": 0.96,
+          "tolerance": 0.00005,
+          "displayExpected": "24/25",
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "Second variance of component 2",
+          "expected": 3.84,
+          "tolerance": 0.00005,
+          "displayExpected": "96/25",
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
         {
-          "label": "Exact M-step updates for Component 1",
-          "points": "4 pts",
-          "content": "**Official solution:**\n\n- $N_1 = 1.0 + 0.5 + 0.0 = 1.5$, so $\\pi_1^{\\text{new}} = \\frac{1.5}{3} = \\mathbf{0.5}$.\n- $\\mu_1^{\\text{new}} = \\frac{1.0(0) + 0.5(2) + 0.0(4)}{1.5} = \\frac{1}{1.5} = \\mathbf{2/3}$.\n- $(\\sigma_1^{\\text{new}})^2 = \\frac{1.0(0 - 2/3)^2 + 0.5(2 - 2/3)^2 + 0}{1.5} = \\frac{4/9 + 8/9}{3/2} = \\frac{12/9}{3/2} = \\mathbf{8/9} \\approx 0.8889$."
+          "label": "a) Counting and risk",
+          "points": "2 pts",
+          "content": "The common count is $B=KD+K-1$ because the weights sum to one. Full covariances give $B+KD(D+1)/2$, diagonal ones $B+KD$, and shared isotropic noise $B+1$. For $K=D=2$ these are $11,9,6$.\n\nFull covariances model tilt but require more data per component. Diagonal ones discard correlations. Both allow one component to shrink around a point while another covers the rest. A shared scale limits flexibility and prevents isolated collapse. It can still vanish if the means cover every distinct observation exactly."
+        },
+        {
+          "label": "b) Weights and means",
+          "content": "Let $N_k=\\sum_i\\gamma_{ik}$. The normalized weighted sums give\n$$(N_1,N_2)=(3/2,5/2),\\quad(\\pi_1,\\pi_2)=(3/8,5/8),\\quad\\mu_1=(2/3,4/3)^\\top,\\quad\\mu_2=(6/5,12/5)^\\top.$$",
+          "points": "1 pt"
+        },
+        {
+          "label": "b) Diagonal variances",
+          "content": "For each variance $v$ the relevant objective is $-N_k\\log(v)/2-S/(2v)$ with $S=\\sum_i\\gamma_{ik}(x_{id}-\\mu_{kd})^2$. The derivative $(S-N_kv)/(2v^2)$ changes from positive to negative at $S/N_k$. The weighted residual sums are $(4/3,16/3)$ and $(12/5,48/5)$, so\n$$\\Sigma_1=\\operatorname{diag}(8/9,32/9),\\qquad\\Sigma_2=\\operatorname{diag}(24/25,96/25).$$\nAs a check, $x_1^2=2x_1$ and $x_2^2=4x_2$ for each row. Subtracting the squared means from the weighted second moments gives $(2\\mu_{k1}-\\mu_{k1}^2,4\\mu_{k2}-\\mu_{k2}^2)$, reproducing both diagonals.",
+          "points": "1 pt"
         }
       ],
       "traps": [
-        "Dividing μ₁^new by N = 3 instead of the effective cluster count N₁ = 1.5!"
-      ]
+        "A diagonal covariance still allows individual variances to approach zero."
+      ],
+      "variantOf": "r23-p9-factored-gmm-em"
     },
     {
       "id": "pred-book-bishop-kmeans-trace",

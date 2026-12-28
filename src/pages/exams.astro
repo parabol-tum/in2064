@@ -12,8 +12,10 @@ const rows: ExamQuestionRow[] = [];
 for (const ch of chapters) {
   for (const q of ch.data.questions) {
     if (q.examYear) {
+      const variant = ch.data.questions.find(candidate => candidate.variantOf === q.id);
       rows.push({
         id: q.id,
+        variantHref: variant ? `${url(`/chapters/${ch.data.id}`)}#${variant.id}` : undefined,
         examYear: q.examYear,
         source: q.source,
         titleHtml: renderInlineZh(q.title),

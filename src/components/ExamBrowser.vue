@@ -45,6 +45,7 @@
               <span class="ex-title" v-html="q.titleHtml"></span>
               <span class="ex-mod">{{ q.moduleLabel }}</span>
             </a>
+            <a v-if="q.variantHref" :href="q.variantHref" class="ex-variant">✦ Concept-Twist Prediction →</a>
           </li>
         </ul>
       </section>
@@ -63,6 +64,7 @@ export interface ExamQuestionRow {
   titleHtml: string;
   moduleLabel: string;
   href: string;
+  variantHref?: string;
 }
 
 const props = defineProps<{
@@ -237,6 +239,16 @@ const visibleGroups = computed(() =>
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
+}
+.ex-variant {
+  display: inline-block;
+  margin-left: 2.5rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 6px;
+  background: var(--tum-blue-soft);
+  color: var(--tum-blue-dark);
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 .ex-item {
   display: grid;

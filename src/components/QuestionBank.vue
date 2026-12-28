@@ -67,6 +67,14 @@
             <span class="diff-dot" :class="`d-${q.difficulty}`">{{ q.difficulty }}</span>
           </div>
           <div class="q-quick-actions">
+            <template v-if="q.tier === 'past-exam'">
+              <a v-for="(id, i) in variantByExamId.get(q.id)" :key="id"
+                class="icon-btn variant-link" :href="`#${id}`" :data-practice-jump="id" :data-return-step="q.id">
+                ✦ Concept-Twist Prediction{{ i ? " " + (i + 1) : "" }} →
+              </a>
+            </template>
+            <a v-if="q.variantOf" class="icon-btn variant-link" :href="`#${q.variantOf}`"
+              :data-practice-jump="q.variantOf">← Original Past Exam</a>
             <button
               v-if="APP_CONFIG.aiTutorEnabled"
               type="button"
@@ -325,11 +333,12 @@
 
             <!-- Panel 5: Personal Note -->
             <div v-if="isPanelOpen(q.id, 'notes')" class="scaf-panel notes-panel" :data-panel-key="`${q.id}:notes`">
-              <div class="panel-eyebrow">Personal Cheat-Sheet Note (saved locally in browser)</div>
+              <div class="panel-eyebrow">Personal Cheat-Sheet Note</div>
+              <CloudStatus />
               <textarea
                 :value="store.notes[q.id] ?? ''"
                 rows="3"
-                class="note-area"
+                class="note-area" aria-label="Personal Cheat-Sheet Note"
                 placeholder="Jot your own memory hook, calculation shortcut, or what to copy to your exam cheat sheet…"
                 @input="updateNote(q.id, ($event.target as HTMLTextAreaElement).value)"
               ></textarea>
@@ -347,10 +356,11 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, nextTick, onMounted, onUnmounted, watch } from "vue";
+import CloudStatus from "./CloudStatus.vue";
 import AtomDeck from "./AtomDeck.vue";
 import { APP_CONFIG } from "../lib/config";
 import type { RenderedAtom, RenderedQuestion, RenderedFormula, NumericCheck, QuestionTier } from "../lib/types";
-import { toggleSavedId, loadStore, saveStore, applySm2, parseNumericInput, scoreAonOptions, type Rating, emptyStore } from "../lib/sm2";
+import { setNote, setReviewed, setWrong, toggleSavedId, loadStore, saveStore, applySm2, parseNumericInput, scoreAonOptions, type Rating, emptyStore } from "../lib/sm2";
 
 const props = defineProps<{
   atoms?: Record<string, RenderedAtom>;
@@ -426,6 +436,14 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener("ml-study-updated", syncLocalStore);
   window.removeEventListener("parabol:focus-question", onFocusQuestion);
+});
+
+const variantByExamId = computed(() => {
+  const variants = new Map<string, string[]>();
+  for (const { id, variantOf } of props.questions) {
+    if (variantOf) variants.set(variantOf, [...(variants.get(variantOf) ?? []), id]);
+  }
+  return variants;
 });
 
 const tiers = computed(() => new Set(props.questions.map((q) => q.tier)));
@@ -550,9 +568,9 @@ function aonVerdictText(q: RenderedQuestion) {
 function checkAon(q: RenderedQuestion) {
   aonChecked[q.id] = true;
   if (aonPerfect(q)) {
-    store.value.reviewed[q.id] = Date.now();
+    setReviewed(store.value, q.id, true);
   } else {
-    store.value.wrongBook[q.id] = true;
+    setWrong(store.value, q.id, true);
   }
   saveStore(store.value);
 }
@@ -585,24 +603,21 @@ function checkNumeric(qid: string, ni: number, nc: NumericCheck) {
 }
 
 function toggleReviewed(qid: string) {
-  if (store.value.reviewed[qid]) delete store.value.reviewed[qid];
-  else store.value.reviewed[qid] = Date.now();
+  setReviewed(store.value, qid, !store.value.reviewed[qid]);
   saveStore(store.value);
 }
 function toggleWrong(qid: string) {
-  if (store.value.wrongBook[qid]) delete store.value.wrongBook[qid];
-  else store.value.wrongBook[qid] = true;
+  setWrong(store.value, qid, !store.value.wrongBook[qid]);
   saveStore(store.value);
 }
 function updateNote(qid: string, txt: string) {
-  if (txt.trim()) store.value.notes[qid] = txt;
-  else delete store.value.notes[qid];
+  setNote(store.value, qid, txt);
   saveStore(store.value);
 }
 function rateCard(qid: string, rating: Rating) {
-  store.value.srs[qid] = applySm2(store.value.srs[qid], rating);
-  store.value.reviewed[qid] = Date.now();
-  if (rating === 1) store.value.wrongBook[qid] = true;
+  setReviewed(store.value, qid, true);
+  store.value.srs[qid] = applySm2(store.value.srs[qid], rating, store.value.reviewed[qid]);
+  if (rating === 1) setWrong(store.value, qid, true);
   saveStore(store.value);
 }
 
@@ -845,8 +860,14 @@ function askAiAbout(q: RenderedQuestion) {
   color: var(--accent-rose);
 }
 
+.icon-btn.variant-link {
+  background: var(--tum-blue);
+  color: white;
+  border-color: var(--tum-blue);
+}
 .q-quick-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.4rem;
 }
 .icon-btn {
@@ -1313,6 +1334,7 @@ function askAiAbout(q: RenderedQuestion) {
 }
 
 .note-area {
+  margin-top: 0.55rem;
   width: 100%;
   border-radius: 8px;
   border: 1px solid var(--border-strong);

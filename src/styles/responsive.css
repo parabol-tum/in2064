@@ -212,11 +212,13 @@
   border-radius: 999px;
 }
 
+.auth-pill.error { color: var(--accent-rose); background: var(--accent-rose-soft); }
+.auth-pill.syncing { color: var(--tum-blue-dark); background: var(--tum-blue-soft); }
 .auth-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #10b981;
+  background: currentColor;
 }
 
 .auth-link {

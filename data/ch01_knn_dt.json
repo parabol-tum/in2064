@@ -316,25 +316,25 @@
       "difficulty": "medium",
       "source": "Exercise 02 · Problem 1 (WS25/26)",
       "title": "One held-out point, two distance measures",
-      "prompt": "Use leave-one-out cross-validation with 1-NN on these six labeled observations.\n\n| Point | A | B | C | D | E | F |\n|---|---|---|---|---|---|---|\n| $x_1$ | 1 | 2 | 1 | 3 | 5.5 | 5.5 |\n| $x_2$ | 1 | 0.5 | 2.5 | 3.5 | 3.5 | 2.5 |\n| Class | 1 | 1 | 1 | 2 | 2 | 2 |\n\n**(a)** For every held-out point, identify its nearest neighbor(s) and distance under $L_1$.\n**(b)** Repeat under $L_2$.\n**(c)** Compare the predicted classes and explain any differences.",
+      "prompt": "You are given the following dataset, with points of two different classes:\n\n| Name | $x_1$ | $x_2$ | class |\n|---|---|---|---|\n| A | 1.0 | 1.0 | 1 |\n| B | 2.0 | 0.5 | 1 |\n| C | 1.0 | 2.5 | 1 |\n| D | 3.0 | 3.5 | 2 |\n| E | 5.5 | 3.5 | 2 |\n| F | 5.5 | 2.5 | 2 |\n\nWe perform 1-NN classification with leave-one-out cross validation on the data in the plot.\n\na) Compute the distance between each point and its nearest neighbor using $L_1$-norm as distance measure.\n\nb) Compute the distance between each point and its nearest neighbor using $L_2$-norm as distance measure.\n\nc) What can you say about classification if you compare the two distance measures?",
       "formulaRefs": [
         "F1.1",
         "F1.2"
       ],
       "steps": [
         {
-          "label": "(a) Manhattan distance",
-          "content": "**Official solution:**\n\n$$d_1(X,Y)=\\sum_i|X_i-Y_i|$$\n\n| Query | A | B | C | D | E | F | NN | True class | Predicted class |\n|---|---|---|---|---|---|---|---|---|---|\n| A | 0.00 | **1.50** | **1.50** | 4.50 | 7.00 | 6.00 | B/C | 1 | 1 |\n| B | **1.50** | 0.00 | 3.00 | 4.00 | 6.50 | 5.50 | A | 1 | 1 |\n| C | **1.50** | 3.00 | 0.00 | 3.00 | 5.50 | 4.50 | A | 1 | 1 |\n| D | 4.50 | 4.00 | 3.00 | 0.00 | **2.50** | 3.50 | E | 2 | 2 |\n| E | 7.00 | 6.50 | 5.50 | 2.50 | 0.00 | **1.00** | F | 2 | 2 |\n| F | 6.00 | 5.50 | 4.50 | 3.50 | **1.00** | 0.00 | E | 2 | 2 |\n\n**Explanation:** Ignore the diagonal and take the smallest distance in each row. For A, both B and C are $1.5$ away and both have class 1.",
+          "label": "a)",
+          "content": "If you draw the points, you can identify the nearest neighbor without computing all distances:\n$$d_1(X,Y)=\\sum_i|X_i-Y_i|$$\n\n| $L_1$-norm | A | B | C | D | E | F | nn | class |\n|---|---|---|---|---|---|---|---|---|\n| A | 0.00 | **1.50** | **1.50** | 4.50 | 7.00 | 6.00 | B/C | 1 ✓ |\n| B | **1.50** | 0.00 | 3.00 | 4.00 | 6.50 | 5.50 | A | 1 ✓ |\n| C | **1.50** | 3.00 | 0.00 | 3.00 | 5.50 | 4.50 | A | 1 ✓ |\n| D | 4.50 | 4.00 | 3.00 | 0.00 | **2.50** | 3.50 | E | 2 ✓ |\n| E | 7.00 | 6.50 | 5.50 | 2.50 | 0.00 | **1.00** | F | 2 ✓ |\n| F | 6.00 | 5.50 | 4.50 | 3.50 | **1.00** | 0.00 | E | 2 ✓ |",
           "figureId": "fig-ex02-loo"
         },
         {
-          "label": "(b) Euclidean distance",
-          "content": "**Official solution:**\n\n$$d_2(X,Y)=\\sqrt{\\sum_i(X_i-Y_i)^2}$$\n\n| Query | A | B | C | D | E | F | NN | True class | Predicted class |\n|---|---|---|---|---|---|---|---|---|---|\n| A | 0.00 | **1.12** | 1.50 | 3.20 | 5.15 | 4.74 | B | 1 | 1 |\n| B | **1.12** | 0.00 | 2.24 | 3.16 | 4.61 | 4.03 | A | 1 | 1 |\n| C | **1.50** | 2.24 | 0.00 | 2.24 | 4.61 | 4.50 | A | 1 | 1 |\n| D | 3.20 | 3.16 | **2.24** | 0.00 | 2.50 | 2.69 | C | 2 | 1 |\n| E | 5.15 | 4.61 | 4.61 | 2.50 | 0.00 | **1.00** | F | 2 | 2 |\n| F | 4.74 | 4.03 | 4.50 | 2.69 | **1.00** | 0.00 | E | 2 | 2 |\n\n**Explanation:** Compare distances before rounding. For A, $d_2(A,B)=\\sqrt{1.25}<1.5=d_2(A,C)$.",
+          "label": "b)",
+          "content": "$$d_2(X,Y)=\\left(\\sum_i(X_i-Y_i)^2\\right)^{\\frac12}$$\n\n| $L_2$-norm | A | B | C | D | E | F | nn | class |\n|---|---|---|---|---|---|---|---|---|\n| A | 0.00 | **1.12** | 1.50 | 3.20 | 5.15 | 4.74 | B | 1 ✓ |\n| B | **1.12** | 0.00 | 2.24 | 3.16 | 4.61 | 4.03 | A | 1 ✓ |\n| C | **1.50** | 2.24 | 0.00 | 2.24 | 4.61 | 4.50 | A | 1 ✓ |\n| D | 3.20 | 3.16 | **2.24** | 0.00 | 2.50 | 2.69 | C | 2 × |\n| E | 5.15 | 4.61 | 4.61 | 2.50 | 0.00 | **1.00** | F | 2 ✓ |\n| F | 4.74 | 4.03 | 4.50 | 2.69 | **1.00** | 0.00 | E | 2 ✓ |",
           "figureId": "fig-ex02-loo"
         },
         {
-          "label": "Explain the changed prediction",
-          "content": "**Official solution:**\n\nDifferent distance measures can change the nearest neighbor and the class assigned to a point. D is closest to E under $L_1$ and to C under $L_2$.\n\nFor any pair, $d_2\\le d_1$. The $L_2$ ball contains the $L_1$ ball of the same radius.\n\n**Explanation:** From D to C the gaps $(2,1)$ give $3$ under $L_1$ and $\\sqrt5$ under $L_2$, while E stays $2.5$ away. Only D changes class, so accuracy falls from $6/6$ to $5/6$.",
+          "label": "c)",
+          "content": "Different distance measures can result in a different nearest neighbor and change the class a point is assigned to. Point D (orange cross) is closest to E (orange cross) regarding $L_1$-norm but closest to C (blue dot) regarding $L_2$-norm.\n\nRegarding the distance measures it always holds that $L_2\\leq L_1$ (see unit circles of the two norms).\n\nIntuitively, the L2-ball contains more points than the L1-ball with the same radius.",
           "figureId": "fig-ex02-balls"
         }
       ],
@@ -353,17 +353,17 @@
       ],
       "numericChecks": [
         {
-          "label": "Nearest L₁ distance from D (4 d.p.)",
+          "label": "Nearest L₁ distance from D (2 d.p.)",
           "expected": 2.5,
-          "tolerance": 5e-05,
-          "displayExpected": "2.5000",
+          "tolerance": 0.005,
+          "displayExpected": "2.50",
           "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Nearest L₂ distance from D (4 d.p.)",
-          "expected": 2.23606797749979,
-          "tolerance": 5e-05,
-          "displayExpected": "2.2361",
+          "label": "Nearest L₂ distance from D (2 d.p.)",
+          "expected": 2.24,
+          "tolerance": 0.005,
+          "displayExpected": "2.24",
           "placeholder": "Enter a fraction or decimal"
         },
         {
@@ -384,22 +384,18 @@
       "difficulty": "easy",
       "source": "Exercise 02 · Problem 2 (WS25/26)",
       "title": "What does the class histogram determine?",
-      "prompt": "Classes A, B and C have $16,32,64$ training points respectively. Set $k=N$, the total sample count. What can you predict for a new point under **(a)** uniform voting and **(b)** distance-weighted voting?",
+      "prompt": "Consider a dataset with 3 classes $\\mathcal C=\\{A,B,C\\}$, with the following class distribution $N_A=16,N_B=32,N_C=64$. We use unweighted $k$-NN classifier, and set $k$ to be equal to the number of data points, i.e. $k=N_A+N_B+N_C=:N$.\n\na) What can we say about the prediction for a new point $x_{new}$?\n\nb) How about if we use the weighted (by distance) version of $k$-Nearest Neighbors?",
       "formulaRefs": [
         "F1.2"
       ],
       "steps": [
         {
-          "label": "Identify the voters",
-          "content": "**Official solution:**\n\nWhen $k=N$, the neighborhood of a new point contains all training points regardless of their distance.\n\n**Explanation:** Here $k=16+32+64=112$, so even the farthest point votes."
+          "label": "a)",
+          "content": "It will be classified as class $C$. When $k$ is equal to the number of data points, the neighborhood of a new point contains all points in the training set regardless of their distance. The majority class in the neighborhood is thus equal to the majority class in the dataset."
         },
         {
-          "label": "Count unit votes",
-          "content": "**Official solution:**\n\n(a) It will be classified as class C. The majority class in the neighborhood is the majority class in the dataset.\n\n**Explanation:** Every point gets one vote, so C wins with $64$ votes against $16$ for A and $32$ for B."
-        },
-        {
-          "label": "Test a change of distances",
-          "content": "**Official solution:**\n\n(b) We do not have enough information. The weighted votes depend on the distances.\n\n**Explanation:** Equal distances still give C the most votes. With inverse distances, placing all A points at $0.1$ and all others at $1$ gives scores $(160,32,64)$, so A wins."
+          "label": "b)",
+          "content": "For the distance weighted variant we don’t have enough information to answer the question, since the weighted distribution depends on the distances."
         }
       ],
       "traps": [
@@ -424,23 +420,19 @@
       "difficulty": "medium",
       "source": "Exercise 02 · Problem 3 (WS25/26)",
       "title": "Diagnosing vehicle classification errors",
-      "prompt": "A k-NN model performs poorly on test vehicles. Training includes at least 100 examples per class. Three examples are shown.\n\n| Class | Acceleration | km/h | PS | cm³ | kg |\n|---|---|---|---|---|---|\n| car | 3.6 | 250 | 600 | 3996 | 2150 |\n| van | 12.5 | 178 | 150 | 1968 | 2001 |\n| motorcycle | 3.5 | 200 | 113 | 937 | 227 |\n\nGive at least two plausible causes, a remedy for each and a justification of whether each would affect a decision tree.",
+      "prompt": "Assume you use a KNN-classifier on the following training data, that contains at least 100 samples of each class.\n\n| Acceleration | max. velocity [km/h] | PS | cylinder capacity [cm³] | weight [kg] | class |\n|---|---|---|---|---|---|\n| 3.6 | 250 | 600 | 3996 | 2150 | car |\n| 12.5 | 178 | 150 | 1968 | 2001 | van |\n| 3.5 | 200 | 113 | 937 | 227 | motorcycle |\n| . . . | . . . | . . . | . . . | . . . | . . . |\n\nYou observe that the obtained model performs poorly on the test set. What might be the problem? Name at least two possible problems and explain how you would solve them. Would a decision tree have the same problems? Justify your answer.",
       "formulaRefs": [
         "F1.4",
         "F1.2"
       ],
       "steps": [
         {
-          "label": "Trace the effect of units",
-          "content": "**Official solution:**\n\nDifferent feature ranges can give equally important features different effects on k-NN. Standardize the data using $x'_i=(x_i-\\mu_i)/\\sigma_i$.\n\nDecision trees can handle different scales. Each test compares one feature to a threshold, and impurity depends on the class counts in the two groups.\n\n**Explanation:** The car and van differ by $2028$ in capacity and only $8.9$ in acceleration. Rescaling a feature and its threshold by the same positive factor preserves the tree split."
+          "label": "KNN",
+          "content": "Problem: different range of the features\n\n$\\Rightarrow$ features are equally important but have different impact on the model\n\nStandardize the data: $x'_i=\\frac{x_i-\\mu_i}{\\delta_i}$\n\nProblem: bad hyperparameter $k$\n\n$\\Rightarrow$ optimize hyperparameter k (gird-search)\n\nProblem: shift between training and test set\n\n$\\Rightarrow$ Choose training and test set such that they are from the same distribution"
         },
         {
-          "label": "Test the neighborhood size",
-          "content": "**Official solution:**\n\nA poor choice of $k$ can hurt k-NN. Optimize $k$ by grid search.\n\nA decision tree has no hyperparameter $k$.\n\n**Explanation:** Small neighborhoods can follow noise, while large ones can mix classes. Compare values of $k$ on validation data, fitting the scaling inside each training fold."
-        },
-        {
-          "label": "Check whether the sample represents deployment",
-          "content": "**Official solution:**\n\nA shift between the training and test sets can affect both k-NN and decision trees. Choose the training and test sets from the same distribution.\n\n**Explanation:** A fleet from a different market may contain very different vehicles. Check both models on examples representative of the intended market."
+          "label": "Decision trees",
+          "content": "Problem: different range of the features $\\Rightarrow$ No.\n\nDecision trees can handle features of different scale, because the splits/decision boundaries are computed based misclassification rate, entropy or Gini index. All these measures depend on the labels of the data-point and are computed based on distinguishing if the currently considered feature x is smaller or larger than a threshold. Only feature x influences these measure (for the considered split/test), the other ones don’t. Thus, the scale of the features is not important.\n\nProblem: bad hyperparameters $\\Rightarrow$ No, there is no hyperparameter k\n\nProblem: shift between training and test set $\\Rightarrow$ Yes."
         }
       ],
       "traps": [
@@ -466,27 +458,15 @@
       "difficulty": "easy",
       "source": "Exercise 02 · Problem 4 (WS25/26)",
       "title": "A single split on the plotted data",
-      "prompt": "The dashed diagonal separates the two classes. Can a depth-one decision tree that tests one original feature per node achieve $100\\%$ training accuracy? Justify your answer.",
+      "prompt": "The plot below shows data of two classes that can easily be separated by a single (diagonal) line. Does there exist a decision tree of depth 1 that classifies this dataset with 100% accuracy? Justify your answer.",
       "formulaRefs": [
         "F1.10"
       ],
       "steps": [
         {
-          "label": "Describe the legal tests",
-          "content": "**Official solution:**\n\nThe feature test in a node can only use a single feature to split the training data. This leads to axis-parallel decision boundaries.\n\n**Explanation:** Testing $x_1$ gives a vertical line. Testing $x_2$ gives a horizontal line."
-        },
-        {
-          "label": "Rule out both orientations",
-          "content": "**Official solution:**\n\nNo decision tree of depth 1 can classify this dataset with $100\\%$ accuracy.\n\n**Explanation:** The two classes overlap along both axes. Every horizontal or vertical cut leaves at least one side with both colors."
-        },
-        {
-          "label": "Approximate the diagonal with a deeper tree",
-          "content": "**Official solution:**\n\nThe tree of depth 3 classifies the dataset with $92.8\\%$ accuracy.\n\n**Explanation:** After the first split, each branch can use a different threshold. The resulting steps follow the dashed diagonal more closely.",
+          "label": "Solution",
+          "content": "No, there does not exist a decision tree of depth 1 that classifies this dataset with 100% accuracy. The feature test in a node can only use a single feature to split the training data. This leads to axis-parallel decision boundaries. Below you see the decision boundaries for a tree of depth 3. It classifies the dataset with 92.8% accuracy.",
           "figureId": "fig-ex02-depth3"
-        },
-        {
-          "label": "Explain the diagonal",
-          "content": "**Official solution:**\n\nA single diagonal line separates the two classes.\n\n**Explanation:** A test on $x_2-x_1$ could draw a diagonal line, but the tree may test only $x_1$ or $x_2$."
         }
       ],
       "traps": [
@@ -512,27 +492,27 @@
       "difficulty": "medium",
       "source": "Exercise 02 · Problem 5 (WS25/26)",
       "title": "Choosing the root of a game prediction tree",
-      "prompt": "Will ML beat the world champion within five years? Each game is team or individual, mental or physical, and skill or chance. W and L denote win and loss.\n\n| Game | $x_1$ | $x_2$ | $x_3$ | Outcome |\n|---|---|---|---|---|\n| 1 | T | M | S | W |\n| 2 | I | M | S | W |\n| 3 | T | P | S | W |\n| 4 | I | P | C | W |\n| 5 | T | P | C | L |\n| 6 | I | M | C | L |\n| 7 | T | M | S | L |\n| 8 | I | P | S | L |\n| 9 | T | P | C | L |\n| 10 | I | P | C | L |\n\n**(a)** Find the entropy of the outcome in bits.\n**(b)** Build the best depth-one tree under entropy gain. Show each candidate gain and both leaf predictions.\n\nFor the numeric checks, round only the final results to four decimal places.",
+      "prompt": "You are developing a model to classify games at which machine learning will beat the world champion within five years. The following table contains the data you have collected.\n\n| No. | $x_1$ (Team or Individual) | $x_2$ (Mental or Physical) | $x_3$ (Skill or Chance) | $y$ (Win or Lose) |\n|---|---|---|---|---|\n| 1 | T | M | S | W |\n| 2 | I | M | S | W |\n| 3 | T | P | S | W |\n| 4 | I | P | C | W |\n| 5 | T | P | C | L |\n| 6 | I | M | C | L |\n| 7 | T | M | S | L |\n| 8 | I | P | S | L |\n| 9 | T | P | C | L |\n| 10 | I | P | C | L |\n\na) Calculate the entropy $i_H(y)$ of the class labels $y$.\n\nb) Build the optimal decision tree of depth 1 using entropy as the impurity measure.",
       "formulaRefs": [
         "F1.6",
         "F1.7"
       ],
       "steps": [
         {
-          "label": "(a) Compute the root entropy",
-          "content": "**Official solution:**\n\n$P(W)=4/10$, $P(L)=6/10$.\n$$H=-0.4\\log_2(0.4)-0.6\\log_2(0.6)\\approx0.970951\\text{ bits}.$$\n\n**Explanation:** Count the four wins and six losses, then use base-2 logarithms.\n\n**Note:** The sheet rounds $H$ to $0.97$ before computing the gains."
+          "label": "a)",
+          "content": "$$\\begin{aligned}p(y=W)&=\\frac4{10}\\\\p(y=L)&=\\frac6{10}\\\\i_H(y)&=-p(y=W)\\log p(y=W)-p(y=L)\\log p(y=L)\\\\&=-\\frac4{10}\\log(\\frac4{10})-\\frac6{10}\\log(\\frac6{10})\\\\&\\approx0.97\\end{aligned}$$"
         },
         {
-          "label": "(b) Calculate both conditional probabilities and each child entropy",
-          "content": "**Official solution:**\n\n$h(p)=-p\\log_2 p-(1-p)\\log_2(1-p)$.\n\n| Test | Branch | W, L | Weight | P(W given v) | P(L given v) | Entropy in bits | Sheet |\n|---|---|---|---|---|---|---|---|\n| $x_1$ | T | 2, 3 | 5/10 | 2/5 | 3/5 | $h(2/5)\\approx0.970951$ | 0.97 |\n| $x_1$ | I | 2, 3 | 5/10 | 2/5 | 3/5 | $h(2/5)\\approx0.970951$ | 0.97 |\n| $x_2$ | M | 2, 2 | 4/10 | 2/4 | 2/4 | $h(1/2)=1$ | 1.00 |\n| $x_2$ | P | 2, 4 | 6/10 | 2/6 | 4/6 | $h(1/3)\\approx0.918296$ | 0.92 |\n| $x_3$ | S | 3, 2 | 5/10 | 3/5 | 2/5 | $h(3/5)\\approx0.970951$ | 0.97 |\n| $x_3$ | C | 1, 4 | 5/10 | 1/5 | 4/5 | $h(1/5)\\approx0.721928$ | 0.72 |\n\n**Explanation:** Divide the wins and losses by the branch size to get the two class probabilities. Divide the branch size by 10 to get its weight.\n\n**Note:** The sheet labels the two $x_2$ entropy rows T and I. They refer to M and P."
+          "label": "b) x1",
+          "content": "Split 1, test $x_1$:\n$$\\begin{aligned}p(x_1=T)&=\\frac12 &p(x_1=I)&=\\frac12\\\\p(y=W|x_1=T)&=\\frac25 &p(y=L|x_1=T)&=\\frac35\\\\p(y=W|x_1=I)&=\\frac25 &p(y=L|x_1=I)&=\\frac35\\end{aligned}$$\n$$\\begin{aligned}i_H(x_1=T)&=-\\frac25\\log\\frac25-\\frac35\\log\\frac35\\approx0.97\\\\i_H(x_1=I)&=-\\frac25\\log\\frac25-\\frac35\\log\\frac35\\approx0.97\\\\\\Delta(x_1)&=i_H(y)-p(x_1=T)i_H(x_1=T)-p(x_1=I)i_H(x_1=I)\\\\&=0.97-\\frac12\\cdot0.97-\\frac12\\cdot0.97\\\\&=0\\end{aligned}$$"
         },
         {
-          "label": "Subtract the weighted child entropies",
-          "content": "**Official solution:**\n\n$$G_j=H-\\sum_v P(x_j=v)h(P(W\\mid x_j=v))$$\n\n| Test | Sheet calculation with rounded entropies | Gain with rounding only at the end |\n|---|---|---|\n| $x_1$ | $0.97-0.5(0.97)-0.5(0.97)=0$ | $H-h(2/5)=0$ |\n| $x_2$ | $0.97-0.4(1.00)-0.6(0.92)=0.018$ | $H-0.4h(1/2)-0.6h(1/3)\\approx0.019973$ |\n| $x_3$ | $0.97-0.5(0.97)-0.5(0.72)=0.125$ | $H-0.5h(3/5)-0.5h(1/5)\\approx0.124511$ |\n\n**Explanation:** The $x_1$ split leaves the win rate at $2/5$ on both sides, so its gain is zero.\n\n**Note:** The sheet rounds intermediate entropies and gets $0.97,0.018,0.125$ for $H,G_2,G_3$. Rounding only at the end gives $0.9710,0.0200,0.1245$ for the numeric checks."
+          "label": "b) x2",
+          "content": "Split 1, test $x_2$:\n$$\\begin{aligned}p(x_2=M)&=\\frac4{10} &p(x_2=P)&=\\frac6{10}\\\\p(y=W|x_2=M)&=\\frac24 &p(y=L|x_2=M)&=\\frac24\\\\p(y=W|x_2=P)&=\\frac26 &p(y=L|x_2=P)&=\\frac46\\end{aligned}$$\n$$\\begin{aligned}i_H(x_2=T)&=-\\frac24\\log\\frac24-\\frac24\\log\\frac24=1.0\\\\i_H(x_2=I)&=-\\frac26\\log\\frac26-\\frac46\\log\\frac46\\approx0.92\\\\\\Delta(x_2)&=i_H(y)-p(x_2=M)i_H(x_2=M)-p(x_2=P)i_H(x_2=P)\\\\&=0.97-\\frac4{10}\\cdot1.0-\\frac6{10}\\cdot0.92\\\\&=0.018\\end{aligned}$$"
         },
         {
-          "label": "Choose the root and predict by majority vote",
-          "content": "**Official solution:**\n\nWe would split on $x_3$ since it yields the highest information gain.\n\n- S has $(3,2)$ wins and losses. Predict W.\n- C has $(1,4)$ wins and losses. Predict L.\n\n**Explanation:** Each leaf predicts its more frequent outcome. Both rounding methods select the same root.",
+          "label": "b) x3",
+          "content": "Split 1, test $x_3$:\n$$\\begin{aligned}p(x_3=S)&=\\frac5{10} &p(x_3=C)&=\\frac5{10}\\\\p(y=W|x_3=S)&=\\frac35 &p(y=L|x_3=S)&=\\frac25\\\\p(y=W|x_3=C)&=\\frac15 &p(y=L|x_3=C)&=\\frac45\\end{aligned}$$\n$$\\begin{aligned}i_H(x_3=S)&=-\\frac35\\log\\frac35-\\frac25\\log\\frac25\\approx0.97\\\\i_H(x_3=C)&=-\\frac15\\log\\frac15-\\frac45\\log\\frac45\\approx0.72\\\\\\Delta(x_3)&=i_H(y)-p(x_3=S)i_H(x_3=S)-p(x_3=C)i_H(x_3=C)\\\\&=0.97-\\frac5{10}\\cdot0.97-\\frac5{10}\\cdot0.72\\\\&=0.125\\end{aligned}$$\nSplit 1: We would split on $x_3$ since it yields the highest information gain.",
           "figureId": "fig-ex02-games"
         }
       ],
@@ -550,24 +530,24 @@
       ],
       "numericChecks": [
         {
-          "label": "Root entropy in bits (4 d.p.)",
-          "expected": 0.97095059445,
-          "tolerance": 5e-05,
-          "displayExpected": "0.9710",
+          "label": "Root entropy in bits (as printed)",
+          "expected": 0.97,
+          "tolerance": 0.00005,
+          "displayExpected": "0.97",
           "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Gain for x₂ (4 d.p.)",
-          "expected": 0.019973094,
-          "tolerance": 5e-05,
-          "displayExpected": "0.0200",
+          "label": "Gain for x₂ (as printed)",
+          "expected": 0.018,
+          "tolerance": 0.00005,
+          "displayExpected": "0.018",
           "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Best gain (4 d.p.)",
-          "expected": 0.12451125,
-          "tolerance": 5e-05,
-          "displayExpected": "0.1245",
+          "label": "Best gain (as printed)",
+          "expected": 0.125,
+          "tolerance": 0.00005,
+          "displayExpected": "0.125",
           "placeholder": "Enter a fraction or decimal"
         }
       ]
@@ -581,26 +561,14 @@
       "difficulty": "hard",
       "source": "Exercise 02 · Problem 6 (WS25/26)",
       "title": "Two labeled curves and a depth constraint",
-      "prompt": "For every integer $i=1,\\ldots,100$, class A contains $(i,i^2)$ and class B contains $(i,125/i)$. Construct a minimum-depth axis-aligned tree among those maximizing training accuracy. Give all thresholds, leaf predictions and the number and identity of misclassified rows. Count depth in edges.",
+      "prompt": "Assume you have a dataset with two-dimensional points from two different classes $C_1$ and $C_2$. The points from class $C_1$ are given by $A=\\{(i,i^2)\\mid i\\in\\{1...100\\}\\}\\subseteq\\mathbb R^2$, while the points from class $C_2$ are $B=\\{(i,\\frac{125}{i})\\mid i\\in\\{1...100\\}\\}\\subseteq\\mathbb R^2$.\n\nConstruct a decision tree of minimal depth that assigns as many data points as possible to the correct class. Provide for each split the feature and corresponding thresholds. How many and which datapoints are missclassified?",
       "formulaRefs": [
         "F1.10"
       ],
       "steps": [
         {
-          "label": "Find an unavoidable error",
-          "content": "**Official solution:**\n\nThe point $(5,25)$ is in both classes. One of the two samples must be misclassified.\n\n**Explanation:** Solving $i^2=125/i$ gives $i^3=125$, hence $i=5$. Identical inputs reach the same leaf."
-        },
-        {
-          "label": "Compare the two sides",
-          "content": "**Official solution:**\n\n- Split the root node on $x_1\\le5$.\n- Split both child nodes on $x_2\\le25$.\n\n**Explanation:** For $i<5$, A is below 25 and B is above it. For $i>5$, their positions reverse."
-        },
-        {
-          "label": "Label the leaves",
-          "content": "**Official solution:**\n\nOnly one sample at $(5,25)$ is misclassified.\n\n**Explanation:** For $x_1\\le5$, predict A if $x_2\\le25$ and B otherwise. For $x_1>5$, reverse these labels, so the only error is the B sample at $(5,25)$."
-        },
-        {
-          "label": "Exclude a stump",
-          "content": "**Official solution:**\n\nThe minimum depth is 2.\n\n**Explanation:** A single $x_1$ test keeps every opposite-label pair together. In $x_2$ order, heights $1,1.25,4$ have labels A, B, A, so one threshold makes another error besides the one at $(5,25)$."
+          "label": "Solution",
+          "content": "• Split root node based on feature $1\\leq5$\n\n• Split both child nodes based on feature $2\\leq25$\n\nOne point $(5,25)$ is in both classes and missclassified."
         }
       ],
       "traps": [
@@ -642,22 +610,14 @@
       "difficulty": "medium",
       "source": "Exercise 02 · Problem 7 (WS25/26)",
       "title": "Comparing distances for a fixed pair",
-      "prompt": "Prove or disprove that $d_2(x,y)\\le d_1(x,y)$ for all $x,y\\in\\mathbb R^d$, where $d_2$ is Euclidean and $d_1$ is Manhattan distance.",
+      "prompt": "You want to perform 1-kNN-classification based on\n\ni) $L_1$-norm\n\nii) $L_2$-norm\n\nProve or disprove: The $L_2$-distance $d_2(\\boldsymbol{x},\\boldsymbol{y})=\\big(\\sum_{i=1}^d(x_i-y_i)^2\\big)^{\\frac12}$ between two points $\\boldsymbol{x},\\boldsymbol{y}\\in\\mathbb R^d$ is always smaller or equal than the $L_1$-distance $d_1(\\boldsymbol{x},\\boldsymbol{y})=\\sum_{i=1}^d|x_i-y_i|$.",
       "formulaRefs": [
         "F1.1"
       ],
       "steps": [
         {
-          "label": "Remove the square root",
-          "content": "**Official solution:**\n\nTrue. Let $\\delta=x-y$.\n$$d_1(x,y)^2=\\left(\\sum_i|\\delta_i|\\right)^2,\\qquad d_2(x,y)^2=\\sum_i|\\delta_i|^2.$$\n\n**Explanation:** Both distances are nonnegative, so squaring preserves their order."
-        },
-        {
-          "label": "Count each pair once",
-          "content": "**Official solution:**\n\n$$d_1^2=\\sum_i|\\delta_i|^2+2\\sum_{i<j}|\\delta_i||\\delta_j|\\ge\\sum_i|\\delta_i|^2=d_2^2.$$\n\n**Explanation:** Every cross term is nonnegative. The factor 2 counts both orders of each pair."
-        },
-        {
-          "label": "Return to distances",
-          "content": "**Official solution:**\n\n$$d_1(x,y)^2\\ge d_2(x,y)^2\\quad\\Rightarrow\\quad d_2(x,y)\\le d_1(x,y).$$\n\n**Explanation:** Taking square roots preserves the inequality. Equality holds exactly when at most one coordinate differs."
+          "label": "Solution",
+          "content": "True, see proof:\n$$\\begin{aligned}&d_1(\\boldsymbol{x},\\boldsymbol{y})^2\\\\&=\\|\\boldsymbol{x}-\\boldsymbol{y}\\|_1^2\\\\&=(\\sum_i|x_i-y_i|)^2\\\\&=(\\sum_i|\\delta_i|)^2\\\\&=\\sum_i|\\delta_i||\\delta_i|+\\sum_i\\sum_{j,j\\ne i}|\\delta_i||\\delta_j|\\\\&\\geq\\sum_i|\\delta_i|^2\\\\&=\\sum_i(x_i-y_i)^2\\\\&=d_2(\\boldsymbol{x},\\boldsymbol{y})^2\\end{aligned}$$\n$\\Rightarrow d_2(\\boldsymbol{x},\\boldsymbol{y})\\leq d_1(\\boldsymbol{x},\\boldsymbol{y})$\n\nwhere $\\boldsymbol\\delta=\\boldsymbol{x}-\\boldsymbol{y}$ and we used that $\\sum_i\\sum_{j,j\\ne i}|\\delta_i||\\delta_j|\\geq0$."
         }
       ],
       "traps": [
@@ -682,23 +642,19 @@
       "difficulty": "medium",
       "source": "Exercise 02 · Problem 8 (WS25/26)",
       "title": "Comparing the rankings of two candidates",
-      "prompt": "Prove or disprove the following claim in $\\mathbb R^2$. If $x$ is the nearest neighbor of $y$ in Euclidean distance, then $x$ is also the nearest neighbor in Manhattan distance.",
+      "prompt": "Prove or disprove: Consider two arbitrary points $\\boldsymbol{x},\\boldsymbol{y}\\in\\mathbb R^2$. If $\\boldsymbol{x}$ is the nearest neighbor of $\\boldsymbol{y}$ regarding the $L_2$-norm then $\\boldsymbol{x}$ is the nearest neighbor of $\\boldsymbol{y}$ regarding the $L_1$-norm.",
       "formulaRefs": [
         "F1.1"
       ],
       "steps": [
         {
-          "label": "Fix a reference candidate",
-          "content": "**Official solution:**\n\nFalse. Consider $y=(0,0)$, $a=(0,-1)$ and $b=(0.5,-0.65)$.\n\n**Explanation:** Both distances to $a$ equal 1. To reverse the order, choose $b=(u,v)$ with $u^2+v^2<1$ and $|u|+|v|>1$."
+          "label": "Counterexample",
+          "content": "Wrong, see counterexample: Consider the three points $\\boldsymbol{y}=(0,0),\\boldsymbol{x}_1=(0,-1),\\boldsymbol{x}_2=(0.5,-0.65)$. Regarding $L_1$-norm the closest neighbor of $\\boldsymbol{y}$ is $\\boldsymbol{x}_1$, regarding $L_2$-norm the closest neighbor of $\\boldsymbol{y}$ is $\\boldsymbol{x}_2$:"
         },
         {
-          "label": "Check a second candidate",
-          "content": "**Official solution:**\n\n$$d_1(y,a)=1,\\qquad d_1(y,b)=0.5+0.65=1.15$$\n$$d_2(y,a)=1,\\qquad d_2(y,b)=\\sqrt{0.25+0.4225}=\\sqrt{0.6725}\\approx0.8201$$\n\n**Explanation:** In the plot, $a$ lies on both boundaries. Point $b$ lies inside the circle but outside the diamond.\n\n**Note:** The sheet prints $0.6725$ as the distance. It is the squared distance $d_2(y,b)^2$.",
+          "label": "Distances",
+          "content": "$$\\begin{aligned}d_1(\\boldsymbol{y},\\boldsymbol{x}_1)&=1\\\\d_1(\\boldsymbol{y},\\boldsymbol{x}_2)&=1.15&&\\to\\text{neareast neighbor : }\\boldsymbol{x}_1\\\\d_2(\\boldsymbol{y},\\boldsymbol{x}_1)&=1\\\\d_2(\\boldsymbol{y},\\boldsymbol{x}_2)&=0.6725&&\\to\\text{neareast neighbor : }\\boldsymbol{x}_2\\end{aligned}$$",
           "figureId": "fig-ex02-order"
-        },
-        {
-          "label": "Evaluate the implication",
-          "content": "**Official solution:**\n\nThe nearest neighbor of $y$ is $a$ under $L_1$ and $b$ under $L_2$.\n\n**Explanation:** Point $b$ is closer than $a$ under $L_2$ but farther away under $L_1$. This single counterexample disproves the claim."
         }
       ],
       "traps": [
@@ -719,31 +675,19 @@
       "moduleId": "ch01-knn-dt",
       "topic": "kNN & Distance Norms",
       "tier": "textbook-exercise",
-      "kind": "numeric",
+      "kind": "derivation",
       "difficulty": "hard",
       "source": "Exercise 02 · Problem 9 (WS25/26)",
       "title": "Implementing and testing 3-NN on Iris",
-      "prompt": "Complete and run the four missing functions in the Exercise 02 notebook. Use Python and NumPy for the implementation. Keep the provided Iris loader with a 75% training split and random state 123. Use $k=3$. Compute pairwise Euclidean distances, retrieve the nearest labels, vote over classes 0–2 and compute test accuracy. Explain how a vote tie is resolved.",
+      "prompt": "Load the notebook exercise_02_notebook.ipynb from Moodle. Fill in the missing code and run the notebook.\n\nNote: We suggest that you use Anaconda for installing Python and Jupyter, as well as for managing packages. We recommend that you use Python 3.\n\nFor more information on Jupyter notebooks, consult the Jupyter documentation.",
       "formulaRefs": [
         "F1.1",
         "F1.2"
       ],
       "steps": [
         {
-          "label": "Compute all pairwise distances",
-          "content": "Inside `euclidean_distance(x1, x2)` use `return np.sqrt(((x1[:, None, :] - x2[None, :, :]) ** 2).sum(axis=2))`. The differences have shape $(M,N,4)$ and the distances $(M,N)$."
-        },
-        {
-          "label": "Retrieve labels by row",
-          "content": "Inside `get_neighbors_labels(X_train, y_train, X_new, k)` compute `dist = euclidean_distance(X_new, X_train)` and use `return y_train[np.argsort(dist, axis=1)[:, :k]]`. Each query has exactly $k$ labels."
-        },
-        {
-          "label": "Count votes",
-          "content": "Inside `get_response(neighbors_labels, num_classes=3)` compute `votes = (neighbors_labels[:, :, None] == np.arange(num_classes)).sum(axis=1)` and use `return votes.argmax(axis=1)`. The first maximum chooses the smallest tied class index after the neighbors are selected."
-        },
-        {
-          "label": "Check the split",
-          "content": "Inside `compute_accuracy` use `return np.mean(y_pred == y_test)`. With 112 training rows and 38 queries, 36 predictions are correct. Accuracy is $36/38\\approx0.9474$."
+          "label": "Solution",
+          "content": "See the solution notebook exercise_solution_02_notebook.html."
         }
       ],
       "traps": [
@@ -759,15 +703,6 @@
         "S24",
         "S15",
         "S17"
-      ],
-      "numericChecks": [
-        {
-          "label": "Test accuracy as a proportion (4 d.p.)",
-          "expected": 0.9473684210526315,
-          "tolerance": 5e-05,
-          "displayExpected": "0.9474",
-          "placeholder": "Enter a fraction or decimal"
-        }
       ]
     },
     {
@@ -781,7 +716,7 @@
       "examYear": "2026R",
       "title": "Weighted 3-NN with ties and an extra class",
       "figureId": "fig-r26-knn",
-      "prompt": "Classify $(4,4)$ using Class 0 points $(1,5),(1,4),(4,5),(5,4)$ and Class 1 points $(1,2),(3,2),(4,2),(5,2)$.\n\nTo resolve distance ties at the $k$-th nearest neighbor, we use a **locally enlarged neighborhood** $N_k(\\mathbf{x})$ that includes **all** training points tied at the $k$-th smallest distance.\n\n**(a)** Classify $(4,4)$ using **unweighted 3-NN** ($w_i = 1$) under both $d_1$ and $d_\\infty$. Show the vote counts.\n**(b)** Repeat with **inverse-distance weights** $w_i = \\frac{1}{d_p(\\mathbf{x}, \\mathbf{x}_i)}$ for $d_1$ and $d_\\infty$.\n**(c)** Now suppose you are an adversary who may insert **one** new training point $\\hat{\\mathbf{x}}$ with a new label $y=2$ into a weighted $k$-NN classifier ($w_i = 1/d_1$, any $k \\le |D|$). Where should you place $\\hat{\\mathbf{x}}$ to guarantee $(4,4)$ is classified as class $2$?",
+      "prompt": "Recall that the $\\ell_p$-distance between two points $\\mathbf{x},\\mathbf{y}\\in\\mathbb R^d$ is defined as\n$$d_p(\\mathbf{x},\\mathbf{y})=\\|\\mathbf{x}-\\mathbf{y}\\|_p=\\left(\\sum_{i=1}^d|x_i-y_i|^p\\right)^{1/p},$$\nwhere the $\\ell_\\infty$-distance is based on the maximum norm and defined as $d_\\infty(\\mathbf{x},\\mathbf{y})=\\max_{i=1,\\ldots,d}|x_i-y_i|$.\n\nMoreover, the weighted k-NN classifier is defined as\n$$\\hat y=\\arg\\max_{c\\in\\mathcal C}\\frac1Z\\sum_{\\mathbf{x}_i\\in\\mathcal N_k(\\mathbf{x})}w_i\\cdot\\mathbb I(y_i=c)\\quad\\text{with}\\quad\\frac1Z=\\sum_{\\mathbf{x}_i\\in\\mathcal N_k(\\mathbf{x})}w_i.$$\nA potential issue in k-NN classification arises when multiple training points are equally distant to the point to be classified, making them all eligible as the k-th nearest neighbor. This can lead to ambiguity in the classification decision, as it is unclear which points should be considered in the majority vote.\n\nOne way to mitigate this is to locally enlarge the neighborhood to include all equally distant k-th nearest neighbors. For example in 1-NN: If there is a tie between two points (both at the same distance), then you would enlarge the neighborhood to include both points, effectively using two neighbors for the 1-NN decision.\n\nWe want to apply this k-NN variant with locally enlarged neighborhood to this binary classification problem:\n\na) Classify the test point (marked by $\\circ$) at coordinates $(4,4)$ using 3-NN with weights $w_i=1$ for the $d_1$ and $d_\\infty$ distances. Justify your answer by showing the weighted votes for each class.\n\nb) Classify the test point (marked by $\\circ$) at coordinates $(4,4)$ using 3-NN with weights $w_i=\\frac{1}{d_p(\\mathbf{x},\\mathbf{x}_i)}$ for the $d_1$ and $d_\\infty$ distances. Justify your answer by showing the weighted votes for each class.\n\nc) Consider any k-NN classifier with weights $w_i=\\frac{1}{d_p(\\mathbf{x},\\mathbf{x}_i)}$ for $p=1$ and $k\\leq|\\mathcal D|$ for the dataset $\\mathcal D$. You are an adversary who may insert one additional training point $\\hat{\\mathbf{x}}$ with the new label 2, with the goal of causing the test point ($\\circ$) to be misclassified as this new third class. Describe where you would place the new training point to achieve this.\n\nJustify your answer.",
       "givens": [
         "The same eight points face two metrics and two voting rules. Make a row for each point with both coordinate gaps.",
         "**Locally enlarged** means the third distance defines a radius. Apply that rule independently to each column before assigning weights.",
@@ -793,20 +728,16 @@
       ],
       "steps": [
         {
-          "label": "Build both distance columns",
-          "content": "$$\\begin{array}{c|cc}\n& d_1 & d_\\infty\\\\ \\hline\n\\text{Class 0}&(4,3,1,1)&(3,3,1,1)\\\\\n\\text{Class 1}&(5,3,2,3)&(3,2,2,2)\n\\end{array}$$\n\n**Explanation:** In the order given, add the absolute coordinate differences for $d_1$ and take their maximum for $d_\\infty$."
+          "label": "a)",
+          "content": "$p=1$: Class 0: 2 votes, Class 1: 1 vote $\\Rightarrow\\hat y=0$\n\n$p=\\infty$: Class 0: 2 votes, Class 1: 3 votes $\\Rightarrow\\hat y=1$"
         },
         {
-          "label": "Include everyone at the cutoff",
-          "content": "**Official solution:**\n\n- $p=1$ — Class 0 gets 2 votes, Class 1 gets 1 vote. $\\hat y=0$.\n- $p=\\infty$ — Class 0 gets 2 votes, Class 1 gets 3 votes. $\\hat y=1$.\n\n**Explanation:** The third distance is 2 in both cases. At that distance $d_1$ includes only $(4,2)$, while $d_\\infty$ includes $(3,2),(4,2),(5,2)$."
+          "label": "b)",
+          "content": "$p=1$: Class 0: 2 votes, Class 1: 1/2 vote $\\Rightarrow\\hat y=0$\n\n$p=\\infty$: Class 0: 2 votes, Class 1: 3/2 votes $\\Rightarrow\\hat y=0$"
         },
         {
-          "label": "Change the votes",
-          "content": "**Official solution:**\n\n- $p=1$ — Class 0 gets 2 votes, Class 1 gets $1/2$ vote. $\\hat y=0$.\n- $p=\\infty$ — Class 0 gets 2 votes, Class 1 gets $3/2$ votes. $\\hat y=0$.\n\n**Explanation:** Each neighbor at distance 1 gets one vote. Each neighbor at distance 2 gets half a vote."
-        },
-        {
-          "label": "Guarantee a new winner",
-          "content": "**Official solution:**\n\nPlace the new point arbitrarily close to $(4,4)$ so that its weight $1/d_1(x,\\hat x)$ exceeds the votes for each other class. Weighted k-NN is sensitive to small distances.\n\n**Explanation:** At $(4.1,4)$ the new point is closest and has weight $10$. All eight original points together have weight at most $8$, so class 2 wins for every allowed $k$.\n\n**Note:** The solution also allows $(4,4)$ itself. This requires a separate rule for distance zero."
+          "label": "c)",
+          "content": "Arbitrary close to (or directly at) coordinates (4,4) such that the weight of the new point $\\frac{1}{d_p(\\mathbf{x},\\hat{\\mathbf{x}})}$ exceeds the votes for the other class. Works because weighted k-NN classifier is sensitive to small distances."
         }
       ],
       "traps": [
@@ -830,7 +761,7 @@
       "examYear": "2025",
       "title": "Misclassification gain and online updates",
       "figureId": "fig-e25-dt",
-      "prompt": "The figure shows the decision boundary of a tree trained on two features $x_1,x_2$. Crosses denote class 0 and filled circles denote class 1. Identify the first split $s$ at the root $t$.\n\n**(a)** Compute the impurity improvement $\\Delta i_E(s, t)$ using **misclassification error** $i_E(t) = 1 - \\max_c \\pi_c$.\n**(b)** Name **two problems** with using misclassification error as the splitting criterion in decision tree learning.\n**(c)** In an **online learning scenario** where a small number of training points are periodically updated (position or label changes), compare how Decision Trees and k-NN respond, and state which is more suitable.",
+      "prompt": "Consider the following decision boundary of a decision tree trained on a two-dimensional dataset with features $x_1,x_2\\in\\mathbb R$ and two classes:\n\na) Compute the improvement $\\Delta(s,t)$ with respect to the first split $s$ at root node $t$ using the misclassification error $i_E(t)$ as impurity measure. Justify your answer.\n\nb) Name two problems of using the misclassification error as impurity measure in decision tree learning.\n\nc) Consider an online learning scenario in which new test points are continously classified. Additionally, consider now that a small number of training samples are updated over time (e.g. their position or label change). Explain how the decision trees discussed in the lecture and k-nearest neighbor classifiers respond to such changes, and discuss which classifier is more suitable in this setting and why. Justify your answer.",
       "givens": [
         "Look for a cut that spans the entire plot. Count each class on both sides before computing the root improvement.",
         "For a majority prediction, which observations contribute to the error? Try moving counts without changing the winning class.",
@@ -842,7 +773,7 @@
       ],
       "numericChecks": [
         {
-          "label": "Improvement ΔiE(s, t)",
+          "label": "Improvement Δ(s, t)",
           "expected": 0.3,
           "tolerance": 0.005,
           "displayExpected": "3/10 = 0.3",
@@ -851,19 +782,19 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Part (a): Compute iE at root and children, then ΔiE",
-          "points": "1 pt",
-          "content": "**Official solution:**\n\nThe first split is $x_2\\le 3.5$.\n$$\\Delta(s,t)=i_E(t)-p_Li_E(t_L)-p_Ri_E(t_R)$$\n$$i_E(t)=1-\\max_c\\pi_c=\\tfrac12$$\n$$i_E(t_L)=\\tfrac15,\\quad i_E(t_R)=\\tfrac15,\\quad p_L=p_R=\\tfrac12$$\n$$\\Delta(s,t)=\\tfrac12-\\tfrac12\\cdot\\tfrac15-\\tfrac12\\cdot\\tfrac15=\\tfrac3{10}=0.3$$\n\n**Explanation:** Only the line $x_2=3.5$ crosses the whole plot, so the cuts at $x_1=4.5$ and $x_1=5.5$ come later. In class order $(0,1)$, the root counts $(5,5)$ split into $(4,1)$ below and $(1,4)$ above it."
+          "label": "a)",
+          "content": "$$\\begin{aligned}&\\Delta(s,t)=i_E(t)-p_L i_E(t_L)-p_R i_E(t_R)\\\\&i_E(t)=1-\\max_c\\pi_c=\\frac12\\\\&i_E(t_L)=\\frac15\\quad i_E(t_R)=\\frac15\\\\&p_L=\\frac12\\quad p_R=\\frac12\\\\&\\Rightarrow\\Delta(s,t)=\\frac12-\\frac12\\cdot\\frac15-\\frac12\\cdot\\frac15=\\frac12-\\frac15=\\frac3{10}\\end{aligned}$$",
+          "points": "1 pt"
         },
         {
-          "label": "Step 2 — Part (b): Two Flaws of Misclassification Error",
-          "points": "1 pt",
-          "content": "**Official solution:**\n\n1. May lead to too early stopping of the tree building due to zero impurity improvement, even though splitting would lead to better class separation.\n2. Not sensitive to changes in class probabilities in the nodes.\n\n**Explanation:** Since $i_E(\\pi)$ is piecewise linear, splitting $(7,3)$ into $(4,1)$ and $(3,2)$ leaves the same three errors and gives $\\Delta i_E=0$. Different splits can also tie, as $\\{(300,100),(100,300)\\}$ and $\\{(200,400),(200,0)\\}$ both give weighted error $0.25$."
+          "label": "b)",
+          "content": "1. May lead to too early stopping of the tree building due to zero impurity improvement, even though splitting would lead to better class separation.\n2. Not sensitive to changes in class probabilities in the nodes.",
+          "points": "1 pt"
         },
         {
-          "label": "Step 3 — Part (c): Online Updates — kNN vs Decision Trees",
-          "points": "2 pts",
-          "content": "**Official solution:**\n\nDecision trees are trained by recursively splitting the training data. Even small changes in the training set can alter the optimal splits and typically require rebuilding the entire tree.\n\nk-NN has no training phase. Only the distances to the changed training points need to be recomputed. Thus k-NN is preferable, as incremental changes can be handled more efficiently without retraining.\n\n**Explanation:** A new root split can send many points to different branches. For a fixed query, moving one stored point changes only its distance, and relabeling it changes only its vote."
+          "label": "c)",
+          "content": "Decision tree are trained by recursively splitting the training data. Even small changes in the training set can alter optimal splits (optimal under a splitting heuristic), which typically requires rebuilding the entire tree to correct the decision boundary.\n\nkNN does not have a training phase, no model needs to be rebuilt. Only requires recomputation of the distances to the changed training points.\n\nThus kNN is preferable, as incremental changes can be handled more efficiently without retraining.",
+          "points": "2 pts"
         }
       ],
       "traps": [
@@ -886,7 +817,7 @@
       "examYear": "2024",
       "title": "Matching 1D k-NN & Decision Tree Regressors to Fitted Prediction Curves",
       "figureId": "fig-e24-plots",
-      "prompt": "You are given 3 training points in 1D: $(-1, 1)$, $(0, 0)$, and $(1, -2)$, marked by $\\times$ above. Identify which plotted curve (**Plot 1, Plot 2, Plot 3, or Plot 4**) matches each regressor and justify briefly. Use midpoint thresholds and ignore exact distance ties. Plot 4 is offset slightly for visibility.\n\n- **(a)** 1-NN regressor with $L_1$ distance and uniform weights\n- **(b)** 2-NN regressor with $L_\\infty$ distance and uniform weights\n- **(c)** 3-NN regressor with $L_1$ distance and uniform weights\n- **(d)** Decision tree regressor with max depth 2 (two splits) and squared-error impurity\n- **(e)** Decision tree regressor with max depth 1 (one split) and squared-error impurity",
+      "prompt": "Plotted below is a dataset of three points $\\{(x_i,y_i)^T\\in\\mathbb R^2\\mid i\\in\\{1,2,3\\}\\}$, each of them marked by an X. The task is to regress $y$ label over the $x$ feature.\n\nFor each of the regressors (a) - (e) listed below identify which plotted line corresponds to it’s optimally-fitted prediction. Multiple regressors can have same optimally-fitted plots. Briefly **justify** each answer.\n\nThe line of Plot 4 is slightly offset to avoid visual overlap with Plots 1 and 2.\n\n(a) 1-NN regressor with $L_1$ distance measure and uniform weight function\n\n(b) 2-NN regressor with $L_\\infty$ distance measure and uniform weight function\n\n(c) 3-NN regressor with $L_1$ distance measure and uniform weight function\n\n(d) Decision tree regressor with maximum depth 2 (i.e. two splits) and squared error impurity function\n\n(e) Decision tree regressor with maximum depth 1 (i.e. one split) and squared error impurity function",
       "givens": [
         "All three inputs lie on a line. You need to match jumps and prediction heights, and a curve may be used twice.",
         "Write both norms for a single coordinate gap. Move the query from left to right, recording where its neighbor set changes.",
@@ -899,16 +830,8 @@
       ],
       "steps": [
         {
-          "label": "Follow the nearest input",
-          "content": "**Official solution:**\n\n(a) Plot 2. It predicts the label $y_i$ of the point closest in absolute $x$ distance.\n\n**Explanation:** The nearest point changes at $-0.5$ and $0.5$, so the predictions from left to right are $1,0,-2$."
-        },
-        {
-          "label": "Average the nearest responses",
-          "content": "**Official solution:**\n\n(b) Plot 1. In 1D, $\\lVert x-x_i\\rVert_\\infty=|x-x_i|$. The prediction is the average $\\frac{y_i+y_j}{2}$ of the two closest points.\n\n(c) Plot 3. It predicts the global average of all three labels.\n\n**Explanation:** For $x<0$ the nearest pair gives $(1+0)/2=0.5$, and for $x>0$ it gives $(0-2)/2=-1$. With all three points the prediction is always $-1/3$."
-        },
-        {
-          "label": "Compare the trees",
-          "content": "**Official solution:**\n\n(d) Plot 2. Split first at $x=0.5$ and then at $x=-0.5$. Each leaf predicts its single label $y_i$.\n\n(e) Plot 4. The split at $x=0.5$ gives the highest gain in purity. Each leaf predicts its average label.\n\n**Explanation:** Splitting at $-0.5$ groups $0,-2$ with squared error $2$, while splitting at $0.5$ groups $1,0$ with error $0.5$. The better split predicts $0.5$ and $-2$."
+          "label": "Solution",
+          "content": "(a) Plot 2, as it predicts the label $y_i$ of the point $i$ closest in absolute $x$ distance.\n\n(b) Plot 1, since, in 1D, $\\|x-x_i\\|_\\infty=|x-x_i|$ and hence it predicts the average label $\\frac{y_i+y_j}{2}$ of the two points $i,j$ closest in absolute $x$ distance.\n\n(c) Plot 3, as it predicts the global average among all three labels.\n\n(d) Plot 2, e.g., perform first split at $x=0.5$ and second split at $x=-0.5$, all leaves only contain a single value $y_i$ which is predicted.\n\n(e) Plot 4, as the split at $x=0.5$ leads to the highest-possible gain in purity and the output is the average label in each of the leaves."
         }
       ],
       "traps": [
@@ -931,7 +854,7 @@
       "examYear": "2023R",
       "title": "Reduced Error Pruning Using Training Counts & Validation Accuracy",
       "figureId": "fig-r23-pruning",
-      "prompt": "The tree classifies $x\\in\\mathbb R^2$ by majority vote. Each leaf lists its training counts $(C_0,C_1)$. The scatter plot shows a separate validation set. Pruning a split replaces its entire subtree with one leaf.\n\n**(a)** Give the predictions at $L_1,\\ldots,L_4$ and derive the new leaf prediction for each possible prune at (1), (2) or (3).\n**(b)** You may prune **at most one** split node, including its descendants. Route all six validation points using the strict $>$ tests. Compare validation accuracy for the original tree and each of the three pruned trees. Which decision is optimal?",
+      "prompt": "You are given a trained decision tree $\\mathbb T:\\mathbb R^2\\to\\{0,1\\}$ for binary classification, where the predictions shall be obtained via majority vote. The task is to prune the tree $\\mathbb T$ given the validation dataset (see task b).\n\nThe decision tree obtained from the training data is given below with the three split nodes ①, ②, and ③. $C_y$ denotes the training data label counts for class $y\\in\\{0,1\\}$ at the respective leaf nodes.\n\nHint: Recall that removing a specific split node will also cause the removal of all descendant nodes.\n\na) What are the training predictions for the leaf nodes of $\\mathbb T$? Moreover, **derive** the predictions at the new leaf nodes after pruning either split node ①, ②, or ③.\n\nb) **Derive** the optimal pruning decision for the validation data in the subsequent plot if we prune at most one split node (including its children) in $\\mathbb T$.\n\nFor pruning, you shall use the validation dataset plotted next and, as error metric, the validation accuracy $A(\\mathbb T')$ for (pruned) tree $\\mathbb T'$.",
       "givens": [
         "Use the tree for training counts and the scatter plot for validation labels. Which set determines a new leaf prediction?",
         "Removing a split collapses every descendant. Pool the training counts before assigning the new leaf label.",
@@ -944,24 +867,20 @@
         {
           "label": "Best validation accuracy with at most one prune (4 d.p.)",
           "expected": 0.8333333333333334,
-          "tolerance": 5e-05,
+          "tolerance": 0.00005,
           "displayExpected": "5/6 ≈ 0.8333",
           "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
         {
-          "label": "Step 1 — Part (a): Training Predictions Before & After Pruning",
-          "points": "3.5 pts",
-          "content": "**Official solution:**\n\nFrom left to right, the leaf predictions are $1,0,1,0$.\n\n- Prune (1). $(C_0,C_1)=(9+7+8+10,12+6+9+8)=(34,35)\\Rightarrow\\hat y=1$.\n- Prune (2). $(C_0,C_1)=(9+7,12+6)=(16,18)\\Rightarrow\\hat y=1$.\n- Prune (3). $(C_0,C_1)=(8+10,9+8)=(18,17)\\Rightarrow\\hat y=0$.\n\n**Explanation:** Add the training counts of all leaves below the removed split. The larger count determines the new prediction."
+          "label": "a)",
+          "content": "The predictions for the leaf nodes are from left to right $\\hat y=1$, $\\hat y=0$, $\\hat y=1$, and $\\hat y=0$, respectively.\n\n• ① Pruning the entire tree will yield $C_{y=0}=34$ and $C_{y=1}=35$. Thus, the prediction is $\\hat y_{(1)}=1$.\n\n• ② Pruning will yield $C_{y=0}=16$ and $C_{y=1}=18$. Thus, the prediction is $\\hat y_{(2)}=1$.\n\n• ③ Pruning will yield $C_{y=0}=18$ and $C_{y=1}=17$. Thus, the prediction is $\\hat y_{(3)}=0$.",
+          "points": "3.5 pts"
         },
         {
-          "label": "(b) Route the validation points and score the original tree",
-          "content": "**Official solution:**\n\n$A(T)=(2+1+0+1)/6=4/6=2/3$.\n\n| Point | True class | Leaf | Original | Prune (1) | Prune (2) | Prune (3) |\n|---|---|---|---|---|---|---|\n| (1, 2) | 1 | $L_1$ | 1 | 1 | 1 | 1 |\n| (1.5, 2) | 1 | $L_1$ | 1 | 1 | 1 | 1 |\n| (1, 1) | 0 | $L_2$ | 0 | 1 | 1 | 0 |\n| (1.5, 1) | 1 | $L_2$ | 0 | 1 | 1 | 0 |\n| (0.25, 1.5) | 0 | $L_3$ | 1 | 1 | 1 | 0 |\n| (0, 1.5) | 0 | $L_4$ | 0 | 1 | 0 | 0 |\n| Correct | — | — | 4/6 | 3/6 | 4/6 | 5/6 |\n\n**Explanation:** At the root, $x_1>0.5$ leads to (2), otherwise to (3). Equality always takes the false branch."
-        },
-        {
-          "label": "Compare one prune at a time",
-          "content": "**Official solution:**\n\n- $A(T\\setminus T_{(1)})=3/6=1/2$.\n- $A(T\\setminus T_{(2)})=4/6=2/3$.\n- $A(T\\setminus T_{(3)})=5/6$.\n\nIt is optimal to prune node (3) since this improves validation accuracy from $2/3$ to $5/6$.\n\n**Explanation:** The new leaf predicts 0 for the last two points, getting both right. The other leaves still give two correct predictions at $L_1$ and one at $L_2$.",
+          "label": "b)",
+          "content": "• $A(\\mathbb T)=4/6=2/3$ (left to right - L1: 2 correct predictions, L2: 1 correct predictions, L3: 0 correct predictions, L4: 1 correct predictions)\n\n• $A(\\mathbb T\\setminus\\mathbb T_{(1)})=3/6=1/2$ (3 correct and 3 incorrect predictions)\n\n• $A(\\mathbb T\\setminus\\mathbb T_{(2)})=4/6=2/3$ (ii: 3 correct predictions, L3: 0 correct predictions, L4: 1 correct predictions)\n\n• $A(\\mathbb T\\setminus\\mathbb T_{(3)})=5/6$ (iii: 2 correct predictions, L1: 2 correct predictions, L2: 1 correct predictions)\n\nGiven the validation data, it is optimal to prune decision node iii) since it improves the accuracy from 2/3 to 5/6.",
           "points": "2 pts"
         }
       ],
@@ -984,7 +903,7 @@
       "source": "Exam 2023 · P1 (4.5 pts)",
       "examYear": "2023",
       "title": "A greedy regression split on four observations",
-      "prompt": "You are fitting a depth-1 regression tree using greedy binary splits on a 1D dataset:\n\n| Sample # | Feature $x$ | Target $y$ |\n| :---: | :---: | :---: |\n| 1 | $0.1$ | $0$ |\n| 2 | $0$ | $-1$ |\n| 3 | $1.3$ | $4$ |\n| 4 | $0.4$ | $1$ |\n\nLeaf predictions are leaf means $\\bar{y}$, and the split criterion is Squared Error Gain:\n$$g(Y, Y_L, Y_R) = e(Y) - e(Y_L) - e(Y_R), \\quad e(Y) = \\sum_{y_i \\in Y}(y_i - \\bar{y})^2$$\n\n**(a)** Should we **minimize** or **maximize** $g(Y, Y_L, Y_R)$? Justify.\n**(b)** List the leaf predictions for all three non-trivial binary splits of $x$.\n**(c)** Compute $g(Y, Y_L, Y_R)$ for each split and select the best one.",
+      "prompt": "You want to approach a regression problem using a decision tree. You are given the subsequent dataset consisting of a single feature and one regression target.\n\n| | Feature $x$ | Target $y$ |\n|---|---|---|\n| 1 | 0.1 | 0 |\n| 2 | 0 | -1 |\n| 3 | 1.3 | 4 |\n| 4 | 0.4 | 1 |\n\nThe predictions are obtained via averaging the labels of the corresponding leaf nodes. We construct the tree greedily using binary splits. As split criterion the Squared Error gain $g(\\mathcal Y,\\mathcal Y_L,\\mathcal Y_R)=e(\\mathcal Y)-e(\\mathcal Y_L)-e(\\mathcal Y_R)$ is optimized. $\\mathcal Y$ denotes the set of regression targets $y$ before the split, while $\\mathcal Y_L,\\mathcal Y_R$ are the two sets of regression targets after applying a prospective split. The Squared Error is defined as $e(\\mathcal Y)=\\sum_{y_i\\in\\mathcal Y}(y_i-\\bar y)^2$ with prediction $\\bar y$.\n\na) To improve the purity do we need to minimize or maximize the Squared Error gain? **Justify** your answer!\n\nb) Calculate the predictions for all possible binary splits resulting in depth 1 trees.\n\nc) Which of the possible binary splits in (b) results in the best possible split of the data. **Justify** your answer!",
       "givens": [
         "You have four paired observations. A threshold partitions them by feature value, so sort the pairs together.",
         "**Non-trivial** excludes empty leaves. Mark the gaps between consecutive distinct inputs and recompute each side’s mean.",
@@ -1011,19 +930,19 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Part (a): Maximize g",
-          "points": "0.5 pts",
-          "content": "**Official solution:**\n\nA split is perfectly pure if both $e(Y_L)$ and $e(Y_R)$ are zero. Thus we must maximize $g(Y,Y_L,Y_R)$.\n\n**Explanation:** The parent error is fixed, so a smaller sum of child errors gives a larger gain."
+          "label": "a)",
+          "content": "A split becomes perfectly pure if $e(\\mathcal Y_L)$ and $e(\\mathcal Y_R)$ both resolve to zero. Thus, we must maximize $g(\\mathcal Y,\\mathcal Y_L,\\mathcal Y_R)$.",
+          "points": "0.5 pts"
         },
         {
-          "label": "Step 2 — Part (b): Sort by x & List All 3 Candidate Splits",
-          "points": "1.5 pts",
-          "content": "**Official solution:**\n\n- (a) $\\{2\\}$ vs. $\\{1,4,3\\}$ predicts $-1$ vs. $5/3$.\n- (b) $\\{2,1\\}$ vs. $\\{4,3\\}$ predicts $-0.5$ vs. $2.5$.\n- (c) $\\{2,1,4\\}$ vs. $\\{3\\}$ predicts $0$ vs. $4$.\n\n**Explanation:** Sorting by $x$ gives samples $2,1,4,3$ with targets $-1,0,1,4$. Cut at each gap and average the targets on each side."
+          "label": "b)",
+          "content": "The possible splits are (a) $\\{2\\}$ vs. $\\{1,4,3\\}$, (b) $\\{2,1\\}$ vs. $\\{3,4\\}$, (c) $\\{2,1,4\\}$ vs. $\\{3\\}$. The predictions are $-1$ vs. $5/3$, $-0.5$ vs. $2.5$, and $0$ vs. $4$, correspondingly.\n\nOf course there are also naïve splits where all samples end up at one leaf node (i.e, $\\{\\}$ vs. $\\{2,1,4,3\\}$ and $\\{2,1,4,3\\}$ vs. $\\{\\}$). However, these are obviously not improving purity and, therefore, are not considered here.",
+          "points": "1.5 pts"
         },
         {
-          "label": "Step 3 — Part (c): Compute e(Y) and Gain g for Each Split",
-          "points": "2.5 pts",
-          "content": "**Official solution:**\n\n$\\bar y=(-1+0+1+4)/4=1$.\n$$e(Y)=(-1-1)^2+(0-1)^2+(1-1)^2+(4-1)^2=14$$\n\n- (a) $e_L=0$, $e_R=(25+4+49)/9=78/9=8\\tfrac23$, so $g_1=14-0-8\\tfrac23=5\\tfrac13$.\n- (b) $e_L=0.5$, $e_R=2.25+2.25=4.5$, so $g_2=14-0.5-4.5=9$.\n- (c) $e_L=1+0+1=2$, $e_R=0$, so $g_3=14-2-0=12$.\n\nSplit (c), $\\{2,1,4\\}$ vs. $\\{3\\}$, is best since it has the highest purity gain.\n\n**Explanation:** For example, $x\\le0.85$ isolates the target $4$ on the right. Only the three targets $-1,0,1$ contribute to the remaining error.\n\n**Note:** The sheet labels both child errors with $L$. The second error in each pair is $e_R$."
+          "label": "c)",
+          "content": "For split (a) the Squared error gain resolves to $g(\\mathcal Y,\\mathcal Y_L,\\mathcal Y_R)=e(\\mathcal Y)-e(\\mathcal Y_L)-e(\\mathcal Y_R)$ with $e(\\mathcal Y)=(-1-1)^2+(0-1)^2+(1-1)^2+(4-1)^2=14$ and\n\n• (a) $e(\\mathcal Y_L^{(a)})=(-1-(-1))^2=0$, $e(\\mathcal Y_L^{(a)})=(0-5/3)^2+(1-5/3)^2+(4-5/3)^2=(5/3)^2+(2/3)^2+(7/3)^2=25/9+4/9+49/9=78/9=72/9+6/9=8+2/3$. Thus, $g(\\mathcal Y,\\mathcal Y_L^{(a)},\\mathcal Y_R^{(a)})=14-0-(8+2/3)=5+1/3$\n\n• (b) $e(\\mathcal Y_L^{(b)})=(-1-(-0.5))^2+(0-(-0.5))^2=1/2$, $e(\\mathcal Y_L^{(b)})=(1-2.5)^2+(4-2.5)^2=2.25+2.25=4.5$. Thus, $g(\\mathcal Y,\\mathcal Y_L^{(b)},\\mathcal Y_R^{(b)})=14-0.5-4.5=9$\n\n• (c) $e(\\mathcal Y_L^{(c)})=(-1-0)^2+(0-0)^2+(1-0)^2=1+0+1=2$, $e(\\mathcal Y_L^{(c)})=(4-4)^2=0$. Thus, $g(\\mathcal Y,\\mathcal Y_L^{(c)},\\mathcal Y_R^{(c)})=14-2-0=12$\n\nSplit (c) $\\{2,1,4\\}$ vs. $\\{3\\}$ is the best since it has the highest purity gain.\n\nFor (a) one could also bound $e(\\mathcal Y_L^{(a)})=(0-5/3)^2+(1-5/3)^2+(4-5/3)^2>(1.5)^2+(1.5)^2+(2)^2=2.25+2.25+4=8.5$ and thus, $g(\\mathcal Y,\\mathcal Y_L^{(a)},\\mathcal Y_R^{(a)})<14-0-8.5=5+5$ to come to the same conclusion.",
+          "points": "2.5 pts"
         }
       ],
       "traps": [
@@ -1046,7 +965,7 @@
       "examYear": "2022R",
       "title": "Exact Fraction Gini Index & Split Improvement $\\Delta i_G$",
       "figureId": "fig-r22-gini",
-      "prompt": "The plot shows class 0 as open circles and class 1 as crosses. Apply the tree on the right to the plotted data. Give each answer as a single fraction.\n\n**(a)** Calculate $i_G(t_{\\text{root}})$, $i_G(t_{x_1 \\le 0})$, and $i_G(t_{x_1 > 0})$ as exact fractions.\n**(b)** Calculate the Gini improvement $\\Delta i_G$ caused by this split as a single fraction.",
+      "prompt": "Consider the following two-dimensional classification dataset with classes “0” ($\\circ$ marker) and 1 (x marker) and the corresponding decision tree:\n\na) Calculate the Gini index $i_G(t_{\\mathrm{root}})$ of the root node, $i_G(t_{x_1\\leq0})$ of the left node, and $i_G(t_{x_1>0})$ of the right node. Simplify your results to a single fraction, i.e. $\\frac ab$.\n\nb) Calculcate the improvement $\\Delta i_G$ of the Gini index caused by the first split. Simplify your results to a single fraction, i.e. $\\frac ab$.",
       "givens": [
         "You need three local impurities and one improvement. Keep the sample size of each node next to its class counts.",
         "Use a node’s own denominator for its class proportions. What happens to the squared proportions in a single-class child?",
@@ -1088,14 +1007,14 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Part (a): Node Gini Indices via 1 − Σπ²",
-          "points": "3 pts",
-          "content": "**Official solution:**\n\n- $i_G(t_{\\text{root}})=1-(4/10)^2-(6/10)^2=\\frac{48}{100}=\\frac{12}{25}$.\n- $i_G(t_{x_1\\le0})=1-(4/6)^2-(2/6)^2=\\frac{16}{36}=\\frac49$.\n- $i_G(t_{x_1>0})=1-(0/4)^2-(4/4)^2=0$.\n\n**Explanation:** The left child contains four circles and two crosses. The right child contains only crosses, so it is pure."
+          "label": "a)",
+          "content": "• $i_G(t_{\\mathrm{root}})=1-(\\frac4{10})^2-(\\frac6{10})^2=\\frac{48}{100}$.\n\n• $i_G(t_{x_1\\leq0})=1-(\\frac46)^2-(\\frac26)^2=\\frac{16}{36}$.\n\n• $i_G(t_{x_1>0})=1-(\\frac04)^2-(\\frac44)^2=0$.",
+          "points": "3 pts"
         },
         {
-          "label": "Step 2 — Part (b): Weighted Improvement ΔiG",
-          "points": "2 pts",
-          "content": "**Official solution:**\n\n$$\\Delta i_G=i_G(t_{\\text{root}})-p_Li_G(t_L)-p_Ri_G(t_R)$$\n$$=\\frac{48}{100}-\\frac6{10}\\cdot\\frac{16}{36}-\\frac4{10}\\cdot0=\\frac{128}{600}=\\frac{16}{75}$$\n\n**Explanation:** Weight the left and right impurities by their shares of the ten samples, $6/10$ and $4/10$."
+          "label": "b)",
+          "content": "$$\\begin{aligned}&\\Delta i_G &&(1.1)\\\\=&i_G(t_{\\mathrm{root}})-p(x_1\\leq0)\\cdot i_G(t_{x_1\\leq0})-p(x_1>0)\\cdot i_G(t_{x_1>0})&&(1.2)\\\\=&\\frac{48}{100}-\\frac6{10}\\cdot\\frac{16}{36}-\\frac4{10}\\cdot0&&(1.3)\\\\=&\\frac{128}{600}.&&(1.4)\\end{aligned}$$",
+          "points": "2 pts"
         }
       ],
       "traps": [
@@ -1116,7 +1035,7 @@
       "source": "Retake 2019 · P1 (4 pts) · Ex 02 P3 · Cover dated 11 July 2020 (Endterm)",
       "examYear": "2019R",
       "title": "Vehicle features in different units",
-      "prompt": "You train a k-NN classifier on vehicle data (at least 100 samples per class):\n\n| Horsepower (PS) | Acceleration [s] | Max Velocity [km/h] | Cylinder Capacity [cm³] | Weight [kg] | Class |\n| :---: | :---: | :---: | :---: | :---: | :---: |\n| 150 | 12.5 | 178 | 1968 | 2001 | van |\n| 600 | 3.6 | 250 | 3996 | 2150 | car |\n| 113 | 3.5 | 200 | 937 | 227 | motorcycle |\n\nThe model performs poorly on the test set.\n**(a)** Name **at least two** likely causes and explain how to fix each.\n**(b)** Would a **Decision Tree** suffer from the same problems? Justify each point rigorously.",
+      "prompt": "a) Assume you use a KNN-classifier on the following training data, that contains at least 100 samples of each class.\n\n| PS | acceleration | max. velocity [km/h] | cylinder capacity [cm³] | weight [kg] | class |\n|---|---|---|---|---|---|\n| 150 | 12.5 | 178 | 1968 | 2001 | van |\n| 600 | 3.6 | 250 | 3996 | 2150 | car |\n| 113 | 3.5 | 200 | 937 | 227 | motorcycle |\n| . . . | . . . | . . . | . . . | . . . | . . . |\n\nYou observe that the obtained model performs bad on the test set. What might be the problem? Name at least two possible problems and explain how you would solve them.\n\nb) Would a decision tree have the same problems? Justify your answer.",
       "givens": [
         "The table supplies physical units and example magnitudes. The question asks for possible explanations and a separate tree comparison for each.",
         "Convert one column to a different unit. Track the effect on a distance and on the ordering along that feature.",
@@ -1127,14 +1046,14 @@
       ],
       "steps": [
         {
-          "label": "Step 1 — Part (a): Likely Problems for k-NN & Fixes",
-          "points": "2 pts",
-          "content": "**Official solution:**\n\n1. Different feature ranges. Standardize the data using $x'_{i,j}=(x_{i,j}-\\mu_j)/\\sigma_j$.\n2. Poor choice of $k$. Optimize $k$ by grid search.\n3. Shift between training and test sets. Choose both sets from the same distribution.\n\n**Explanation:** A difference of $2028$ in cylinder capacity can dominate a difference of $8.9$ in acceleration. Fit the scaling on the training fold and compare values of $k$ on the validation fold."
+          "label": "a)",
+          "content": "Problem: different range of the features\n\n$\\Rightarrow$ features are equally important but have different impact on the model\n\nStandardize the data: $x'_i=\\frac{x_i-\\mu_i}{\\delta_i}$\n\nProblem: bad hyperparameter $k$\n\n$\\Rightarrow$ optimize hyperparameter k (gird-search)\n\nProblem: shift between training and test set\n\n$\\Rightarrow$ Choose training and test set such that they are from the same distribution",
+          "points": "2 pts"
         },
         {
-          "label": "Step 2 — Part (b): Does a Decision Tree Have the Same Problems?",
-          "points": "2 pts",
-          "content": "**Official solution:**\n\n1. Different feature ranges? No. Each split tests a single feature against a threshold. Misclassification error, entropy and Gini depend on the class counts on either side.\n2. Poor choice of $k$? No. A decision tree has no hyperparameter $k$.\n3. Shift between training and test sets? Yes. The tree may perform poorly on a different population.\n\n**Explanation:** Multiplying both $x_d$ and its threshold by $1000$ leaves every point on the same side of the split. A tree still has other hyperparameters, such as maximum depth and minimum leaf size."
+          "label": "b)",
+          "content": "Problem: different range of the reatures $\\Rightarrow$ No.\n\nDecision trees can handle features of different scale, because the splits/decision boundaries are computed based misclassification rate, entropy or Gini index. All these measures depend on the labels of the data-point and are computed based on distinguishing if the currently considered feature x is smaller or larger than a threshold. Only feature x influences these measure (for the considered split/test), the other ones don’t. Thus, the scale of the features is not important.\n\nProblem: bad hyperparameters $\\Rightarrow$ No, there is no hyperparameter k\n\nProblem: shift between training and test set $\\Rightarrow$ Yes.",
+          "points": "2 pts"
         }
       ],
       "traps": [
@@ -1156,7 +1075,7 @@
       "source": "Retake 2018 · P1 (4 pts)",
       "examYear": "2018R",
       "title": "Capacity of binary and continuous trees",
-      "prompt": "You build a binary decision tree on a dataset of $N$ samples, each with $k$ features ($k \\le N$).\n\n**(a)** If all $k$ features are **binary** ($x_j \\in \\{0, 1\\}$), what are the maximum possible number of leaf nodes and the maximum depth of the tree?\n**(b)** If all $k$ features are **continuous** ($x_j \\in \\mathbb{R}$), what are the maximum possible number of leaf nodes and the maximum depth of the tree?",
+      "prompt": "Assume you want to build a decision tree. Your data set consists of $N$ samples, each with $k$ features ($k\\leq N$).\n\na) If the features are binary, what is the maximum possible number of leaf nodes and the maximum depth of your decision tree?\n\nb) If the features are continuous, what is the maximum possible number of leaf nodes and the maximum depth of your decision tree?",
       "givens": [
         "Count distinct feature patterns and nonempty leaves. When discussing depth, specify how you count the path from the root.",
         "Follow one branch after a binary test. Can the same feature still separate its remaining samples? Repeat for a real threshold.",
@@ -1167,18 +1086,14 @@
       ],
       "steps": [
         {
-          "label": "(a) Binary features — marking key",
-          "points": "2 pts",
-          "content": "**Official solution:**\n\nEach feature can only be used once on a path from the root to a leaf.\n\n- Maximum number of leaf nodes: $\\min(2^k,N)$.\n- Maximum depth: $k$.\n\n**Explanation:** A binary test fixes that feature for the rest of the path. There are at most $2^k$ distinct patterns and at most $N$ nonempty leaves."
+          "label": "a)",
+          "content": "Each feature can only be used once on a path from the root to the leaf.\n\nMaximum number of leaf nodes: $\\min(2^k,N)$ **1pt.**\n\nMaximum depth: $k$ **1pt.**",
+          "points": "2 pts"
         },
         {
-          "label": "(b) Continuous features — marking key",
-          "points": "2 pts",
-          "content": "**Official solution:**\n\nEach feature can be used multiple times on a path from the root to a leaf.\n\n- Maximum number of leaf nodes: $N$.\n- Maximum depth: $N$.\n\n**Explanation:** With distinct values of one continuous feature, successive thresholds can isolate one sample at a time. The longest path then contains $N$ nodes."
-        },
-        {
-          "label": "Note on counting depth",
-          "content": "**Note:** The key does not specify how depth is counted. With root depth zero and nonempty children, the tight bounds in edges are $\\min(k,N-1)$ for binary features and $N-1$ for continuous features. Each split leaves at least one sample on the other branch, so even $k=N$ allows only $N-1$ splits. A fresh binary indicator can isolate one sample at each split."
+          "label": "b)",
+          "content": "Each feature can be used multiple times on a path from the root to the leaf.\n\nMaximum number of leaf nodes: $N$ **1pt.**\n\nMaximum depth: $N$ **1pt.**",
+          "points": "2 pts"
         }
       ],
       "traps": [
@@ -1200,7 +1115,7 @@
       "source": "Exam 2018 · P1 (5 pts) · Ex 02 P5",
       "examYear": "2018",
       "title": "Entropy at the root and after a split",
-      "prompt": "Predict whether machine learning will beat the world champion of a game within five years. The features describe team or individual play ($x_1$), mental or physical activity ($x_2$), and skill or chance ($x_3$). The outcome $y$ is a win or loss.\n\n| Game | $x_1$ | $x_2$ | $x_3$ | $y$ |\n|---|---|---|---|---|\n| 1 | T | M | S | W |\n| 2 | I | M | S | W |\n| 3 | T | P | S | W |\n| 4 | I | M | C | W |\n| 5 | T | P | S | L |\n| 6 | I | M | C | L |\n| 7 | T | P | C | L |\n| 8 | T | P | C | L |\n| 9 | T | P | C | L |\n| 10 | I | P | S | W |\n\nUse the supplied logarithm table.\n\n| $x$ | 0.10 | 0.2 | 0.25 | 0.33 | 0.50 | 0.66 | 0.75 | 0.8 | 1.0 |\n|---|---|---|---|---|---|---|---|---|---|\n| $\\log_2 x$ | −3.32 | −2.32 | −2.0 | −1.60 | −1.0 | −0.60 | −0.42 | −0.32 | 0.0 |\n\n**(a)** Calculate the entropy of the class labels.\n**(b)** Build an optimal depth-one decision tree using entropy as the impurity measure. Compare the information gains for all three attributes and identify the root.",
+      "prompt": "You are developing a model to classify games at which machine learning will beat the world champion within five years. The following table contains the data you have collected.\n\n| $x_1$ (Team or Individual) | $x_2$ (Mental or Physical) | $x_3$ (Skill or Chance) | $y$ (Win or Lose) |\n|---|---|---|---|\n| T | M | S | W |\n| I | M | S | W |\n| T | P | S | W |\n| I | P | C | W |\n| T | P | S | L |\n| I | M | C | L |\n| T | P | C | L |\n| T | P | C | L |\n| T | P | C | L |\n| I | P | S | W |\n\nYou can look up the value of $\\log_2(x)$ in this table:\n\n| $x$ | 0.10 | 0.2 | 0.25 | 0.33 | 0.50 | 0.66 | 0.75 | 0.8 | 1.0 |\n|---|---|---|---|---|---|---|---|---|---|\n| $\\log_2(x)$ | -3.32 | -2.32 | -2.0 | -1.60 | -1.0 | -0.60 | -0.42 | -0.32 | 0.0 |\n\na) Calculate the entropy $i_H(y)$ of the class labels $y$.\n\nb) Build the optimal decision tree of depth 1 using entropy as the impurity measure.\n\nWhich attribute is selected as the root of the decision tree?",
       "givens": [
         "Count the W and L entries in the outcome column. Use base-two logarithms for entropy in bits.",
         "Compute the win fraction inside each branch, then weight each branch entropy by its share of all games.",
@@ -1222,35 +1137,35 @@
           "label": "Largest information gain using the supplied logarithms",
           "expected": 0.28,
           "tolerance": 0.015,
-          "displayExpected": "0.28 (table), ≈ 0.278072 with full-precision logs",
+          "displayExpected": "0.28",
           "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
         {
-          "label": "(a) Calculate the root entropy",
-          "points": "1 pt",
-          "content": "**Official solution:**\n\n$P(W)=P(L)=1/2$. For $h(p)=-p\\log_2p-(1-p)\\log_2(1-p)$,\n$$H=h(1/2)=-\\tfrac12(-1)-\\tfrac12(-1)=1\\text{ bit}.$$\n\n**Explanation:** Five wins and five losses make the two labels equally likely.\n\n**Note:** The printed entropy formula omits the minus sign."
+          "label": "a)",
+          "content": "$p(y=W)=p(y=L)=1/$ **-0.25pt. for each calculation mistake**\n\n$H(y)=p(y=W)\\log p(y=W)+p(y=L)\\log p(y=L)=1$",
+          "points": "1 pt"
         },
         {
-          "label": "(b) Test x₁ — team or individual",
-          "points": "1 pt",
-          "content": "**Official solution:**\n\n$P(W\\mid T)=2/6$, $P(W\\mid I)=3/4$.\n$$H_T=h(2/6)\\approx-\\tfrac13(-1.60)-\\tfrac23(-0.60)\\approx0.93,$$\n$$H_I=h(3/4)\\approx-\\tfrac34(-0.42)-\\tfrac14(-2.0)=0.815.$$\n$$G_1=1-\\tfrac6{10}H_T-\\tfrac4{10}H_I\\approx0.12.$$\n\n**Explanation:** Team games account for six of the ten rows, so their entropy gets weight $6/10$."
+          "label": "b) x1",
+          "content": "Splitting on $x_1$: **1pt total, -0.25pt. for each calculation mistake**\n$$\\begin{aligned}p(y=W|x_1=T)&=2/6\\qquad p(y=W|x_1=I)=3/4\\\\i_H(x_1=T)&=1/3\\cdot\\log(1/3)+2/3\\cdot\\log(2/3)\\approx0.93\\\\i_H(x_1=I)&=3/4\\cdot\\log(3/4)+1/4\\cdot\\log(1/4)=0.815\\\\\\Delta(x_1)&=1-\\frac6{10}\\cdot0.93-\\frac4{10}\\cdot0.815\\approx0.12\\end{aligned}$$",
+          "points": "1 pt"
         },
         {
-          "label": "Test x₂ — mental or physical",
-          "points": "1 pt",
-          "content": "**Official solution:**\n\n$P(W\\mid M)=3/4$, $P(W\\mid P)=2/6$.\n$$H_M=h(3/4)\\approx-\\tfrac34(-0.42)-\\tfrac14(-2.0)=0.815,$$\n$$H_P=h(2/6)\\approx-\\tfrac13(-1.60)-\\tfrac23(-0.60)\\approx0.93.$$\n$$G_2=1-\\tfrac4{10}H_M-\\tfrac6{10}H_P=G_1\\approx0.12.$$\n\n**Explanation:** The two groups have the same class counts as for $x_1$, in reverse order.\n\n**Note:** Mental games 1, 2, 4 and 6 have three wins and one loss. The printed $1/4$ is the loss probability."
+          "label": "b) x2",
+          "content": "Splitting on $x_2$: **1pt total, -0.25pt. for each calculation mistake**\n$$\\begin{aligned}p(y=W|x_2=M)&=1/4\\qquad p(y=W|x_2=P)=2/6\\\\\\Delta(x_2)&=\\Delta(x_1)\\end{aligned}$$",
+          "points": "1 pt"
         },
         {
-          "label": "Test x₃ — skill or chance",
-          "points": "1 pt",
-          "content": "**Official solution:**\n\n$P(W\\mid S)=4/5$, $P(W\\mid C)=1/5$.\n$$H_S=h(4/5)\\approx-\\tfrac45(-0.32)-\\tfrac15(-2.32)=0.72,$$\n$$H_C=h(1/5)\\approx-\\tfrac15(-2.32)-\\tfrac45(-0.32)=0.72.$$\n$$G_3\\approx1-\\tfrac12(0.72)-\\tfrac12(0.72)=0.28.$$\n\n**Explanation:** Swapping the win and loss probabilities leaves entropy unchanged.\n\n**Note:** With full-precision logs, $G_3=1-h(1/5)\\approx0.278071905$."
+          "label": "b) x3",
+          "content": "Splitting on $x_3$: **1pt total, -0.25pt. for each calculation mistake**\n$$\\begin{aligned}p(y=W|x_3=S)&=4/5\\qquad p(y=W|x_3=C)=1/5\\\\i_H(x_3=S)&=4/5\\cdot\\log(4/5)+1/5\\cdot\\log(1/5)\\approx\\frac{3.6}5\\\\\\Delta(x_3)&=1-\\frac12\\frac{3.6}5-\\frac12\\frac{3.6}5=1-\\frac{3.6}5=\\frac{1.4}5=0.28\\end{aligned}$$",
+          "points": "1 pt"
         },
         {
-          "label": "Select the root",
-          "points": "1 pt",
-          "content": "**Official solution:**\n\nWe would split on $x_3$ since it yields the highest information gain.\n\n**Explanation:** The gain is $0.28$ compared with $0.12$ for each other feature. Majority voting gives $S\\to W$ and $C\\to L$."
+          "label": "b) Root",
+          "content": "We would split on $x_3$ since it yields the highest information gain. **1pt. for final answer**",
+          "points": "1 pt"
         }
       ],
       "traps": [
@@ -1569,13 +1484,12 @@
       "kind": "numeric",
       "difficulty": "medium",
       "source": "Exam Variant · Retake 2026 P1",
-      "provenance": "1-to-1 variant of Retake 2026 · P1 using L₁ distance, a 5-point enlarged neighborhood, and a cutoff-shrinking adversarial insertion.",
-      "title": "Weighted 3-NN Under $L_1$ With Ties & Cutoff-Shrinking Adversarial Point",
-      "prompt": "Consider seven 2D training points and the query $\\mathbf{q} = (2, 2)$ under Manhattan ($L_1$) distance:\n\n| Point | $A$ | $B$ | $C$ | $D$ | $E$ | $F$ | $G$ |\n|---|---|---|---|---|---|---|---|\n| $(x_1, x_2)$ | $(2,1)$ | $(3,2)$ | $(0,2)$ | $(2,4)$ | $(1,3)$ | $(5,2)$ | $(2,6)$ |\n| Class $y$ | $0$ | $0$ | $1$ | $1$ | $1$ | $0$ | $1$ |\n\nUse $k = 3$ with a **locally enlarged neighborhood** (include all points tied at the 3rd smallest distance).\n\n**(a)** Compute all $L_1$ distances to $\\mathbf{q}$ and find the **uniform** 3-NN predicted class.\n**(b)** Compute the **inverse-distance weighted** ($w_i = 1/d_i$) class probabilities $p(y = 0 \\mid \\mathbf{q})$ and $p(y = 1 \\mid \\mathbf{q})$, and state the predicted class.\n**(c)** Suppose we insert one new point $\\mathbf{x}_{\\text{new}}$ with **Class 2** at $L_1$ distance $d > 0$ from $\\mathbf{q}$. For what range of $d$ does weighted 3-NN strictly predict Class 2?",
+      "provenance": "Exam Variant · Retake 2026 P1 · Recovering a distance exponent from a vote",
+      "title": "Recovering a distance exponent from a vote",
+      "prompt": "At $q=(0,0)$ a 2-NN classifier includes every point tied at the second distance. Class A has $(1,0)$ and class B has $(2,0),(2,1),(2,2)$. Weights are $w(d)=d^{-\\alpha}$ with $\\alpha\\ge0$.\n\na) A log reports a normalized vote of $4/7$ for A under $d_\\infty$. Recover $\\alpha$ and explain whether the vote identifies the absolute scale of the weights.\n\nb) For which exponents does B strictly win under $d_\\infty$? Can B still win if a programmer keeps exactly two neighbors? Include the equality case.\n\nc) Switch to $d_1$. Determine the vote share of A at the recovered exponent and explain which geometric change caused the difference.",
       "givens": [
-        "Compute $d_1(\\mathbf{q}, \\mathbf{x}_i) = |2 - x_{i,1}| + |2 - x_{i,2}|$ for all seven points first.",
-        "Count how many points tie at the 3rd smallest distance—all of them enter $N_3(\\mathbf{q})$.",
-        "In part (c), check how inserting a point with $d < 1$ changes the 3rd smallest distance itself!"
+        "Find the cutoff before assigning weights.",
+        "Express each class score relative to the nearest point."
       ],
       "atomRefs": [
         "S15",
@@ -1587,41 +1501,48 @@
       ],
       "numericChecks": [
         {
-          "label": "Weighted probability p(y = 0 | q) in (b)",
-          "expected": 0.5714285714285714,
-          "tolerance": 0.001,
-          "displayExpected": "4/7 ≈ 0.5714",
-          "placeholder": "e.g. 4/7"
+          "label": "Exponent α",
+          "expected": 2,
+          "tolerance": 0,
+          "displayExpected": "2",
+          "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Upper bound on d in (c) so Class 2 strictly wins",
-          "expected": 0.5,
-          "tolerance": 0.001,
-          "displayExpected": "0.5 (i.e. 0 < d < 1/2)",
-          "placeholder": "e.g. 0.5"
+          "label": "Critical exponent",
+          "expected": 1.584962500721156,
+          "tolerance": 0.00005,
+          "displayExpected": "log₂ 3 ≈ 1.58496",
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "A share under d₁",
+          "expected": 0.8,
+          "tolerance": 0.00005,
+          "displayExpected": "4/5",
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
         {
-          "label": "(a) L₁ distances, enlarged neighborhood & uniform vote",
-          "points": "1 pt",
-          "content": "**Official solution:**\n\n$d_1(\\mathbf{q}, A) = 1$, $d_1(\\mathbf{q}, B) = 1$, $d_1(\\mathbf{q}, C) = 2$, $d_1(\\mathbf{q}, D) = 2$, $d_1(\\mathbf{q}, E) = 2$, $d_1(\\mathbf{q}, F) = 3$, $d_1(\\mathbf{q}, G) = 4$.\n\nThe 3rd smallest distance is $2$. Including all ties gives $N_3(\\mathbf{q}) = \\{A, B, C, D, E\\}$ ($5$ points: two Class 0, three Class 1). Uniform voting predicts **Class 1** ($3/5 > 2/5$).\n\n**Explanation:** Always sort distances first and collect everyone at or below the $k$-th cutoff."
+          "label": "a)",
+          "content": "The maximum coordinate gaps are $1,2,2,2$. The second distance admits all three B points. Thus $1/(1+3\\cdot2^{-\\alpha})=4/7$, so $2^{-\\alpha}=1/4$ and $\\alpha=2$. Multiplying every weight by any positive constant leaves the share unchanged.",
+          "points": "1 pt"
         },
         {
-          "label": "(b) Inverse-distance weighted 3-NN",
-          "points": "1 pt",
-          "content": "**Official solution:**\n\nRaw class weights:\n\n$$W_0 = \\frac{1}{1} + \\frac{1}{1} = 2, \\qquad W_1 = \\frac{1}{2} + \\frac{1}{2} + \\frac{1}{2} = \\frac{3}{2}, \\qquad Z = 2 + \\frac{3}{2} = \\frac{7}{2}.$$\n\nHence $p(y = 0 \\mid \\mathbf{q}) = \\frac{2}{7/2} = \\frac{4}{7}$ and $p(y = 1 \\mid \\mathbf{q}) = \\frac{3}{7}$. Predicted class: **Class 0**.\n\n**Explanation:** The two closer Class-0 points outweigh the three Class-1 points at twice the distance."
+          "label": "b)",
+          "content": "B wins when $3\\cdot2^{-\\alpha}>1$, or $0\\le\\alpha<\\log_2 3$. The classes tie at the upper endpoint. With exactly two neighbors B has only one term $2^{-\\alpha}\\le1$, so it ties at zero and loses for every positive exponent.",
+          "points": "1 pt"
         },
         {
-          "label": "(c) Adversarial Class-2 point shrinks the 3rd cutoff",
-          "points": "1 pt",
-          "content": "**Official solution:**\n\nFor $0 < d < 1$, the three closest points become $\\{\\mathbf{x}_{\\text{new}}, A, B\\}$ at distances $(d, 1, 1)$—the 3rd distance shrinks from $2$ to $1$, dropping $C, D, E$ from $N_3(\\mathbf{q})$. Class 0 has weight $W_0 = 2$ and Class 2 has weight $W_2 = 1/d$. Class 2 strictly wins iff:\n\n$$\\frac{1}{d} > 2 \\quad\\Longleftrightarrow\\quad 0 < d < \\frac{1}{2}.$$\n\n(If $d = 1$, $N_3 = \\{\\mathbf{x}_{\\text{new}}, A, B\\}$ gives $W_2 = 1 < 2 = W_0$; if $d > 1$, $W_2 < 1 < 2 = W_0$.)\n\n**Explanation:** Don't forget to recompute the $k$-th cutoff after inserting a new training point—here $C, D, E$ drop out automatically when $d < 1$."
+          "label": "c)",
+          "content": "The absolute gaps now add to $1,2,3,4$. Only $(2,0)$ from B lies on the new cutoff. The share is $1/(1+1/4)=4/5$. Points on one face of the maximum-norm square can lie on different Manhattan diamonds.",
+          "points": "1 pt"
         }
       ],
       "traps": [
-        "Dropping tied points C, D, or E in (a)–(b) violates the locally enlarged neighborhood rule.",
-        "In (c), keeping C, D, E inside N₃(q) when d < 1 is wrong—the 3rd smallest distance shrinks from 2 to 1."
-      ]
+        "A tie in distances determines membership. A tie in class scores determines whether there is a unique winner."
+      ],
+      "variantOf": "r26-p1-weighted-knn"
     },
     {
       "id": "pred-var-e25-misclass-batch",
@@ -1631,13 +1552,12 @@
       "kind": "numeric",
       "difficulty": "medium",
       "source": "Exam Variant · Exam 2025 P1",
-      "provenance": "1-to-1 variant of Exam 2025 · P1 comparing a positive-gain split vs a zero-i_E / positive-Gini split, and reversing the deployment constraint to high-QPS static inference.",
-      "title": "Misclassification Gain, Zero-Gain Gini Contrast & High-Throughput Deployment",
-      "prompt": "A binary classification root node $t$ contains $12$ training examples with class counts $(8\\text{ blue}, 4\\text{ red})$.\n\n**(a)** Candidate split $s_1$ produces left child $(7, 1)$ and right child $(1, 3)$. Compute the misclassification error improvement $\\Delta i_E(s_1, t)$.\n**(b)** Candidate split $s_2$ produces left child $(4, 0)$ and right child $(4, 4)$. Compute BOTH $\\Delta i_E(s_2, t)$ and the Gini gain $\\Delta i_G(s_2, t)$, and explain why $i_G$ detects an improvement that $i_E$ misses.\n**(c)** Now consider a **static** dataset ($N = 10^6$ training points, $D = 50$ features in mixed units) that is never updated after training, where a service must answer $10{,}000$ queries per second under strict latency budgets. Which classifier is preferable—naive $k$-NN or a Decision Tree? Justify your answer.",
+      "provenance": "Exam Variant · Exam 2025 P1 · The smallest split a majority vote overlooks",
+      "title": "The smallest split a majority vote overlooks",
+      "prompt": "A binary classification tree accepts only splits with positive impurity gain. Each child must be nonempty and have a strict majority. Use sample proportions as branch weights.\n\na) Construct the smallest mixed parent for which a split has zero misclassification gain but positive Gini gain. Prove minimality up to relabeling.\n\nb) Calculate both gains and the entropy gain in bits. Explain why the two smooth criteria detect a change.\n\nc) New labels arrive in batches under drift. Compare a brute-force exact k-NN classifier storing $N$ points in $D$ dimensions with a batch-trained axis-aligned tree of depth $h$. Explain when frequent queries could outweigh cheap updates, and how stale points affect the choice.",
       "givens": [
-        "Parent counts are $(8, 4)$ ($|t| = 12$), so $i_E(t) = 4/12 = 1/3$ and $i_G(t) = 1 - (2/3)^2 - (1/3)^2 = 4/9$.",
-        "Weight every child impurity by its exact sample fraction $p_L = |t_L|/|t|$ and $p_R = |t_R|/|t|$.",
-        "In (c), contrast query time, memory footprint, and feature scaling between naive $k$-NN and a fitted Decision Tree."
+        "Count minority examples before calculating impurities.",
+        "Compare costs over a whole batch of queries and updates."
       ],
       "atomRefs": [
         "S16",
@@ -1649,40 +1569,48 @@
       ],
       "numericChecks": [
         {
-          "label": "Misclassification gain Δi_E(s₁, t) in (a)",
-          "expected": 0.16666666666666666,
-          "tolerance": 0.001,
-          "displayExpected": "1/6 ≈ 0.1667",
-          "placeholder": "e.g. 1/6"
+          "label": "Minimum parent size",
+          "expected": 4,
+          "tolerance": 0,
+          "displayExpected": "4",
+          "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Gini gain Δi_G(s₂, t) in (b)",
-          "expected": 0.1111111111111111,
-          "tolerance": 0.001,
-          "displayExpected": "1/9 ≈ 0.1111",
-          "placeholder": "e.g. 1/9"
+          "label": "Gini gain",
+          "expected": 0.041666666666666664,
+          "tolerance": 0.00005,
+          "displayExpected": "1/24",
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "Entropy gain in bits",
+          "expected": 0.12255624891826566,
+          "tolerance": 0.00005,
+          "displayExpected": "0.12256",
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
         {
-          "label": "(a) Misclassification gain for split s₁",
-          "points": "1.5 pts",
-          "content": "**Official solution:**\n\n$i_E(t) = 1 - \\frac{8}{12} = \\frac{1}{3}$. For $s_1$: $p_L = \\frac{8}{12}$, $i_E(t_L) = \\frac{1}{8}$; $p_R = \\frac{4}{12}$, $i_E(t_R) = \\frac{1}{4}$.\n\n$$\\Delta i_E(s_1, t) = \\frac{1}{3} - \\frac{8}{12}\\cdot\\frac{1}{8} - \\frac{4}{12}\\cdot\\frac{1}{4} = \\frac{1}{3} - \\frac{1}{12} - \\frac{1}{12} = \\frac{1}{6}.$$\n\n**Explanation:** Total errors drop from $4$ at the parent to $1 + 1 = 2$ across the children, saving $2/12 = 1/6$."
+          "label": "a)",
+          "content": "Use counts $(3,1)$ with children $(1,0)$ and $(2,1)$. Both predict class 0. Opposite strict majorities would strictly reduce the error because one child would improve on the parent label. With the same majority, a minority example needs at least two majority examples in its child. The other child needs at least one more example. Four suffice.",
+          "points": "1.5 pts"
         },
         {
-          "label": "(b) Zero Δi_E vs positive Δi_G for split s₂",
-          "points": "1.5 pts",
-          "content": "**Official solution:**\n\nFor $s_2$, $t_L = (4, 0)$ ($p_L = 1/3$, $i_E = 0$, $i_G = 0$) and $t_R = (4, 4)$ ($p_R = 2/3$, $i_E = 1/2$, $i_G = 1/2$):\n\n$$\\Delta i_E(s_2, t) = \\frac{1}{3} - \\frac{1}{3}(0) - \\frac{2}{3}\\cdot\\frac{1}{2} = 0, \\qquad \\Delta i_G(s_2, t) = \\frac{4}{9} - \\frac{1}{3}(0) - \\frac{2}{3}\\cdot\\frac{1}{2} = \\frac{4}{9} - \\frac{1}{3} = \\frac{1}{9} > 0.$$\n\nBecause $i_E$ is piecewise linear and neither child flips the majority strictly away from blue's error count ($0 + 4 = 4$), $i_E$ sees zero gain; strictly concave $i_G$ rewards creating the pure child $(4, 0)$.\n\n**Explanation:** Even a split that creates a 100% pure leaf can get $\\Delta i_E = 0$, whereas strictly concave $i_G$ always gives positive gain when child class proportions differ."
+          "label": "b)",
+          "content": "The error gain is $1/4-(3/4)(1/3)=0$. Gini falls from $3/8$ to $(3/4)(4/9)=1/3$, a gain of $1/24$. With binary entropy $H$, the gain is $H(1/4)-(3/4)H(1/3)\\approx0.12256$ bits. The child proportions differ, so strict concavity gives positive gains even though both labels stay fixed.",
+          "points": "1.5 pts"
         },
         {
-          "label": "(c) High-throughput static inference: Decision Tree wins",
-          "points": "1 pt",
-          "content": "**Official solution:**\n\n**Decision Tree** is preferable. Because the training set is static, retraining cost is irrelevant. At query time, a Decision Tree evaluates only one root-to-leaf path ($O(\\text{depth})$ tests) and stores only its nodes, whereas naive $k$-NN must store all $N = 10^6$ points ($O(ND)$ memory) and compute $10^6$ distances in $D = 50$ dimensions ($O(ND)$ work) per query. Moreover, Decision Trees are invariant to mixed feature units.\n\n**Explanation:** Compare this with online updates (where $k$-NN wins): always match the deployment bottleneck—updating vs querying."
+          "label": "c)",
+          "content": "A stored label can be overwritten in constant time given its index. A fresh brute-force query costs $O(ND)$ for distances plus selection. A tree uses at most $h$ tests per query, but changed labels can change the best root and force a rebuild. Frequent queries in high dimensions can justify periodic refits if the savings between batches exceed the rebuild cost. Under drift, retaining obsolete neighbors can bias votes even after new points arrive. A sliding window trades sample size for recency.",
+          "points": "1 pt"
         }
       ],
       "traps": [
-        "Assuming Decision Trees are always worse or always better than k-NN—static high-QPS favors trees, whereas frequent online updates favor k-NN."
-      ]
+        "Allowing a tied child changes the minimum sample size."
+      ],
+      "variantOf": "e25-p1-misclass-online"
     },
     {
       "id": "pred-var-e24-1d-curves",
@@ -1692,13 +1620,12 @@
       "kind": "numeric",
       "difficulty": "medium",
       "source": "Exam Variant · Exam 2024 P1",
-      "provenance": "1-to-1 variant of Exam 2024 · P1 computing exact predictions and jump behavior across four 1D regressors on five points.",
-      "title": "Exact 1D Regression Predictions: 1-NN, Uniform 2-NN, Weighted 2-NN & Depth-1 Tree",
-      "prompt": "Consider five 1D regression observations:\n\n| $i$ | 1 | 2 | 3 | 4 | 5 |\n|---|---|---|---|---|---|\n| $x_i$ | $0$ | $1$ | $3$ | $6$ | $8$ |\n| $y_i$ | $2$ | $0$ | $6$ | $4$ | $10$ |\n\nEvaluate predictions at two test points $x_a = 1.8$ and $x_b = 4.0$ for each model:\n\n**(a)** 1-NN regressor.\n**(b)** Uniform 2-NN regressor ($w_i = 1$).\n**(c)** Inverse-distance weighted 2-NN regressor ($w_i = 1 / |x - x_i|$).\n**(d)** Greedy depth-1 MSE regression tree (find the optimal split first!).\n**(e)** Which of models (a)–(d) produce **piecewise-constant** prediction functions on $\\mathbb{R}$?",
+      "provenance": "Exam Variant · Exam 2024 P1 · Which model left this breakpoint?",
+      "title": "Which model left this breakpoint?",
+      "prompt": "Training pairs are $(0,0),(2,2),(6,8)$. A fitted curve equals 1 for $x<3$ and 5 for $x>3$. Ignore all boundary ties. Candidates are uniform 1-NN and 2-NN with absolute distance, and greedy squared-error trees with maximum depths 1 and 2, mean leaves and midpoint thresholds. Trees take every available positive-gain split up to their limit.\n\na) Identify all compatible candidates by deriving the neighbor changes.\n\nb) Prove which split the stump selects and rule out the remaining tree. Could a different threshold convention rescue the stump?\n\nc) For a general one-dimensional dataset, prove why one interior threshold per gap suffices for finding an optimal nonempty split. State what can still change between training samples.",
       "givens": [
-        "For $x_a = 1.8$, the two closest points are $x_2 = 1$ ($d = 0.8$) and $x_3 = 3$ ($d = 1.2$).",
-        "For $x_b = 4.0$, the two closest points are $x_3 = 3$ ($d = 1.0$) and $x_4 = 6$ ($d = 2.0$).",
-        "For (d), test all four midpoint cuts $x \\le 0.5, 2.0, 4.5, 7.0$ by computing $\\mathrm{SSE}_L + \\mathrm{SSE}_R$."
+        "In a set of three points, specifying the excluded point fixes the other two.",
+        "Compare the possible leaf means as well as the jumps."
       ],
       "atomRefs": [
         "S15",
@@ -1710,41 +1637,48 @@
       ],
       "numericChecks": [
         {
-          "label": "Inverse-distance 2-NN prediction at x_a = 1.8",
-          "expected": 2.4,
-          "tolerance": 0.001,
-          "displayExpected": "2.4 (12/5)",
-          "placeholder": "e.g. 2.4"
+          "label": "Observed 2-NN jump",
+          "expected": 3,
+          "tolerance": 0,
+          "displayExpected": "3",
+          "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Depth-1 MSE tree prediction at x_b = 4.0",
-          "expected": 3,
-          "tolerance": 0.001,
-          "displayExpected": "3.0",
-          "placeholder": "e.g. 3"
+          "label": "Optimal stump midpoint",
+          "expected": 4,
+          "tolerance": 0,
+          "displayExpected": "4",
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "Stump SSE",
+          "expected": 2,
+          "tolerance": 0,
+          "displayExpected": "2",
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
         {
-          "label": "(a)–(b) 1-NN and uniform 2-NN",
-          "points": "1 pt",
-          "content": "**Official solution:**\n\n- **1-NN**: nearest to $1.8$ is $x_2 = 1 \\implies \\hat{y}(1.8) = 0$; nearest to $4.0$ is $x_3 = 3 \\implies \\hat{y}(4.0) = 6$.\n- **Uniform 2-NN**: $\\hat{y}(1.8) = \\frac{0 + 6}{2} = 3$; $\\hat{y}(4.0) = \\frac{6 + 4}{2} = 5$.\n\n**Explanation:** Uniform 2-NN simply averages the two nearest targets."
+          "label": "a)",
+          "content": "The 1-NN boundaries are $1$ and $4$, with levels $0,2,8$. For 2-NN the farthest point drops out. The extreme points exchange that role at $(0+6)/2=3$. Averaging the retained labels gives $1$ and $5$, exactly the observed curve.",
+          "points": "1 pt"
         },
         {
-          "label": "(c) Inverse-distance weighted 2-NN",
-          "points": "1 pt",
-          "content": "**Official solution:**\n\n- At $x_a = 1.8$: $w_2 = \\frac{1}{0.8} = \\frac{5}{4}$, $w_3 = \\frac{1}{1.2} = \\frac{5}{6}$, $Z = \\frac{25}{12}$, so:\n\n$$\\hat{y}(1.8) = \\frac{\\frac{5}{4}(0) + \\frac{5}{6}(6)}{25/12} = \\frac{5}{25/12} = \\frac{12}{5} = 2.4.$$\n\n- At $x_b = 4.0$: $w_3 = 1$, $w_4 = \\frac{1}{2}$, $Z = \\frac{3}{2}$, so $\\hat{y}(4.0) = \\frac{1(6) + 0.5(4)}{1.5} = \\frac{16}{3} \\approx 5.3333$.\n\n**Explanation:** Notice how the closer point pulls the prediction toward its own value ($2.4 < 3$ and $5.33 > 5$)."
+          "label": "b)",
+          "content": "Splitting at 1 leaves targets $2,8$ together with SSE $18$. Splitting at 4 groups $0,2$ with SSE $2$, so the stump predicts $1,8$. Moving the threshold to 3 keeps those predictions. Depth 2 separates the first pair and reproduces 1-NN. Only 2-NN fits.",
+          "points": "1 pt"
         },
         {
-          "label": "(d)–(e) Depth-1 MSE tree & piecewise-constant classification",
-          "points": "1.5 pts",
-          "content": "**Official solution:**\n\nCheck all four midpoint cuts by $\\mathrm{SSE}_L + \\mathrm{SSE}_R$:\n- $x \\le 0.5$: $0 + 52 = 52$.\n- $x \\le 2.0$: $2 + 56/3 \\approx 20.67$.\n- $x \\le 4.5$: $56/3 + 18 \\approx 36.67$.\n- $x \\le 7.0$: $\\{2, 0, 6, 4\\}$ (mean $3$, $\\mathrm{SSE}_L = 20$) and $\\{10\\}$ (mean $10$, $\\mathrm{SSE}_R = 0$) $\\implies \\mathbf{20.0}$ (optimal!).\n\nBoth $x_a = 1.8$ and $x_b = 4.0$ lie in $x \\le 7.0$, so the tree predicts $\\hat{y}(1.8) = \\hat{y}(4.0) = 3$.\n\n**(e)** Models **(a) 1-NN**, **(b) uniform 2-NN**, and **(d) depth-1 regression tree** are all **piecewise constant**; only **(c) inverse-distance weighted 2-NN** varies smoothly between training points while $N_2(x)$ stays fixed.\n\n**Explanation:** Do not assume $k$-NN is always smooth—uniform fixed-$k$ $k$-NN is a step function!"
+          "label": "c)",
+          "content": "For a test $x\\le t$ and adjacent distinct values $u<v$, every $t\\in[u,v)$ sends exactly the same training rows left. The means and SSE are constant throughout that interval. Its midpoint is sufficient. Equal feature values cannot be separated. A new query inside the gap may change leaves when the threshold moves.",
+          "points": "1.5 pts"
         }
       ],
       "traps": [
-        "Thinking uniform 2-NN produces a smooth curve—it is piecewise constant with jumps at midpoints where neighbor membership switches.",
-        "In (d), guessing x ≤ 2.0 by eye instead of computing SSE—x ≤ 7.0 beats x ≤ 2.0 by 20.0 vs 20.67!"
-      ]
+        "Equal training loss across thresholds does not imply identical predictions everywhere."
+      ],
+      "variantOf": "e24-p1-1d-regressors"
     },
     {
       "id": "pred-var-r23-pruning",
@@ -1754,13 +1688,12 @@
       "kind": "numeric",
       "difficulty": "hard",
       "source": "Exam Variant · Retake 2023 P1",
-      "provenance": "1-to-1 variant of Retake 2023 · P1 with multi-round iterative Reduced Error Pruning and a leaf-count vs raw-training-count majority trap.",
-      "title": "Multi-Round Iterative Reduced Error Pruning ($T \\setminus T_t$)",
-      "prompt": "Consider a binary classification tree $T$ with three internal nodes:\n\n- **Root `(1)`**: $x_1 \\le 5$ (True $\\to$ node `(2)`, False $\\to$ node `(3)`).\n- **Node `(2)`**: $x_2 \\le 4$ (True $\\to$ Leaf $A$, False $\\to$ Leaf $B$).\n- **Node `(3)`**: $x_2 \\le 3$ (True $\\to$ Leaf $C$, False $\\to$ Leaf $D$).\n\nTraining class counts $(\\text{Class } 0, \\text{Class } 1)$ at each leaf are: $A = (11, 4)$, $B = (1, 9)$, $C = (6, 2)$, $D = (2, 4)$.\n\nValidation set $\\mathcal{D}_V$ ($8$ points):\n\n| Point | $v_1$ | $v_2$ | $v_3$ | $v_4$ | $v_5$ | $v_6$ | $v_7$ | $v_8$ |\n|---|---|---|---|---|---|---|---|---|\n| $(x_1, x_2)$ | $(2,2)$ | $(4,1)$ | $(3,6)$ | $(1,5)$ | $(7,2)$ | $(8,1)$ | $(6,5)$ | $(9,6)$ |\n| True $y$ | $1$ | $1$ | $1$ | $0$ | $0$ | $0$ | $0$ | $1$ |\n\n**(a)** Determine the pooled training counts and replacement class label if we prune at node `(2)`, node `(3)`, or root `(1)`.\n**(b)** Run **iterative** Reduced Error Pruning (pruning the node with largest validation error reduction, preferring smaller trees on ties, until every further prune strictly worsens validation error). Give the pruned nodes in order and the final validation accuracy.",
+      "provenance": "Exam Variant · Retake 2023 P1 · How many validation labels reverse a prune?",
+      "title": "How many validation labels reverse a prune?",
+      "prompt": "A subtree has three leaves. Their training counts $(n_0,n_1)$ are $(9,1),(1,4),(1,3)$ in order. Validation counts in the same leaves are $(0,4),(3,1),(2,1)$. These are all the validation rows. The only permitted prune replaces this entire subtree by its training-majority leaf. Prune on equal or higher validation accuracy.\n\na) Determine the predictions and the signed change in validation accuracy if pruned.\n\nb) A reviewer may flip individual validation labels without moving rows. Find the minimum number of flips that force the subtree to be kept. Give one construction and prove optimality.\n\nc) Could arbitrarily relabeling only the first validation leaf reverse the decision? Explain why a validation majority at the replacement leaf would be misleading here.",
       "givens": [
-        "Pool raw training counts from all leaves below a candidate node—never vote by number of leaves!",
-        "Route each validation point $v_1, \\dots, v_8$ to its leaf once, then score $T$, $T \\setminus T_2$, $T \\setminus T_3$, $T \\setminus T_1$.",
-        "After Round 1, repeat on the remaining internal nodes of the updated tree until every prune strictly increases validation error."
+        "Pool the raw training counts before inspecting validation outcomes.",
+        "Track the difference in correct counts only where predictions disagree."
       ],
       "atomRefs": [
         "S17",
@@ -1771,41 +1704,41 @@
       ],
       "numericChecks": [
         {
-          "label": "Initial validation accuracy of unpruned T",
-          "expected": 0.5,
-          "tolerance": 0.001,
-          "displayExpected": "4/8 = 0.50",
-          "placeholder": "e.g. 0.5"
+          "label": "Pruned minus original accuracy",
+          "expected": 0.2727272727272727,
+          "tolerance": 0.00005,
+          "displayExpected": "3/11",
+          "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Final validation accuracy after iterative pruning",
-          "expected": 0.75,
-          "tolerance": 0.001,
-          "displayExpected": "6/8 = 0.75",
-          "placeholder": "e.g. 0.75"
+          "label": "Minimum flips",
+          "expected": 2,
+          "tolerance": 0,
+          "displayExpected": "2",
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
         {
-          "label": "(a) Replacement labels from pooled training counts",
-          "points": "1.5 pts",
-          "content": "**Official solution:**\n\n- **Node `(2)`**: pool $A + B = (11+1, 4+9) = (12, 13) \\implies$ **Class 1**.\n- **Node `(3)`**: pool $C + D = (6+2, 2+4) = (8, 6) \\implies$ **Class 0**.\n- **Root `(1)`**: pool $A + B + C + D = (20, 19) \\implies$ **Class 0**.\n\n**Explanation:** Leaves $A$ (Class 0) and $B$ (Class 1) are tied 1–1 by leaf count, yet raw pooled training counts $(12, 13)$ unambiguously pick Class 1."
+          "label": "a)",
+          "content": "The original predictions are $0,1,1$. Pooling training counts gives $(11,8)$ and prediction 0. The original scores $0+1+1=2$ correct. The replacement scores $0+3+2=5$. The gain is $3/11$, so prune.",
+          "points": "1.5 pts"
         },
         {
-          "label": "(b) Round 1 of Reduced Error Pruning",
-          "points": "2 pts",
-          "content": "**Official solution:**\n\nRouting $\\mathcal{D}_V$: $v_1, v_2 \\to A$ (pred 0, true $1,1 \\Rightarrow 0/2$); $v_3, v_4 \\to B$ (pred 1, true $1,0 \\Rightarrow 1/2$); $v_5, v_6 \\to C$ (pred 0, true $0,0 \\Rightarrow 2/2$); $v_7, v_8 \\to D$ (pred 1, true $0,1 \\Rightarrow 1/2$).\n\n- Original $T$: $0 + 1 + 2 + 1 = 4/8$ right ($\\operatorname{err} = 4/8$).\n- $T \\setminus T_2$ (node `(2)` $\\to 1$): $(2 + 1) + 2 + 1 = 6/8$ right ($\\operatorname{err} = 2/8$, **reduction $2/8$**).\n- $T \\setminus T_3$ (node `(3)` $\\to 0$): $0 + 1 + (2 + 1) = 4/8$ right ($\\operatorname{err} = 4/8$, reduction $0$).\n- $T \\setminus T_1$ (root $\\to 0$): $4/8$ right ($\\operatorname{err} = 4/8$, reduction $0$).\n\nPrune **node `(2)`** first ($T^{(1)} = T \\setminus T_2$, accuracy $6/8$)."
+          "label": "b)",
+          "content": "The advantage in correct counts is 3. Each flip changes it by at most 2 because one correct prediction can become wrong as the other becomes correct. A single flip leaves at least 1. Flip two zeros in leaf 2 to ones. The scores become 4 for the subtree and 3 for the replacement, so two flips suffice.",
+          "points": "2 pts"
         },
         {
-          "label": "(b) Round 2 & stopping condition",
-          "points": "2 pts",
-          "content": "**Official solution:**\n\nRemaining internal nodes in $T^{(1)}$ are `(3)` and `(1)`:\n- $T^{(1)} \\setminus T_3$ (node `(3)` $\\to 0$): $(2 + 1) + (2 + 1) = 6/8$ right ($\\operatorname{err} = 2/8$, **tie** with $T^{(1)}$ $\\implies$ prune for smaller tree!).\n- $T^{(1)} \\setminus T_1$ (root $\\to 0$): $4/8$ right ($\\operatorname{err} = 4/8$, worse).\n\nPrune **node `(3)`** next ($T^{(2)}$ is the stump $x_1 \\le 5 \\to 1$, $x_1 > 5 \\to 0$, accuracy $6/8$). In Round 3, pruning root `(1)` worsens error from $2/8$ to $4/8$, so **STOP**. Final validation accuracy: **$6/8 = 0.75$**.\n\n**Explanation:** Ties ($\\operatorname{err}(T \\setminus T_t) = \\operatorname{err}(T)$) still trigger pruning because a simpler tree with equal validation error is preferred."
+          "label": "c)",
+          "content": "Both candidates predict 0 in leaf 1, so changes there cancel. The original validation totals are $(5,6)$ and would suggest class 1. Using those labels to fit the replacement would change the candidate being evaluated and reuse the validation set for training.",
+          "points": "2 pts"
         }
       ],
       "traps": [
-        "Stopping after Round 1—unlike Retake 2023's single-prune constraint, iterative REP continues and prunes node (3) on a tie in Round 2!",
-        "Using validation labels to decide node (2)'s replacement class instead of pooling training counts."
-      ]
+        "A vote among the three leaf labels ignores the number of training cases per leaf."
+      ],
+      "variantOf": "r23-p1-pruning"
     },
     {
       "id": "pred-var-e23-reg-tree",
@@ -1815,13 +1748,12 @@
       "kind": "numeric",
       "difficulty": "medium",
       "source": "Exam Variant · Exam 2023 P1",
-      "provenance": "1-to-1 variant of Exam 2023 · P1 with five observations including a repeated x-coordinate.",
-      "title": "Greedy Regression Split With a Repeated Feature Value",
-      "prompt": "Fit the root split of a 1D regression tree minimizing sum of squared errors (SSE) on five training observations:\n\n| $i$ | 1 | 2 | 3 | 4 | 5 |\n|---|---|---|---|---|---|\n| $x_i$ | $0$ | $0$ | $2$ | $5$ | $6$ |\n| $y_i$ | $1$ | $3$ | $2$ | $8$ | $10$ |\n\n**(a)** List every valid candidate midpoint threshold $x \\le c$ and explain why there are only $3$ (not $4$) candidates.\n**(b)** Compute the parent SSE, the child SSEs $\\mathrm{SSE}_L + \\mathrm{SSE}_R$ for all three candidates, and identify the optimal split.\n**(c)** Compute the weighted child MSE $p_L \\mathrm{MSE}_L + p_R \\mathrm{MSE}_R$ and total SSE reduction for the winning split.",
+      "provenance": "Exam Variant · Exam 2023 P1 · When does a stump spend its split on an outlier?",
+      "title": "When does a stump spend its split on an outlier?",
+      "prompt": "At $x=1,\\ldots,7$ the targets in order are $0,0,0,4,4,4,14$. Fit a stump with midpoint thresholds and nonempty leaves. Model S minimizes mean squared error and model A minimizes mean absolute error, each averaged over all seven rows.\n\na) Derive the optimal constant in each leaf for each loss. Explain how to handle an even number of observations.\n\nb) Compare all six cuts for both models. Report the optimal thresholds, leaf predictions and training losses.\n\nc) Replace 14 by $z\\ge14$. At what value does isolating the last point first tie the cut after the third point under absolute loss? Explain how the right leaf at the cut after the third point responds to $z$ under each loss.",
       "givens": [
-        "Two points share $x = 0$: any threshold $x \\le c$ sends both of them to the same side!",
-        "Distinct sorted $x$ values are $0, 2, 5, 6$, giving midpoints $1, 3.5, 5.5$.",
-        "Parent mean is $(1+3+2+8+10)/5 = 4.8$."
+        "Fix the partition first and solve the constant prediction problem.",
+        "For absolute loss, count how many observations lie on each side of a candidate prediction."
       ],
       "atomRefs": [
         "S16",
@@ -1832,48 +1764,62 @@
       ],
       "numericChecks": [
         {
-          "label": "Optimal split threshold c",
+          "label": "S threshold",
+          "expected": 6.5,
+          "tolerance": 0.00005,
+          "displayExpected": "6.5",
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "A threshold",
           "expected": 3.5,
-          "tolerance": 0.001,
+          "tolerance": 0.00005,
           "displayExpected": "3.5",
-          "placeholder": "e.g. 3.5"
+          "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Minimum child SSE (SSE_L + SSE_R)",
-          "expected": 4,
-          "tolerance": 0.001,
-          "displayExpected": "4.0",
-          "placeholder": "e.g. 4"
+          "label": "Minimum MSE",
+          "expected": 3.4285714285714284,
+          "tolerance": 0.00005,
+          "displayExpected": "24/7",
+          "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Weighted child MSE at optimal split",
-          "expected": 0.8,
-          "tolerance": 0.001,
-          "displayExpected": "0.8 (4/5)",
-          "placeholder": "e.g. 0.8"
+          "label": "Minimum MAE",
+          "expected": 1.4285714285714286,
+          "tolerance": 0.00005,
+          "displayExpected": "10/7",
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "Tie value of z",
+          "expected": 16,
+          "tolerance": 0,
+          "displayExpected": "16",
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
         {
-          "label": "(a) Valid candidate thresholds",
-          "points": "1 pt",
-          "content": "**Official solution:**\n\nBecause points 1 and 2 have the exact same input $x = 0$, no axis-aligned test $x \\le c$ can separate them. With $4$ distinct $x$-values ($0, 2, 5, 6$), there are $4 - 1 = 3$ candidate midpoints: **$x \\le 1$**, **$x \\le 3.5$**, and **$x \\le 5.5$**.\n\n**Explanation:** Candidate cuts exist only between *distinct* sorted feature values."
+          "label": "a)",
+          "content": "Differentiating $\\sum_i(y_i-c)^2$ gives $2n(c-\\bar y)$, so S uses the mean. For $\\sum_i|y_i-c|$, moving right increases the terms to the left and decreases those to the right. Any median balances the two sides, including every value between the middle order statistics for even size.",
+          "points": "1 pt"
         },
         {
-          "label": "(b) Parent SSE and all three candidate cuts",
-          "points": "2.5 pts",
-          "content": "**Official solution:**\n\nParent mean $\\bar{y} = 4.8$, so parent $\\mathrm{SSE} = (-3.8)^2 + (-1.8)^2 + (-2.8)^2 + 3.2^2 + 5.2^2 = 62.8$.\n\n- **$x \\le 1$**: $L = \\{1, 3\\}$ ($\\bar{y}_L = 2, \\mathrm{SSE}_L = 2$), $R = \\{2, 8, 10\\}$ ($\\bar{y}_R = 20/3, \\mathrm{SSE}_R = 104/3 \\approx 34.67$) $\\implies \\text{total} \\approx 36.67$.\n- **$x \\le 3.5$**: $L = \\{1, 3, 2\\}$ ($\\bar{y}_L = 2, \\mathrm{SSE}_L = 2$), $R = \\{8, 10\\}$ ($\\bar{y}_R = 9, \\mathrm{SSE}_R = 2$) $\\implies \\text{total} = \\mathbf{4.0}$.\n- **$x \\le 5.5$**: $L = \\{1, 3, 2, 8\\}$ ($\\bar{y}_L = 3.5, \\mathrm{SSE}_L = 29$), $R = \\{10\\}$ ($\\bar{y}_R = 10, \\mathrm{SSE}_R = 0$) $\\implies \\text{total} = 29.0$.\n\nOptimal split: **$x \\le 3.5$** (left leaf predicts $2$, right leaf predicts $9$)."
+          "label": "b)",
+          "content": "For a cut after row $j$, add the two leaf sums before dividing by 7. For example, at $j=3$ the right mean is $6.5$ and the median is $4$, giving $3(2.5)^2+7.5^2=75$ and $10$.\n\n| $j$ | 1 | 2 | 3 | 4 | 5 | 6 |\n|---|---|---|---|---|---|---|\n| SSE | $394/3$ | $544/5$ | 75 | $236/3$ | $346/5$ | 24 |\n| Absolute error sum | 18 | 14 | 10 | 14 | 18 | 12 |\n\nS splits at $6.5$, predicts $2,14$ and has MSE $24/7$. A splits at $3.5$, predicts $0,4$ and has MAE $10/7$.",
+          "points": "2.5 pts"
         },
         {
-          "label": "(c) Weighted child MSE and SSE gain",
-          "points": "1 pt",
-          "content": "**Official solution:**\n\nWeighted child MSE $= p_L \\mathrm{MSE}_L + p_R \\mathrm{MSE}_R = \\frac{3}{5}\\cdot\\frac{2}{3} + \\frac{2}{5}\\cdot\\frac{2}{2} = \\frac{4}{5} = 0.8$ (simply $\\frac{\\mathrm{SSE}_L + \\mathrm{SSE}_R}{N}$). Total SSE gain $= 62.8 - 4.0 = 58.8$ (MSE gain $= 12.56 - 0.8 = 11.76$).\n\n**Explanation:** Notice that $p_L \\mathrm{MSE}_L + p_R \\mathrm{MSE}_R = (\\mathrm{SSE}_L + \\mathrm{SSE}_R) / N$, whereas unweighted $\\frac{1}{2}(\\mathrm{MSE}_L + \\mathrm{MSE}_R) = 0.8333$ does not equal the true MSE!"
+          "label": "c)",
+          "content": "Isolating $z$ costs 12 in total absolute error for the first six targets. Cutting after row 3 costs $z-4$. Equality occurs at $z=16$. At the cut after row 3 the right median stays 4 while the mean $(12+z)/4$ rises by a quarter per unit increase.",
+          "points": "1 pt"
         }
       ],
       "traps": [
-        "Attempting to split between the two points at x = 0—identical inputs always land in the same child.",
-        "Averaging MSE_L and MSE_R with equal weights 1/2 instead of weighting by p_L = 3/5 and p_R = 2/5."
-      ]
+        "Adding unweighted leaf averages gives small leaves too much influence."
+      ],
+      "variantOf": "e23-p1-reg-tree"
     },
     {
       "id": "pred-var-r22-gini-3class",
@@ -1883,13 +1829,12 @@
       "kind": "numeric",
       "difficulty": "medium",
       "source": "Exam Variant · Retake 2022 P1",
-      "provenance": "1-to-1 variant of Retake 2022 · P1 computing exact-fraction 3-class Gini impurity and split gain.",
-      "title": "Exact-Fraction 3-Class Gini Index & Split Gain $\\Delta i_G$",
-      "prompt": "A 3-class root node $t$ contains $12$ training examples with class counts $(6, 3, 3)$. A candidate split $s$ partitions $t$ into:\n\n- Left child $t_L$: counts $(4, 2, 0)$\n- Right child $t_R$: counts $(2, 1, 3)$\n\nCompute exact reduced fractions (no early decimal rounding) for:\n\n**(a)** $i_G(t)$, $i_G(t_L)$, and $i_G(t_R)$.\n**(b)** The weighted child Gini impurity $p_L i_G(t_L) + p_R i_G(t_R)$ and exact split improvement $\\Delta i_G(s, t)$.",
+      "provenance": "Exam Variant · Retake 2022 P1 · Equal impurity or maximum gain?",
+      "title": "Equal impurity or maximum gain?",
+      "prompt": "A parent has counts $(6,4,2)$ in three classes. A split sends $(t,4-t,2)$ left and $(6-t,t,0)$ right, where $t$ is an integer from 0 through 4. Increasing $t$ swaps a class-2 case on the left for a class-1 case on the right, numbering classes from 1.\n\na) Recover $t$ if the two child Gini indices are equal. Does this choice maximize the gain? Find the maximizing allocation and its exact gain without testing every integer.\n\nb) For $K$ classes, prove the largest possible Gini impurity over probability vectors. For a node with exactly $N$ samples, determine when equality is attainable and characterize the maximizing counts otherwise.",
       "givens": [
-        "Use $i_G(t) = 1 - \\sum_{c=1}^3 \\pi_c^2$.",
-        "Both children have $|t_L| = |t_R| = 6$, so $p_L = p_R = 1/2$.",
-        "Find common denominator $72$ for the final subtraction."
+        "The branch sizes stay fixed during a swap.",
+        "Compare the sum and the difference of the squared counts."
       ],
       "atomRefs": [
         "S16",
@@ -1901,35 +1846,43 @@
       ],
       "numericChecks": [
         {
-          "label": "Parent Gini i_G(t)",
-          "expected": 0.625,
-          "tolerance": 0.0005,
-          "displayExpected": "5/8 = 0.625",
-          "placeholder": "e.g. 5/8"
+          "label": "Equal-impurity t",
+          "expected": 4,
+          "tolerance": 0,
+          "displayExpected": "4",
+          "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Exact Gini gain Δi_G(s, t)",
-          "expected": 0.09722222222222222,
-          "tolerance": 0.0005,
-          "displayExpected": "7/72 ≈ 0.0972",
-          "placeholder": "e.g. 7/72"
+          "label": "Maximum-gain t",
+          "expected": 0,
+          "tolerance": 0,
+          "displayExpected": "0",
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "Maximum gain",
+          "expected": 0.3888888888888889,
+          "tolerance": 0.00005,
+          "displayExpected": "7/18",
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
         {
-          "label": "(a) Exact Gini indices for parent and children",
-          "points": "2.5 pts",
-          "content": "**Official solution:**\n\n$$i_G(t) = 1 - \\left(\\frac{6}{12}\\right)^2 - \\left(\\frac{3}{12}\\right)^2 - \\left(\\frac{3}{12}\\right)^2 = 1 - \\frac{1}{4} - \\frac{1}{16} - \\frac{1}{16} = \\frac{5}{8}.$$\n\n$$i_G(t_L) = 1 - \\left(\\frac{4}{6}\\right)^2 - \\left(\\frac{2}{6}\\right)^2 - 0^2 = 1 - \\frac{4}{9} - \\frac{1}{9} = \\frac{4}{9}.$$\n\n$$i_G(t_R) = 1 - \\left(\\frac{2}{6}\\right)^2 - \\left(\\frac{1}{6}\\right)^2 - \\left(\\frac{3}{6}\\right)^2 = 1 - \\frac{4 + 1 + 9}{36} = \\frac{22}{36} = \\frac{11}{18}.$$\n\n**Explanation:** Simplify each class fraction before squaring to keep arithmetic small and exact."
+          "label": "a)",
+          "content": "Both sizes are 6. The sums of squared counts are $S_L=2t^2-8t+20$ and $S_R=2t^2-12t+36$. Equality requires $4t-16=0$, hence $t=4$. The parent Gini is $1-56/144=11/18$. The weighted child impurity is $1-(S_L+S_R)/72$. The sum $4t^2-20t+56$ is strictly convex, so its maximum is at an endpoint. The endpoint values are 56 and 40. Thus $t=0$ gives $(0,4,2)$ and $(6,0,0)$, with gain $11/18-2/9=7/18$. Equal child impurity gives only $1/6$ gain.",
+          "points": "2.5 pts"
         },
         {
-          "label": "(b) Weighted child Gini and exact gain Δi_G",
-          "points": "2.5 pts",
-          "content": "**Official solution:**\n\n$$p_L i_G(t_L) + p_R i_G(t_R) = \\frac{1}{2}\\cdot\\frac{4}{9} + \\frac{1}{2}\\cdot\\frac{11}{18} = \\frac{2}{9} + \\frac{11}{36} = \\frac{19}{36}.$$\n\n$$\\Delta i_G(s, t) = \\frac{5}{8} - \\frac{19}{36} = \\frac{45 - 38}{72} = \\frac{7}{72} \\approx 0.0972.$$\n\n**Explanation:** Keeping fractions through the final subtraction avoids rounding errors common on no-calculator exams."
+          "label": "b)",
+          "content": "Expand $\\sum_c(p_c-1/K)^2=\\sum_c p_c^2-1/K\\ge0$. Thus $i_G\\le1-1/K$, with equality only for uniform probabilities. Equal integer counts require $K$ to divide $N$. If two counts $a,b$ differ by at least two with $a>b$, moving one case from the larger to the smaller reduces the sum of squares by $2(a-b-1)>0$. At the maximum the counts are therefore as balanced as possible, each either $\\lfloor N/K\\rfloor$ or $\\lceil N/K\\rceil$.",
+          "points": "2.5 pts"
         }
       ],
       "traps": [
-        "Squaring unnormalized counts instead of class fractions π_c = n_c / |t|."
-      ]
+        "Equal impurity does not imply equal class distributions."
+      ],
+      "variantOf": "r22-p1-gini-fractions"
     },
     {
       "id": "pred-var-r19-mahalanobis",
@@ -1937,14 +1890,14 @@
       "topic": "kNN vs DT Comparison",
       "tier": "prediction",
       "kind": "numeric",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "source": "Exam Variant · Retake 2019 P1",
-      "provenance": "1-to-1 variant of Retake 2019 · P1 using clinical blood glucose vs HbA1c units to test k-NN standardization, diagonal Mahalanobis, and DT unit invariance.",
-      "title": "Clinical Features in Different Units: Raw $L_2$, Diagonal Mahalanobis & Decision Trees",
-      "prompt": "A clinical dataset has two features: $x_1$ = fasting blood glucose in $\\text{mg/dL}$ (training $\\sigma_1 = 40$) and $x_2$ = HbA1c in $\\%$ (training $\\sigma_2 = 1.0$). Consider query $\\mathbf{q} = (120, 7.0)$ and two training patients:\n\n- $P_1 = (110, 5.0)$ (Class 0: healthy)\n- $P_2 = (140, 7.2)$ (Class 1: diabetic)\n\n**(a)** Compute raw Euclidean distances $d_2(\\mathbf{q}, P_1)$ and $d_2(\\mathbf{q}, P_2)$. Which class does raw 1-NN predict?\n**(b)** Compute the standardized Euclidean distances (= diagonal Mahalanobis distances with $\\boldsymbol{\\Sigma} = \\operatorname{diag}(40^2, 1.0^2)$). Does 1-NN flip its prediction? Why do the training means $\\mu_1, \\mu_2$ not need to be given?\n**(c)** If glucose is converted from $\\text{mg/dL}$ to $\\text{mmol/L}$ ($x_1' = x_1 / 18$), does a Decision Tree's optimal root split change?",
+      "provenance": "Exam Variant · Retake 2019 P1 · When does an unchanged feature order change a prediction?",
+      "title": "When does an unchanged feature order change a prediction?",
+      "prompt": "Use Euclidean 1-NN and axis-aligned decision stumps with arithmetic midpoint thresholds. Each transformation is applied to both training points and queries.\n\na) In one dimension train on $(x,y)=(1,0),(9,1)$ and query $x=4$. Apply $u=\\log x$. Find both stump boundaries in original units and compare the predictions of both models before and after transformation.\n\nb) In two dimensions use query $q=(0,0)$ and training points $A=(2,0)$ and $B=(0,3)$ with distinct labels. For $u=sx_1+b$, $s>0$, with $x_2$ unchanged, find the critical scale for a neighbor reversal. Express the induced squared distance as a diagonal quadratic form. Why can an axis-aligned tree preserve all predictions under this transformation?\n\nc) Train on all four corners $(\\pm1,\\pm2)$ with label given by the sign of $x_1$. Rotate by $45^\\circ$ counterclockwise. Prove that a perfect stump becomes impossible while Euclidean neighbor rankings are preserved.",
       "givens": [
-        "Standardized difference $(q_j - p_j) / \\sigma_j$ cancels the mean $\\mu_j$ automatically.",
-        "Compare $\\sqrt{(10/40)^2 + (2/1)^2}$ vs $\\sqrt{(20/40)^2 + (0.2/1)^2}$."
+        "Compare transforming a midpoint with recomputing it.",
+        "Project the rotated points onto each axis separately."
       ],
       "atomRefs": [
         "S15",
@@ -1955,40 +1908,41 @@
       ],
       "numericChecks": [
         {
-          "label": "Diagonal Mahalanobis distance d_M(q, P₂)",
-          "expected": 0.5385164807134504,
-          "tolerance": 0.002,
-          "displayExpected": "√0.29 ≈ 0.5385",
-          "placeholder": "e.g. 0.5385"
+          "label": "Log-space stump boundary in original units",
+          "expected": 3,
+          "tolerance": 0,
+          "displayExpected": "3",
+          "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Diagonal Mahalanobis distance d_M(q, P₁)",
-          "expected": 2.0155644370746373,
-          "tolerance": 0.002,
-          "displayExpected": "√4.0625 ≈ 2.0156",
-          "placeholder": "e.g. 2.0156"
+          "label": "Critical scale s",
+          "expected": 1.5,
+          "tolerance": 0.00005,
+          "displayExpected": "1.5",
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
         {
-          "label": "(a) Raw Euclidean distance",
-          "points": "1 pt",
-          "content": "**Official solution:**\n\n$d_2(\\mathbf{q}, P_1) = \\sqrt{10^2 + 2^2} = \\sqrt{104} \\approx 10.20$, while $d_2(\\mathbf{q}, P_2) = \\sqrt{20^2 + 0.2^2} = \\sqrt{400.04} \\approx 20.00$. Raw 1-NN predicts **Class 0** ($P_1$).\n\n**Explanation:** Because glucose values are numerically much larger than HbA1c percentages, glucose completely dominates raw Euclidean distance."
+          "label": "a)",
+          "content": "Originally the boundary is $(1+9)/2=5$, so both predict 0. In log space the midpoint is $(\\log1+\\log9)/2=\\log3$, giving a boundary of 3 in original units. Both now predict 1. The training partition is identical, but the test point crosses the recomputed midpoint.",
+          "points": "1 pt"
         },
         {
-          "label": "(b) Standardized L₂ = diagonal Mahalanobis",
-          "points": "2 pts",
-          "content": "**Official solution:**\n\n$$d_M(\\mathbf{q}, P_1) = \\sqrt{\\left(\\frac{10}{40}\\right)^2 + \\left(\\frac{2.0}{1.0}\\right)^2} = \\sqrt{4.0625} \\approx 2.0156,$$\n\n$$d_M(\\mathbf{q}, P_2) = \\sqrt{\\left(\\frac{20}{40}\\right)^2 + \\left(\\frac{0.2}{1.0}\\right)^2} = \\sqrt{0.29} \\approx 0.5385.$$\n\n1-NN flips to **Class 1** ($P_2$). The means $\\mu_j$ are unnecessary because subtracting standardized coordinates gives $\\frac{q_j - \\mu_j}{\\sigma_j} - \\frac{p_j - \\mu_j}{\\sigma_j} = \\frac{q_j - p_j}{\\sigma_j}$.\n\n**Explanation:** Standardization removes the arbitrary unit advantage of $\\text{mg/dL}$."
+          "label": "b)",
+          "content": "Translation cancels. Distances are $2s$ and $3$, so A wins below $s=3/2$, B above it, and they tie at equality. For difference vector $v$, the squared distance is $v^T\\operatorname{diag}(s^2,1)v$. Replacing each first-coordinate threshold $c$ by $sc+b$ preserves every comparison. Positive affine maps also carry arithmetic midpoints to arithmetic midpoints.",
+          "points": "2 pts"
         },
         {
-          "label": "(c) Unit conversion on a Decision Tree",
-          "points": "1 pt",
-          "content": "**Official solution:**\n\n**No.** Multiplying $x_1$ by $a = 1/18 > 0$ preserves the ordering of all training values; every threshold $x_1 \\le c$ maps cleanly to $x_1' \\le c/18$ with the exact same sample partitions and impurity gains.\n\n**Explanation:** Decision Trees depend only on feature ordering, not on positive linear unit scales."
+          "label": "c)",
+          "content": "The rotated coordinates are $(x_1-x_2,x_1+x_2)/\\sqrt2$. On either axis the negative class has values $\\{-3,1\\}/\\sqrt2$ and the positive class $\\{-1,3\\}/\\sqrt2$. The labels interleave, so neither coordinate admits a separating cut. A rotation matrix satisfies $R^TR=I$, giving $\\|Rv\\|_2^2=v^Tv$ for every difference.",
+          "points": "1 pt"
         }
       ],
       "traps": [
-        "Thinking you cannot standardize differences without knowing the feature means μ₁, μ₂—means cancel out in u - v!"
-      ]
+        "Training partitions alone do not specify predictions inside gaps."
+      ],
+      "variantOf": "r19-p1-scaling-knn-dt"
     },
     {
       "id": "pred-var-r18-capacity",
@@ -1998,12 +1952,12 @@
       "kind": "numeric",
       "difficulty": "medium",
       "source": "Exam Variant · Retake 2018 P1",
-      "provenance": "1-to-1 variant of Retake 2018 · P1 extending capacity bounds to ternary categorical features and minimum depth for continuous features.",
-      "title": "Tree Capacity: Ternary Categorical Features vs Continuous Feature Reuse",
-      "prompt": "Analyze the structural capacity of Decision Trees (root is at depth $0$):\n\n**(a)** Suppose every observation has $D = 3$ **ternary** categorical features ($x_j \\in \\{0, 1, 2\\}$), and each internal node splits one feature into $3$ branches. What is the maximum depth and maximum number of leaves if each feature is tested at most once per root-to-leaf path?\n**(b)** Now suppose we have $D = 2$ **continuous** features with binary splits $x_j \\le c$, and $N = 10$ training points with all distinct $x_1$ coordinates. What is the **minimum depth** $h$ required to place each of the $10$ points into its own leaf? Can a single feature be tested multiple times along one path?\n**(c)** For the $N = 10$ points in (b), what is the maximum number of **non-empty** leaves any tree can have?",
+      "provenance": "Exam Variant · Retake 2018 P1 · A checkerboard with one leaf per square",
+      "title": "A checkerboard with one leaf per square",
+      "prompt": "All nine points $(i,j)\\in\\{0,1,2\\}^2$ have labels $(i+j)\\bmod 2$. Use binary axis-aligned threshold tests, nonempty children and constant leaves. Depth counts tests on the longest path. You may choose splits freely.\n\na) Prove a sharp lower bound on the number of leaves required for perfect classification.\n\nb) Find the minimum depth and exhibit a tree achieving both minima. Explain why the leaf bound alone does not supply a construction.\n\nc) Suppose the only inputs available are the two bits $i\\bmod 2$ and $j\\bmod 2$. Determine both minima again. Would any single binary feature of your own design suffice if you could compute it from the original coordinates? Give an example.",
       "givens": [
-        "A 3-way split multiplies leaves by $3$ per level; a binary split multiplies leaves by $2$ per level.",
-        "Find the smallest integer $h$ with $2^h \\ge 10$."
+        "Intersect the constraints on a root-to-leaf path.",
+        "Separate the number of distinct inputs from the number of labels."
       ],
       "atomRefs": [
         "S22",
@@ -2014,47 +1968,55 @@
       ],
       "numericChecks": [
         {
-          "label": "Maximum number of leaves in (a)",
-          "expected": 27,
-          "tolerance": 0.001,
-          "displayExpected": "3³ = 27",
-          "placeholder": "e.g. 27"
+          "label": "Minimum leaves on the original grid",
+          "expected": 9,
+          "tolerance": 0,
+          "displayExpected": "9",
+          "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Minimum depth h in (b)",
+          "label": "Minimum depth on the original grid",
           "expected": 4,
-          "tolerance": 0.001,
+          "tolerance": 0,
           "displayExpected": "4",
-          "placeholder": "e.g. 4"
+          "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Maximum non-empty leaves in (c)",
-          "expected": 10,
-          "tolerance": 0.001,
-          "displayExpected": "10",
-          "placeholder": "e.g. 10"
+          "label": "Minimum leaves with parity bits",
+          "expected": 4,
+          "tolerance": 0,
+          "displayExpected": "4",
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "Minimum depth with parity bits",
+          "expected": 2,
+          "tolerance": 0,
+          "displayExpected": "2",
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
         {
-          "label": "(a) Ternary categorical capacity",
-          "points": "1.5 pts",
-          "content": "**Official solution:**\n\nWith $D = 3$ ternary features tested at most once per path, the maximum depth is **$3$** and the maximum number of leaves is **$3^3 = 27$** (one leaf per distinct feature combination in $\\{0, 1, 2\\}^3$).\n\n**Explanation:** Testing a categorical feature a second time along the same branch is redundant because its value is already fixed."
+          "label": "a)",
+          "content": "A leaf intersects the grid in a rectangle of consecutive rows and columns because every test bounds just one coordinate. Any such rectangle containing multiple grid points contains an adjacent pair of opposite labels. Thus a pure leaf covers at most one point, requiring at least nine leaves.",
+          "points": "1.5 pts"
         },
         {
-          "label": "(b) Minimum depth for 10 continuous points",
-          "points": "1.5 pts",
-          "content": "**Official solution:**\n\nA binary tree of depth $h$ has at most $2^h$ leaves. Since $2^3 = 8 < 10 \\le 16 = 2^4$, the minimum depth is **$h = \\lceil \\log_2 10 \\rceil = 4$**. **Yes**, a continuous feature $x_1$ can be tested multiple times along the same path with different thresholds (e.g., $x_1 \\le 5$ then $x_1 \\le 2.5$).\n\n**Explanation:** Unlike categorical features, binary threshold splits on a continuous feature refine an interval repeatedly, so depth is not capped by $D$."
+          "label": "b)",
+          "content": "Depth 3 permits at most $2^3=8$ leaves. Split at $i=0.5$, then at $i=1.5$ on the two-column branch. Within each of the three columns repeat these cuts on $j$. The result has nine leaves and depth 4. The counting bound does not guarantee that the required groups can be formed by axis-aligned cuts.",
+          "points": "1.5 pts"
         },
         {
-          "label": "(c) Maximum non-empty leaves",
-          "points": "1 pt",
-          "content": "**Official solution:**\n\nAt most **$N = 10$** leaves can be non-empty, because the leaves partition the $10$ training points into disjoint subsets.\n\n**Explanation:** Even though a depth-4 binary tree can have up to $16$ geometric leaf regions, at most $10$ of them can contain at least one of the $10$ training samples."
+          "label": "c)",
+          "content": "The four bit pairs form XOR. Leaving either bit untested on a path admits both labels, so each leaf must fix both bits. Testing the two bits in order gives four leaves at depth 2. With the single engineered bit $\\mathbf1\\{i\\bmod2\\ne j\\bmod2\\}$ a stump suffices, with two leaves at depth 1.",
+          "points": "1 pt"
         }
       ],
       "traps": [
-        "Thinking depth is capped by D = 2 for continuous features—continuous features can be split repeatedly along the same path!"
-      ]
+        "The two diagonal corners of a rectangle can agree even when the rectangle is impure."
+      ],
+      "variantOf": "r18-p1-capacity-bounds"
     },
     {
       "id": "pred-var-e18-entropy-zero",
@@ -2062,14 +2024,14 @@
       "topic": "Decision Trees & Impurity",
       "tier": "prediction",
       "kind": "numeric",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "source": "Exam Variant · Exam 2018 P1",
-      "provenance": "1-to-1 variant of Exam 2018 · P1 featuring a zero-information-gain attribute under strictly concave entropy.",
-      "title": "Root Selection by Entropy & When Strictly Concave Entropy Still Gives Zero Gain",
-      "prompt": "Consider $8$ training observations with four Class-0 and four Class-1 labels, and two binary attributes $A, B \\in \\{0, 1\\}$:\n\n- Splitting on **$A$** sends class counts $(2, 2)$ to $A = 0$ and $(2, 2)$ to $A = 1$.\n- Splitting on **$B$** sends class counts $(3, 1)$ to $B = 0$ and $(1, 3)$ to $B = 1$.\n\nUse $\\log_2 3 \\approx 1.5850$.\n\n**(a)** Compute the root entropy $i_H(t)$.\n**(b)** Compute $\\Delta i_H(A, t)$ and explain why strictly concave entropy still yields zero gain here.\n**(c)** Compute $\\Delta i_H(B, t)$ and select the root attribute.",
+      "provenance": "Exam Variant · Exam 2018 P1 · Can an identifier beat a useful feature?",
+      "title": "Can an identifier beat a useful feature?",
+      "prompt": "A balanced binary training set has 16 examples. A categorical identifier gives a distinct value to every row and is never reused at test time. A binary feature B has child counts $(7,1)$ and $(1,7)$. Allow one branch per distinct value. Use base-2 entropy and define gain ratio as information gain divided by the entropy of the branch proportions.\n\na) Which feature wins by raw information gain? Explain why a pure training split may be useless on unseen identifiers.\n\nb) Determine the winner by gain ratio. Prove that splitting a branch into smaller groups can never reduce raw information gain on the same training data.\n\nc) Replace B’s counts by $(8-r,r)$ and $(r,8-r)$ for integer $0\\le r\\le4$. Find the largest $r$ for which B strictly beats the identifier by gain ratio. Does the ratio always eliminate the preference for identifiers?",
       "givens": [
-        "Parent has $4$ zeros and $4$ ones, so $i_H(t) = 1$ bit.",
-        "Recall $i_H(3/4, 1/4) = -\\frac{3}{4}\\log_2\\frac{3}{4} - \\frac{1}{4}\\log_2\\frac{1}{4} = 2 - \\frac{3}{4}\\log_2 3$."
+        "Compute the entropy of the labels and of the branch assignments separately.",
+        "The branch sizes do not change with the noise parameter."
       ],
       "atomRefs": [
         "S16",
@@ -2081,40 +2043,48 @@
       ],
       "numericChecks": [
         {
-          "label": "Information gain Δi_H(A, t)",
-          "expected": 0,
-          "tolerance": 0.001,
-          "displayExpected": "0",
-          "placeholder": "e.g. 0"
+          "label": "Identifier gain ratio",
+          "expected": 0.25,
+          "tolerance": 0.00005,
+          "displayExpected": "0.25",
+          "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Information gain Δi_H(B, t) (4 d.p.)",
-          "expected": 0.1887,
-          "tolerance": 0.001,
-          "displayExpected": "≈ 0.1887 bits",
-          "placeholder": "e.g. 0.1887"
+          "label": "B gain ratio in (b)",
+          "expected": 0.4564355568004036,
+          "tolerance": 0.00005,
+          "displayExpected": "0.456436",
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "Largest qualifying r",
+          "expected": 1,
+          "tolerance": 0,
+          "displayExpected": "1",
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
         {
-          "label": "(a) Root entropy",
-          "points": "1 pt",
-          "content": "**Official solution:**\n\nParent counts $(4, 4)$ give $\\pi_0 = \\pi_1 = 1/2$, so:\n\n$$i_H(t) = -\\frac{1}{2}\\log_2\\frac{1}{2} - \\frac{1}{2}\\log_2\\frac{1}{2} = 1\\text{ bit}.$$\n\n**Explanation:** A balanced binary node always has maximum binary entropy of $1$ bit."
+          "label": "a)",
+          "content": "The parent entropy is 1 bit. The identifier produces 16 pure leaves and gains 1 bit. For B both children have entropy $H_2(1/8)$, so its gain is $1-H_2(1/8)\\approx0.456436$. The identifier wins, but no learned branch matches a fresh identifier. A fallback rule is needed.",
+          "points": "1 pt"
         },
         {
-          "label": "(b) Zero gain on Attribute A",
-          "points": "1.5 pts",
-          "content": "**Official solution:**\n\nBoth children $(2, 2)$ have $\\pi_0 = \\pi_1 = 1/2$, so $i_H(t_L) = i_H(t_R) = 1$ and:\n\n$$\\Delta i_H(A, t) = 1 - \\frac{1}{2}(1) - \\frac{1}{2}(1) = 0.$$\n\nStrict concavity guarantees positive gain only when child class distributions **differ**; here $A$ is independent of $Y$ ($p(Y \\mid A) = p(Y)$), so knowing $A$ reduces uncertainty by $0$ bits.\n\n**Explanation:** Strict concavity fixes flat-tent ties, NOT uninformative splits where both children mirror the parent distribution!"
+          "label": "b)",
+          "content": "The identifier has split entropy $\\log_2 16=4$ and ratio $1/4$. B has split entropy 1 and ratio $0.456436$ approximately, so B wins. A branch distribution is a weighted average of its subgroups’ distributions. Concavity of entropy puts the original entropy at least as high as their weighted entropy. Refinement therefore cannot increase the conditional entropy and cannot reduce the gain.",
+          "points": "1.5 pts"
         },
         {
-          "label": "(c) Information gain on Attribute B & root choice",
-          "points": "2.5 pts",
-          "content": "**Official solution:**\n\nBoth children $(3, 1)$ and $(1, 3)$ have symmetric entropy:\n\n$$i_H(t_L) = i_H(t_R) = -\\frac{3}{4}\\log_2\\frac{3}{4} - \\frac{1}{4}\\log_2\\frac{1}{4} = 2 - \\frac{3}{4}\\log_2 3 \\approx 2 - 1.1887 = 0.8113\\text{ bits}.$$\n\nThus $\\Delta i_H(B, t) = 1 - 0.8113 = 0.1887\\text{ bits} > 0$. Select **Attribute $B$** as the root.\n\n**Explanation:** Simplifying $-\\frac{3}{4}(\\log_2 3 - 2) - \\frac{1}{4}(-2) = 2 - \\frac{3}{4}\\log_2 3$ makes hand calculation fast and clean."
+          "label": "c)",
+          "content": "B needs $1-H_2(r/8)>1/4$. Binary entropy increases on $[0,1/2]$ since its derivative is $\\log_2((1-p)/p)$ in the interior. At $r=1$ the ratio is about $0.456436$, while at $r=2$ it is $1-H_2(1/4)\\approx0.188722$. The largest qualifying value is 1. At 2 a still informative binary feature loses to the identifier, so the correction is incomplete.",
+          "points": "2.5 pts"
         }
       ],
       "traps": [
-        "Thinking strictly concave impurities (Gini/Entropy) always give Δi > 0 on every split—if child proportions match the parent, Δi = 0!"
-      ]
+        "The denominator uses branch frequencies, even when every leaf is pure."
+      ],
+      "variantOf": "e18-p1-entropy-root"
     },
     {
       "id": "pred-book-bishop-density-knn",

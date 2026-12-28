@@ -97,6 +97,7 @@ export function renderQuestions(list: QuestionItem[]): RenderedQuestion[] {
     difficulty: q.difficulty,
     source: q.source,
     examYear: q.examYear,
+    variantOf: q.variantOf,
     provenance: q.provenance,
     title: q.title,
     titleHtml: renderInlineZh(q.title),

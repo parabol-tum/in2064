@@ -211,7 +211,7 @@
       "difficulty": "hard",
       "source": "Exercise 09 · Problem 1 (WS25/26)",
       "title": "From the hard-margin primal to its dual",
-      "prompt": "For labels $y_i\\in\\{-1,1\\}$, minimize $\\frac12 w^\\top w$ under $y_i(w^\\top x_i+b)\\ge1$. Derive the optimization problem in the multipliers alone and give its matrix form.",
+      "prompt": "Consider the primal optimization problem corresponding to a hard-margin SVM\n$$\\begin{aligned}\n\\min_{\\mathbf{w},b}\\quad &\\frac12\\mathbf{w}^T\\mathbf{w}\\\\\n\\text{subject to}\\quad &y_i(\\mathbf{w}^T\\mathbf{x}_i+b)-1\\ge0\\qquad i=1,\\ldots,N\n\\end{aligned}$$\nDerive the dual problem and rewrite it as presented in slide 19.",
       "givens": [
         "Every training example supplies one inequality. Write them all with the same orientation before assigning multipliers.",
         "The intercept has no quadratic penalty. What must happen to its coefficient for the infimum to be finite?",
@@ -227,25 +227,19 @@
       ],
       "steps": [
         {
-          "label": "Form the Lagrangian",
-          "content": "For $\\alpha_i\\ge0$ use $L=\\frac12\\|w\\|^2+\\sum_i\\alpha_i(1-y_i(w^\\top x_i+b))$."
+          "label": "Lecture 09 · Slide 18",
+          "content": "We apply a recipe for solving the constrained optimization problem.\n\n1. Calculate the Lagrangian\n$$L(\\mathbf{w},b,\\boldsymbol{\\alpha})=\\frac12\\mathbf{w}^T\\mathbf{w}-\\sum_{i=1}^N\\alpha_i[y_i(\\mathbf{w}^T\\mathbf{x}_i+b)-1].$$\n2. Minimize $L(\\mathbf{w},b,\\boldsymbol{\\alpha})$ w.r.t. $\\mathbf{w}$ and $b$.\n$$\\nabla_{\\mathbf{w}}L(\\mathbf{w},b,\\boldsymbol{\\alpha})=\\mathbf{w}-\\sum_{i=1}^N\\alpha_i y_i\\mathbf{x}_i\\overset!=0$$\n$$\\frac{\\partial L}{\\partial b}=\\sum_{i=1}^N\\alpha_i y_i\\overset!=0$$\nThus the weights are a linear combination of the training samples,\n$$\\mathbf{w}=\\sum_{i=1}^N\\alpha_i y_i\\mathbf{x}_i.$$"
         },
         {
-          "label": "Minimize over the primal variables",
-          "content": "Stationarity gives $w=\\sum_i\\alpha_i y_i x_i$ and $\\sum_i\\alpha_i y_i=0$. Otherwise the free intercept could drive the infimum to $-\\infty$."
-        },
-        {
-          "label": "Substitute the stationary weights",
-          "content": "Set $u=\\sum_i\\alpha_i y_i x_i$. For $y^\\top\\alpha=0$ the intercept term vanishes. Substituting $w=u$ gives\n$$g(\\alpha)=\\tfrac12\\|u\\|^2-u^\\top u+\\sum_i\\alpha_i=\\sum_i\\alpha_i-\\tfrac12\\sum_{i,j}\\alpha_i\\alpha_j y_i y_j x_i^\\top x_j.$$\nThe hard-margin multipliers satisfy $\\alpha_i\\ge0$ with no upper bound."
-        },
-        {
-          "label": "Collect the quadratic",
-          "content": "For rows $x_i^\\top$ of $X$ put $H=\\operatorname{diag}(y)XX^\\top\\operatorname{diag}(y)$. Maximize $\\mathbf1^\\top\\alpha-\\frac12\\alpha^\\top H\\alpha$ subject to $\\alpha\\ge0$ and $y^\\top\\alpha=0$. Equivalently minimize its negative."
+          "label": "Lecture 09 · Slide 19",
+          "content": "Substituting both relations back into $L(\\mathbf{w},b,\\boldsymbol{\\alpha})$ gives the Lagrange dual function $g(\\boldsymbol{\\alpha})$.\n\nThus we have reformulated our original problem as\n$$\\begin{aligned}\n\\text{maximize}\\quad &g(\\boldsymbol{\\alpha})=\\sum_{i=1}^N\\alpha_i-\\frac12\\sum_{i=1}^N\\sum_{j=1}^Ny_i y_j\\alpha_i\\alpha_j\\mathbf{x}_i^T\\mathbf{x}_j\\\\\n\\text{subject to}\\quad &\\sum_{i=1}^N\\alpha_i y_i=0\\\\\n&\\alpha_i\\ge0,\\quad\\text{for}\\quad i=1,\\ldots,N.\n\\end{aligned}$$\n3. Solve this problem."
         }
       ],
       "traps": [
-        "The intercept condition comes from minimization over a free scalar. Dropping it changes the model."
-      ]
+        "The intercept condition comes from minimization over a free scalar. Dropping it changes the model.",
+        "Slide 18 displays the balance condition with a positive sign. The derivative itself is $-\\sum_i\\alpha_i y_i$, giving the same zero condition."
+      ],
+      "provenance": "WS25/26 Problem 1 refers to slide 19. The supplied WS2022 solution sheet covers a different Problem 1. The derivation here is from lecture_09_svm_kernels.pdf, slides 18–19."
     },
     {
       "id": "ex09-p02-penalty",
@@ -256,7 +250,7 @@
       "difficulty": "hard",
       "source": "Exercise 09 · Problem 2 (WS25/26)",
       "title": "Changing the soft-margin penalty",
-      "prompt": "On separable data minimize $\\frac12\\|w\\|^2+C\\sum_i[1-y_i(w^\\top x_i+b)]_+$, where $[u]_+=\\max(0,u)$. **(a)** Are training labels necessarily correct? **(b)** If an optimum at $C_0\\ge0$ classifies every point correctly with margin scores at least one, prove the property for every larger penalty.",
+      "prompt": "Consider a soft-margin SVM fitted to a linearly separable dataset $\\mathcal D$ using the Hinge loss formulation of the optimization task.\n$$\\operatorname{minimize}_{\\mathbf{w},b}\\quad\\frac12\\mathbf{w}^T\\mathbf{w}+C\\sum_{i=1}^N\\max\\left(0,1-y_i(\\mathbf{w}^T\\mathbf{x}_i+b)\\right)$$\n\na) Is it guaranteed that all training samples in $\\mathcal D$ will be assigned the correct label by the model?\n\nb) Prove that if for some $C_0\\ge0$ the resulting model classifies all training samples correctly and all samples lie outside of the margin then it will also be the case if we train the model with any larger $C>C_0$.",
       "givens": [
         "Separability describes a feasible classifier. The objective also charges for its norm. Check whether both goals are always aligned.",
         "For a concrete test, use unequal class sizes on a line and inspect the loss for a nearly constant classifier.",
@@ -272,25 +266,18 @@
       ],
       "steps": [
         {
-          "label": "(a) Training errors",
-          "content": "**Official solution:**\n\nNo. Misclassifying a few points close to the decision boundary may give a much larger margin.\n\n**Explanation:** For small $C$, the decrease in $\\|w\\|^2/2$ can outweigh the extra hinge loss. Larger $C$ makes this less likely."
+          "label": "a)",
+          "content": "a) No, as it might happen that misclassifying a few points that are very close to the decision boundary would lead to a significantly increasing the margin. In general, larger values of $C$ make this behavior less likely."
         },
         {
-          "label": "(b) Compare the optima",
-          "content": "**Official solution:**\n\nLet $(w_0,b_0)$ and $(w_1,b_1)$ be optimal at $C_0$ and $C>C_0$, respectively. Define $A_i=\\tfrac12\\|w_i\\|^2$ and $H_i=\\sum_j[1-y_j(w_i^\\top x_j+b_i)]_+$. By optimality,\n$$\\begin{aligned} A_0+C_0H_0&\\le A_1+C_0H_1,\\\\ A_1+CH_1&\\le A_0+CH_0.\\end{aligned}$$"
-        },
-        {
-          "label": "(b) Add the inequalities",
-          "content": "**Official solution:**\n\n$$(C-C_0)(H_1-H_0)\\le0\\quad\\Rightarrow\\quad 0\\le H_1\\le H_0=0.$$\nThus all points remain correctly classified on or outside the margin.\n\n**Explanation:** The norm terms cancel. Since each hinge loss is nonnegative, a zero sum forces every signed margin to be at least one."
-        },
-        {
-          "label": "Example for (a)",
-          "content": "**Note:** Take two positives at $1$ and one negative at $-1$, with $C=0.1$. For $w\\le1$, choosing $b=1-w$ minimizes $2[1-w-b]_++[1-w+b]_+$, giving $2(1-w)$. The cost $w^2/2+0.2(1-w)$ is minimized at $w=0.2$, $b=0.8$, with value $0.18$. For $w>1$ the norm cost alone exceeds $0.5$. The negative point scores $0.6$ and is misclassified."
+          "label": "b)",
+          "content": "b) Denote by $h(\\mathbf{w},b)=\\sum_{i=1}^N\\max\\left(0,1-y_i(\\mathbf{w}^T\\mathbf{x}_i+b)\\right)$ the overall Hinge loss and let $C>C_0\\ge0$ be as in the task formulation. Note that the hyperplane defined by $\\mathbf{w}$ and $b$ assigns the correct labels to all samples such that all of them also lie outside of the margin if and only if $h(\\mathbf{w},b)=0$.\n\nWe also define the corresponding solutions as\n$$(\\mathbf{w}^*,b^*)=\\arg\\min_{\\mathbf{w},b}\\frac12\\mathbf{w}^T\\mathbf{w}+C_0h(\\mathbf{w},b)\\quad\\text{and}\\quad(\\mathbf{v}^*,d^*)=\\arg\\min_{\\mathbf{w},b}\\frac12\\mathbf{w}^T\\mathbf{w}+Ch(\\mathbf{w},b).$$\nThen the following inequality holds due to optimality of these points:\n$$\\begin{aligned}\n\\frac12\\|\\mathbf{w}^*\\|^2+C_0h(\\mathbf{w}^*,b^*)&\\le\\frac12\\|\\mathbf{v}^*\\|^2+C_0h(\\mathbf{v}^*,d^*),\\\\\n\\frac12\\|\\mathbf{v}^*\\|^2+Ch(\\mathbf{v}^*,d^*)&\\le\\frac12\\|\\mathbf{w}^*\\|^2+Ch(\\mathbf{w}^*,b^*).\n\\end{aligned}$$\nSumming the left and right hand side of these inequalities we get\n$$\\begin{aligned}\n&\\frac12\\|\\mathbf{w}^*\\|^2+\\frac12\\|\\mathbf{v}^*\\|^2+C_0h(\\mathbf{w}^*,b^*)+Ch(\\mathbf{v}^*,d^*)\\\\\n&\\le\\frac12\\|\\mathbf{v}^*\\|^2+\\frac12\\|\\mathbf{w}^*\\|^2+C_0h(\\mathbf{v}^*,d^*)+Ch(\\mathbf{w}^*,b^*)\\\\\n&\\Leftrightarrow\\quad(C-C_0)(h(\\mathbf{v}^*,d^*)-h(\\mathbf{w}^*,b^*))\\le0\n\\end{aligned}$$\nand since $C-C_0>0$\n$$\\Rightarrow\\qquad h(\\mathbf{v}^*,d^*)\\le h(\\mathbf{w}^*,b^*).$$\nThat means the overall Hinge loss decreases for the optimal solution if we solve the SVM fitting problem with a larger value of $C$. Since we could separate the data perfectly (with no points within the margin) with the solution $(\\mathbf{w}^*,b^*)$ for $C_0$ we have $h(\\mathbf{w}^*,b^*)=0$. As shown above the Hinge loss can not get worse for larger $C$, hence also $h(\\mathbf{v}^*,d^*)$ has to be $0$ and the solution $(\\mathbf{v}^*,d^*)$ also corresponds to a decision boundary with no error on training data and no points lying inside the margin."
         }
       ],
       "traps": [
         "Correct signs alone allow positive hinge loss. Part (b) uses the stronger margin condition."
-      ]
+      ],
+      "provenance": "Exercise 09 · WS25/26 Problem 2. Solution from WS2022 Problem 2."
     },
     {
       "id": "ex09-p03-sketch",
@@ -301,7 +288,7 @@
       "difficulty": "medium",
       "source": "Exercise 09 · Problem 3 (WS25/26)",
       "title": "Sketching two quadratic decision boundaries",
-      "prompt": "Use the crosses and dots in the plot. Sketch a plausible degree-two SVM boundary for **(a)** $C=10^{10}$ and **(b)** $C=10^{-10}$. Explain how the isolated crosses affect the sketches.",
+      "prompt": "Sketch the decision boundary of an SVM with a quadratic kernel (polynomial with degree 2) for the data in the figure below, for two specified values of the penalty parameter $C$. The two classes are denoted as $\\bullet$’s and $\\times$’s.\n\n(a) $C=10^{10}$\n\n(b) $C=10^{-10}$",
       "givens": [
         "The kernel fixes which curves are possible. Only the price of a margin violation changes.",
         "Locate the two main clouds first. Which crosses sit nearest the dots?",
@@ -317,19 +304,20 @@
       ],
       "steps": [
         {
-          "label": "(a) Large penalty",
-          "content": "**Official solution:**\n\nWith $C=10^{10}$, the SVM tries to classify all training points correctly.\n\n**Explanation:** Draw a curve opening to the right around the dots, with its tip between the low crosses near $x_1=-0.65$ and the leftmost dots. Pass below the isolated cross near $(-0.4,0.25)$."
+          "label": "(a) $C=10^{10}$",
+          "content": "a) With such a large penalty SVM will try to correctly classify all of the instances in the training set."
         },
         {
-          "label": "(b) Small penalty",
-          "content": "**Official solution:**\n\nWith $C=10^{-10}$, we can allow a few misclassified points and obtain a larger margin.\n\n**Explanation:** The gently rising curve leaves the two lower-left crosses and the cross near $(-0.4,0.25)$ on the dot side. The sketches illustrate possible boundaries.",
+          "label": "(b) $C=10^{-10}$",
+          "content": "b) Given the small penalty, we can allow few misclassified instances, and obtain a larger margin between the two classes.",
           "figureId": "fig-ex09-margin-solutions"
         }
       ],
       "traps": [
         "A quadratic kernel allows many conics. A penalty value alone cannot determine the exact curve."
       ],
-      "figureId": "fig-ex09-margin"
+      "figureId": "fig-ex09-margin",
+      "provenance": "Exercise 09 · WS25/26 Problem 3. Solution from WS2022 Problem 3."
     },
     {
       "id": "ex09-p04-gaussian",
@@ -340,7 +328,7 @@
       "difficulty": "hard",
       "source": "Exercise 09 · Problem 4 (WS25/26)",
       "title": "Gaussian similarities without explicit features",
-      "prompt": "Let $k(u,v)=\\theta(u)^\\top\\theta(v)$ be cheap to evaluate and $k_G(u,v)=\\exp(-\\|u-v\\|^2/(2\\sigma^2))$. **(a)** Evaluate $k_G(\\theta(u),\\theta(v))$ using only $k$. **(b)** Prove Gaussian kernel validity using closure rules and a Taylor series. **(c)** Can you separate arbitrary binary labels on any finite set by choosing the bandwidth?",
+      "prompt": "Consider the Gaussian kernel\n$$k_G(\\mathbf{x}_1,\\mathbf{x}_2)=\\exp\\left(-\\frac{\\|\\mathbf{x}_1-\\mathbf{x}_2\\|^2}{2\\sigma^2}\\right),\\text{ with }\\mathbf{x}_1,\\mathbf{x}_2\\in\\mathbb{R}^d.$$\n\na) Suppose you have found a feature map $\\theta:\\mathbb{R}^d\\to\\mathbb{R}^{d_1}$ that transforms your data into a feature space in which a SVM with a Gaussian kernel works well. However, computing $\\theta(\\mathbf{x})$ is computationally expensive and luckily you discover an efficient method to compute the scalar product\n$$k(\\mathbf{x}_1,\\mathbf{x}_2)=\\theta(\\mathbf{x}_1)^T\\theta(\\mathbf{x}_2)$$\nin your feature space without having to compute $\\theta(\\mathbf{x}_1)$ and $\\theta(\\mathbf{x}_2)$ explicitly. Show how you can use the scalar product $k(\\mathbf{x}_1,\\mathbf{x}_2)$ to efficiently compute the Gaussian kernel $k_G(\\theta(\\mathbf{x}_1),\\theta(\\mathbf{x}_2))$ in your feature space.\n\nb) One of the nice things about kernels is that new kernels can be constructed out of already given ones. Use the five kernel construction rules from the lecture to prove that $k_G$ is a kernel.\n\nHint: Use the Taylor expansion of the exponential function to prove that $\\exp\\circ k_1$ is a kernel if $k_1$ is a kernel. Also, consider $k_2(\\phi(\\mathbf{x}_1),\\phi(\\mathbf{x}_2))$ with the linear kernel $k_2(\\mathbf{x}_1,\\mathbf{x}_2)=\\mathbf{x}_1^T\\mathbf{x}_2$ and a feature map $\\phi$ with only one feature.\n\nc) Can any finite set of points be linearly separated in the feature space of the Gaussian kernel if $\\sigma$ can be chosen freely?",
       "givens": [
         "An expensive feature vector appears only inside a squared difference. Expand that expression before choosing a representation.",
         "Separate factors depending on one input from the factor coupling both inputs. Inspect the signs in its series.",
@@ -356,25 +344,22 @@
       ],
       "steps": [
         {
-          "label": "(a) Three kernel evaluations",
-          "content": "**Official solution:**\n\nExpanding $\\|\\theta(u)-\\theta(v)\\|^2$ gives\n$$k_G(\\theta(u),\\theta(v))=\\exp\\!\\left(-\\frac{k(u,u)-2k(u,v)+k(v,v)}{2\\sigma^2}\\right).$$"
+          "label": "a)",
+          "content": "a) By expanding the quadratic term and applying the definition of $k(\\mathbf{x}_1,\\mathbf{x}_2)$ we get\n$$\\begin{aligned}\nk_G(\\theta(\\mathbf{x}_1),\\theta(\\mathbf{x}_2))&=\\exp\\left(-\\frac{\\|\\theta(\\mathbf{x}_1)-\\theta(\\mathbf{x}_2)\\|^2}{2\\sigma^2}\\right)\\\\\n&=\\exp\\left(-\\frac{(\\theta(\\mathbf{x}_1)-\\theta(\\mathbf{x}_2))^T(\\theta(\\mathbf{x}_1)-\\theta(\\mathbf{x}_2))}{2\\sigma^2}\\right)\\\\\n&=\\exp\\left(-\\frac{\\theta(\\mathbf{x}_1)^T\\theta(\\mathbf{x}_1)-2\\theta(\\mathbf{x}_1)^T\\theta(\\mathbf{x}_2)+\\theta(\\mathbf{x}_2)^T\\theta(\\mathbf{x}_2)}{2\\sigma^2}\\right)\\\\\n&=\\exp\\left(-\\frac{k(\\mathbf{x}_1,\\mathbf{x}_1)-2k(\\mathbf{x}_1,\\mathbf{x}_2)+k(\\mathbf{x}_2,\\mathbf{x}_2)}{2\\sigma^2}\\right).\n\\end{aligned}$$\nThus we can compute $k_G(\\theta(\\mathbf{x}_1),\\theta(\\mathbf{x}_2))$ from $k(\\mathbf{x}_1,\\mathbf{x}_2)$ using the above equation."
         },
         {
-          "label": "(b) Exponential of a kernel",
-          "content": "**Official solution:**\n\n$$\\exp(k(u,v))=1+\\sum_{n=1}^\\infty\\frac{k(u,v)^n}{n!}.$$\nThe constant $1$ is a kernel. Products, positive scaling and sums give a kernel for each partial sum. The pointwise limit is again a kernel.\n\n**Explanation:** The feature $\\phi(x)=1$ gives the constant term. On any finite sample, each Gram quadratic form stays nonnegative in the limit."
+          "label": "b)",
+          "content": "b) First we prove that $\\exp(k(\\mathbf{x}_1,\\mathbf{x}_2))$ is a kernel if $k(\\mathbf{x}_1,\\mathbf{x}_2)$ is a kernel. The Taylor expansion of the exponential function is\n$$\\exp(k(\\mathbf{x}_1,\\mathbf{x}_2))=1+\\sum_{n=1}^\\infty\\frac1{n!}k(\\mathbf{x}_1,\\mathbf{x}_2)^n.$$\nThe power $k(\\mathbf{x}_1,\\mathbf{x}_2)^n$ is a kernel by iterated application of rule 3 ($k_1(\\mathbf{x}_1,\\mathbf{x}_2)k_2(\\mathbf{x}_1,\\mathbf{x}_2)$ is a kernel). The product $(1/n!)k(\\mathbf{x}_1,\\mathbf{x}_2)^n$ is a kernel by rule 2 ($\\alpha k_1(\\mathbf{x}_1,\\mathbf{x}_2)$ if a kernel for $\\alpha>0$) because $(1/n!)$ is always positive. The sum $\\sum_{n=1}^N1/(n!)k(\\mathbf{x}_1,\\mathbf{x}_2)^n$ is a kernel for arbitrary $N\\in\\mathbb{N}$ by iterated application of rule 1 ($k_1(\\mathbf{x}_1,\\mathbf{x}_2)+k_2(\\mathbf{x}_1,\\mathbf{x}_2)$ is a kernel). Therefore, the pointwise limit of kernels\n$$\\sum_{n=1}^\\infty\\frac1{n!}k(\\mathbf{x}_1,\\mathbf{x}_2)^n=\\lim_{N\\to\\infty}\\sum_{n=1}^N\\frac1{n!}k(\\mathbf{x}_1,\\mathbf{x}_2)^n$$\nis again a kernel. The constant $1$ is a kernel by rule 4: $k_3(\\phi(\\mathbf{x}_1),\\phi(\\mathbf{x}_2))$ with $k_3(\\mathbf{x}_1,\\mathbf{x}_2)=\\mathbf{x}_1^T\\mathbf{x}_2$ and $\\phi(z)=1$. Thus $1+\\sum_{n=1}^\\infty\\frac1{n!}k(\\mathbf{x}_1,\\mathbf{x}_2)^n$ is a kernel by rule 1.\n\nWe expand the argument of the exponential function,\n$$\\begin{aligned}\n\\exp\\left(-\\frac{\\|\\mathbf{x}_1-\\mathbf{x}_2\\|^2}{2\\sigma^2}\\right)&=\\exp\\left(-\\frac{(\\mathbf{x}_1-\\mathbf{x}_2)^T(\\mathbf{x}_1-\\mathbf{x}_2)}{2\\sigma^2}\\right)=\\exp\\left(-\\frac{\\mathbf{x}_1^T\\mathbf{x}_1-2\\mathbf{x}_1^T\\mathbf{x}_2+\\mathbf{x}_2^T\\mathbf{x}_2}{2\\sigma^2}\\right)\\\\\n&=\\exp\\left(-\\frac{\\mathbf{x}_1^T\\mathbf{x}_1}{2\\sigma^2}\\right)\\exp\\left(-\\frac{\\mathbf{x}_2^T\\mathbf{x}_2}{2\\sigma^2}\\right)\\exp\\left(\\frac{\\mathbf{x}_1^T\\mathbf{x}_2}{\\sigma^2}\\right).\n\\end{aligned}$$\nConsider the last term first. The scalar product $\\mathbf{x}_1^T\\mathbf{x}_2$ is the linear kernel and by rule 2 the product $\\mathbf{x}_1^T\\mathbf{x}_2/\\sigma^2$ is a kernel because $\\sigma^2$ is positive. As proved above the term $\\exp(\\mathbf{x}_1^T\\mathbf{x}_2/\\sigma^2)$ is then a kernel as well.\n\nThe product of the first two terms $\\exp(-\\mathbf{x}_1^T\\mathbf{x}_1/2\\sigma^2)\\exp(-\\mathbf{x}_2^T\\mathbf{x}_2/2\\sigma^2)$ is a kernel by rule 4 with $k_3(x_1,x_2)=x_1x_2$ and the feature map $\\phi(\\mathbf{z})=\\exp(-\\mathbf{z}^T\\mathbf{z}/2\\sigma^2)$.\n\nFinally, by rule 3 the product of the first two terms with the third term is a kernel."
         },
         {
-          "label": "(b) Factor the Gaussian",
-          "content": "**Official solution:**\n\nLet $h(u)=\\exp(-\\|u\\|^2/(2\\sigma^2))$. Then\n$$k_G(u,v)=h(u)h(v)\\exp(u^\\top v/\\sigma^2).$$\nBoth factors are kernels, so their product is a kernel.\n\n**Explanation:** $h(u)h(v)$ is an inner product of scalar features. The other factor is the exponential of a positively scaled linear kernel."
-        },
-        {
-          "label": "(c) Separate a finite set",
-          "content": "**Official solution:**\n\nYes, for distinct inputs and sufficiently small $\\sigma>0$. As $\\sigma\\to0^+$, $K_{ii}=1$ and $K_{ij}\\to0$ for $i\\ne j$. Choose $b=0$, $\\alpha_j>0$ and $w=\\sum_j\\alpha_j y_j\\phi_\\sigma(x_j)$.\n$$y_i(w^\\top\\phi_\\sigma(x_i)+b)=\\sum_j\\alpha_j y_i y_j K_{ij}\\to\\alpha_i y_i^2=\\alpha_i>0.$$\n\n**Explanation:** Each signed score approaches a positive number. Since there are only finitely many scores, one bandwidth works for all of them.\n\n**Note:** Merge identical inputs with equal labels. Conflicting labels at the same input cannot be separated. The sheet labels this part (b) again."
+          "label": "c) · printed as b)",
+          "content": "b) Consider the limit $\\sigma\\to0$. Then\n$$k_G(\\mathbf{x}_1,\\mathbf{x}_2;\\sigma)\\xrightarrow{\\sigma\\to0}k(\\mathbf{x}_1,\\mathbf{x}_2)=\\begin{cases}1&\\text{if }\\mathbf{x}_1=\\mathbf{x}_2\\\\0&\\text{if }\\mathbf{x}_1\\ne\\mathbf{x}_2\\end{cases}.$$\nAll training samples are correctly classified if\n$$y_i(\\mathbf{w}^T\\phi_G(\\mathbf{x}_i)+b)>0\\quad\\text{for all }i.$$\nWe will construct a classifier with the desired property by using the dual representation of $\\mathbf{w}=\\sum_j y_j\\alpha_j\\phi_G(\\mathbf{x}_j)$. Substituting it into the above expression and replacing the scalar product $\\phi_G(\\mathbf{x}_i)^T\\phi_G(\\mathbf{x}_j)$ by the kernel function $k_G(\\mathbf{x}_i,\\mathbf{x}_j;\\sigma)$ we get the same condition in the following form\n$$y_i\\left(\\sum_j y_j\\alpha_j k_G(\\mathbf{x}_i,\\mathbf{x}_j;\\sigma)+b\\right)>0.$$\nUsing the limit kernel function $k$ in particular we can see that the left hand side will converge to\n$$\\xrightarrow{\\sigma\\to0}{y_i}^2\\alpha_i+y_i b$$\nfor small $\\sigma$. By choosing $b=0$ we see that the resulting condition is fulfilled for all training samples, since $y_i^2=1$ for all $i$ and we can simply set all $\\alpha_i>0$ (note, that this means that every sample is a support vector in this case). Hence all finite sets of points can be linearly separated using the Gaussian kernel if the variance $\\sigma$ is chosen small enough."
         }
       ],
       "traps": [
         "The limit motivates a finite positive bandwidth. Setting the bandwidth to zero makes the formula undefined."
-      ]
+      ],
+      "provenance": "Exercise 09 · WS25/26 Problem 4. Solution from WS2022 Problem 4."
     },
     {
       "id": "ex09-p05-rank",
@@ -385,7 +370,7 @@
       "difficulty": "medium",
       "source": "Exercise 09 · Problem 5 (WS25/26)",
       "title": "Similarity between matrices of unequal sizes",
-      "prompt": "For arbitrary real matrices, including different shapes, prove $k(X,Y)=\\min(\\operatorname{rank}X,\\operatorname{rank}Y)$ is a valid kernel.",
+      "prompt": "Let $\\mathcal M=\\cup_{n\\in\\mathbb{N}}\\cup_{m\\in\\mathbb{N}}\\mathbb{R}^{n\\times m}$ denote the set of all real-valued matrices of arbitrary size. Prove that the function $k:\\mathcal M\\times\\mathcal M\\to\\mathbb{R}$ is a valid kernel, where\n$$k(\\mathbf{X},\\mathbf{Y})=\\min(\\operatorname{rank}(\\mathbf{X}),\\operatorname{rank}(\\mathbf{Y})).$$",
       "givens": [
         "The kernel sees each matrix through one nonnegative integer. A common feature space must work for all shapes.",
         "Try three small ranks, including zero. Fill a table of pairwise values. What changes when only the larger rank grows?",
@@ -400,17 +385,14 @@
       ],
       "steps": [
         {
-          "label": "Encode the rank",
-          "content": "**Official solution:**\n\nChoose $\\phi(X)=(\\underbrace{1,\\ldots,1}_{\\operatorname{rank}X},0,0,\\ldots)$.\n\n**Explanation:** Only finitely many entries are nonzero, so $\\phi(X)\\in\\ell^2$ for any matrix shape."
-        },
-        {
-          "label": "Count the shared ones",
-          "content": "**Official solution:**\n\n$$\\langle\\phi(X),\\phi(Y)\\rangle=\\sum_{j=1}^\\infty\\phi_j(X)\\phi_j(Y)=\\min(\\operatorname{rank}X,\\operatorname{rank}Y).$$\nHence $k$ is a valid kernel.\n\n**Explanation:** The product is one only where both vectors have a one. The shorter run of ones determines the sum."
+          "label": "Solution",
+          "content": "We will prove it by constructing the corresponding feature map. Consider the function\n$$\\phi(\\mathbf{X})=(\\underbrace{1,1,1,...,1}_{\\operatorname{rank}(\\mathbf{X})\\text{ ones}},\\underbrace{0,0,0,0,0,0,0,0...}_{\\text{zeros everywhere else}}).$$\nThen $\\phi(\\mathbf{X})^T\\phi(\\mathbf{Y})=\\sum_{j=1}^{\\infty}\\phi_j(\\mathbf{X})\\phi_j(\\mathbf{Y})=\\min(\\operatorname{rank}(\\mathbf{X}),\\operatorname{rank}(\\mathbf{Y}))=k(\\mathbf{X},\\mathbf{Y})$ is the inner product. Hence, $k(\\mathbf{X},\\mathbf{Y})$ is a valid kernel."
         }
       ],
       "traps": [
         "Multiplying the original matrices is unnecessary and may be undefined for different shapes."
-      ]
+      ],
+      "provenance": "Exercise 09 · WS25/26 Problem 5. Solution from WS2022 Problem 5."
     },
     {
       "id": "ex09-p06-perceptron",
@@ -421,7 +403,7 @@
       "difficulty": "easy",
       "source": "Exercise 09 · Problem 6 (WS25/26)",
       "title": "Perceptron and SVM classification",
-      "prompt": "How do a linear perceptron and a linear SVM classify an input? Compare their training criteria, the separators they choose and their behavior when classes overlap.",
+      "prompt": "Explain the similarities and differences between the SVM and perceptron algorithms. How do they perform classification? In what way do they differ?",
       "givens": [
         "Distinguish evaluating a fixed classifier from learning its parameters.",
         "Draw several valid separators for two separated clouds. What does each training procedure require before it can stop?",
@@ -437,21 +419,14 @@
       ],
       "steps": [
         {
-          "label": "Classification",
-          "content": "**Official solution:**\n\nBoth supervised classification methods separate two classes by a hyperplane.\n\n**Explanation:** Both predict $\\operatorname{sign}(w^\\top x+b)$. Positive rescaling of $w$ and $b$ preserves the prediction."
-        },
-        {
-          "label": "Choice of separator",
-          "content": "**Official solution:**\n\nThe SVM maximizes the margin between the hyperplane and the data. The perceptron only cares about separation.\n\n**Explanation:** On a mistake, the perceptron adds a multiple of $y_i x_i$ to $w$ and of $y_i$ to $b$. The order of examples can change which separator it finds."
-        },
-        {
-          "label": "Overlapping classes",
-          "content": "**Explanation:** If no hyperplane separates the classes, the perceptron may keep updating and the hard-margin SVM is infeasible. A soft-margin SVM trades hinge loss against $\\|w\\|^2/2$."
+          "label": "Solution",
+          "content": "Both supervised classification methods separate two classes by a hyperplane. The difference is that SVM also tries to maximize the margin between the hyperplane and data, while perceptron only cares about separation."
         }
       ],
       "traps": [
         "A shared prediction rule says little about the training objective."
-      ]
+      ],
+      "provenance": "Exercise 09 · WS25/26 Problem 6. Solution from WS2022 Problem 6."
     },
     {
       "id": "ex09-p07-logistic",
@@ -462,7 +437,7 @@
       "difficulty": "medium",
       "source": "Exercise 09 · Problem 7 (WS25/26)",
       "title": "Comparing two margin losses",
-      "prompt": "Derive the objectives of soft-margin SVM and regularized logistic regression in terms of the signed margin. Compare the two losses graphically and explain how the predictions differ.",
+      "prompt": "What is the connection between soft-margin SVM and logistic regression?",
       "givens": [
         "Encode the labels as signs and combine the label and score into one signed margin.",
         "Evaluate both losses at a wrong prediction, at the boundary and far into the correct region.",
@@ -477,26 +452,23 @@
       ],
       "steps": [
         {
-          "label": "Eliminate the slack variables",
-          "content": "**Official solution:**\n\nLet $m_i=y_i(w^\\top x_i+b)$ with $y_i\\in\\{-1,1\\}$. Since $C>0$, the smallest feasible slack is $\\xi_i=\\max(0,1-m_i)$. Dividing $\\tfrac12\\|w\\|^2+C\\sum_i\\xi_i$ by $C$ gives\n$$E_{\\rm SVM}=\\lambda\\|w\\|^2+\\sum_i\\max(0,1-m_i),\\qquad\\lambda=\\frac{1}{2C}.$$\n\n**Explanation:** The constraints require both $\\xi_i\\ge0$ and $\\xi_i\\ge1-m_i$. Complementary slackness gives $\\alpha_i(m_i-1+\\xi_i)=0$."
+          "label": "Soft-margin SVM",
+          "content": "The soft-margin SVM is defined via the minimization problem\n$$\\begin{aligned}\n\\text{minimize}\\quad &f_0(\\mathbf{w},b,\\boldsymbol{\\xi})=\\frac12\\mathbf{w}^T\\mathbf{w}+C\\sum_{i=1}^N\\xi_i\\\\\n\\text{subject to}\\quad &y_i(\\mathbf{w}^T\\mathbf{x}_i+b)-1+\\xi_i\\ge0 &&i=1,\\ldots,N,\\\\\n&\\xi_i\\ge0 &&i=1,\\ldots,N.\n\\end{aligned}$$\nDue to the complementary slackness conditions, we have\n$$\\alpha_i\\left(y_i(\\mathbf{w}^T\\mathbf{x}_i+b)-1+\\xi_i\\right)=0.$$\nThus, for points that lie inside or beyond the margin (i.e. where $\\alpha_i>0$ and $y_i(\\mathbf{w}^T\\mathbf{x}_i+b)<1$), it must hold that $\\xi_i=1-y_i(\\mathbf{w}^T\\mathbf{x}_i+b)$. Otherwise, $\\xi_i$ is minimized and therefore $0$. In other words,\n$$\\xi_i=\\begin{cases}1-y_i(\\mathbf{w}^T\\mathbf{x}_i+b)&\\text{if }y_i(\\mathbf{w}^T\\mathbf{x}_i+b)<1,\\\\0&\\text{otherwise.}\\end{cases}=\\max\\left(0,1-y_i(\\mathbf{w}^T\\mathbf{x}_i+b)\\right)=\\operatorname{Hinge}\\left(y_i(\\mathbf{w}^T\\mathbf{x}_i+b)\\right).$$\nDividing by $C$, the error (or loss) function is\n$$E(\\mathbf{w},b,C)=\\underbrace{\\frac1{2C}}_{\\lambda}\\mathbf{w}^T\\mathbf{w}+\\sum_{i=1}^N\\operatorname{Hinge}\\left(y_i(\\mathbf{w}^T\\mathbf{x}_i+b)\\right)\\tag{1}$$"
         },
         {
-          "label": "Logistic likelihood",
-          "content": "**Official solution:**\n\nFor $f_i=w^\\top x_i+b$, the two class probabilities are $\\sigma(f_i)$ and $\\sigma(-f_i)=1-\\sigma(f_i)$.\n$$p(y\\mid X,w,b)=\\prod_i\\sigma(m_i)=\\prod_i(1+e^{-m_i})^{-1}.$$\nTake the negative log-likelihood and add the same weight penalty.\n$$E_{\\rm log}=-\\ln p(y\\mid X,w,b)+\\lambda\\|w\\|^2=\\lambda\\|w\\|^2+\\sum_i\\ln(1+e^{-m_i}).$$"
+          "label": "Logistic regression",
+          "content": "Applying logistic regression to the same classification problem, we have\n$$\\begin{aligned}\np(y_i=1|\\mathbf{x}_i,\\mathbf{w})&=\\sigma(\\mathbf{w}^T\\mathbf{x}_i+b),\\\\\np(y_i=-1|\\mathbf{x}_i,\\mathbf{w})&=\\sigma(-(\\mathbf{w}^T\\mathbf{x}_i+b))=1-\\sigma(\\mathbf{w}^T\\mathbf{x}_i+b),\n\\end{aligned}$$\nwhere the last equality holds due to the definition of the sigmoid function, $\\sigma(z)=\\frac1{1+e^{-z}}$. Keep in mind that in this case $y_i\\in\\{-1,1\\}$ and not $\\{0,1\\}$ as we used originally. Altogether, we have\n$$p(\\mathbf{y}|\\mathbf{X},\\mathbf{w})=\\prod_{i=1}^N\\sigma(y_i(\\mathbf{w}^T\\mathbf{x}_i+b)).$$\nWe use the negative log-likelihood as the error function, i.e.\n$$E(\\mathbf{w},b)=-\\ln(p(\\mathbf{y}|\\mathbf{X},\\mathbf{w}))=-\\sum_{i=1}^N\\ln((1+e^{-y_i(\\mathbf{w}^T\\mathbf{x}_i+b)})^{-1})=\\sum_{i=1}^N\\ln(1+e^{-y_i(\\mathbf{w}^T\\mathbf{x}_i+b)})$$\nAdditionally, we introduce an $L_2$ regularization term and get\n$$E(\\mathbf{w},b,\\lambda)=\\lambda \\mathbf{w}^T\\mathbf{w}+\\sum_{i=1}^N\\ln(1+e^{-y_i(\\mathbf{w}^T\\mathbf{x}_i+b)})\\tag{2}$$"
         },
         {
-          "label": "Compare the losses",
-          "content": "**Official solution:**\n\nSoft-margin SVM uses hinge loss $\\max(0,1-m)$. Logistic regression uses $\\ln(1+e^{-m})$.\n\n**Explanation:** The plot divides log-loss by $\\ln 2$ so both curves pass through $(0,1)$. Hinge loss vanishes for $m\\ge1$, while log-loss decreases smoothly and stays positive for finite $m$.",
+          "label": "Comparison",
+          "content": "Hence, we see the close relationship between the soft-margin SVM (Eq. 1) and logistic regression (Eq. 2). While soft-margin SVM uses the hinge function for its loss, logistic regression uses $\\ln(1+e^{-x})$. For better comparison, we can plot these two (with logistic regression rescaled by $\\frac1{\\ln 2}$):",
           "figureId": "fig-ex09-losses"
-        },
-        {
-          "label": "Interpret the scores",
-          "content": "**Explanation:** Both predict by the sign of the score at the usual threshold. Logistic regression uses $\\sigma(f)$ for the probability of class $+1$, whereas the raw SVM score has no probability interpretation."
         }
       ],
       "traps": [
         "Comparing regularization strengths requires a common convention for summing or averaging losses."
-      ]
+      ],
+      "provenance": "Exercise 09 · WS25/26 Problem 7. Solution from WS2022 Problem 1."
     },
     {
       "id": "ex09-p08-concavity",
@@ -507,7 +479,7 @@
       "difficulty": "hard",
       "source": "Exercise 09 · Problem 8 (WS25/26)",
       "title": "The curvature of the SVM dual",
-      "prompt": "Using $X$ with training rows and label vector $y$, write the matrix $Q$ in $g(\\alpha)=\\frac12\\alpha^\\top Q\\alpha+\\alpha^\\top\\mathbf1$. Prove that a local maximizer of the feasible dual is global, justifying the matrix properties you use.",
+      "prompt": "Recall that the dual function in the setting of the SVM training task (Slide 17) can be written as\n$$g(\\boldsymbol{\\alpha})=\\frac12\\boldsymbol{\\alpha}^T\\mathbf{Q}\\boldsymbol{\\alpha}+\\boldsymbol{\\alpha}^T\\mathbf1_N.$$\n\n(a) Write down the matrix $\\mathbf{Q}$ using the vector of labels $\\mathbf{y}$ and feature matrix $\\mathbf{X}$. Denote the element-wise product between two matrices (in case you want to use it) by $\\odot$ (also known as Hadamard product or Schur product).\n\n(b) Prove that we can search for a local maximizer of $g$ to find its global maximum (don’t forget to prove properties of $\\mathbf{Q}$ that you decide to use in this task).",
       "givens": [
         "The quadratic enters with a plus sign here. Match its coefficients to the expanded dual carefully.",
         "Test the matrix on an arbitrary vector. Can the resulting scalar be rewritten using a squared length?",
@@ -523,25 +495,18 @@
       ],
       "steps": [
         {
-          "label": "(a) Match coefficients",
-          "content": "**Official solution:**\n\n$$g(\\alpha)=\\sum_i\\alpha_i-\\tfrac12\\sum_{i,j}\\alpha_i\\alpha_j y_i y_j x_i^\\top x_j=\\tfrac12\\alpha^\\top Q\\alpha+\\alpha^\\top\\mathbf1.$$\nThus $Q_{ij}=-y_i y_j x_i^\\top x_j$."
+          "label": "(a)",
+          "content": "(a) Recall that the dual function $g$ is\n$$g(\\boldsymbol{\\alpha})=\\sum_{i=1}^N\\alpha_i-\\frac12\\sum_{i=1}^N\\sum_{j=1}^N\\alpha_i y_i y_j\\mathbf{x}_i^T\\mathbf{x}_j\\alpha_j$$\nand on the other hand\n$$\\frac12\\boldsymbol{\\alpha}^T\\mathbf{Q}\\boldsymbol{\\alpha}+\\boldsymbol{\\alpha}^T\\mathbf1_N=\\sum_{i=1}^N\\alpha_i+\\frac12\\sum_{i=1}^N\\sum_{j=1}^N\\alpha_i Q_{ij}\\alpha_j$$\nmeaning that $Q_{ij}=-y_i y_j\\mathbf{x}_i^T\\mathbf{x}_j$. From that we see that $\\mathbf{Q}$ can be decomposed as ($-1$ times) the element-wise product of two matrices $\\mathbf{A}$ and $\\mathbf{B}$ with $A_{ij}=y_i y_j$ and $B_{ij}=\\mathbf{x}_i^T\\mathbf{x}_j$ so that\n$$\\mathbf{A}=\\begin{pmatrix}y_1y_1&y_1y_2&\\cdots&y_1y_N\\\\y_2y_1&y_2y_2&\\cdots&y_2y_N\\\\\\vdots&\\vdots&&\\vdots\\\\y_Ny_1&y_Ny_2&\\cdots&y_Ny_N\\end{pmatrix}=\\mathbf{y}\\mathbf{y}^T\\text{ and }\\mathbf{B}=\\begin{pmatrix}\\mathbf{x}_1^T\\mathbf{x}_1&\\mathbf{x}_1^T\\mathbf{x}_2&\\cdots&\\mathbf{x}_1^T\\mathbf{x}_N\\\\\\mathbf{x}_2^T\\mathbf{x}_1&\\mathbf{x}_2^T\\mathbf{x}_2&\\cdots&\\mathbf{x}_2^T\\mathbf{x}_N\\\\\\vdots&\\vdots&&\\vdots\\\\\\mathbf{x}_N^T\\mathbf{x}_1&\\mathbf{x}_N^T\\mathbf{x}_2&\\cdots&\\mathbf{x}_N^T\\mathbf{x}_N\\end{pmatrix}=\\mathbf{X}\\mathbf{X}^T.$$\nFinally, we get $\\mathbf{Q}=-\\mathbf{y}\\mathbf{y}^T\\odot \\mathbf{X}\\mathbf{X}^T$."
         },
         {
-          "label": "(a) Matrix form",
-          "content": "**Official solution:**\n\nWith training rows $x_i^\\top$, $Q=-(yy^\\top)\\odot(XX^\\top)=-(A\\odot B)$.\n$$A=\\begin{pmatrix}y_1y_1&y_1y_2&\\cdots&y_1y_N\\\\ y_2y_1&y_2y_2&\\cdots&y_2y_N\\\\ \\vdots&\\vdots&\\ddots&\\vdots\\\\ y_Ny_1&y_Ny_2&\\cdots&y_Ny_N\\end{pmatrix}=yy^\\top,\\qquad B=\\begin{pmatrix}x_1^\\top x_1&x_1^\\top x_2&\\cdots&x_1^\\top x_N\\\\ x_2^\\top x_1&x_2^\\top x_2&\\cdots&x_2^\\top x_N\\\\ \\vdots&\\vdots&\\ddots&\\vdots\\\\ x_N^\\top x_1&x_N^\\top x_2&\\cdots&x_N^\\top x_N\\end{pmatrix}=XX^\\top.$$\n\n**Explanation:** Entrywise multiplication pairs each label product $y_i y_j$ with the corresponding inner product $x_i^\\top x_j$."
-        },
-        {
-          "label": "(b) Sign of the quadratic form",
-          "content": "**Official solution:**\n\nFor any $v\\in\\mathbb R^N$,\n$$\\begin{aligned}v^\\top(A\\odot B)v&=\\sum_{i,j}v_i y_i v_j y_j x_i^\\top x_j\\\\&=\\left(\\sum_i v_i y_i x_i\\right)^\\top\\left(\\sum_j v_j y_j x_j\\right)\\\\&=\\left\\|\\sum_i v_i y_i x_i\\right\\|^2\\ge0.\\end{aligned}$$\nHence $A\\odot B$ is positive semidefinite and $Q$ is negative semidefinite.\n\n**Explanation:** The minus sign in $Q$ turns the squared norm into a nonpositive quadratic form."
-        },
-        {
-          "label": "(b) Local and global maxima",
-          "content": "**Official solution:**\n\nSince $\\nabla^2g=Q\\preceq0$, $g$ is concave. Every local maximum on the convex feasible set is a global maximum.\n\n**Explanation:** The balance equation and bounds keep the segment between two feasible points feasible. If one endpoint were better, concavity would give better points arbitrarily close to the other endpoint."
+          "label": "(b)",
+          "content": "(b) We will first show that $\\mathbf{A}\\odot \\mathbf{B}=\\mathbf{y}\\mathbf{y}^T\\odot \\mathbf{X}\\mathbf{X}^T\\in\\mathbb{R}^{N\\times N}$ is a positive semi-definite matrix by definition. For that consider an arbitrary $\\boldsymbol{\\alpha}\\in\\mathbb{R}^N$ and\n$$\\begin{aligned}\n\\boldsymbol{\\alpha}^T\\left(\\mathbf{A}\\odot \\mathbf{B}\\right)\\boldsymbol{\\alpha}&=\\sum_{i=1}^N\\sum_{j=1}^N\\alpha_i y_i y_j\\mathbf{x}_i^T\\mathbf{x}_j\\alpha_j\\\\\n&=\\sum_{i=1}^N\\sum_{j=1}^N\\left(\\alpha_i y_i\\mathbf{x}_i^T\\right)\\left(\\alpha_j y_j\\mathbf{x}_j\\right)=\\left(\\sum_{i=1}^N\\alpha_i y_i\\mathbf{x}_i\\right)^T\\left(\\sum_{j=1}^N\\alpha_j y_j\\mathbf{x}_j\\right)=\\left\\|\\sum_{i=1}^N\\alpha_i y_i\\mathbf{x}_i\\right\\|^2\\ge0.\n\\end{aligned}$$\nAs $\\mathbf{A}\\odot \\mathbf{B}$ is PSD, it follows that $\\mathbf{Q}=-\\mathbf{A}\\odot \\mathbf{B}$ is negative semi-definite. This means that the function $g$ is concave, thus every local maximum is a global maximum."
         }
       ],
       "traps": [
         "Semidefinite curvature permits multiple maximizers. The argument establishes global optimality."
-      ]
+      ],
+      "provenance": "Exercise 09 · WS25/26 Problem 8. Solution from WS2022 Problem 7."
     },
     {
       "id": "ex09-p09-loo",
@@ -552,7 +517,7 @@
       "difficulty": "hard",
       "source": "Exercise 09 · Problem 9 (WS25/26)",
       "title": "Leave-one-out error for a hard-margin SVM",
-      "prompt": "A separable training set of $N$ observations yields $s$ support vectors. Explain why the leave-one-out misclassification rate satisfies $\\epsilon\\le s/N$. Assume the usual well-defined hard-margin fits.",
+      "prompt": "Consider training a standard hard-margin SVM on a linearly separable training set of $N$ samples. Let $s$ denote the number of support vectors we would obtain if we would train on the entire dataset. Furthermore, let $\\varepsilon$ denote the leave-one-out cross validation (LOOCV) misclassification rate. Argue why the following relation holds:\n$$\\varepsilon\\le\\frac{s}{N}.$$",
       "givens": [
         "Every fold removes exactly one constraint. Classify the removed constraint by its multiplier in the full fit.",
         "Check stationarity, feasibility and complementary slackness after deleting a zero multiplier.",
@@ -568,21 +533,18 @@
       ],
       "steps": [
         {
-          "label": "Bound the error",
-          "content": "**Official solution:**\n\nLeaving out a non-support vector does not change $w^*$ or $b^*$. Only support vectors can cause leave-one-out errors, so $\\epsilon\\le s/N$.\n\n**Explanation:** The original hard-margin classifier labels every training point correctly. At most $s$ of the $N$ folds can change that prediction."
+          "label": "LOOCV",
+          "content": "Intuitively, the result follows from the following claim (which we prove below): if $\\mathbf{x}_i$ is not a support vector when training on the entire training set, then the optimal $\\mathbf{w}^*$ and $b^*$ do not change when leaving $\\mathbf{x}_i$ out of the training set.\n\nSince the original data are linearly separable and since we are using a hard-margin classifier, the hypothesis given by the original $\\mathbf{w}^*$ and $b^*$ will not make an error on $\\mathbf{x}_i$, and hence, no error will be made in the $i$-th step of the LOOCV. Equivalently, the only possible errors in the LOOCV procedure are made on $\\mathbf{x}_i$’s which are support vectors when training on the entire training set, and hence $\\varepsilon\\le\\frac{s}{N}$."
         },
         {
-          "label": "Optional KKT proof",
-          "content": "**Official solution:**\n\nFor $\\alpha_i^*=0$, keep $(w^*,b^*)$ and set $\\alpha'_j=\\alpha_j^*$ for $j\\ne i$. The KKT conditions still hold.\n$$w^*=\\sum_{j\\ne i}\\alpha'_j y_j x_j,\\qquad \\sum_{j\\ne i}\\alpha'_j y_j=0.$$\n\n**Explanation:** The omitted terms were zero. Each remaining point still satisfies $m_j=y_j(w^{*\\top}x_j+b^*)\\ge1$, $\\alpha'_j\\ge0$ and $\\alpha'_j(m_j-1)=0$."
-        },
-        {
-          "label": "Why the bias stays fixed",
-          "content": "**Note:** Strict convexity fixes $w^*$ only. In a two-class fit, balance and $w^*\\ne0$ require positive multipliers on both sides. Their tight margin constraints fix $b^*$, so the omitted point still has signed margin at least one."
+          "label": "KKT",
+          "content": "(The following details are not required for full points).\n\nFormally, let $(\\mathbf{w}^*_{\\mathcal D},b^*_{\\mathcal D})$ and $\\boldsymbol{\\alpha}^*_{\\mathcal D}$ denote the optimal primal and dual solutions for the SVM when training on the entire $\\mathcal D$. Also let, $\\mathcal D_i=\\mathcal D\\backslash\\{(\\mathbf{x}_i,y_i)\\}$ be the set of training examples when omitting the $i$-th example, and let $(\\mathbf{w}^*_{\\mathcal D_i},b^*_{\\mathcal D_i})$ and $\\boldsymbol{\\alpha}^*_{\\mathcal D_i}$ be the optimal primal and dual variables of the optimization problem when training on $\\mathcal D_i$.\n\n$\\boldsymbol{\\alpha}_{\\mathcal D_i}$ consists of only $n-1$ variables, namely $\\alpha_{\\mathcal D_i,1},\\ldots,\\alpha_{\\mathcal D_i,i-1},\\alpha_{\\mathcal D_i,i+1},\\ldots,\\alpha_{\\mathcal D_i,N}$. Now consider setting the dual variables as follows $\\alpha_{\\mathcal D_i,j}=\\alpha^*_{\\mathcal D,j}$ for $j\\ne i$. Note that, if $\\mathbf{x}_i$ is not a support vector when training on $\\mathcal D$ then $\\alpha^*_{\\mathcal D,i}=0$. We can verify that $(\\mathbf{w}^*_{\\mathcal D},b^*_{\\mathcal D})$ and $\\boldsymbol{\\alpha}_{\\mathcal D_i}$ satisfy the KKT conditions for the SVM optimization problem when training on $\\mathcal D_i$ (e.g. the condition regarding the derivatives of the Lagrangian with respect to the primal variables is guaranteed to hold by our construction). From this, and the fact that $\\mathbf{w}^*_{\\mathcal D},b^*_{\\mathcal D}$ are unique since the objective function is strictly convex we can conclude that $\\mathbf{w}^*,b^*$ do not change when omitting $\\{(\\mathbf{x}_i,y_i)\\}$ as desired."
         }
       ],
       "traps": [
         "A support vector may still be classified correctly when omitted. The bound need not be attained."
-      ]
+      ],
+      "provenance": "Exercise 09 · WS25/26 Problem 9. Solution from WS2022 Problem 8."
     },
     {
       "id": "ex09-p10-solver",
@@ -593,7 +555,7 @@
       "difficulty": "hard",
       "source": "Exercise 09 · Problem 10 (WS25/26)",
       "title": "Implementing the hard-margin quadratic program",
-      "prompt": "In `exercise_09_notebook.ipynb` implement `solve_dual_svm(X, y)` using the supplied CVXOPT interface. Recover the weights and bias, then run the visualization and export the evaluated notebook. Explain how to check the solution.",
+      "prompt": "Load the notebook exercise_09_notebook.ipynb from Moodle. Fill in the missing code and run the notebook. Convert the evaluated notebook to pdf and add it to the printout of your homework.\n\nNote: We suggest that you use Anaconda for installing Python and Jupyter, as well as for managing packages. We recommend that you use Python 3.\n\nFor more information on Jupyter notebooks and how to convert them to other formats, consult the Jupyter documentation and nbconvert documentation.",
       "givens": [
         "The solver minimizes a quadratic with inequalities written as upper bounds. Translate the dual into that convention.",
         "Use one row per observation. Which constraint is scalar and which has one entry per example?",
@@ -610,26 +572,15 @@
       ],
       "steps": [
         {
-          "label": "Set the objective",
-          "content": "For $N$ training rows let $Z$ have rows $y_i x_i^\\top$. Use $P=ZZ^\\top$ and $q=-\\mathbf1_N$ in the minimizing solver."
-        },
-        {
-          "label": "Encode feasibility",
-          "content": "Use $G=-I_N$, $h=0_N$, $A=y^\\top$ as one row and $b_{\\rm QP}=0$ for the equality constraint. This scalar is separate from the classifier intercept. Convert all arrays to double matrices, call `solvers.qp(P, q, G, h, A, b_QP)` and check `result[\"status\"] == \"optimal\"` before flattening `result[\"x\"]`."
-        },
-        {
-          "label": "Recover the classifier",
-          "content": "Compute $w=Z^\\top\\alpha$. Average $y_i-x_i^\\top w$ over $\\alpha_i$ above a small tolerance. Verify $y^\\top\\alpha\\approx0$ and all signed scores at least $1$ up to solver tolerance."
-        },
-        {
-          "label": "Check the seeded example",
-          "content": "For 200 samples, two features, two centers and seed 1234, a separate numerical reconstruction gives $w\\approx(0.73936,0.41780)^\\top$ and $b\\approx0.91994$. With the notebook threshold $10^{-4}$, support vectors have zero-based indices 78, 134 and 158. The solid line has score zero and the dashed lines have scores $\\pm1$. This is a KKT-verified reconstruction of the example, not output supplied in the PDF.",
+          "label": "Moodle · WS2022, Problem 9",
+          "content": "The solution notebook is uploaded on Moodle.",
           "figureId": "fig-ex09-solver"
         }
       ],
       "traps": [
         "An exact floating-point comparison to zero can include inactive rows when estimating the intercept."
-      ]
+      ],
+      "provenance": "Exercise 09 · WS25/26 Problem 10. Solution from WS2022 Problem 9."
     },
     {
       "id": "ex09-p11-polynomial",
@@ -640,7 +591,7 @@
       "difficulty": "medium",
       "source": "Exercise 09 · Problem 11 (WS25/26)",
       "title": "A polynomial with arbitrary nonnegative coefficients",
-      "prompt": "Prove that $k(x,z)=a_0+\\sum_{i=1}^N a_i(x^\\top z)^i$ is a valid kernel on $\\mathbb R^d$ when every coefficient is nonnegative.",
+      "prompt": "Show that for $N\\in\\mathbb{N}$ and $a_i\\ge0$ for $i=0,\\ldots,N$ the following function $k$ is a valid kernel.\n$$k(\\mathbf{x}_1,\\mathbf{x}_2)=\\sum_{i=1}^N a_i\\left(\\mathbf{x}_1^T\\mathbf{x}_2\\right)^i+a_0,\\text{ with }\\mathbf{x}_1,\\mathbf{x}_2\\in\\mathbb{R}^d.$$",
       "givens": [
         "The exponent is an integer and the number of terms is finite. Identify a simpler kernel inside each power.",
         "Ask how to construct one power using a kernel-preserving operation. Treat the constant term explicitly.",
@@ -655,17 +606,14 @@
       ],
       "steps": [
         {
-          "label": "Linear and constant kernels",
-          "content": "**Official solution:**\n\n$x^\\top z$ is a kernel since it is an inner product. The constant $a_0\\ge0$ is a kernel with feature $\\phi(x)=\\sqrt{a_0}$.\n\n**Explanation:** Multiplying the two constant features gives $\\sqrt{a_0}\\sqrt{a_0}=a_0$, including when $a_0=0$."
-        },
-        {
-          "label": "Combine the degrees",
-          "content": "**Official solution:**\n\n$k$ is a kernel since it is built from sums and products of kernels and multiplication by nonnegative scalars.\n\n**Explanation:** Each power $(x^\\top z)^i$ is a product of $i$ linear kernels. The Gram quadratic form is a nonnegative weighted sum of nonnegative terms."
+          "label": "Solution",
+          "content": "The function $k_l(\\mathbf{x}_1,\\mathbf{x}_2)=\\mathbf{x}_1^T\\mathbf{x}_2$ is a kernel because it is the scalar product of the input vectors. The constant function $k_c(\\mathbf{x}_1,\\mathbf{x}_2)=a_0\\ge0$ is a kernel because we can define the feature map $\\phi(\\mathbf{x})=\\sqrt{a_0}$ and obtain this kernel by calculating the scalar product in feature space $\\phi(\\mathbf{x}_1)^T\\phi(\\mathbf{x}_2)=\\sqrt{a_0}^2=a_0$. Overall, $k$ is a kernel since it is built up of sums and products of kernels and multiplication with non-negative scalars."
         }
       ],
       "traps": [
         "Powers are entrywise on the Gram matrix. Ordinary matrix powers describe a different operation."
-      ]
+      ],
+      "provenance": "Exercise 09 · WS25/26 Problem 11. Solution from WS2022 Problem 10."
     },
     {
       "id": "ex09-p12-series",
@@ -676,7 +624,7 @@
       "difficulty": "medium",
       "source": "Exercise 09 · Problem 12 (WS25/26)",
       "title": "An infinite-dimensional feature transformation",
-      "prompt": "Find a feature map for $k(x,z)=1/(1-xz)$ on $0<x,z<1$. Verify the inner product and that each mapped input has finite squared norm.",
+      "prompt": "Find the feature transformation $\\phi(x)$ corresponding to the kernel\n$$k(x_1,x_2)=\\frac1{1-x_1x_2},\\text{ with }x_1,x_2\\in(0,1).$$\nHint: Consider an infinite-dimensional feature space and infinite series.",
       "givens": [
         "A denominator of the form one minus a product suggests a series. Check its convergence condition first.",
         "Can each term be separated into matching functions of the two inputs?",
@@ -691,17 +639,14 @@
       ],
       "steps": [
         {
-          "label": "Geometric series",
-          "content": "**Official solution:**\n\nFor $0<x,z<1$, $$\\frac1{1-xz}=\\sum_{j=0}^\\infty (xz)^j=\\sum_{j=0}^\\infty x^jz^j.$$"
-        },
-        {
-          "label": "Feature map",
-          "content": "**Official solution:**\n\nChoose $\\phi(x)=(1,x,x^2,x^3,\\ldots)^\\top$. Then $k(x,z)=\\langle\\phi(x),\\phi(z)\\rangle$.\n\n**Explanation:** Each coordinate contributes one term of the series. Setting $z=x$ gives $\\|\\phi(x)\\|^2=1/(1-x^2)<\\infty$."
+          "label": "Solution",
+          "content": "We use the geometric series to transform $k$:\n$$k(x_1,x_2)=\\frac1{1-x_1x_2}=\\sum_{i=0}^\\infty x_1^i x_2^i=\\phi(x_1)^T\\phi(x_2),$$\nwith the feature transformation\n$$\\phi(x)=\\left(1,x,x^2,x^3,x^4,\\ldots\\right)^T.$$"
         }
       ],
       "traps": [
         "Starting at degree one drops the constant term."
-      ]
+      ],
+      "provenance": "Exercise 09 · WS25/26 Problem 12. Solution from WS2022 Problem 11."
     },
     {
       "id": "r26-p7-svm-aon",
@@ -713,7 +658,7 @@
       "source": "Retake 2026 · P7 (3 pts)",
       "examYear": "2026R",
       "title": "SVM decision boundaries, slack and margin width",
-      "prompt": "**Exam scoring.** Each part is worth 1 point independently. Select exactly the correct set in that part to earn its point. A missing or extra selection costs only that part.\n\nWrite $f(x)=w^\\top x+b$. The soft-margin problem minimizes $\\frac12\\|w\\|^2+C\\sum_i\\xi_i$ subject to $y_i f(x_i)\\ge1-\\xi_i$ and $\\xi_i\\ge0$. For $C>0$ the soft-margin multipliers satisfy $0\\le\\alpha_i\\le C$. At the optimum, $\\alpha_i^*=0$ implies a signed score of at least one, $0<\\alpha_i^*<C$ implies a score of exactly one after multiplying by the label, and $\\alpha_i^*=C$ allows a violation.\n\n**(a) (1 pt)** A hard-margin SVM is trained on linearly separable data in $\\mathbb R^2$. Which changes leave its optimal decision boundary unchanged?\n\n**(b) (1 pt)** A soft-margin SVM has $C=10$. For $x_j$ the label is $y_j=+1$, with $\\alpha_j^*=10$ and $\\xi_j^*=0.4$. Which statements about this point are correct?\n\n**(c) (1 pt)** Train two soft-margin SVMs on the same non-separable dataset with $C=0.1$ and $C=1000$. Which statements are necessarily true?",
+      "prompt": "Multiple choice scoring rule: Each sub-task is scored all-or-nothing. Full points are awarded if and only if exactly the correct set of options is selected. Any incorrect or missing selection yields 0 points for that sub-task.\n\nConsider the soft-margin SVM primal problem:\n$$\\min_{\\mathbf{w},b,\\boldsymbol{\\xi}}\\quad\\frac12\\|\\mathbf{w}\\|^2+C\\sum_{i=1}^N\\xi_i\\quad\\text{s.t.}\\quad y_i(\\mathbf{w}^\\top\\mathbf{x}_i+b)\\ge1-\\xi_i,\\quad\\xi_i\\ge0,\\quad\\forall i,$$\nwhere $C>0$ is a hyperparameter that controls the penalty for margin violations: each training point $\\mathbf{x}_i$ that does not satisfy the margin constraint $y_i(\\mathbf{w}^\\top\\mathbf{x}_i+b)\\ge1$ incurs a slack $\\xi_i>0$, and the total slack $\\sum_i\\xi_i$ is penalized in the objective with weight $C$. A larger $C$ penalizes violations more heavily.\n\nThe corresponding dual problem has Lagrange multipliers $\\alpha_i$ with $0\\le\\alpha_i\\le C$. At the optimum, the KKT conditions imply:\n\n- $\\alpha_i^*=0$: $\\mathbf{x}_i$ is correctly classified and lies outside or on the margin.\n- $0<\\alpha_i^*<C$: $\\mathbf{x}_i$ lies exactly on the margin boundary ($\\xi_i^*=0$).\n- $\\alpha_i^*=C$: $\\mathbf{x}_i$ may violate the margin ($\\xi_i^*\\ge0$).\n\nFor the special case $C\\to\\infty$, no margin violations are permitted and the problem reduces to the hard-margin SVM (which requires the data to be linearly separable).\n\na) A hard-margin SVM is trained on a linearly separable dataset $\\{(\\mathbf{x}_i,y_i)\\}_{i=1}^N$ in $\\mathbb{R}^2$, yielding optimal dual variables $\\alpha_1^*,\\ldots,\\alpha_N^*$. Which of the following modifications to the training set will not change the optimal decision boundary?\n\nb) A soft-margin SVM with $C=10$ is trained. A particular training point $\\mathbf{x}_j$ with label $y_j=+1$ has optimal dual variable $\\alpha_j^*=10$ and slack $\\xi_j^*=0.4$. Which statements about $\\mathbf{x}_j$ are correct?\n\nc) Two soft-margin SVMs are trained on the same non-separable dataset: one with $C=0.1$ and one with $C=1000$. Which statements are necessarily true?",
       "givens": [
         "Keep the hard-margin edits, soft-margin point and penalty comparison in separate scenarios. Each has its own assumptions.",
         "For an edit, check feasibility of the old solution and whether the optimality conditions still hold. For slack, compute the signed functional margin.",
@@ -726,105 +671,105 @@
       ],
       "options": [
         {
-          "text": "(a1) Remove a training point with $\\alpha_i^*=0$.",
+          "text": "Removing a training point with $\\alpha_i^*=0$.",
           "correct": true,
           "why": "Its stationarity and balance contributions vanish. The remaining KKT conditions still hold.",
           "group": "Part (a)",
           "groupPoints": 1
         },
         {
-          "text": "(a2) Add a correctly classified positive point outside the margin.",
+          "text": "Adding a new positive-class point that is correctly classified and lies outside the margin.",
           "correct": true,
           "why": "The new constraint is satisfied with multiplier zero.",
           "group": "Part (a)",
           "groupPoints": 1
         },
         {
-          "text": "(a3) Move a support vector toward the decision boundary along the normal.",
+          "text": "Moving a support vector closer to the decision boundary along its perpendicular.",
           "correct": false,
           "why": "Moving an active point can shift the optimum. With just two opposite-class points the bisector moves.",
           "group": "Part (a)",
           "groupPoints": 1
         },
         {
-          "text": "(a4) Add a negative point on the positive margin boundary $f(x)=+1$.",
+          "text": "Adding a new negative-class point that lies exactly on the positive margin boundary, i.e. at $\\mathbf{w}^{*\\top}\\mathbf{x}+b^*=+1$.",
           "correct": false,
           "why": "Its signed score is $-1$, violating the hard-margin constraint.",
           "group": "Part (a)",
           "groupPoints": 1
         },
         {
-          "text": "(a5) Add a positive point exactly on the decision boundary $f(x)=0$.",
+          "text": "Adding a new positive-class point that lies exactly on the decision boundary, i.e. at $\\mathbf{w}^{*\\top}\\mathbf{x}+b^*=0$.",
           "correct": false,
           "why": "Any rescaling that preserves the boundary leaves the score zero. Narrowing the margin cannot make it at least one.",
           "group": "Part (a)",
           "groupPoints": 1
         },
         {
-          "text": "(b1) The point lies exactly on the margin boundary.",
+          "text": "$\\mathbf{x}_j$ lies exactly on the margin boundary.",
           "correct": false,
           "why": "The signed score is 0.6, below 1.",
           "group": "Part (b)",
           "groupPoints": 1
         },
         {
-          "text": "(b2) The point is correctly classified but lies strictly inside the margin.",
+          "text": "$\\mathbf{x}_j$ is correctly classified but lies strictly inside the margin.",
           "correct": true,
           "why": "Its signed score lies strictly between 0 and 1.",
           "group": "Part (b)",
           "groupPoints": 1
         },
         {
-          "text": "(b3) The point is misclassified.",
+          "text": "$\\mathbf{x}_j$ is misclassified (on the wrong side of the decision boundary).",
           "correct": false,
           "why": "Its signed score is positive.",
           "group": "Part (b)",
           "groupPoints": 1
         },
         {
-          "text": "(b4) The point is not a support vector.",
+          "text": "$\\mathbf{x}_j$ is not a support vector.",
           "correct": false,
           "why": "Its multiplier is positive.",
           "group": "Part (b)",
           "groupPoints": 1
         },
         {
-          "text": "(b5) The point lies exactly on the decision boundary.",
+          "text": "$\\mathbf{x}_j$ lies exactly on the decision boundary.",
           "correct": false,
           "why": "The score is 0.6, whereas the boundary requires zero.",
           "group": "Part (b)",
           "groupPoints": 1
         },
         {
-          "text": "(c1) The $C=0.1$ model has a wider margin (larger $2/\\|w\\|$).",
+          "text": "The $C=0.1$ model has a wider margin (larger $\\frac{2}{\\|\\mathbf{w}\\|}$).",
           "correct": true,
           "why": "Selected in the exam key. Only a weak inequality follows in general, since the widths may coincide.",
           "group": "Part (c)",
           "groupPoints": 1
         },
         {
-          "text": "(c2) The $C=1000$ model has fewer support vectors.",
+          "text": "The $C=1000$ model has fewer support vectors.",
           "correct": false,
           "why": "Total slack does not determine the support count.",
           "group": "Part (c)",
           "groupPoints": 1
         },
         {
-          "text": "(c3) The $C=0.1$ model has smaller total slack $\\sum_i\\xi_i^*$.",
+          "text": "The $C=0.1$ model has smaller total slack $\\sum_i\\xi_i^*$.",
           "correct": false,
           "why": "The smaller penalty gives greater or equal total slack.",
           "group": "Part (c)",
           "groupPoints": 1
         },
         {
-          "text": "(c4) Increasing $C$ beyond 1000 will eventually give 100% training accuracy.",
+          "text": "Increasing $C$ beyond 1000 will eventually achieve 100% training accuracy on this dataset.",
           "correct": false,
           "why": "Changing the penalty cannot make these data separable.",
           "group": "Part (c)",
           "groupPoints": 1
         },
         {
-          "text": "(c5) The $C=1000$ model always has higher test accuracy.",
+          "text": "The $C=1000$ model will always have higher test accuracy than the $C=0.1$ model.",
           "correct": false,
           "why": "The training objective gives no such test guarantee.",
           "group": "Part (c)",
@@ -833,32 +778,24 @@
       ],
       "steps": [
         {
-          "label": "Selections by part",
-          "content": "**Official solution:**\n\n(a) 1 and 2.  (b) 2 only.  (c) 1 only.\n\n**Explanation:** Each part is graded separately. Select exactly the indicated options to earn its point."
-        },
-        {
-          "label": "(a) Unchanged decision boundary",
-          "content": "**Official solution:**\n\n1. Remove a training point with $\\alpha_i^*=0$.\n2. Add a correctly classified positive point outside the margin.\n\n**Explanation:** The removed point contributes zero to both stationarity equations. The new point satisfies the constraint with multiplier zero, so the old solution still meets the KKT conditions.",
+          "label": "a)",
+          "content": "☒ Removing a training point with $\\alpha_i^*=0$.\n\n☒ Adding a new positive-class point that is correctly classified and lies outside the margin.\n\n☐ Moving a support vector closer to the decision boundary along its perpendicular.\n\n☐ Adding a new negative-class point that lies exactly on the positive margin boundary, i.e. at $\\mathbf{w}^{*\\top}\\mathbf{x}+b^*=+1$.\n\n☐ Adding a new positive-class point that lies exactly on the decision boundary, i.e. at $\\mathbf{w}^{*\\top}\\mathbf{x}+b^*=0$.",
           "points": "1 pt"
         },
         {
-          "label": "(b) Position of the point",
-          "content": "**Official solution:**\n\n$x_j$ is correctly classified but lies strictly inside the margin.\n\n**Explanation:** Since $\\alpha_j^*=10>0$, it is a support vector and $y_j f(x_j)=1-\\xi_j^*=0.6$. This is above zero but below one.",
+          "label": "b)",
+          "content": "☐ $\\mathbf{x}_j$ lies exactly on the margin boundary.\n\n☒ $\\mathbf{x}_j$ is correctly classified but lies strictly inside the margin.\n\n☐ $\\mathbf{x}_j$ is misclassified (on the wrong side of the decision boundary).\n\n☐ $\\mathbf{x}_j$ is not a support vector.\n\n☐ $\\mathbf{x}_j$ lies exactly on the decision boundary.",
           "points": "1 pt"
         },
         {
-          "label": "(c) Exam key",
-          "content": "**Official solution:**\n\nThe $C=0.1$ model has a wider margin (larger $2/\\|w\\|$).\n\n**Explanation:** A smaller penalty allows more slack in exchange for a smaller weight norm. The exam marks option 1, although equal widths are possible.\n\n**Note:** Total slack cannot be smaller at the lower penalty. Support count and test accuracy have no guaranteed ordering, and changing $C$ cannot make the data separable.",
+          "label": "c)",
+          "content": "☒ The $C=0.1$ model has a wider margin (larger $\\frac{2}{\\|\\mathbf{w}\\|}$).\n\n☐ The $C=1000$ model has fewer support vectors.\n\n☐ The $C=0.1$ model has smaller total slack $\\sum_i\\xi_i^*$.\n\n☐ Increasing $C$ beyond 1000 will eventually achieve 100% training accuracy on this dataset.\n\n☐ The $C=1000$ model will always have higher test accuracy than the $C=0.1$ model.",
           "points": "1 pt"
-        },
-        {
-          "label": "Correction to (c1)",
-          "content": "**Note:** Set $C_1=0.1$, $C_2=1000$, $S_i=\\sum_j\\xi_{ij}^*$ and $A_i=\\|w_i\\|^2/2$. Optimality gives\n$$A_1+C_1S_1\\le A_2+C_1S_2,\\qquad A_2+C_2S_2\\le A_1+C_2S_1.$$\nAdding gives $(C_2-C_1)(S_2-S_1)\\le0$, hence $S_1\\ge S_2$ and $A_1-A_2\\le C_1(S_2-S_1)\\le0$. For nonzero weights,\n$$\\frac{2}{\\|w_1\\|}\\ge\\frac{2}{\\|w_2\\|}.$$\nThe inequality need not be strict. For example, take opposite labels at the origin and correctly oriented points $(-10,-1),(10,+1)$ written as (coordinate, label). The origin contributes at least 2 in slack. With $b=0$, minimizing $w^2/2+2C[1-10w]_++2C$ gives $w=0.1$ for either penalty. Thus the strict claim is not necessary."
         }
       ],
       "traps": [
         "The upper bound on a multiplier belongs to the soft-margin dual.",
-        "A weak ordering permits equal widths. Compare your exam choices with the printed key separately from the mathematical correction."
+        "The key selects the first statement in (c). The general guarantee is only $\\|w_{0.1}\\|\\le\\|w_{1000}\\|$. The norms may coincide."
       ],
       "atomRefs": [
         "S10",
@@ -876,7 +813,7 @@
       "source": "Exam 2025 · P7 (7 pts)",
       "examYear": "2025",
       "title": "Soft-margin duality, bias and a quadratic feature map",
-      "prompt": "Consider the soft-margin SVM primal problem:\n$$\\min_{\\mathbf{w}, b, \\boldsymbol{\\xi}}\\; \\frac{1}{2}\\|\\mathbf{w}\\|_2^2 + C\\sum_{i=1}^N \\xi_i \\qquad \\text{s.t.} \\qquad y_i(\\mathbf{w}^\\top \\mathbf{x}_i + b) \\ge 1 - \\xi_i, \\quad \\xi_i \\ge 0 \\quad \\forall i$$\n\n**(a)** Write down the dual optimization problem and all constraints on the Lagrange multipliers $\\alpha_i$.\n**(b)** Given an optimal dual solution $\\boldsymbol{\\alpha}^*$, show how to recover $\\mathbf{w}^*$. State **which** support vectors can be used to compute $b^*$, and explain via KKT conditions why the remaining support vectors cannot be used.\n**(c)** Consider the inhomogeneous quadratic kernel $k(\\mathbf{x}_1, \\mathbf{x}_2) = (\\mathbf{x}_1^\\top \\mathbf{x}_2 + 1)^2$ for $\\mathbf{x}_1, \\mathbf{x}_2 \\in \\mathbb{R}^2$. Derive an explicit feature mapping $\\phi: \\mathbb{R}^2 \\to \\mathbb{R}^M$ such that $k(\\mathbf{x}_1, \\mathbf{x}_2) = \\phi(\\mathbf{x}_1)^\\top \\phi(\\mathbf{x}_2)$.",
+      "prompt": "Consider the soft-margin SVM primal problem:\n$$\\min_{\\mathbf{w},b,\\boldsymbol{\\xi}}\\quad\\frac12\\|\\mathbf{w}\\|^2+C\\sum_{i=1}^N\\xi_i\\quad\\text{s.t.}\\quad y_i(\\mathbf{w}^\\top\\mathbf{x}_i+b)\\ge1-\\xi_i,\\quad\\xi_i\\ge0\\quad\\forall i.$$\n\na) Write down the dual optimization problem. What are the constraints on the Lagrange multipliers $\\alpha_i$?\n\nb) Given an optimal solution $\\boldsymbol{\\alpha}^\\star$, how do you recover $\\mathbf{w}^\\star$? For which support vectors can you compute $b^\\star$, and why? Justify your answer!\n\nc) Consider the polynomial kernel $k(\\mathbf{x}_1,\\mathbf{x}_2)=(\\mathbf{x}_1^\\top\\mathbf{x}_2+1)^2$ for $\\mathbf{x}_1,\\mathbf{x}_2\\in\\mathbb{R}^2$. Derive an explicit feature mapping $\\phi:\\mathbb{R}^2\\to\\mathbb{R}^M$ such that $k(\\mathbf{x}_1,\\mathbf{x}_2)=\\phi(\\mathbf{x}_1)^\\top\\phi(\\mathbf{x}_2)$.",
       "givens": [
         "There are two inequality families, one for margins and one for slacks. Assign a multiplier to each before eliminating variables.",
         "Stationarity in the bias and the slacks gives different restrictions. Use complementary slackness to decide when a margin equality determines the bias.",
@@ -896,18 +833,18 @@
       "steps": [
         {
           "label": "(a) Soft-margin dual",
-          "points": "1 pt",
-          "content": "**Official solution:**\n\n$$\\max_{\\boldsymbol{\\alpha}}\\; \\sum_{i=1}^N \\alpha_i - \\frac{1}{2}\\sum_{i=1}^N\\sum_{j=1}^N \\alpha_i \\alpha_j y_i y_j \\mathbf{x}_i^\\top \\mathbf{x}_j$$\n$$\\sum_{i=1}^N \\alpha_i y_i = 0 \\qquad \\text{and} \\qquad 0 \\le \\alpha_i \\le C \\quad \\forall i \\in \\{1, \\dots, N\\}$$\n\n**Explanation:** Stationarity in $\\xi_i$ gives $C-\\alpha_i-\\mu_i=0$. Since $\\mu_i\\ge0$, we have $\\alpha_i\\le C$."
+          "content": "The dual problem is\n$$\\max_{\\boldsymbol{\\alpha}}\\quad\\sum_{i=1}^N\\alpha_i-\\frac12\\sum_{i=1}^N\\sum_{j=1}^N\\alpha_i\\alpha_j y_i y_j\\,\\mathbf{x}_i^\\top\\mathbf{x}_j$$\nsubject to\n$$\\sum_{i=1}^N\\alpha_i y_i=0\\qquad\\text{and}\\qquad0\\le\\alpha_i\\le C\\quad\\forall i.$$",
+          "points": "1 pt"
         },
         {
           "label": "(b) Recover the weights and bias",
-          "points": "1 pt",
-          "content": "**Official solution:**\n\n$$\\mathbf{w}^* = \\sum_{i=1}^N \\alpha_i^* y_i \\mathbf{x}_i$$\nUse any support vector with $0<\\alpha_j^*<C$. By KKT, $\\xi_j^*=0$ and the point lies on the margin.\n$$y_j(\\mathbf w^{*\\top}\\mathbf x_j+b^*)=1\\quad\\Rightarrow\\quad b^*=y_j-\\mathbf w^{*\\top}\\mathbf x_j.$$\nFor $\\alpha_j^*=C$, the slack may be positive, so the margin equality need not hold.\n\n**Explanation:** $\\alpha_j^*>0$ makes the constraint tight, and $\\mu_j^*=C-\\alpha_j^*>0$ forces zero slack. With positive slack the formula would be off by $y_j\\xi_j^*$."
+          "content": "The weight vector is recovered as\n$$\\mathbf{w}^\\star=\\sum_{i=1}^N\\alpha_i^\\star y_i\\mathbf{x}_i.$$\nTo compute $b^\\star$, we can use any support vector with $0<\\alpha_i^\\star<C$. By KKT conditions, these points satisfy $\\xi_i=0$ and lie on the margin, hence\n$$y_i(\\mathbf{w}^{\\star\\top}\\mathbf{x}_i+b^\\star)=1\\quad\\Rightarrow\\quad b^\\star=y_i-\\mathbf{w}^{\\star\\top}\\mathbf{x}_i.$$\nFor points with $\\alpha_i^\\star=C$, we can have $\\xi_i>0$ (margin violations), so they do not necessarily satisfy the margin equality and are not suitable to determine $b^\\star$.",
+          "points": "1 pt"
         },
         {
           "label": "(c) Quadratic feature map",
-          "points": "5 pts",
-          "content": "**Official solution:**\n\n$$(\\mathbf{x}_1^\\top \\mathbf{x}_2 + 1)^2 = (x_{11}x_{21} + x_{12}x_{22} + 1)^2$$\n$$= x_{11}^2 x_{21}^2 + x_{12}^2 x_{22}^2 + 2 x_{11}x_{12} x_{21}x_{22} + 2 x_{11}x_{21} + 2 x_{12}x_{22} + 1$$\n$$\\phi(x_1, x_2) = \\begin{pmatrix} x_1^2 & x_2^2 & \\sqrt{2}\\,x_1 x_2 & \\sqrt{2}\\,x_1 & \\sqrt{2}\\,x_2 & 1 \\end{pmatrix}^\\top \\in \\mathbb{R}^6$$\n\n**Explanation:** Each $\\sqrt{2}$ pairs with another $\\sqrt{2}$ in the dot product. This gives the three coefficients of $2$ in the expansion."
+          "content": "Expanding,\n$$\\begin{aligned}\n(\\mathbf{x}_1^\\top\\mathbf{x}_2+1)^2&=(x_{11}x_{21}+x_{12}x_{22}+1)^2\\\\\n&=x_{11}^2x_{21}^2+x_{12}^2x_{22}^2+2x_{11}x_{12}x_{21}x_{22}+2x_{11}x_{21}+2x_{12}x_{22}+1.\n\\end{aligned}$$\nWe can write this as an inner product by choosing\n$$\\phi(\\mathbf{x})=\\begin{pmatrix}x_1^2\\\\x_2^2\\\\\\sqrt2\\,x_1x_2\\\\\\sqrt2\\,x_1\\\\\\sqrt2\\,x_2\\\\1\\end{pmatrix}\\in\\mathbb{R}^6.$$",
+          "points": "5 pts"
         }
       ],
       "traps": [
@@ -925,7 +862,7 @@
       "source": "Exam 2024 · P6 (4 pts)",
       "examYear": "2024",
       "title": "XOR with linear and transformed features",
-      "prompt": "Consider four 2D points on the corners of the centered length-2 square (XOR configuration):\n- **Positive class ($+1$)**: $(+1, +1)$ and $(-1, -1)$\n- **Negative class ($-1$)**: $(+1, -1)$ and $(-1, +1)$\n\n**(a)** Suppose you attempt to solve the **hard-margin SVM dual** with a linear kernel on this dataset. Is the primal feasible? What happens to the dual objective and Lagrange multipliers $\\alpha_i$?\n**(b)** Construct a kernel function $k: \\mathbb{R}^2 \\times \\mathbb{R}^2 \\to \\mathbb{R}$ for which the hard-margin SVM becomes feasible, and explicitly verify that $k$ is a valid kernel using the lecture's kernel-preserving rules.\n**(c)** Keep the linear kernel and the original data. Which SVM formulation fixes the behavior in (a)? Would you expect a good classifier? Justify your answer.",
+      "prompt": "Below you see a dataset of four $\\mathbb{R}^2$ points on the corners of a centered length-2 square, coming from two classes marked by dot vs. cross markers.\n\na) Suppose you want to solve the hard-margin SVM dual problem with linear kernel on the dataset above. Is the primal problem feasible? What behaviour do you expect in the dual problem from the Lagrange multipliers? Justify your answer.\n\nb) Write down a kernel function $k:\\mathbb{R}^2\\times\\mathbb{R}^2\\longrightarrow\\mathbb{R}$ for which the hard-margin SVM problem is better-behaved than in subtask (a). Explicitly verify that your $k$ is indeed a kernel. You may use all the rules for kernel-preserving operations discussed in the lecture.\n\nHint: You may try first finding a finite-dimensional feature map $\\phi:\\mathbb{R}^2\\longrightarrow\\mathbb{R}^n$, $n\\in\\mathbb{N}$, such that the SVM problem becomes more well-behaved in the image space of your feature map.\n\nc) Assume that you want to keep the linear kernel and also leave the data unmodified. What other design choice could you make to fix the behavior from subtask (a)? Would this likely lead to a good classifier? Justify your answer.",
       "givens": [
         "Opposite corners have equal labels. Compare the line segments joining each class and test whether a separator can satisfy every margin.",
         "For the dual, try increasing all four multipliers together. Check both the balance constraint and the weighted feature sum.",
@@ -940,22 +877,18 @@
       "steps": [
         {
           "label": "(a) Linear hard margin",
-          "content": "**Official solution:**\n\nThe data are not linearly separable. The primal is infeasible, the dual is unbounded above, and at least one multiplier must go to infinity.\n\n**Explanation:** The class diagonals intersect at the origin. Taking all $\\alpha_i=t\\ge0$ gives $\\sum_i\\alpha_i y_i=0$ and $\\sum_i\\alpha_i y_i x_i=0$, so $g(\\alpha)=4t\\to+\\infty$.",
+          "content": "The data is not linearly separable, hence the primal problem has no feasible solution, the dual problem is not upper-bounded and at least one Lagrange multiplier must go to infinity.",
           "points": "1 pt"
         },
         {
           "label": "(b) A separating kernel",
-          "points": "2 pts",
-          "content": "**Official solution:**\n\nChoose $\\phi(x,y)=(x,y,xy)^\\top$. The last coordinate is positive for one class and negative for the other, so $\\hat w=(0,0,1)^\\top$, $b=0$ separates them.\n$$k((x_1,y_1),(x_2,y_2))=\\phi(x_1,y_1)^\\top\\phi(x_2,y_2)=x_1x_2+y_1y_2+x_1y_1x_2y_2.$$\nThis is a kernel by the inner product rule and feature mapping (Rule 4).\n\n**Explanation:** The products $xy$ are $+1$ and $-1$, giving a margin width of $2$. Even the single feature $xy$ suffices."
+          "content": "Consider the feature map $\\phi:(x,y)^T\\mapsto(x,y,xy)^T$. The last coordinate $xy$ is positive for the two points in the red class, and negative for the two points in the blue class. The dataset is therefore linearly separable in the image space of $\\phi$, e.g. with a hyperplane with normal vector $\\hat{\\mathbf{w}}=(0,0,1)^T$, and the hard-margin SVM problem is now feasible. We can then define the map\n$$k:\\left((x_1,y_1)^T,(x_2,y_2)^T\\right)\\mapsto\\left[\\phi\\left((x_1,y_1)^T\\right)\\right]^T\\left[\\phi\\left((x_2,y_2)^T\\right)\\right]=x_1x_2+y_1y_2+x_1y_1x_2y_2.\\tag{6.1}$$\n$k$ is a kernel since the standard scalar product of $\\mathbb{R}^3$ is a kernel and pre-composition with arbitrary feature maps $\\phi$ preserves the kernel property (as discussed in the lecture).",
+          "points": "2 pts"
         },
         {
           "label": "(c) Keep the linear kernel",
-          "points": "1 pt",
-          "content": "**Official solution:**\n\nA soft-margin SVM makes the problem feasible. The lowest training error of a linear classifier is $0.25$, so a nonlinear classifier is better suited.\n\n**Explanation:** Slack variables allow violations and give $0\\le\\alpha_i\\le C$. The rule $x_1+x_2>1$ isolates one positive corner and misses only the opposite one."
-        },
-        {
-          "label": "Regularized hinge loss",
-          "content": "**Note:** For $C>0$ and $m_i=y_i(w^\\top x_i+b)$, $\\sum_i[1-m_i]_+\\ge\\sum_i(1-m_i)=4$ because the signed scores sum to zero. Taking $w=0$ and $|b|\\le1$ achieves this with zero norm penalty. A constant prediction with a fixed tie rule then errs on $2/4$ points."
+          "content": "A soft-margin SVM could be used, which would give the problem a feasible solution. However, the lowest-achievable misclassification rate for a linear classifier on the given training data is $0.25$, making non-linear classifiers more suited to the problem.",
+          "points": "1 pt"
         }
       ],
       "traps": [
@@ -977,7 +910,7 @@
       "source": "Exam 2023 · P6 (3 pts)",
       "examYear": "2023",
       "title": "Proving an Infinite-Dimensional Geometric-Series Kernel Is Valid",
-      "prompt": "Given constants $a \\in \\mathbb{R}_{>0}$, $b \\in \\mathbb{R}$, and input vectors $\\mathbf{x}, \\mathbf{y} \\in (0, 1)^n$ (so $x_i, y_j \\in (0, 1)$ for all coordinates), prove that\n$$k(\\mathbf{x}, \\mathbf{y}) = \\frac{a}{1 - (\\min_i x_i)(\\min_j y_j)} + b^2$$\nis a valid kernel.\n\n*Hint*: Use the geometric series $\\frac{a}{1 - r} = \\sum_{m=0}^\\infty a r^m$ for $|r| < 1$, together with the five kernel-preserving operations (`F7.5`).",
+      "prompt": "Given $a\\in\\mathbb{R}_{>0}$, $b\\in\\mathbb{R}$, and $\\mathbf{x},\\mathbf{y}\\in(0,1)^n$, i.e., $x_i,y_i\\in(0,1)\\ \\forall i\\in\\{0,\\ldots,n\\}$. Prove that\n$$k(\\mathbf{x},\\mathbf{y})=\\frac{a}{1-\\min_i x_i\\min_j y_j}+b^2$$\nis a kernel.\n\nHint: $\\frac{a}{1-r}=\\sum_{k=0}^\\infty ar^k$ for $|r|<1$.\n\nYou can use the kernel preserving operations from the lecture, given again as reference.\n\nLet $k_1:\\mathcal X\\times\\mathcal X\\to\\mathbb{R}$ and $k_2:\\mathcal X\\times\\mathcal X\\to\\mathbb{R}$ be kernels, with $\\mathcal X\\subseteq\\mathbb{R}^N$. Then the following functions $k$ are kernels as well:\n\n1. $k(\\mathbf{x}_1,\\mathbf{x}_2)=k_1(\\mathbf{x}_1,\\mathbf{x}_2)+k_2(\\mathbf{x}_1,\\mathbf{x}_2)$\n2. $k(\\mathbf{x}_1,\\mathbf{x}_2)=c\\cdot k_1(\\mathbf{x}_1,\\mathbf{x}_2)$, with $c>0$\n3. $k(\\mathbf{x}_1,\\mathbf{x}_2)=k_1(\\mathbf{x}_1,\\mathbf{x}_2)\\cdot k_2(\\mathbf{x}_1,\\mathbf{x}_2)$\n4. $k(\\mathbf{x}_1,\\mathbf{x}_2)=k_3(\\phi(\\mathbf{x}_1),\\phi(\\mathbf{x}_2))$, with the kernel $k_3$ on $\\mathcal X'\\subseteq\\mathbb{R}^M$ and $\\phi:\\mathcal X\\to\\mathcal X'$\n5. $k(\\mathbf{x}_1,\\mathbf{x}_2)=\\mathbf{x}_1^T\\mathbf{A}\\mathbf{x}_2$, with $\\mathbf{A}\\in\\mathbb{R}^N\\times\\mathbb{R}^N$ symmetric and positive semidefinite",
       "givens": [
         "The kernel depends on each vector through one scalar minimum. Name these scalars before manipulating the fraction.",
         "Use the open input domain to justify a series expansion. Can each term be written as a product of matching functions of the two arguments?",
@@ -989,18 +922,19 @@
       "steps": [
         {
           "label": "Geometric series",
-          "points": "1.5 pts",
-          "content": "**Official solution:**\n\nLet $g(x)=\\min_i x_i$. Since $0<g(x)g(y)<1$,\n$$k(x,y)=b^2+\\sum_{m=0}^\\infty a[g(x)g(y)]^m\n=b^2+\\sum_{m=0}^\\infty(\\sqrt a\\,g(x)^m)(\\sqrt a\\,g(y)^m).$$"
+          "content": "Using the geometric series, we can rewrite\n$$k(\\mathbf{x},\\mathbf{y})=\\sum_{k=0}^\\infty ar^k=\\sum_{k=0}^\\infty\\sqrt a\\sqrt a(\\min_i x_i)^k(\\min_j y_j)^k+b^2=\\phi(\\mathbf{x})^T\\phi(\\mathbf{y})\\tag{6.1}$$",
+          "points": "1.5 pts"
         },
         {
           "label": "Feature map",
-          "points": "1.5 pts",
-          "content": "**Official solution:**\n\n$$\\phi(x)=(b,\\sqrt a,\\sqrt a\\,g(x),\\sqrt a\\,g(x)^2,\\sqrt a\\,g(x)^3,\\ldots)^\\top.$$\nThen $k(x,y)=\\langle\\phi(x),\\phi(y)\\rangle$, so $k$ is a kernel by Rule 4.\n\n**Explanation:** The first coordinate gives $b^2$ and the remaining coordinates give the geometric series. The feature vector has finite squared norm $b^2+a/(1-g(x)^2)$.\n\n**Note:** Equivalently, every partial sum is a kernel by the sum, product and scaling rules. Its pointwise limit is also a kernel."
+          "content": "with the feature transformation\n$$\\phi(\\mathbf{x})=(b,\\sqrt a,\\sqrt a\\min_i x_i,\\sqrt a(\\min_i x_i)^2,\\sqrt a(\\min_i x_i)^3,\\ldots)\\tag{6.2}$$\nThus, using rule 4, $k(\\mathbf{x},\\mathbf{y})$ is a kernel.",
+          "points": "1.5 pts"
         }
       ],
       "traps": [
         "Forgetting to check $|r| < 1$ before applying the geometric series (and forgetting to note $a > 0$ so $\\sqrt{a}$ is real!).",
-        "Thinking $\\min_i x_i$ breaks linearity so it cannot be part of a kernel — Rule 4 allows ANY arbitrary nonlinear map $\\phi: \\mathcal{X} \\to \\mathcal{X}'$, even non-differentiable ones like $\\min_i x_i$!"
+        "Thinking $\\min_i x_i$ breaks linearity so it cannot be part of a kernel — Rule 4 allows ANY arbitrary nonlinear map $\\phi: \\mathcal{X} \\to \\mathcal{X}'$, even non-differentiable ones like $\\min_i x_i$!",
+        "In (6.1) the first series represents the fraction alone. Include $b^2$ to recover the full kernel."
       ],
       "atomRefs": [
         "S18",
@@ -1017,7 +951,7 @@
       "source": "Retake 2023 · P7 (2 pts) · Exam 2022 · P7 (4 pts)",
       "examYear": "2023R",
       "title": "Augmented Implicit-Bias SVM: Non-Equivalence Proof & Exact Dual Function g(α)",
-      "prompt": "Using the augmentation trick $\\mathbf{x} \\mapsto \\tilde{\\mathbf{x}} = (\\mathbf{x}, 1)^\\top \\in \\mathbb{R}^{d+1}$ and $\\tilde{\\mathbf{w}} = (\\mathbf{w}, b)^\\top \\in \\mathbb{R}^{d+1}$, consider the modified hard-margin optimization problem:\n$$\\min_{\\tilde{\\mathbf{w}}}\\; \\frac{1}{2}\\tilde{\\mathbf{w}}^\\top \\tilde{\\mathbf{w}} \\qquad \\text{s.t.} \\qquad y_i \\tilde{\\mathbf{w}}^\\top \\tilde{\\mathbf{x}}_i - 1 \\ge 0 \\quad (i = 1, \\dots, N)$$\n\n**(a)** *(Retake 2023 P7)* Is this optimization problem equivalent to the standard hard-margin SVM with explicit bias $b$? Justify carefully.\n**(b)** *(Exam 2022 P7)* Write down the Lagrangian $\\mathcal{L}(\\tilde{\\mathbf{w}}, \\boldsymbol{\\alpha})$ (with $\\alpha_i \\ge 0$) and derive the closed-form dual function $g(\\boldsymbol{\\alpha}) = \\min_{\\tilde{\\mathbf{w}}} \\mathcal{L}(\\tilde{\\mathbf{w}}, \\boldsymbol{\\alpha})$.",
+      "prompt": "**Problem 7 Support Vector Machines and Kernels (2 credits)**\n\nYou are given a dataset with $N$ datapoints $\\{(\\mathbf{x}_i,y_i)\\}_{i=1}^N$ with $\\mathbf{x}_i\\in\\mathbb{R}^d$ and $y_i\\in\\{-1,1\\}$ representing the class of datapoint $i$. We use the augmentation trick $\\mathbf{x}\\mapsto\\tilde{\\mathbf{x}}=(\\mathbf{x},1)$ to turn the affine decision function of an SVM classifier $h(\\mathbf{x})=\\mathbf{w}^\\top\\mathbf{x}+b$ (with explicit bias term) into a linear function $\\tilde h(\\mathbf{x})=\\tilde{\\mathbf{w}}^\\top\\tilde{\\mathbf{x}}$ with $\\tilde{\\mathbf{w}}=(\\mathbf{w},b)\\in\\mathbb{R}^{d+1}$.\n\nThe resulting maximum-margin optimization problem reads\n$$\\begin{aligned}\n\\min_{\\tilde{\\mathbf{w}}}\\quad &\\frac12\\tilde{\\mathbf{w}}^\\top\\tilde{\\mathbf{w}}\\\\\n\\text{subject to}\\quad &y_i\\tilde{\\mathbf{w}}^\\top\\tilde{\\mathbf{x}}_i-1\\ge0\\qquad i=1,\\ldots,N\n\\end{aligned}$$\nIs this optimization problem equivalent to the hard-margin SVM optimization problem with explicit bias? Justify your answer.\n\n**Problem 7 Support Vector Machines and Kernels (4 credits)**\n\nYou are given a dataset with $N$ datapoints $\\{(\\mathbf{x}_i,y_i)\\}_{i=1}^N$ with $\\mathbf{x}_i\\in\\mathbb{R}^d$ and $y_i\\in\\{-1,1\\}$ representing the class of datapoint $i$. We use the augmentation trick $\\mathbf{x}\\mapsto\\tilde{\\mathbf{x}}=(\\mathbf{x},1)$ to turn the affine decision function of an SVM classifier $h(\\mathbf{x})=\\mathbf{w}^\\top\\mathbf{x}+b$ (with explicit bias term) into a linear function $\\tilde h(\\mathbf{x})=\\tilde{\\mathbf{w}}^\\top\\tilde{\\mathbf{x}}$ with $\\tilde{\\mathbf{w}}=(\\mathbf{w},b)\\in\\mathbb{R}^{d+1}$.\n\nNow, we want to solve the adapted (maximum-margin) optimization problem\n$$\\begin{aligned}\n\\min_{\\mathbf{w}}\\quad &\\frac12\\tilde{\\mathbf{w}}^\\top\\tilde{\\mathbf{w}}\\\\\n\\text{subject to}\\quad &y_i\\tilde{\\mathbf{w}}^\\top\\tilde{\\mathbf{x}}_i-1\\ge0\\qquad i=1,\\ldots,N\n\\end{aligned}$$\na) What is the Lagrangian function $L(\\tilde{\\mathbf{w}},\\boldsymbol{\\alpha})$ associated to the above problem, with $\\alpha_i\\ge0$ corresponding to the Lagrangian multipliers.\n\nb) Derive the corresponding dual function $g(\\boldsymbol{\\alpha})$. It suffices to simplify $g(\\boldsymbol{\\alpha})$ such that it does not contain any minimization or maximization term.\n\nHint: The Lagrangian function $L(\\tilde{\\mathbf{w}},\\boldsymbol{\\alpha})$ is convex in $\\tilde{\\mathbf{w}}$.",
       "givens": [
         "Appending a constant coordinate changes the parameter vector. Expand both the prediction and the squared norm before comparing formulations.",
         "Ask which parameters are penalized in each problem. What stationarity condition would a separate unpenalized intercept impose?",
@@ -1033,14 +967,19 @@
       ],
       "steps": [
         {
-          "label": "(a) Implicit and explicit bias",
-          "points": "2 pts",
-          "content": "**Official solution:**\n\nNo. With implicit bias, the size of $b$ affects the objective. With explicit bias, $b$ only affects feasibility.\n\n**Explanation:** The augmented objective is $\\tfrac12\\|\\tilde w\\|^2=\\tfrac12\\|w\\|^2+\\tfrac12 b^2$. The extra penalty can favor a smaller margin with a smaller $|b|$."
+          "label": "Retake 2023 · P7",
+          "content": "The optimization problem with implicit bias is not equivalent to the optimization problem with explicit bias, as the size of the bias term now affects the objective, whereas in the hard margin problem different choices of the bias term only affect the feasability of the problem, but not its objective value.",
+          "points": "2 pts"
         },
         {
-          "label": "(b) Lagrangian and dual function",
-          "points": "4 pts",
-          "content": "**Official solution:**\n\nFor $\\alpha_i\\ge0$,\n$$\\mathcal L(\\tilde w,\\alpha)=\\tfrac12\\tilde w^\\top\\tilde w-\\sum_i\\alpha_i(y_i\\tilde w^\\top\\tilde x_i-1).$$\nSince $\\mathcal L$ is convex in $\\tilde w$, set its gradient to zero.\n$$\\nabla_{\\tilde w}\\mathcal L=\\tilde w-\\sum_i\\alpha_i y_i\\tilde x_i=0\n\\quad\\Rightarrow\\quad\\tilde w^*=\\sum_i\\alpha_i y_i\\tilde x_i.$$\n$$g(\\alpha)=\\mathcal L(\\tilde w^*,\\alpha)=\\sum_i\\alpha_i-\\tfrac12\\sum_{i,j}\\alpha_i\\alpha_j y_i y_j\\tilde x_i^\\top\\tilde x_j.$$\n\n**Explanation:** The bias is already a coordinate of $\\tilde w$. There is no separate condition $\\sum_i\\alpha_i y_i=0$, so only $\\alpha_i\\ge0$ remains."
+          "label": "Exam 2022 · P7 a)",
+          "content": "$$L(\\tilde{\\mathbf{w}},\\boldsymbol{\\alpha})=\\frac12\\tilde{\\mathbf{w}}^\\top\\tilde{\\mathbf{w}}-\\sum_{i=1}^N\\alpha_i(y_i\\tilde{\\mathbf{w}}^\\top\\tilde{\\mathbf{x}}_i-1)\\tag{7.1}$$",
+          "points": "1 pt"
+        },
+        {
+          "label": "Exam 2022 · P7 b)",
+          "content": "The dual function is defines as $g(\\boldsymbol{\\alpha})=\\min_{\\mathbf{w}}L(\\tilde{\\mathbf{w}},\\boldsymbol{\\alpha})$. Because $L(\\tilde{\\mathbf{w}},\\boldsymbol{\\alpha})$ is convex, it suffices to set its derivative w.r.t. $\\tilde{\\mathbf{w}}$ to zero.\n$$\\nabla_{\\tilde{\\mathbf{w}}}L(\\tilde{\\mathbf{w}},\\boldsymbol{\\alpha})=\\tilde{\\mathbf{w}}-\\sum_{i=1}^N\\alpha_i y_i\\tilde{\\mathbf{x}}_i=0\\qquad\\rightarrow\\tilde{\\mathbf{w}}^*=\\sum_{i=1}^N\\alpha_i y_i\\tilde{\\mathbf{x}}_i\\tag{7.2}$$\nPlugging the derived $\\tilde{\\mathbf{w}}^*$ back into $g(\\boldsymbol{\\alpha})$ gives the solution\n$$\\begin{aligned}\ng(\\boldsymbol{\\alpha})&=L(\\tilde{\\mathbf{w}}^*,\\boldsymbol{\\alpha}) &&(7.3)\\\\\n&=\\frac12\\|\\sum_{i=1}^N\\alpha_i y_i\\tilde{\\mathbf{x}}_i\\|_2^2-\\sum_{i=1}^N\\alpha_i\\left(y_i\\left(\\sum_{j=1}^N\\alpha_j y_j\\tilde{\\mathbf{x}}_j\\right)^\\top\\tilde{\\mathbf{x}}_i-1\\right) &&(7.4)\n\\end{aligned}$$\nUp to here should be enough.",
+          "points": "3 pts"
         }
       ],
       "traps": [
@@ -1181,12 +1120,11 @@
       "kind": "numeric",
       "difficulty": "easy",
       "source": "Exam Variant · Retake 2026 P7",
-      "provenance": "1-to-1 variant of Retake 2026 · P7 computing exact SVM margin width, functional margins, and slack values.",
-      "title": "Exact SVM Margin Width, Functional Margin & Slack Variable Evaluation",
-      "prompt": "A fitted soft-margin SVM has hyperplane $\\mathbf{w} = (3, -4)^\\top$ and $b = 2$.\n\n**(a)** Compute the geometric margin width between the two canonical margin slabs $\\mathbf{w}^\\top\\mathbf{x} + b = \\pm 1$.\n**(b)** Evaluate the slack variable $\\xi_i = \\max(0,\\; 1 - y_i(\\mathbf{w}^\\top\\mathbf{x}_i + b))$ for:\n- Point $P_1 = (2, 1)^\\top$ with label $y_1 = +1$\n- Point $P_2 = (0, 1)^\\top$ with label $y_2 = +1$\n**(c)** State whether $P_1$ and $P_2$ are correctly classified or misclassified, and what their dual multipliers $\\alpha_i^*$ can be.",
+      "provenance": "Original practice variant of Retake 2026 · P7 (3 pts). Which training edits move the SVM boundary?.",
+      "title": "Which training edits move the SVM boundary?",
+      "prompt": "For a one-dimensional soft-margin SVM with objective $\\frac12w^2+C\\sum_i\\xi_i$, unpenalized bias and $C=1$, the solution is $w^*=1,b^*=0$.\n$$\\begin{array}{c|rrrrr}\ni&1&2&3&4&5\\\\\\hline\nx_i&-1&1&-1/4&1/4&3\\\\\ny_i&-1&1&1&-1&1\\\\\n\\alpha_i&3/4&3/4&1&1&0\\\\\n\\xi_i&0&0&5/4&5/4&0\n\\end{array}$$\n\na) Verify the KKT conditions and compute the margin width. Can point 5 be removed or moved to $2.9$ without changing the boundary?\n\nb) Starting afresh each time, delete point 2, move point 2 to $0.9$, or move point 3 to $-0.15$. For each edit give the new decision threshold and certify optimality. Must a change to a misclassified support vector move the boundary?\n\nc) On the original data, what happens as $C\\to0^+$ and $C\\to\\infty$? Contrast with separable data.",
       "givens": [
-        "$\\|\\mathbf{w}\\|_2 = \\sqrt{3^2 + (-4)^2} = 5$, and margin width $= 2 / \\|\\mathbf{w}\\|_2$.",
-        "$\\xi_i > 1$ means misclassified; $0 < \\xi_i < 1$ means inside margin yet still correctly classified."
+        "Try to keep two free points on opposite margins and check the implied multipliers against the box."
       ],
       "atomRefs": [
         "S22",
@@ -1197,30 +1135,52 @@
       ],
       "numericChecks": [
         {
-          "label": "Geometric margin width 2 / ||w||₂",
-          "expected": 0.4,
-          "tolerance": 0.001,
-          "displayExpected": "2/5 = 0.4",
-          "placeholder": "e.g. 0.4"
+          "label": "Original margin width",
+          "expected": 2,
+          "displayExpected": "2",
+          "tolerance": 1e-05,
+          "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Slack ξ₂ for P₂ = (0, 1), y₂ = +1",
-          "expected": 3,
-          "tolerance": 0.001,
-          "displayExpected": "3",
-          "placeholder": "e.g. 3"
+          "label": "Threshold after deleting point 2",
+          "expected": 1,
+          "displayExpected": "1",
+          "tolerance": 1e-05,
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "Threshold after moving point 2",
+          "expected": -0.05,
+          "displayExpected": "-0.05",
+          "tolerance": 1e-05,
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "Threshold after moving point 3",
+          "expected": 0,
+          "displayExpected": "0",
+          "tolerance": 1e-05,
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
         {
-          "label": "(a)–(c) Margin width, slack values & KKT roles",
-          "points": "3 pts",
-          "content": "**Official solution:**\n\n- **(a)** $\\|\\mathbf{w}\\|_2 = 5 \\implies$ margin width $= \\frac{2}{5} = \\mathbf{0.4}$.\n- **(b)** For $P_1$: $y_1(\\mathbf{w}^\\top P_1 + b) = +1(6 - 4 + 2) = 4 \\ge 1 \\implies \\xi_1 = \\mathbf{0}$. For $P_2$: $y_2(\\mathbf{w}^\\top P_2 + b) = +1(0 - 4 + 2) = -2 \\implies \\xi_2 = \\max(0, 1 - (-2)) = \\mathbf{3}$.\n- **(c)** $P_1$ is strictly outside the margin (correctly classified, KKT forces $\\alpha_1^* = 0$); $P_2$ has $\\xi_2 = 3 > 1$ (misclassified, KKT forces $\\alpha_2^* = C$)."
+          "label": "a) Verify a certificate",
+          "content": "The signed margins are $(1,1,-1/4,-1/4,3)$, so $\\xi_i=[1-y_i f(x_i)]_+$ matches the table. The multipliers lie in $[0,1]$, sum to zero after multiplication by labels, and give $\\sum_i\\alpha_i y_i x_i=3/2-1/2=1$. Free multipliers have margin one and violations are capped. The width is $2/|w|=2$. Removing point 5 or keeping it outside with multiplier zero preserves every condition."
+        },
+        {
+          "label": "b) Refit the active constraints",
+          "content": "After deleting 2 the free points are 1 and 5. Solving $f(-1)=-1,f(3)=1$ gives $(w,b)=(1/2,-1/2)$ and threshold $1$. Give each free point multiplier $1/4$ and keep 3 and 4 capped. The signed margins of 3 and 4 are $-5/8,3/8$, and stationarity gives $4/4-1/2=1/2$.\n\nMoving 2 to $0.9$ gives $(w,b)=(20/19,1/19)$ from the two margin equalities, hence threshold $-1/20$. Give 1 and 2 equal multipliers $(20/19+1/2)/(19/10)=295/361$. Then $w=(19/10)(295/361)-1/2$, points 3 and 4 still violate the margin and 5 remains outside.\n\nMoving 3 alone leaves $(w,b)=(1,0)$ and threshold zero. Set $\\alpha_1=\\alpha_2=7/10$, so $2(7/10)-0.15-0.25=1$. In both moves the other multipliers stay $(1,1,0)$, preserving balance and complementarity. The free pair uniquely fixes the bias in each case."
+        },
+        {
+          "label": "c) Limits",
+          "content": "Comparison with $(0,0)$ gives $w^2/2\\le5C$, so $w\\to0$ and the nominal width grows without bound. A small norm alone does not fix the limiting threshold. For $C\\ge2/3$ choose $\\alpha_1=\\alpha_2=1/2+C/4$, $\\alpha_3=\\alpha_4=C$, $\\alpha_5=0$. These satisfy KKT at $(1,0)$, so the violations persist even for arbitrarily large $C$. The alternating labels prevent separation. On separable data a finite hard-margin dual optimum fits the box for sufficiently large $C$, recovering a zero-slack optimum."
         }
       ],
       "traps": [
-        "Reporting margin = 1/||w|| instead of full corridor width 2/||w||."
-      ]
+        "Changing a positive multiplier’s contribution may be offset by other multipliers."
+      ],
+      "variantOf": "r26-p7-svm-aon"
     },
     {
       "id": "pred-var-e25-soft-dual",
@@ -1230,11 +1190,11 @@
       "kind": "numeric",
       "difficulty": "medium",
       "source": "Exam Variant · Exam 2025 P7",
-      "provenance": "1-to-1 variant of Exam 2025 · P7 recovering w*, b*, and margin directly from soft-margin dual multipliers.",
-      "title": "Recovering $(\\mathbf{w}^*, b^*)$ & Margin From Soft-Margin Dual Multipliers",
-      "prompt": "For a soft-margin SVM with $C = 2$ on three 2D points:\n- $\\mathbf{x}_1 = (0, 0)^\\top,\\; y_1 = -1$ with $\\alpha_1^* = 0.5$\n- $\\mathbf{x}_2 = (2, 0)^\\top,\\; y_2 = +1$ with $\\alpha_2^* = 0.5$\n- $\\mathbf{x}_3 = (5, 1)^\\top,\\; y_3 = +1$ with $\\alpha_3^* = 0$\n\n**(a)** Verify the dual feasibility constraints $0 \\le \\alpha_i^* \\le C$ and $\\sum_{i=1}^3 \\alpha_i^* y_i = 0$.\n**(b)** Recover $\\mathbf{w}^*$, the bias $b^*$ (using a free support vector), and the geometric margin width $2/\\|\\mathbf{w}^*\\|_2$.\n**(c)** Classify a new point $\\mathbf{x}_{\\text{new}} = (0.6, 10)^\\top$.",
+      "provenance": "Original practice variant of Exam 2025 · P7 (7 pts). Recover the intercept and diagnose capped multipliers.",
+      "title": "Recover the intercept and diagnose capped multipliers",
+      "prompt": "A soft-margin SVM uses $k(x,z)=(xz)^2$ on real inputs with $C=1$ and a free intercept. Its optimal multipliers are given below.\n$$\\begin{array}{c|rrrr}\ni&1&2&3&4\\\\\\hline\nx_i&0&\\sqrt2&1&\\sqrt{3/2}\\\\\ny_i&-1&1&1&-1\\\\\n\\alpha_i&3/4&3/4&1&1\n\\end{array}$$\n\na) Check dual feasibility. Which rows alone guarantee a usable margin equality? Recover the feature-space weight and bias using both eligible rows.\n\nb) Find each slack and classify the two capped points. Could a capped point ever have zero slack?\n\nc) Compute the kernel score, predicted sign and signed feature-space distance at $x=2$. Give the one-sided nominal margin and the full width.",
       "givens": [
-        "Both $\\mathbf{x}_1$ and $\\mathbf{x}_2$ are free support vectors ($0 < 0.5 < 2$), so $y_i(\\mathbf{w}^{*\\top}\\mathbf{x}_i + b^*) = 1$ holds for both."
+        "Factor the polynomial kernel into a single product before computing the score."
       ],
       "atomRefs": [
         "S10",
@@ -1246,37 +1206,52 @@
       ],
       "numericChecks": [
         {
-          "label": "First coordinate w₁* of w*",
-          "expected": 1,
-          "tolerance": 0.001,
-          "displayExpected": "1",
-          "placeholder": "e.g. 1"
-        },
-        {
-          "label": "Bias b*",
+          "label": "Bias",
           "expected": -1,
-          "tolerance": 0.001,
           "displayExpected": "-1",
-          "placeholder": "e.g. -1"
+          "tolerance": 1e-05,
+          "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Geometric margin width 2 / ||w*||₂",
+          "label": "Slack of point 4",
+          "expected": 1.5,
+          "displayExpected": "1.5",
+          "tolerance": 1e-05,
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "Signed test distance",
+          "expected": 3,
+          "displayExpected": "3",
+          "tolerance": 1e-05,
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "Margin width",
           "expected": 2,
-          "tolerance": 0.001,
           "displayExpected": "2",
-          "placeholder": "e.g. 2"
+          "tolerance": 1e-05,
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
         {
-          "label": "(a)–(c) Feasibility, recovery & prediction",
-          "points": "4 pts",
-          "content": "**Official solution:**\n\n- **(a)** All $\\alpha_i^* \\in [0, 2]$ and $\\sum \\alpha_i^* y_i = 0.5(-1) + 0.5(+1) + 0 = 0$.\n- **(b)** $\\mathbf{w}^* = 0.5(-1)(0,0)^\\top + 0.5(+1)(2,0)^\\top = (1, 0)^\\top$. Using free SV $\\mathbf{x}_1$: $-1(0 + b^*) = 1 \\implies b^* = -1$ (check $\\mathbf{x}_2$: $+1(2 - 1) = 1$, and $\\mathbf{x}_3$: $+1(5 - 1) = 4 \\ge 1$). Margin width $= 2 / \\|(1, 0)\\|_2 = \\mathbf{2}$.\n- **(c)** $f(0.6, 10) = 1(0.6) + 0(10) - 1 = -0.4 < 0 \\implies$ predicts **Class $-1$**."
+          "label": "a) Recover the score",
+          "content": "All multipliers lie in $[0,1]$ and $-3/4+3/4+1-1=0$. With $\\phi(x)=x^2$, $w=\\sum_i\\alpha_i y_i\\phi(x_i)=0+3/2+1-3/2=1$. Complementarity gives $\\alpha_i(y_i f_i-1+\\xi_i)=0$ and $(C-\\alpha_i)\\xi_i=0$. Only rows 1 and 2 have both factors $\\alpha_i,C-\\alpha_i$ positive. Hence $b=y_i-w\\phi(x_i)$ gives $-1-0=1-2=-1$."
+        },
+        {
+          "label": "b) Inspect functional margins",
+          "content": "The scores are $(-1,1,0,1/2)$ and the signed margins are $(1,1,0,-1/2)$. Thus the slacks are $(0,0,1,3/2)$. Row 3 is on the decision boundary, row 4 is misclassified. Both violate the unit margin. A capped point can also have $\\xi=0$ if its signed margin equals one. The cap alone leaves that unresolved."
+        },
+        {
+          "label": "c) Measure in feature space",
+          "content": "$f(2)=\\sum_i\\alpha_i y_i k(x_i,2)+b=4-1=3$, so the label is $+1$. Since $|w|=1$, the signed distance is $3/1=3$, the nominal margin is $1$ and the width is $2$."
         }
       ],
       "traps": [
-        "Using non-SV x₃ to solve b* (gives wrong b* = -4 because y₃ f(x₃) > 1, not = 1!)."
-      ]
+        "Distance in the lifted coordinate is measured from the separating point in that space."
+      ],
+      "variantOf": "e25-p7-soft-dual-poly"
     },
     {
       "id": "pred-var-e24-1d-lift",
@@ -1286,12 +1261,11 @@
       "kind": "numeric",
       "difficulty": "easy",
       "source": "Exam Variant · Exam 2024 P6",
-      "provenance": "1-to-1 variant of Exam 2024 · P6 lifting a non-separable 1D dataset into 2D via φ(x) = (x, x²) and finding its exact max-margin SVM.",
-      "title": "Lifting Non-Separable 1D Data via $\\boldsymbol{\\phi}(x) = (x, x^2)^\\top$ & Exact Margin",
-      "prompt": "Consider three 1D points: $x_1 = -2$ ($y_1 = +1$), $x_2 = 0$ ($y_2 = -1$), and $x_3 = +2$ ($y_3 = +1$).\n\n**(a)** Explain why no linear classifier in 1D can separate these three points.\n**(b)** Map every point with $\\boldsymbol{\\phi}(x) = (x, x^2)^\\top \\in \\mathbb{R}^2$ and find the hard-margin SVM parameters $(\\mathbf{w}^*, b^*)$ and exact geometric margin width $2/\\|\\mathbf{w}^*\\|_2$ in feature space.",
+      "provenance": "Original practice variant of Exam 2024 · P6 (4 pts). Find the smallest quadratic lift for concentric classes.",
+      "title": "Find the smallest quadratic lift for concentric classes",
+      "prompt": "Use a hard-margin SVM with free bias. Dataset A has inputs $(-2,0,2)$ and labels $(+1,-1,+1)$. Dataset B consists of the circles of radii $1$ (negative) and $3$ (positive) about the origin in $\\mathbb{R}^2$.\n\na) For the linear kernel exhibit a feasible dual ray with unbounded objective in each case. For B use finitely many points on the circles.\n\nb) Design a polynomial feature map of minimum output dimension for each. Normalize it so the coefficient of each squared coordinate is one, with no other terms. State the induced kernel.\n\nc) Derive the exact maximum one-sided margin and width in each lifted space. Why specify the feature scale?",
       "givens": [
-        "The mapped points are $(-2, 4)$ ($+1$), $(0, 0)$ ($-1$), and $(+2, 4)$ ($+1$).",
-        "By symmetry around $x = 0$, $w_1^* = 0$, so the boundary is horizontal in $\\phi$-space!"
+        "Look for equal class centroids before lifting."
       ],
       "atomRefs": [
         "S22",
@@ -1303,30 +1277,52 @@
       ],
       "numericChecks": [
         {
-          "label": "Second weight w₂* of w*",
-          "expected": 0.5,
-          "tolerance": 0.001,
-          "displayExpected": "0.5",
-          "placeholder": "e.g. 0.5"
+          "label": "A one-sided margin",
+          "expected": 2,
+          "displayExpected": "2",
+          "tolerance": 1e-05,
+          "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Margin width 2 / ||w*||₂ in feature space",
+          "label": "A width",
           "expected": 4,
-          "tolerance": 0.001,
           "displayExpected": "4",
-          "placeholder": "e.g. 4"
+          "tolerance": 1e-05,
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "B one-sided margin",
+          "expected": 4,
+          "displayExpected": "4",
+          "tolerance": 1e-05,
+          "placeholder": "Enter a fraction or decimal"
+        },
+        {
+          "label": "B width",
+          "expected": 8,
+          "displayExpected": "8",
+          "tolerance": 1e-05,
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
         {
-          "label": "(a)–(b) 1D non-separability & exact lifted SVM",
-          "points": "4 pts",
-          "content": "**Official solution:**\n\n- **(a)** Any 1D linear threshold $w x + b = 0$ splits $\\mathbb{R}$ into two rays, so it cannot isolate $x_2 = 0$ between $x_1 = -2$ and $x_3 = +2$.\n- **(b)** Mapped points are $(-2, 4, +1)$, $(0, 0, -1)$, $(2, 4, +1)$. By symmetry $w_1^* = 0$; the two active slabs sit at $\\phi_2 = 0$ ($-1$) and $\\phi_2 = 4$ ($+1$), giving $4w_2^* + b^* = 1$ and $0 + b^* = -1 \\implies \\mathbf{w}^* = (0, 0.5)^\\top,\\; b^* = -1$. Geometric margin width $= 2 / 0.5 = \\mathbf{4}$."
+          "label": "a) Cancel the signed moments",
+          "content": "For A take $\\alpha=t(1,2,1)$, $t\\ge0$. For B take $(\\pm1,0),(\\pm3,0)$ with all four multipliers $t$ and zero elsewhere. In both cases $\\sum_i\\alpha_i y_i=0$ and $\\sum_i\\alpha_i y_i x_i=0$, so $g=\\sum_i\\alpha_i-\\frac12\\|\\sum_i\\alpha_i y_i x_i\\|^2=4t\\to\\infty$. Even these finite subsets preclude a linear separator."
+        },
+        {
+          "label": "b) One coordinate suffices",
+          "content": "Take $\\phi(x)=\\|x\\|^2$ with $k(x,z)=\\|x\\|^2\\|z\\|^2$. This is a scalar inner product. It gives levels $(0,4)$ or $(1,9)$ in negative-to-positive order. Zero coordinates leave a constant score, so one is minimal. A degree-one lift would still give an affine classifier."
+        },
+        {
+          "label": "c) Bound and attain the gap",
+          "content": "For levels $u_-<u_+$ subtract the margin constraints to obtain $w(u_+-u_-)\\ge2$. The smallest norm has $w=2/(u_+-u_-)$ and $b=-w(u_++u_-)/2$. For A this gives $(1/2,-1)$, margin $2$ and width $4$. For B it gives $(1/4,-5/4)$, margin $4$ and width $8$. Rescaling the feature by a positive factor multiplies both distances by that factor."
         }
       ],
       "traps": [
-        "Confusing the original 1D distance between points with the margin width 4 in the lifted (x, x²) plane."
-      ]
+        "The radial product kernel differs from the squared dot product in two dimensions."
+      ],
+      "variantOf": "e24-p6-xor-kernel"
     },
     {
       "id": "pred-var-e23-geom-kernel",
@@ -1336,11 +1332,11 @@
       "kind": "numeric",
       "difficulty": "medium",
       "source": "Exam Variant · Exam 2023 P6",
-      "provenance": "1-to-1 variant of Exam 2023 · P6 proving validity of a scaled geometric-series kernel on the unit interval.",
-      "title": "Proving Validity of $k(x, z) = \\frac{1}{1 - 0.5 x z}$ via Infinite Feature Expansion",
-      "prompt": "Define $k(x, z) = \\frac{1}{1 - 0.5 x z}$ for $x, z \\in [-1, 1]$.\n\n**(a)** Expand $k(x, z)$ as a convergent power series and write an explicit infinite-dimensional feature map $\\boldsymbol{\\phi}(x)$ such that $k(x, z) = \\langle \\boldsymbol{\\phi}(x), \\boldsymbol{\\phi}(z) \\rangle$, proving $k$ is a valid Mercer kernel.\n**(b)** Evaluate $k(1, 1)$ and $k(1, -1)$.",
+      "provenance": "Original practice variant of Exam 2023 · P6 (3 pts). Certify kernels or refute them with a Gram matrix.",
+      "title": "Certify kernels or refute them with a Gram matrix",
+      "prompt": "On $0<\\|x\\|\\le1$ in $\\mathbb{R}^2$, set $s=x^\\top z$. Decide which candidates are positive semidefinite kernels.\n$$\\begin{aligned}\nA(x,z)&=\\sum_{m=0}^\\infty 2^{-m}s^m,\\\\\nB(x,z)&=k_1(x,z)-k_2(x,z),\\quad k_1=1,\\quad k_2=s,\\\\\nC(x,z)&=1+s-\\tfrac32s^2,\\\\\nD(x,z)&=\\frac{s}{\\|x\\|\\|z\\|}.\n\\end{aligned}$$\nFor each valid candidate prove validity and give its value at $(e_1,-e_1)$. For each invalid one exhibit the exact Gram matrix on two unit vectors and a vector $v$ with $v^\\top Kv<0$. Does a negative coefficient alone settle every kernel difference?",
       "givens": [
-        "Since $|0.5 x z| \\le 0.5 < 1$, use $\\frac{1}{1 - r} = \\sum_{n=0}^\\infty r^n$."
+        "For two unit vectors, compare the quadratic forms along $(1,1)^\\top$ and $(1,-1)^\\top$."
       ],
       "atomRefs": [
         "S1",
@@ -1352,30 +1348,34 @@
       ],
       "numericChecks": [
         {
-          "label": "Kernel value k(1, 1)",
-          "expected": 2,
-          "tolerance": 0.001,
-          "displayExpected": "2",
-          "placeholder": "e.g. 2"
+          "label": "A on the antipodal pair",
+          "expected": 0.6666666666666666,
+          "displayExpected": "2/3",
+          "tolerance": 1e-05,
+          "placeholder": "Enter a fraction or decimal"
         },
         {
-          "label": "Kernel value k(1, -1)",
-          "expected": 0.6666666666666666,
-          "tolerance": 0.001,
-          "displayExpected": "2/3 ≈ 0.6667",
-          "placeholder": "e.g. 2/3"
+          "label": "D on the antipodal pair",
+          "expected": -1,
+          "displayExpected": "-1",
+          "tolerance": 1e-05,
+          "placeholder": "Enter a fraction or decimal"
         }
       ],
       "steps": [
         {
-          "label": "(a)–(b) Series expansion, explicit φ & evaluations",
-          "points": "3 pts",
-          "content": "**Official solution:**\n\n- **(a)** Since $|0.5 x z| \\le 0.5 < 1$, $k(x, z) = \\sum_{n=0}^\\infty (0.5)^n x^n z^n = \\sum_{n=0}^\\infty \\phi_n(x)\\phi_n(z)$ with $\\phi_n(x) = 2^{-n/2} x^n$ ($n = 0, 1, 2, \\dots$). Because every coefficient $2^{-n} > 0$, $k$ is an inner product in $\\ell_2$ (and a limit of nonnegative sums of polynomial kernels), hence a valid kernel!\n- **(b)** $k(1, 1) = \\frac{1}{1 - 0.5} = \\mathbf{2}$, and $k(1, -1) = \\frac{1}{1 + 0.5} = \\mathbf{2/3}$."
+          "label": "A and D",
+          "content": "Since $|s|\\le1$, A converges to $1/(1-s/2)$. The constant and linear kernels are valid, and products and positive sums give PSD partial sums. Each finite Gram quadratic form converges to a nonnegative limit. Thus A is valid and $A(e_1,-e_1)=2/3$. D is the inner product of $x/\\|x\\|$ and $z/\\|z\\|$, so it is valid with value $-1$ at the same pair."
+        },
+        {
+          "label": "B and C",
+          "content": "For B use $(e_1,-e_1)$ and $v=(1,-1)^\\top$. Then $K_B=\\begin{pmatrix}0&2\\\\2&0\\end{pmatrix}$ and $v^\\top K_Bv=-4$. For C use $(e_1,-e_1)$ and $v=(1,1)^\\top$. This gives $K_C=\\begin{pmatrix}1/2&-3/2\\\\-3/2&1/2\\end{pmatrix}$ and $v^\\top K_Cv=-2$. Both fail despite nonnegative diagonal entries. Subtraction alone is inconclusive, since for example $2s-s=s$ remains a kernel."
         }
       ],
       "traps": [
-        "Forgetting to check convergence |0.5 x z| < 1 before applying the geometric series formula."
-      ]
+        "A failed closure argument is inconclusive without a counterexample."
+      ],
+      "variantOf": "e23-p6-geom-kernel"
     },
     {
       "id": "pred-var-r23-implicit-bias",
@@ -1385,11 +1385,11 @@
       "kind": "derivation",
       "difficulty": "medium",
       "source": "Exam Variant · Retake 2023 P7",
-      "provenance": "1-to-1 variant of Retake 2023 · P7 deriving the dual of a soft-margin SVM when the bias is penalized via augmented inputs.",
-      "title": "Soft-Margin Augmented-Bias SVM: Dual Derivation & Effect on $\\sum \\alpha_i y_i = 0$",
-      "prompt": "Suppose we augment every input to $\\tilde{\\mathbf{x}}_i = (\\mathbf{x}_i^\\top, 1)^\\top \\in \\mathbb{R}^{D+1}$ and parameter $\\tilde{\\mathbf{w}} = (\\mathbf{w}^\\top, b)^\\top$, solving the soft-margin problem:\n\n$$\\min_{\\tilde{\\mathbf{w}}, \\boldsymbol{\\xi}} \\; \\frac{1}{2}\\|\\tilde{\\mathbf{w}}\\|_2^2 + C \\sum_{i=1}^N \\xi_i \\qquad \\text{s.t.} \\quad y_i(\\tilde{\\mathbf{w}}^\\top\\tilde{\\mathbf{x}}_i) \\ge 1 - \\xi_i, \\quad \\xi_i \\ge 0.$$\n\n**(a)** Form the Lagrangian and derive the exact dual problem in $\\boldsymbol{\\alpha}$.\n**(b)** Explain why the equality constraint $\\sum_{i=1}^N \\alpha_i y_i = 0$ disappears, and explain why the solution differs from standard soft-margin SVM.",
+      "provenance": "Original practice variant of Retake 2023 · P7 (2 pts) · Exam 2022 · P7 (4 pts). Does translating the data preserve a maximum-margin classifier?.",
+      "title": "Does translating the data preserve a maximum-margin classifier?",
+      "prompt": "For linearly separable data compare two hard-margin objectives with identical constraints $y_i(w^\\top x_i+b)\\ge1$. Model A minimizes $\\|w\\|^2/2$ and model B minimizes $(\\|w\\|^2+b^2)/2$ by appending a constant feature.\n\na) Translate all training and test inputs by $t$. Find a parameter transformation preserving every score. Does it preserve each objective?\n\nb) Write $u=\\sum_i\\alpha_i y_i x_i$ and $s=\\sum_i\\alpha_i y_i$. Derive both duals and prove that for fixed multipliers the linear-kernel quadratic term is invariant under every translation exactly when $s=0$.\n\nc) Fit both models to $(-3,-1),(3,+1)$, where each pair is (input, label). Translate by $t=2$ and refit. Compare the new thresholds and predictions at the translated test input corresponding to $x=-1/2$.",
       "givens": [
-        "Because $b$ is now penalized inside $\\frac{1}{2}\\|\\tilde{\\mathbf{w}}\\|_2^2 = \\frac{1}{2}\\|\\mathbf{w}\\|_2^2 + \\frac{1}{2}b^2$, setting $\\frac{\\partial \\mathcal{L}}{\\partial b} = 0$ gives $b - \\sum_i \\alpha_i y_i = 0$ instead of $-\\sum_i \\alpha_i y_i = 0$."
+        "Separate the feasibility of a translated separator from the cost of its intercept."
       ],
       "atomRefs": [
         "S10",
@@ -1400,14 +1400,22 @@
       ],
       "steps": [
         {
-          "label": "(a)–(b) Augmented dual & missing equality constraint",
-          "points": "4 pts",
-          "content": "**Official solution:**\n\n**(a)** $\\mathcal{L}(\\tilde{\\mathbf{w}}, \\boldsymbol{\\xi}, \\boldsymbol{\\alpha}, \\boldsymbol{\\mu}) = \\frac{1}{2}\\|\\tilde{\\mathbf{w}}\\|_2^2 + C\\sum \\xi_i - \\sum \\alpha_i(y_i\\tilde{\\mathbf{w}}^\\top\\tilde{\\mathbf{x}}_i - 1 + \\xi_i) - \\sum \\mu_i\\xi_i$. Setting $\\nabla_{\\tilde{\\mathbf{w}}}\\mathcal{L} = 0 \\implies \\tilde{\\mathbf{w}} = \\sum \\alpha_i y_i \\tilde{\\mathbf{x}}_i$, and $\\frac{\\partial \\mathcal{L}}{\\partial \\xi_i} = 0 \\implies 0 \\le \\alpha_i \\le C$. Substituting back gives:\n\n$$\\max_{\\mathbf{0} \\le \\boldsymbol{\\alpha} \\le C\\mathbf{1}} \\; \\sum_{i=1}^N \\alpha_i - \\frac{1}{2}\\sum_{i,j} \\alpha_i \\alpha_j y_i y_j (\\mathbf{x}_i^\\top\\mathbf{x}_j + 1).$$\n\n**(b)** Differentiating $\\mathcal{L}$ w.r.t. the bias component $b$ of $\\tilde{\\mathbf{w}}$ now yields $b - \\sum_i \\alpha_i y_i = 0 \\implies b = \\sum_i \\alpha_i y_i$ rather than $0 - \\sum_i \\alpha_i y_i = 0$, so the equality constraint **$\\sum_i \\alpha_i y_i = 0$ disappears** and $b$ is substituted directly into the quadratic dual term (producing the $+1$ in $\\mathbf{x}_i^\\top\\mathbf{x}_j + 1$). Penalizing $\\frac{1}{2}b^2$ shrinks the intercept toward $0$ (breaking translation invariance), so the optimal hyperplane in general differs from standard soft-margin SVM."
+          "label": "a) Preserve scores",
+          "content": "Take $w'=w$, $b'=b-w^\\top t$. Then $w'^\\top(x+t)+b'=w^\\top x+b$. This bijection preserves feasibility and the objective in A, so it maps optima to optima. In B the bias penalty becomes $(b-w^\\top t)^2/2$ and can change the ranking of feasible separators."
+        },
+        {
+          "label": "b) Minimize the Lagrangian",
+          "content": "For $\\alpha_i\\ge0$ the common terms are $\\|w\\|^2/2-w^\\top u-bs+\\sum_i\\alpha_i$. Minimizing in $w$ gives $w=u$. In A the infimum over $b$ is finite only if $s=0$, so maximize $\\sum_i\\alpha_i-\\|u\\|^2/2$ under that equality and nonnegativity. In B minimizing $b^2/2-bs$ gives $b=s$, so maximize $\\sum_i\\alpha_i-(\\|u\\|^2+s^2)/2$ under nonnegativity alone.\n\nTranslation sends $u$ to $u+st$. The change in its squared norm is $2s\\,u^\\top t+s^2\\|t\\|^2$. This vanishes for every $t$ exactly when the quadratic coefficient $s^2$ is zero. B can satisfy this accidentally for particular multipliers, but does not impose it."
+        },
+        {
+          "label": "c) A change in predictions",
+          "content": "Originally $6w\\ge2$ and $(1/3,0)$ attains the lower bound for both models. After translation the points are $-1,5$. Model A gives $(1/3,-2/3)$ with threshold $2$. For B the negative point requires $w-b\\ge1$, hence $w^2+b^2\\ge1/2$ by Cauchy–Schwarz. Equality at $(1/2,-1/2)$ also satisfies $5w+b=2\\ge1$, so B has threshold $1$. The translated test input is $3/2$. A scores $-1/6$ and B scores $1/4$, giving opposite signs."
         }
       ],
       "traps": [
-        "Writing Σ α_i y_i = 0 out of muscle memory even though b was absorbed into w̃!"
-      ]
+        "The equivalence in (b) quantifies over every translation at fixed multipliers."
+      ],
+      "variantOf": "r23-p7-implicit-bias"
     },
     {
       "id": "pred-book-bishop-rbf-proof",

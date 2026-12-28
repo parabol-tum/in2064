@@ -118,6 +118,7 @@ const question = z
     difficulty: z.enum(["easy", "medium", "hard"]),
     source: z.string(),
     examYear: z.string().optional(),
+    variantOf: z.string().min(1).optional(),
     provenance: z.string().optional(),
     title: z.string().min(1),
     prompt: z.string().min(1),
@@ -149,6 +150,15 @@ const chapters = defineCollection({
     questions: z.array(question),
   }).superRefine((ch, ctx) => {
     const questionIds = new Set(ch.questions.map(q => q.id));
+    ch.questions.forEach((q, index) => {
+      if (q.variantOf !== undefined && (q.variantOf === q.id || !questionIds.has(q.variantOf))) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["questions", index, "variantOf"],
+          message: "variantOf must reference another question in this chapter",
+        });
+      }
+    });
     const usedIds = new Set([...ch.sections.map(s => s.id), ...questionIds]);
     ch.sections.forEach((sec, si) => {
       sec.steps?.forEach((step, ti) => {

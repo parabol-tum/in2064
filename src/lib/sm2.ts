@@ -14,8 +14,12 @@ export interface StudyStoreData {
   // Keep removals across cloud map merges, which can leave old keys behind.
   savedChanges: Record<string, { at: number; saved: boolean }>;
   reviewed: Record<string, number>;
+  reviewedChanges?: Record<string, { at: number; reviewedAt: number | null }>;
   wrongBook: Record<string, boolean>;
+  wrongChanges?: Record<string, { at: number; wrong: boolean }>;
+  resetAt?: number;
   notes: Record<string, string>;
+  noteChanges?: Record<string, { at: number; text: string }>;
   srs: Record<string, Sm2CardState>;
 }
 
@@ -45,11 +49,18 @@ export function emptyStore(): StudyStoreData {
     savedIds: {},
     savedChanges: {},
     reviewed: {},
+    reviewedChanges: {},
     wrongBook: {},
+    wrongChanges: {},
     notes: {},
+    noteChanges: {},
     srs: {},
   };
 }
+
+// ExamSimulator still edits the two maps directly. Compare with its own
+// snapshot, never with another tab's potentially newer storage.
+const loadedProgress = new WeakMap<StudyStoreData, Pick<StudyStoreData, "reviewed" | "wrongBook">>();
 
 export function loadStore(): StudyStoreData {
   if (typeof window === "undefined") return emptyStore();
@@ -75,6 +86,7 @@ export function loadStore(): StudyStoreData {
   } catch {
     // Keep readable progress even if legacy data is corrupt or storage is full.
   }
+  loadedProgress.set(store, { reviewed: { ...store.reviewed }, wrongBook: { ...store.wrongBook } });
   return store;
 }
 
@@ -106,25 +118,123 @@ export function saveStore(
   data: StudyStoreData,
   notifyCloud = true,
   options?: { replace?: boolean },
-): void {
-  if (typeof window === "undefined") return;
+): boolean {
+  if (typeof window === "undefined") return false;
   try {
     // A later save in another tab may still be waiting for its storage event.
-    // Only reconcile A4 saves so deleted notes and progress stay deleted.
-    const next = options?.replace ? data : { ...data, ...mergeSaved(data, loadStore()) };
+    const previous = options?.replace ? null : loadStore();
+    const original = loadedProgress.get(data);
+    if (previous && original) {
+      for (const [id, time] of Object.entries(data.reviewed)) {
+        if (time !== original.reviewed[id] && time !== data.reviewedChanges?.[id]?.reviewedAt) {
+          setReviewed(data, id, true);
+        }
+      }
+      for (const id of Object.keys({ ...original.wrongBook, ...data.wrongBook })) {
+        const wrong = !!data.wrongBook[id];
+        if (wrong !== !!original.wrongBook[id] && wrong !== data.wrongChanges?.[id]?.wrong) {
+          setWrong(data, id, wrong);
+        }
+      }
+    }
+    const next = previous ? mergeStores(data, previous) : data;
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     notifyUpdate(notifyCloud);
+    return true;
   } catch {
-    // ignore quota error
+    window.dispatchEvent(new CustomEvent("ml-storage-error"));
+    return false;
   }
+}
+
+function nextTime(store: StudyStoreData, last = 0) {
+  return Math.max(Date.now(), last + 1, (store.resetAt ?? 0) + 1);
+}
+
+export function setReviewed(store: StudyStoreData, id: string, reviewed: boolean): void {
+  const changes = (store.reviewedChanges ??= {});
+  const at = nextTime(store, changes[id]?.at ?? store.reviewed[id]);
+  if (reviewed) store.reviewed[id] = at;
+  else delete store.reviewed[id];
+  changes[id] = { at, reviewedAt: reviewed ? at : null };
+}
+
+export function setWrong(store: StudyStoreData, id: string, wrong: boolean): void {
+  const changes = (store.wrongChanges ??= {});
+  const at = nextTime(store, changes[id]?.at);
+  if (wrong) store.wrongBook[id] = true;
+  else delete store.wrongBook[id];
+  changes[id] = { at, wrong };
+}
+
+export function resetStudyProgress(store: StudyStoreData): StudyStoreData {
+  const next = emptyStore();
+  next.savedIds = { ...store.savedIds };
+  next.savedChanges = { ...store.savedChanges };
+  next.resetAt = Math.max(Date.now(), (store.resetAt ?? 0) + 1);
+  // A rating and reset can share a millisecond. Logical edit clocks can
+  // also run ahead of Date.now() after several consecutive toggles.
+  for (const card of Object.values(store.srs)) {
+    next.resetAt = Math.max(next.resetAt, card.lastReviewed + 1);
+  }
+  for (const time of Object.values(store.reviewed)) {
+    next.resetAt = Math.max(next.resetAt, time + 1);
+  }
+  for (const change of Object.values(store.wrongChanges ?? {})) {
+    next.resetAt = Math.max(next.resetAt, change.at);
+  }
+  next.noteChanges = { ...store.noteChanges };
+  for (const id of Object.keys(store.notes)) {
+    const at = Math.max(next.resetAt, (store.noteChanges?.[id]?.at ?? 0) + 1);
+    next.noteChanges[id] = { at, text: "" };
+  }
+  return next;
+}
+
+export function setNote(store: StudyStoreData, id: string, text: string): void {
+  const value = text.trim() ? text : "";
+  if (value) store.notes[id] = value;
+  else delete store.notes[id];
+  const changes = (store.noteChanges ??= {});
+  const at = nextTime(store, changes[id]?.at);
+  changes[id] = { at, text: value };
+}
+
+// Equal clocks must converge in either merge order. Prefer deletion on ties.
+function latest<T extends { at: number }>(
+  left: Record<string, T> = {}, right: Record<string, T> = {},
+  prefer: (a: T, b: T) => boolean,
+) {
+  const result = { ...left };
+  for (const [id, b] of Object.entries(right)) {
+    const a = result[id];
+    if (!a || b.at > a.at || (b.at === a.at && prefer(b, a))) result[id] = b;
+  }
+  return result;
+}
+
+export function mergeNotes(local: StudyStoreData, other: Partial<StudyStoreData>,
+  resetAt = Math.max(local.resetAt ?? 0, other.resetAt ?? 0)) {
+  // Legacy notes have no timestamp. Any recorded change, including deletion, wins.
+  const notes: Record<string, string> = {};
+  if (!resetAt) {
+    Object.assign(notes, local.notes);
+    for (const [id, text] of Object.entries(other.notes ?? {})) {
+      if (!notes[id] || text > notes[id]) notes[id] = text;
+    }
+  }
+  const noteChanges = latest(local.noteChanges, other.noteChanges, (a, b) => a.text < b.text);
+  for (const [id, change] of Object.entries(noteChanges)) {
+    if (resetAt && change.at <= resetAt && change.text) delete noteChanges[id];
+    else if (change.text.trim()) notes[id] = change.text;
+    else delete notes[id];
+  }
+  return { notes, noteChanges };
 }
 
 function mergeSaved(local: StudyStoreData, other: Partial<StudyStoreData>) {
   const savedIds = { ...other.savedIds, ...local.savedIds };
-  const savedChanges = { ...other.savedChanges };
-  for (const [id, change] of Object.entries(local.savedChanges ?? {})) {
-    if (change.at >= (savedChanges[id]?.at ?? 0)) savedChanges[id] = change;
-  }
+  const savedChanges = latest(local.savedChanges, other.savedChanges, a => !a.saved);
   for (const [id, change] of Object.entries(savedChanges)) {
     if (change.saved) savedIds[id] = true;
     else delete savedIds[id];
@@ -133,14 +243,53 @@ function mergeSaved(local: StudyStoreData, other: Partial<StudyStoreData>) {
 }
 
 export function mergeStores(local: StudyStoreData, cloud: Partial<StudyStoreData>): StudyStoreData {
+  const resetAt = Math.max(local.resetAt ?? 0, cloud.resetAt ?? 0);
+  const reviewed: StudyStoreData["reviewed"] = {};
+  const reviewedChanges = latest(local.reviewedChanges, cloud.reviewedChanges,
+    (a, b) => a.reviewedAt === null || (b.reviewedAt !== null && a.reviewedAt > b.reviewedAt));
+  const wrongBook: StudyStoreData["wrongBook"] = {};
+  const wrongChanges = latest(local.wrongChanges, cloud.wrongChanges, a => !a.wrong);
+  const srs: StudyStoreData["srs"] = {};
+  for (const source of [local, cloud]) {
+    for (const [id, time] of Object.entries(source.reviewed ?? {})) {
+      if (time >= resetAt) reviewed[id] = Math.max(time, reviewed[id] ?? 0);
+    }
+    if (!resetAt) {
+      for (const [id, wrong] of Object.entries(source.wrongBook ?? {})) {
+        if (wrong) wrongBook[id] = true;
+      }
+    }
+    for (const [id, card] of Object.entries(source.srs ?? {})) {
+      if (card.lastReviewed < resetAt) continue;
+      const prev = srs[id];
+      if (!prev || card.lastReviewed > prev.lastReviewed ||
+          (card.lastReviewed === prev.lastReviewed && compareCards(card, prev) > 0)) srs[id] = card;
+    }
+  }
+  for (const [id, change] of Object.entries(reviewedChanges)) {
+    if (resetAt && change.at <= resetAt) {
+      delete reviewedChanges[id];
+      delete reviewed[id];
+    } else if (change.reviewedAt === null) delete reviewed[id];
+    else reviewed[id] = change.reviewedAt;
+  }
+  for (const [id, change] of Object.entries(wrongChanges)) {
+    if (resetAt && change.at <= resetAt) delete wrongChanges[id];
+    else if (change.wrong) wrongBook[id] = true;
+    else delete wrongBook[id];
+  }
   return {
     version: 1,
+    resetAt,
     ...mergeSaved(local, cloud),
-    reviewed: { ...(cloud.reviewed ?? {}), ...local.reviewed },
-    wrongBook: { ...(cloud.wrongBook ?? {}), ...local.wrongBook },
-    notes: { ...(cloud.notes ?? {}), ...local.notes },
-    srs: { ...(cloud.srs ?? {}), ...local.srs },
+    reviewed, reviewedChanges, wrongBook, wrongChanges,
+    ...mergeNotes(local, cloud, resetAt),
+    srs,
   };
+}
+
+function compareCards(a: Sm2CardState, b: Sm2CardState) {
+  return a.due - b.due || a.interval - b.interval || a.reps - b.reps || a.ease - b.ease;
 }
 
 export function applySm2(prev: Sm2CardState | undefined, rating: Rating, now = Date.now()): Sm2CardState {
@@ -245,12 +394,14 @@ export function exportBackupJson(): string {
 
 export function importBackupJson(raw: string): StudyStoreData {
   const parsed = JSON.parse(raw) as Partial<StudyStoreData>;
-  const next = mergeStores(emptyStore(), parsed);
-  if (!parsed.savedIds && !parsed.savedChanges) {
-    // Backups from before the A4 toolkit only restore study progress.
-    const { savedIds, savedChanges } = loadStore();
-    Object.assign(next, { savedIds, savedChanges });
+  if (parsed?.version !== 1 || !parsed.notes ||
+      Object.values(parsed.notes).some(text => typeof text !== "string") ||
+      Object.values(parsed.noteChanges ?? {}).some(c =>
+        !Number.isSafeInteger(c?.at) || typeof c.text !== "string")) {
+    throw new Error("Invalid IN2064 backup");
   }
-  saveStore(next, true, { replace: true });
+  // Import into this account without discarding unrelated progress or newer edits.
+  const next = mergeStores(loadStore(), parsed);
+  if (!saveStore(next, true, { replace: true })) throw new Error("Browser storage unavailable");
   return next;
 }
